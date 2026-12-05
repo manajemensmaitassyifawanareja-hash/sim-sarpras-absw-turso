@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda SEJATI & Notifikasi Telegram — SIM SARPRAS ABSW</title>
+  <style>
+    :root {
+      --primary: #15579d;
+      --primary-dark: #651a4a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --success: #15803d;
+      --telegram: #0088cc;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .topbar h1 { margin: 0; font-size: 1.12rem; }
+    .topbar p { margin: 2px 0 0; font-size: 0.8rem; opacity: 0.9; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #10457d; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-telegram { background: var(--telegram); color: #fff; }
+    .btn-telegram:hover { background: #006da3; }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .container { max-width: 1320px; margin: 18px auto; padding: 0 16px; }
+
+    /* MODE SWITCHER */
+    .mode-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--primary-dark); }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label.field-label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input[type="text"], input[type="date"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    /* KOP SURAT RESMI DARI TEMPLATE KOP A4 NEW.DOCX */
+    .kop-surat-img-wrap {
+      width: 100%;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .kop-surat-img-wrap img {
+      width: 100%;
+      max-height: 155px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* TELEGRAM BANNER */
+    .tg-banner {
+      background: linear-gradient(90deg, #e0f2fe, #f0f9ff);
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .badge-warn {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .badge-transit {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #38bdf8;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .badge-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* BUILDING & ROOM SELECTOR */
+    .building-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .building-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .building-header {
+      background: #e2e8f0;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .room-list {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .room-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .room-item:hover { background: #f1f5f9; }
+
+    .table-wrap { overflow-x: auto; }
+    table.checklist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+      background: #fff;
+    }
+    table.checklist-table th, table.checklist-table td {
+      border: 1px solid #334155;
+      padding: 6px 7px;
+      vertical-align: middle;
+    }
+    table.checklist-table th {
+      background: #e2e8f0;
+      text-align: center;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .center { text-align: center; }
+    .na-cell { background: #f1f5f9; color: #64748b; text-align: center; font-style: italic; font-size: 0.73rem; }
+    .print-only { display: none; }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 9mm;
+      }
+      body { background: #fff; color: #000; font-size: 9.5pt; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      table.checklist-table { font-size: 8.2pt; }
+      table.checklist-table tr { page-break-inside: avoid; }
+      table.checklist-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .na-cell { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .screen-input { display: none !important; }
+      .ttd-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-top: 18px;
+        text-align: center;
+        font-size: 9pt;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print">
+    <div>
+      <h1>AGENDA SEJATI & NOTIFIKASI BOT TELEGRAM</h1>
+      <p>SIM SARPRAS DIGITAL — SMAIT As-Syifa Boarding School Wanareja</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="/" class="btn btn-outline">← Kembali ke SIM Utama</a>
+      <a id="topStartBotBtn" href="https://t.me/SarprasABSW_Bot?start=sarpras" target="_blank" class="btn btn-telegram">
+        ✈️ Start Bot Telegram (Notifikasi)
+      </a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- NAVIGASI 3 MODE -->
+    <div class="mode-bar no-print">
+      <button class="mode-btn active" id="mode-public" onclick="switchMode('public')">
+        1. Portal Petugas Lapangan (Update Per Ruangan & Upload Bukti)
+      </button>
+      <button class="mode-btn" id="mode-internal" onclick="switchMode('internal')">
+        2. Internal Sarpras (Atur PJ Ruangan, Download Form Print & Export/Upload Rekap)
+      </button>
+      <button class="mode-btn" id="mode-developer" onclick="switchMode('developer')">
+        3. Management Web Developer (Akun Telegram Tertaut & Broadcast Pengumuman)
+      </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODE 1: PORTAL PUBLIK PETUGAS LAPANGAN (PER RUANGAN)      -->
+    <!-- ========================================================= -->
+    <div id="panel-public">
+      <div class="tg-banner no-print">
+        <div>
+          <strong>📲 Aktifkan Notifikasi Penugasan & Pengumuman via Telegram</strong>
+          <div style="font-size:0.82rem; color:var(--muted);">
+            Klik tombol Start Bot di samping lalu tekan <strong>START</strong> di Telegram agar akun Anda tertaut otomatis untuk menerima jadwal & pengumuman Sarpras.
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a id="bannerStartBotBtn" href="https://t.me/SarprasABSW_Bot?start=sarpras" target="_blank" class="btn btn-telegram">
+            ✈️ Start Bot Telegram Sekarang
+          </a>
+          <button class="btn btn-outline btn-sm" onclick="toggleQuickLinkForm()">+ Tautkan Chat ID Manual</button>
+        </div>
+      </div>
+
+      <!-- FORM TAUTKAN CHAT ID MANUAL JIKA DIPERLUKAN -->
+      <div id="quickLinkBox" class="card no-print" style="display:none; border-color:#38bdf8;">
+        <h2>Tautkan Akun Telegram Anda</h2>
+        <div class="grid-form">
+          <div>
+            <label class="field-label">Nama Lengkap / Petugas</label>
+            <input type="text" id="qlFullName" placeholder="Contoh: Bimo Adi Pradana" />
+          </div>
+          <div>
+            <label class="field-label">Username Telegram (opsional)</label>
+            <input type="text" id="qlUsername" placeholder="@username" />
+          </div>
+          <div>
+            <label class="field-label">Telegram Chat ID</label>
+            <input type="text" id="qlChatId" placeholder="Contoh: 1665766828" />
+          </div>
+          <div>
+            <label class="field-label">Jabatan / Unit</label>
+            <input type="text" id="qlRole" value="Petugas / PJ Ruangan" />
+          </div>
+        </div>
+        <button class="btn btn-telegram" onclick="registerTelegramQuick()">Simpan Tautan Akun Telegram</button>
+      </div>
+
+      <div class="card">
+        <h2 class="no-print">Update Hasil Pengecekan Lapangan Berdasarkan Ruangan</h2>
+
+        <div class="grid-form no-print">
+          <div>
+            <label class="field-label">Pilih Agenda SEJATI Aktif</label>
+            <select id="pubAgendaSelect" onchange="onPublicAgendaChange()"></select>
+          </div>
+          <div>
+            <label class="field-label">Filter Gedung</label>
+            <select id="pubBuildingSelect" onchange="onPublicBuildingChange()">
+              <option value="">-- Semua Gedung --</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Pilih Ruangan Anda</label>
+            <select id="pubRoomSelect" onchange="renderPublicRoomCard()">
+              <option value="">-- Pilih Ruangan --</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="publicRoomDetailArea">
+          <p style="color:var(--muted);">Pilih Agenda dan Ruangan di atas untuk melihat nama PJ, rincian tugas, dan mengisi hasil pengecekan.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODE 2: INTERNAL SARPRAS (ATUR PJ, DOWNLOAD, UPLOAD, PRINT)-->
+    <!-- ========================================================= -->
+    <div id="panel-internal" style="display:none;">
+      <!-- LANGKAH A: BUAT AGENDA & PILIH RUANGAN -->
+      <div class="card no-print">
+        <h2>A. Buat Agenda SEJATI & Pilih Gedung / Ruangan</h2>
+        <div class="grid-form">
+          <div>
+            <label class="field-label">Nama Agenda</label>
+            <input type="text" id="intAgendaTitle" value="Kerja Bakti Agenda SEJATI" />
+          </div>
+          <div>
+            <label class="field-label">Tanggal Pelaksanaan</label>
+            <input type="date" id="intExecutionDate" />
+          </div>
+          <div>
+            <label class="field-label">Koordinator Lapangan</label>
+            <input type="text" id="intPicCoordinator" value="Tim Sarpras ABSW" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="intNotifyTg" checked />
+              Kirim Notifikasi Telegram ke Grup & PJ
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span id="intSelectedCount" style="font-weight:700; color:var(--primary);">0 ruangan dipilih</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="toggleAllIntRooms(true)">Centang Semua</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleAllIntRooms(false)">Reset</button>
+            <button class="btn btn-primary" onclick="createAgendaFromInternal()">💾 Buat Agenda & Atur PJ Ruangan</button>
+          </div>
+        </div>
+
+        <div id="intBuildingGrid" class="building-grid"></div>
+      </div>
+
+      <!-- LANGKAH B: KELOLA PJ PER RUANGAN, UPLOAD/DOWNLOAD REKAP, & LEMBAR KOP SURAT -->
+      <div class="card">
+        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">B. Lembar Kerja & Penugasan PJ Ruangan (Siap Print / Export / Upload)</h2>
+            <div style="font-size:0.82rem; color:var(--muted);">Tentukan Petugas/PJ & tugas setiap ruangan, unduh form print dengan kop surat resmi, atau upload/export CSV rekap.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="intAgendaSelector" style="width:auto; min-width:240px;" onchange="loadInternalAgenda(this.value)"></select>
+            <button class="btn btn-success btn-sm" onclick="saveAllPjAssignments()">💾 Simpan PJ & Tugas</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadSejatiCsv()">⬇️ Download / Export CSV</button>
+            <label class="btn btn-outline btn-sm" style="margin:0;">
+              ⬆️ Upload Hasil CSV
+              <input type="file" accept=".csv" style="display:none;" onchange="handleCsvUpload(event)" />
+            </label>
+            <button class="btn btn-dark btn-sm" onclick="window.print()">🖨️ Download / Print Form (Kop Surat)</button>
+          </div>
+        </div>
+
+        <!-- LEMBAR RESMI DENGAN KOP SURAT -->
+        <div id="officialPrintableSheet">
+          <!-- KOP SURAT RESMI ASLI (KOP A4 NEW.DOCX) -->
+          <div class="kop-surat-img-wrap">
+            <img src="/kop-header.jpg" alt="Kop Surat Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:130px; object-fit:contain;" />
+          </div>
+
+          <div style="text-align:center; margin-bottom:10px;">
+            <div style="font-size:1.05rem; font-weight:800; text-decoration:underline;">FORM CHECKLIST KERJA BAKTI AGENDA "SEJATI"</div>
+            <div style="font-size:0.84rem;" id="sheetSubHeader">Nomor Agenda: - | Tanggal Pelaksanaan: -</div>
+          </div>
+
+          <div style="font-size:0.76rem; background:#f8fafc; border:1px solid #64748b; padding:6px 10px; border-radius:6px; margin-bottom:10px;">
+            <strong>Prioritas Pengecekan Wajib:</strong>
+            (1) Kunci pintu & jendela |
+            (2) Cabut colokan TV, AC & terminal <u>KECUALI CCTV & Internet di Kelas IPB Putra</u> |
+            (3) Kelas bersih, kursi & meja disusun di tengah seperti KBM |
+            (4) Asrama: kipas, dispenser & kabel terminal non-aktif; jika ada santri tidak pulang ditempatkan di <strong>Kantor Musyrif (Putra)</strong> / <strong>UKS (Putri)</strong> |
+            (5) Koridor setiap ruangan bersih |
+            (6) Lampu-lampu dimatikan |
+            (7) List kerusakan / kemungkinan rusak dimasukkan ke dalam form.
+          </div>
+
+          <div class="table-wrap" id="internalTableContainer">
+            <p style="color:var(--muted);">Belum ada agenda SEJATI yang dipilih.</p>
+          </div>
+
+          <!-- TANDA TANGAN RESMI -->
+          <div class="print-only ttd-grid" style="display:none;">
+            <div>
+              <div>Petugas / PJ Lapangan,</div>
+              <div style="height:52px;"></div>
+              <div>( ................................................ )</div>
+            </div>
+            <div>
+              <div>Koordinator Agenda SEJATI,</div>
+              <div style="height:52px;"></div>
+              <div id="sheetCoordinatorSign">( ................................................ )</div>
+            </div>
+            <div>
+              <div>Subang, <span id="sheetDateSign">...................... 2026</span><br/>Mengetahui, WKS Humas & Sarpras,</div>
+              <div style="height:40px;"></div>
+              <div>( <strong>ANIS FAHRUROZI</strong> )</div>
+            </div>
+          </div>
+
+          <div class="print-only" style="margin-top:16px;">
+            <img src="/kop-footer.jpg" alt="Footer Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:75px; object-fit:contain;" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODE 3: MANAGEMENT WEB DEVELOPER (TELEGRAM SUBSCRIBERS)   -->
+    <!-- ========================================================= -->
+    <div id="panel-developer" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">Management Web Developer — Akun Telegram Tertaut</h2>
+            <div style="font-size:0.83rem; color:var(--muted);">
+              Kumpulkan otomatis ID akun Telegram petugas/guru yang sudah klik <strong>Start Bot</strong> untuk dijadikan target pesan pengumuman.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="devStartBotBtn" href="https://t.me/SarprasABSW_Bot?start=sarpras" target="_blank" class="btn btn-telegram btn-sm">
+              ✈️ Link Start Bot Telegram
+            </a>
+            <button class="btn btn-primary btn-sm" onclick="loadTelegramSubscribers(true)">
+              🔄 Tarik / Sinkron Akun Baru dari Bot Telegram
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-form" style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border);">
+          <div>
+            <label class="field-label">Tambah Manual Chat ID Telegram</label>
+            <input type="text" id="devChatId" placeholder="Contoh: 1665766828" />
+          </div>
+          <div>
+            <label class="field-label">Nama Pemilik Akun</label>
+            <input type="text" id="devFullName" placeholder="Nama Petugas / Guru" />
+          </div>
+          <div>
+            <label class="field-label">Username Telegram</label>
+            <input type="text" id="devUsername" placeholder="@username" />
+          </div>
+          <div>
+            <label class="field-label">Peran / Unit</label>
+            <input type="text" id="devRole" value="Petugas Sarpras / PJ" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn btn-success" onclick="addSubscriberFromDev()">+ Simpan Akun Tertaut</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px;" id="subscribersTableWrap">
+          <p>Memuat daftar akun Telegram tertaut...</p>
+        </div>
+      </div>
+
+      <!-- BROADCAST PENGUMUMAN -->
+      <div class="card">
+        <h2>Kirim Pesan Pengumuman Bot Telegram ke Akun Tertaut</h2>
+        <div class="grid-form">
+          <div>
+            <label class="field-label">Judul Pengumuman</label>
+            <input type="text" id="bcTitle" value="PENGUMUMAN KERJA BAKTI SEJATI" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="bcIncludeGroup" checked />
+              Sertakan juga Grup Utama SARPRAS ABSW
+            </label>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">Isi Pesan Pengumuman (Mendukung format HTML &lt;b&gt;, &lt;i&gt;, &lt;code&gt;)</label>
+          <textarea id="bcMessage" rows="4" placeholder="Tulis pengumuman jadwal kerja bakti SEJATI, pembagian tugas PJ ruangan, atau informasi sarpras lainnya..."></textarea>
+        </div>
+        <button class="btn btn-telegram" onclick="sendBroadcastAnnouncement()">
+          📢 Kirim Pengumuman ke Semua Akun Terpilih
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_ROOMS = [
+      { id: 'sp-1', building: 'GEDUNG SEKOLAH PUTRA', name: '10 ABU – UNAIR' },
+      { id: 'sp-2', building: 'GEDUNG SEKOLAH PUTRA', name: '10 UMAR – UGM' },
+      { id: 'sp-3', building: 'GEDUNG SEKOLAH PUTRA', name: '10 UTSMAN – UPI' },
+      { id: 'sp-4', building: 'GEDUNG SEKOLAH PUTRA', name: '10 ALI – EROPA' },
+      { id: 'sp-5', building: 'GEDUNG SEKOLAH PUTRA', name: '11 ABU – UNPAD' },
+      { id: 'sp-6', building: 'GEDUNG SEKOLAH PUTRA', name: '11 UMAR – IPB' },
+      { id: 'sp-7', building: 'GEDUNG SEKOLAH PUTRA', name: '11 UTSMAN – ITS' },
+      { id: 'sp-8', building: 'GEDUNG SEKOLAH PUTRA', name: '12 KELAS PUTRA' },
+      { id: 'sp-9', building: 'GEDUNG SEKOLAH PUTRA', name: 'RUANG GURU PUTRA' },
+      { id: 'spi-1', building: 'GEDUNG SEKOLAH PUTRI', name: '713 - RUANG KELAS (ITB)' },
+      { id: 'spi-2', building: 'GEDUNG SEKOLAH PUTRI', name: 'KELAS 10 PUTRI' },
+      { id: 'spi-3', building: 'GEDUNG SEKOLAH PUTRI', name: 'KELAS 11 PUTRI' },
+      { id: 'spi-4', building: 'GEDUNG SEKOLAH PUTRI', name: 'KELAS 12 PUTRI' },
+      { id: 'spi-5', building: 'GEDUNG SEKOLAH PUTRI', name: 'RUANG GURU PUTRI' },
+      { id: 'ap-1', building: 'GEDUNG ASRAMA PUTRA', name: 'ASRAMA PUTRA - LANTAI 1' },
+      { id: 'ap-2', building: 'GEDUNG ASRAMA PUTRA', name: 'ASRAMA PUTRA - LANTAI 2' },
+      { id: 'ap-3', building: 'GEDUNG ASRAMA PUTRA', name: 'ASRAMA PUTRA - LANTAI 3' },
+      { id: 'ap-4', building: 'GEDUNG ASRAMA PUTRA', name: 'KANTOR MUSYRIF PUTRA (TRANSIT)' },
+      { id: 'api-1', building: 'GEDUNG ASRAMA PUTRI', name: 'ASRAMA PUTRI - LANTAI 1' },
+      { id: 'api-2', building: 'GEDUNG ASRAMA PUTRI', name: 'ASRAMA PUTRI - LANTAI 2' },
+      { id: 'api-3', building: 'GEDUNG ASRAMA PUTRI', name: 'ASRAMA PUTRI - LANTAI 3' },
+      { id: 'api-4', building: 'GEDUNG ASRAMA PUTRI', name: 'RUANG UKS PUTRI (TRANSIT)' },
+      { id: 'um-1', building: 'MASJID & AREA UMUM', name: 'MASJID ANNAJAH (SMA PUTRA)' },
+      { id: 'um-2', building: 'MASJID & AREA UMUM', name: 'MASJID FATIMAH (SMA PUTRI)' }
+    ];
+
+    let allRooms = [];
+    let agendasList = [];
+    let subscribersList = [];
+    let selectedIntRoomIds = new Set();
+
+    let internalAgenda = null;
+    let internalRows = [];
+
+    let publicAgenda = null;
+    let publicRows = [];
+
+    document.getElementById('intExecutionDate').value = new Date().toISOString().slice(0, 10);
+
+    // Cek parameter URL ?mode=internal atau ?mode=developer & ?embed=1
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialMode = urlParams.get('mode') || 'public';
+    if (urlParams.get('embed') === '1') {
+      const tb = document.querySelector('.topbar');
+      if (tb) tb.style.display = 'none';
+    }
+
+    function switchMode(mode) {
+      ['public', 'internal', 'developer'].forEach((m) => {
+        document.getElementById('panel-' + m).style.display = m === mode ? 'block' : 'none';
+        document.getElementById('mode-' + m).classList.toggle('active', m === mode);
+      });
+      if (mode === 'developer') loadTelegramSubscribers(false);
+    }
+
+    function toggleQuickLinkForm() {
+      const box = document.getElementById('quickLinkBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function initApp() {
+      switchMode(initialMode);
+      try {
+        const [sejatiRes, tgRes] = await Promise.all([
+          fetch('/api/sejati'),
+          fetch('/api/telegram-broadcast'),
+        ]);
+        const sejatiData = await sejatiRes.json();
+        const tgData = await tgRes.json();
+
+        allRooms = (sejatiData.rooms && sejatiData.rooms.length > 0) ? sejatiData.rooms : FALLBACK_ROOMS;
+        agendasList = sejatiData.agendas || [];
+        subscribersList = tgData.subscribers || [];
+
+        if (tgData.bot_username) {
+          const botUrl = `https://t.me/${tgData.bot_username}?start=sarpras`;
+          document.getElementById('topStartBotBtn').href = botUrl;
+          document.getElementById('bannerStartBotBtn').href = botUrl;
+          document.getElementById('devStartBotBtn').href = botUrl;
+        }
+
+        renderInternalBuildingGrid();
+        populateAgendaDropdowns();
+      } catch (err) {
+        allRooms = FALLBACK_ROOMS;
+        renderInternalBuildingGrid();
+      }
+    }
+
+    function populateAgendaDropdowns() {
+      const pubSel = document.getElementById('pubAgendaSelect');
+      const intSel = document.getElementById('intAgendaSelector');
+      pubSel.innerHTML = '';
+      intSel.innerHTML = '';
+
+      if (agendasList.length === 0) {
+        pubSel.innerHTML = '<option value="">Belum ada agenda SEJATI</option>';
+        intSel.innerHTML = '<option value="">Belum ada agenda SEJATI</option>';
+        return;
+      }
+
+      agendasList.forEach((a) => {
+        const opt1 = new Option(`${a.agenda_code} — ${a.agenda_title} (${a.execution_date})`, a.id);
+        const opt2 = new Option(`${a.agenda_code} — ${a.agenda_title} (${a.execution_date})`, a.id);
+        pubSel.add(opt1);
+        intSel.add(opt2);
+      });
+
+      onPublicAgendaChange();
+      loadInternalAgenda(agendasList[0].id);
+    }
+
+    /* ================= PORTAL PUBLIK (PER RUANGAN) ================= */
+    async function onPublicAgendaChange() {
+      const id = document.getElementById('pubAgendaSelect').value;
+      if (!id) return;
+      const res = await fetch('/api/sejati?id=' + encodeURIComponent(id));
+      const data = await res.json();
+      publicAgenda = data.agenda;
+      publicRows = data.checklists || [];
+
+      const bSel = document.getElementById('pubBuildingSelect');
+      const buildings = [...new Set(publicRows.map((r) => r.building))];
+      bSel.innerHTML = '<option value="">-- Semua Gedung --</option>';
+      buildings.forEach((b) => bSel.add(new Option(b, b)));
+
+      onPublicBuildingChange();
+    }
+
+    function onPublicBuildingChange() {
+      const bFilter = document.getElementById('pubBuildingSelect').value;
+      const rSel = document.getElementById('pubRoomSelect');
+      rSel.innerHTML = '<option value="">-- Pilih Ruangan Anda --</option>';
+
+      const filtered = bFilter ? publicRows.filter((r) => r.building === bFilter) : publicRows;
+      filtered.forEach((r) => {
+        const pjLabel = r.assigned_pj_name ? ` [PJ: ${r.assigned_pj_name}]` : '';
+        const statusLabel = r.status_ruangan === 'Selesai Dicek' ? ' ✅' : '';
+        rSel.add(new Option(`${r.building} — ${r.room_name}${pjLabel}${statusLabel}`, r.id));
+      });
+
+      if (filtered.length > 0) {
+        rSel.value = filtered[0].id;
+        renderPublicRoomCard();
+      } else {
+        document.getElementById('publicRoomDetailArea').innerHTML = '<p>Tidak ada ruangan pada filter ini.</p>';
+      }
+    }
+
+    function renderPublicRoomCard() {
+      const rowId = document.getElementById('pubRoomSelect').value;
+      const area = document.getElementById('publicRoomDetailArea');
+      const idx = publicRows.findIndex((r) => r.id === rowId);
+      if (idx === -1) {
+        area.innerHTML = '';
+        return;
+      }
+
+      const r = publicRows[idx];
+      const isAsrama = r.room_category === 'ASRAMA';
+      const isIpbPutra = r.building.toUpperCase().includes('PUTRA') && r.room_name.toUpperCase().includes('IPB');
+
+      area.innerHTML = `
+        <div style="border:1.5px solid var(--primary); border-radius:10px; padding:16px; background:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">${r.building}</div>
+              <div style="font-size:1.1rem; font-weight:800; color:var(--primary-dark);">${r.room_name}</div>
+            </div>
+            <div>
+              <span class="badge-ok">${r.status_ruangan || 'Belum Dicek'}</span>
+            </div>
+          </div>
+
+          <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:14px; font-size:0.86rem;">
+            <div><strong>Petugas / PJ Ditunjuk:</strong> ${r.assigned_pj_name || 'Belum ditentukan'}</div>
+            <div><strong>Instruksi / Tugas Khusus:</strong> ${r.assigned_task_note || 'Kerjakan pengecekan 7 prioritas standar SEJATI'}</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:0.88rem;">
+            <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+              <input type="checkbox" id="pub_chk1" ${r.chk_1_kunci_pintu_jendela ? 'checked' : ''} />
+              <span><strong>1. Kunci Pintu dan Jendela:</strong> Pintu dan jendela sudah dikunci rapat.</span>
+            </label>
+
+            <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+              <input type="checkbox" id="pub_chk2" ${r.chk_2_colokan_elektronik ? 'checked' : ''} />
+              <span>
+                <strong>2. Colokan Elektronik:</strong> Semua colokan TV, AC, dan terminal sudah dicabut
+                ${isIpbPutra ? '<span class="badge-warn">KECUALI jalur CCTV & Internet di Kelas IPB Putra TETAP NYALA</span>' : '(kecuali CCTV & Internet di Kelas IPB Putra)'}.
+              </span>
+            </label>
+
+            ${
+              !isAsrama
+                ? `<label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+                    <input type="checkbox" id="pub_chk3" ${r.chk_3_kelas_bersih_kursi_tengah ? 'checked' : ''} />
+                    <span><strong>3. Kelas Bersih & Tata Kursi:</strong> Kelas bersih, kursi dan meja disusun di tengah seperti posisi KBM biasa.</span>
+                   </label>`
+                : `<div style="background:#e0f2fe; padding:10px; border-radius:8px;">
+                    <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin-bottom:8px;">
+                      <input type="checkbox" id="pub_chk4" ${r.chk_4_asrama_nonaktif_santri_stay ? 'checked' : ''} />
+                      <span><strong>4. Elektronik Asrama Non-Aktif:</strong> Kipas, dispenser, dan kabel terminal sudah dimatikan/dicabut.</span>
+                    </label>
+                    <div class="grid-form" style="margin-bottom:0;">
+                      <div>
+                        <label class="field-label">Jumlah Santri Tidak Pulang (orang)</label>
+                        <input type="number" min="0" id="pub_santri_count" value="${r.santri_tidak_pulang_count || 0}" />
+                      </div>
+                      <div>
+                        <label class="field-label">Kamar / Ruang Transit Resmi</label>
+                        <input type="text" value="${r.ruang_transit_penempatan}" readonly style="background:#f1f5f9; font-weight:700;" />
+                      </div>
+                    </div>
+                   </div>`
+            }
+
+            <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+              <input type="checkbox" id="pub_chk5" ${r.chk_5_koridor_bersih ? 'checked' : ''} />
+              <span><strong>5. Koridor Ruangan Bersih:</strong> Area koridor di depan ruangan sudah bersih.</span>
+            </label>
+
+            <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+              <input type="checkbox" id="pub_chk6" ${r.chk_6_lampu_mati ? 'checked' : ''} />
+              <span><strong>6. Lampu Dimatikan:</strong> Semua lampu ruangan & koridor sudah dimatikan.</span>
+            </label>
+
+            <div>
+              <label class="field-label"><strong>7. List Kerusakan / Kemungkinan Rusak (Jika Ditemukan):</strong></label>
+              <textarea id="pub_chk7" rows="2" placeholder="Kosongkan jika aman, atau tulis detail kerusakan / potensi rusak...">${r.chk_7_temuan_kerusakan || ''}</textarea>
+            </div>
+
+            <div class="grid-form">
+              <div>
+                <label class="field-label">Nama Petugas yang Mengisi</label>
+                <input type="text" id="pub_checked_by" value="${r.checked_by || r.assigned_pj_name || ''}" placeholder="Nama Anda" />
+              </div>
+              <div>
+                <label class="field-label">Upload Foto Bukti / Scan Form Fisik Lapangan</label>
+                <input type="file" id="pub_evidence_file" accept="image/*,.pdf" />
+                ${r.evidence_file_name ? `<div style="font-size:0.75rem; color:var(--success); margin-top:3px;">File tersimpan: ${r.evidence_file_name}</div>` : ''}
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+              <button class="btn btn-primary" onclick="submitPublicRoomUpdate('${r.id}')">
+                ✅ Simpan & Upload Hasil Pengecekan Ruangan Ini
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitPublicRoomUpdate(rowId) {
+      const idx = publicRows.findIndex((r) => r.id === rowId);
+      if (idx === -1) return;
+      const r = publicRows[idx];
+
+      const fileInput = document.getElementById('pub_evidence_file');
+      let evidenceFileName = '';
+      let evidenceDataUrl = '';
+
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        evidenceFileName = file.name;
+        evidenceDataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      const payload = {
+        ...r,
+        chk_1_kunci_pintu_jendela: document.getElementById('pub_chk1')?.checked ? 1 : 0,
+        chk_2_colokan_elektronik: document.getElementById('pub_chk2')?.checked ? 1 : 0,
+        chk_3_kelas_bersih_kursi_tengah: document.getElementById('pub_chk3')?.checked ? 1 : 0,
+        chk_4_asrama_nonaktif_santri_stay: document.getElementById('pub_chk4')?.checked ? 1 : 0,
+        santri_tidak_pulang_count: Number(document.getElementById('pub_santri_count')?.value || 0),
+        chk_5_koridor_bersih: document.getElementById('pub_chk5')?.checked ? 1 : 0,
+        chk_6_lampu_mati: document.getElementById('pub_chk6')?.checked ? 1 : 0,
+        chk_7_temuan_kerusakan: document.getElementById('pub_chk7')?.value || '',
+        checked_by: document.getElementById('pub_checked_by')?.value || r.assigned_pj_name,
+        evidence_file_name: evidenceFileName,
+        evidence_data_url: evidenceDataUrl,
+        notify_group: true,
+      };
+
+      const res = await fetch('/api/sejati', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item: payload }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('Hasil pengecekan ruangan berhasil diupload dan notifikasi terkirim!');
+        await onPublicAgendaChange();
+      } else {
+        alert('Gagal menyimpan: ' + data.error);
+      }
+    }
+
+    /* ================= PANEL INTERNAL SARPRAS ================= */
+    function renderInternalBuildingGrid() {
+      const grid = document.getElementById('intBuildingGrid');
+      const grouped = {};
+      allRooms.forEach((r) => {
+        if (!grouped[r.building]) grouped[r.building] = [];
+        grouped[r.building].push(r);
+      });
+
+      grid.innerHTML = '';
+      Object.keys(grouped).forEach((building) => {
+        const rooms = grouped[building];
+        const card = document.createElement('div');
+        card.className = 'building-card';
+        card.innerHTML = `
+          <div class="building-header">
+            <span>${building}</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleBuildingInt('${building.replace(/'/g, "\'")}')">Pilih Semua</button>
+          </div>
+          <div class="room-list"></div>
+        `;
+        const list = card.querySelector('.room-list');
+        rooms.forEach((r) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'room-item';
+          lbl.innerHTML = `
+            <input type="checkbox" ${selectedIntRoomIds.has(r.id) ? 'checked' : ''} onchange="toggleIntRoom('${r.id}', this.checked)" />
+            <span>${r.name}</span>
+          `;
+          list.appendChild(lbl);
+        });
+        grid.appendChild(card);
+      });
+      document.getElementById('intSelectedCount').textContent = `${selectedIntRoomIds.size} ruangan dipilih`;
+    }
+
+    function toggleIntRoom(id, checked) {
+      if (checked) selectedIntRoomIds.add(id);
+      else selectedIntRoomIds.delete(id);
+      document.getElementById('intSelectedCount').textContent = `${selectedIntRoomIds.size} ruangan dipilih`;
+    }
+
+    function toggleBuildingInt(building) {
+      const rooms = allRooms.filter((r) => r.building === building);
+      const allChecked = rooms.every((r) => selectedIntRoomIds.has(r.id));
+      rooms.forEach((r) => {
+        if (allChecked) selectedIntRoomIds.delete(r.id);
+        else selectedIntRoomIds.add(r.id);
+      });
+      renderInternalBuildingGrid();
+    }
+
+    function toggleAllIntRooms(state) {
+      if (state) allRooms.forEach((r) => selectedIntRoomIds.add(r.id));
+      else selectedIntRoomIds.clear();
+      renderInternalBuildingGrid();
+    }
+
+    async function createAgendaFromInternal() {
+      const selected = allRooms.filter((r) => selectedIntRoomIds.has(r.id));
+      if (!selected.length) {
+        alert('Pilih minimal 1 ruangan.');
+        return;
+      }
+
+      const res = await fetch('/api/sejati', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          agenda_title: document.getElementById('intAgendaTitle').value,
+          execution_date: document.getElementById('intExecutionDate').value,
+          pic_coordinator: document.getElementById('intPicCoordinator').value,
+          notify_telegram: document.getElementById('intNotifyTg').checked,
+          selected_rooms: selected,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(`Agenda ${data.agenda_code} berhasil dibuat! Silakan tetapkan PJ & tugas per ruangan di tabel bawah.`);
+        await initApp();
+        await loadInternalAgenda(data.id);
+      } else {
+        alert('Error: ' + data.error);
+      }
+    }
+
+    async function loadInternalAgenda(id) {
+      if (!id) return;
+      const res = await fetch('/api/sejati?id=' + encodeURIComponent(id));
+      const data = await res.json();
+      if (!res.ok) return;
+
+      internalAgenda = data.agenda;
+      internalRows = data.checklists || [];
+
+      document.getElementById('sheetSubHeader').textContent =
+        `Nomor Agenda: ${internalAgenda.agenda_code} | Nama Agenda: ${internalAgenda.agenda_title} | Tanggal: ${internalAgenda.execution_date}`;
+      document.getElementById('sheetCoordinatorSign').innerHTML =
+        `( <strong>${internalAgenda.pic_coordinator || '................................'}</strong> )`;
+      document.getElementById('sheetDateSign').textContent = internalAgenda.execution_date;
+
+      renderInternalTable();
+    }
+
+    function renderInternalTable() {
+      const container = document.getElementById('internalTableContainer');
+      if (!internalRows.length) {
+        container.innerHTML = '<p>Tidak ada daftar ruangan.</p>';
+        return;
+      }
+
+      let html = `
+        <table class="checklist-table">
+          <thead>
+            <tr>
+              <th style="width:28px;">No</th>
+              <th style="width:165px;">Gedung & Ruangan</th>
+              <th style="width:185px;">Petugas / PJ & Tugas Khusus</th>
+              <th style="width:55px;">1. Kunci</th>
+              <th style="width:85px;">2. Colokan OFF<br><small style="font-weight:400;">(Kecuali CCTV/Net IPB Putra)</small></th>
+              <th style="width:75px;">3. Kelas Bersih & Kursi Tengah</th>
+              <th style="width:130px;">4. Asrama OFF & Transit Santri</th>
+              <th style="width:55px;">5. Koridor</th>
+              <th style="width:55px;">6. Lampu Mati</th>
+              <th>7. List Kerusakan / Potensi Rusak & Bukti</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      internalRows.forEach((r, idx) => {
+        const isAsrama = r.room_category === 'ASRAMA';
+        const isIpbPutra = r.building.toUpperCase().includes('PUTRA') && r.room_name.toUpperCase().includes('IPB');
+
+        let subOptions = '<option value="">-- Pilih Akun TG Tertaut --</option>';
+        subscribersList.forEach((s) => {
+          const sel = String(r.assigned_pj_chat_id) === String(s.chat_id) ? 'selected' : '';
+          subOptions += `<option value="${s.chat_id}" ${sel}>${s.full_name} (${s.chat_id})</option>`;
+        });
+
+        html += `
+          <tr>
+            <td class="center">${idx + 1}</td>
+            <td>
+              <div style="font-size:0.7rem; font-weight:700; color:#475569;">${r.building}</div>
+              <div style="font-weight:700;">${r.room_name}</div>
+            </td>
+            <td>
+              <div class="screen-input">
+                <input type="text" placeholder="Nama PJ Ruangan" value="${(r.assigned_pj_name || '').replace(/"/g, '&quot;')}" onchange="internalRows[${idx}].assigned_pj_name = this.value" style="margin-bottom:4px; padding:4px 6px; font-size:0.78rem;" />
+                <select onchange="onSelectPjTelegram(${idx}, this.value)" style="margin-bottom:4px; padding:4px; font-size:0.75rem;">${subOptions}</select>
+                <input type="text" placeholder="Tugas khusus..." value="${(r.assigned_task_note || '').replace(/"/g, '&quot;')}" onchange="internalRows[${idx}].assigned_task_note = this.value" style="padding:4px 6px; font-size:0.76rem;" />
+              </div>
+              <div class="print-only" style="display:none; font-size:0.76rem;">
+                <strong>PJ:</strong> ${r.assigned_pj_name || '....................'}<br/>
+                <strong>Tugas:</strong> ${r.assigned_task_note || 'Standar 7 Poin'}
+              </div>
+            </td>
+            <td class="center">${r.chk_1_kunci_pintu_jendela ? '☑' : '☐'}</td>
+            <td class="center">
+              ${r.chk_2_colokan_elektronik ? '☑' : '☐'}
+              ${isIpbPutra ? '<div style="font-size:0.65rem; font-weight:700;">*CCTV/Net ON</div>' : ''}
+            </td>
+            ${
+              isAsrama
+                ? '<td class="na-cell">N/A</td>'
+                : `<td class="center">${r.chk_3_kelas_bersih_kursi_tengah ? '☑' : '☐'}</td>`
+            }
+            ${
+              isAsrama
+                ? `<td style="font-size:0.72rem;">
+                    ${r.chk_4_asrama_nonaktif_santri_stay ? '☑' : '☐'} Kipas/Disp OFF<br/>
+                    Sisa: <strong>${r.santri_tidak_pulang_count || 0}</strong> org<br/>
+                    Transit: <strong>${r.ruang_transit_penempatan}</strong>
+                   </td>`
+                : '<td class="na-cell">N/A</td>'
+            }
+            <td class="center">${r.chk_5_koridor_bersih ? '☑' : '☐'}</td>
+            <td class="center">${r.chk_6_lampu_mati ? '☑' : '☐'}</td>
+            <td>
+              <div>${r.chk_7_temuan_kerusakan || '-'}</div>
+              ${
+                r.evidence_data_url
+                  ? `<a href="${r.evidence_data_url}" download="${r.evidence_file_name || 'bukti_sejati'}" class="no-print" style="font-size:0.72rem; color:var(--primary);">📎 Unduh Bukti (${r.evidence_file_name})</a>`
+                  : ''
+              }
+              ${
+                r.chk_7_temuan_kerusakan
+                  ? `<br/><button class="btn btn-outline btn-sm no-print" style="margin-top:3px;" onclick="syncDamageFromInternal(${idx})">🚨 Jadikan Tiket SRP</button>`
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function onSelectPjTelegram(idx, chatId) {
+      internalRows[idx].assigned_pj_chat_id = chatId;
+      const found = subscribersList.find((s) => String(s.chat_id) === String(chatId));
+      if (found && !internalRows[idx].assigned_pj_name) {
+        internalRows[idx].assigned_pj_name = found.full_name;
+        renderInternalTable();
+      }
+    }
+
+    async function saveAllPjAssignments() {
+      for (const item of internalRows) {
+        await fetch('/api/sejati', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'assign_pj', item }),
+        });
+      }
+      alert('Pembagian Petugas/PJ dan tugas setiap ruangan berhasil disimpan!');
+    }
+
+    function downloadSejatiCsv() {
+      if (!internalAgenda) return;
+      window.open(`/api/sejati?id=${encodeURIComponent(internalAgenda.id)}&export=csv`, '_blank');
+    }
+
+    async function handleCsvUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !internalRows.length) return;
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return;
+
+      const updatedRows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+        const roomName = cols[2];
+        const match = internalRows.find((r) => r.room_name === roomName);
+        if (match) {
+          updatedRows.push({
+            id: match.id,
+            chk_1_kunci_pintu_jendela: cols[6] === 'YA' ? 1 : 0,
+            chk_2_colokan_elektronik: cols[7] === 'YA' ? 1 : 0,
+            chk_3_kelas_bersih_kursi_tengah: cols[8] === 'YA' ? 1 : 0,
+            chk_4_asrama_nonaktif_santri_stay: cols[9] === 'YA' ? 1 : 0,
+            santri_tidak_pulang_count: Number(cols[10] || 0),
+            chk_5_koridor_bersih: cols[12] === 'YA' ? 1 : 0,
+            chk_6_lampu_mati: cols[13] === 'YA' ? 1 : 0,
+            chk_7_temuan_kerusakan: cols[14] || '',
+            checked_by: cols[15] || 'Upload CSV Internal',
+          });
+        }
+      }
+
+      const res = await fetch('/api/sejati', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'import_batch', rows: updatedRows }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(`Berhasil mengimpor ${data.updated} baris hasil pengecekan!`);
+        await loadInternalAgenda(internalAgenda.id);
+      }
+    }
+
+    async function syncDamageFromInternal(idx) {
+      const item = internalRows[idx];
+      if (!item.chk_7_temuan_kerusakan) return;
+      const res = await fetch('/api/sejati', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'sync_damage', item }),
+      });
+      const data = await res.json();
+      if (res.ok) alert(`Tiket kerusakan SRP berhasil diterbitkan: ${data.tracking_code}`);
+    }
+
+    /* ================= MANAGEMENT WEB DEVELOPER (TELEGRAM) ================= */
+    async function registerTelegramQuick() {
+      const chat_id = document.getElementById('qlChatId').value.trim();
+      const full_name = document.getElementById('qlFullName').value.trim();
+      const username = document.getElementById('qlUsername').value.trim();
+      const role_label = document.getElementById('qlRole').value.trim();
+
+      if (!chat_id) {
+        alert('Masukkan Chat ID Telegram Anda.');
+        return;
+      }
+
+      const res = await fetch('/api/telegram-broadcast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'register_subscriber', chat_id, full_name, username, role_label }),
+      });
+      if (res.ok) {
+        alert('Akun Telegram Anda berhasil ditautkan ke daftar penerima notifikasi!');
+        document.getElementById('quickLinkBox').style.display = 'none';
+      }
+    }
+
+    async function loadTelegramSubscribers(syncFromBot) {
+      const res = await fetch('/api/telegram-broadcast' + (syncFromBot ? '?sync=1' : ''));
+      const data = await res.json();
+      subscribersList = data.subscribers || [];
+
+      const wrap = document.getElementById('subscribersTableWrap');
+      if (!subscribersList.length) {
+        wrap.innerHTML = '<p style="color:var(--muted);">Belum ada akun Telegram tertaut. Minta petugas menekan Start Bot Telegram lalu klik tombol Sinkron di atas.</p>';
+        return;
+      }
+
+      let html = `
+        <table class="checklist-table">
+          <thead>
+            <tr>
+              <th style="width:40px;"><input type="checkbox" checked onchange="toggleAllSubCheckboxes(this.checked)" /></th>
+              <th>Chat ID Telegram</th>
+              <th>Nama Lengkap</th>
+              <th>Username</th>
+              <th>Peran / Unit</th>
+              <th>Waktu Tertaut</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      subscribersList.forEach((s) => {
+        html += `
+          <tr>
+            <td class="center"><input type="checkbox" class="sub-target-chk" value="${s.chat_id}" ${s.is_active ? 'checked' : ''} /></td>
+            <td><code>${s.chat_id}</code></td>
+            <td><strong>${s.full_name}</strong></td>
+            <td>${s.username ? '@' + s.username : '-'}</td>
+            <td>${s.role_label || '-'}</td>
+            <td class="center">${(s.linked_at || '').slice(0, 10)}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function toggleAllSubCheckboxes(state) {
+      document.querySelectorAll('.sub-target-chk').forEach((c) => (c.checked = state));
+    }
+
+    async function addSubscriberFromDev() {
+      const chat_id = document.getElementById('devChatId').value.trim();
+      const full_name = document.getElementById('devFullName').value.trim();
+      const username = document.getElementById('devUsername').value.trim();
+      const role_label = document.getElementById('devRole').value.trim();
+
+      if (!chat_id) {
+        alert('Chat ID wajib diisi.');
+        return;
+      }
+
+      const res = await fetch('/api/telegram-broadcast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'register_subscriber', chat_id, full_name, username, role_label }),
+      });
+      if (res.ok) {
+        document.getElementById('devChatId').value = '';
+        document.getElementById('devFullName').value = '';
+        document.getElementById('devUsername').value = '';
+        await loadTelegramSubscribers(false);
+      }
+    }
+
+    async function sendBroadcastAnnouncement() {
+      const title = document.getElementById('bcTitle').value.trim();
+      const message_text = document.getElementById('bcMessage').value.trim();
+      const include_group = document.getElementById('bcIncludeGroup').checked;
+      const target_chat_ids = [...document.querySelectorAll('.sub-target-chk:checked')].map((el) => el.value);
+
+      if (!message_text) {
+        alert('Tulis isi pengumuman terlebih dahulu.');
+        return;
+      }
+
+      const res = await fetch('/api/telegram-broadcast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'broadcast',
+          title,
+          message_text,
+          target_chat_ids,
+          include_group,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(`Pengumuman berhasil dikirim ke ${data.sent_count} dari ${data.total_targets} penerima Telegram!`);
+      } else {
+        alert('Gagal mengirim broadcast: ' + data.error);
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
