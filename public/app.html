@@ -2580,7 +2580,7 @@
     const content = document.getElementById('dashboardContent');
     if (!canManageRoomsAndMaster()) { content.innerHTML = '<section class="module-panel"><div class="empty-state data-error">Akses ditolak.</div></section>'; return; }
     const isMaster = isMasterDeveloper(); const isDev = isAnyDeveloper();
-    if (!isDev && ['rooms', 'teachers'].indexOf(activeDevTab) === -1) activeDevTab = 'rooms';
+    if (!isDev && ['rooms', 'teachers', 'tg_cs'].indexOf(activeDevTab) === -1) activeDevTab = 'rooms';
 
     content.innerHTML = [
       '<section class="module-panel">',
@@ -2604,7 +2604,7 @@
         '  </div>',
         '</div>'
       ].join('') : '',
-      '  <div class="sub-tabs"><button class="sub-tab ' + (activeDevTab === 'rooms' ? 'active' : '') + '" data-dt="rooms">1. Gedung &amp; Ruangan</button><button class="sub-tab ' + (activeDevTab === 'teachers' ? 'active' : '') + '" data-dt="teachers">2. Master Telegram Guru</button>' + (isDev ? '<button class="sub-tab ' + (activeDevTab === 'design' ? 'active' : '') + '" data-dt="design">3. Branding &amp; Desain</button><button class="sub-tab ' + (activeDevTab === 'history' ? 'active' : '') + '" data-dt="history">4. Rollback</button>' : '') + (isMaster ? '<button class="sub-tab ' + (activeDevTab === 'users' ? 'active' : '') + '" data-dt="users">5. Kontrol Akun</button>' : '') + '</div>',
+      '  <div class="sub-tabs"><button class="sub-tab ' + (activeDevTab === 'rooms' ? 'active' : '') + '" data-dt="rooms">1. Gedung &amp; Ruangan</button><button class="sub-tab ' + (activeDevTab === 'teachers' ? 'active' : '') + '" data-dt="teachers">2. Master Telegram Guru</button>' + (isDev ? '<button class="sub-tab ' + (activeDevTab === 'design' ? 'active' : '') + '" data-dt="design">3. Branding &amp; Desain</button><button class="sub-tab ' + (activeDevTab === 'history' ? 'active' : '') + '" data-dt="history">4. Rollback</button>' : '') + (isMaster ? '<button class="sub-tab ' + (activeDevTab === 'users' ? 'active' : '') + '" data-dt="users">5. Kontrol Akun</button>' : '') + '<button class="sub-tab ' + (activeDevTab === 'tg_cs' ? 'active' : '') + '" data-dt="tg_cs">6. Grup &amp; Topik Telegram CS</button></div>',
       '  <div id="devBody"></div>',
       '</section>'
     ].join('');
@@ -2947,6 +2947,55 @@
           btn.disabled = false; btn.textContent = '💾 Simpan Pengaturan Hak Akses Akun';
         }
       });
+    } else if (activeDevTab === 'tg_cs') {
+      body.innerHTML = '<div class="empty-state">Memuat pengaturan Grup &amp; Topik Telegram CS...</div>';
+      fetch('/api/k3')
+        .then(function(r) { return r.json(); })
+        .then(function(k3Res) {
+          const tgConfig = (k3Res && k3Res.tgConfig) ? k3Res.tgConfig : {};
+          body.innerHTML = [
+            '<div class="inline-form-box">',
+            '  <h4 style="margin:0 0 8px;">✈️ Pengaturan Grup Telegram &amp; Topik Khusus Tim CS / K3</h4>',
+            '  <p style="font-size:12px;color:#475569;margin-top:0;">Masukkan Chat ID Grup Telegram khusus CS (contoh: <code>-100xxxxxxxxxx</code>) dan Message Thread ID masing-masing topik seperti di grup TIM Squad CS Anda:</p>',
+            '  <form id="masterK3TgCfgForm"><div class="form-grid-3">',
+            '    <div class="form-field"><label>Chat ID Grup CS *</label><input type="text" id="mk3tg_gid" value="' + escapeHTML(tgConfig.group_chat_id || '') + '" placeholder="-100xxxxxxxxxx"></div>',
+            '    <div class="form-field"><label>Topic ID: # General</label><input type="text" id="mk3tg_gen" value="' + escapeHTML(tgConfig.topic_general || '') + '" placeholder="Opsional"></div>',
+            '    <div class="form-field"><label>Topic ID: Sekolah Putra</label><input type="text" id="mk3tg_sp" value="' + escapeHTML(tgConfig.topic_sekolah_putra || '') + '" placeholder="ID Topik Sekolah Putra"></div>',
+            '    <div class="form-field"><label>Topic ID: Asrama Putra</label><input type="text" id="mk3tg_ap" value="' + escapeHTML(tgConfig.topic_asrama_putra || '') + '" placeholder="ID Topik Asrama Putra"></div>',
+            '    <div class="form-field"><label>Topic ID: Sekolah Putri</label><input type="text" id="mk3tg_spi" value="' + escapeHTML(tgConfig.topic_sekolah_putri || '') + '" placeholder="ID Topik Sekolah Putri"></div>',
+            '    <div class="form-field"><label>Topic ID: Asrama Putri</label><input type="text" id="mk3tg_api" value="' + escapeHTML(tgConfig.topic_asrama_putri || '') + '" placeholder="ID Topik Asrama Putri"></div>',
+            '    <div class="form-field full"><label>Chat ID Pribadi Para Petugas CS (Pisahkan dengan koma, opsional)</label><input type="text" id="mk3tg_csids" value="' + escapeHTML((tgConfig.cs_chat_ids || []).join(', ')) + '" placeholder="Contoh: 123456789, 987654321"></div>',
+            '  </div><button type="submit" class="btn-sm">💾 Simpan Pengaturan Grup Telegram CS</button></form>',
+            '</div>'
+          ].join('');
+
+          document.getElementById('masterK3TgCfgForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            try {
+              const resp = await fetch('/api/k3', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  action: 'save_tg_config',
+                  group_chat_id: document.getElementById('mk3tg_gid').value.trim(),
+                  topic_general: document.getElementById('mk3tg_gen').value.trim(),
+                  topic_sekolah_putra: document.getElementById('mk3tg_sp').value.trim(),
+                  topic_asrama_putra: document.getElementById('mk3tg_ap').value.trim(),
+                  topic_sekolah_putri: document.getElementById('mk3tg_spi').value.trim(),
+                  topic_asrama_putri: document.getElementById('mk3tg_api').value.trim(),
+                  cs_chat_ids: document.getElementById('mk3tg_csids').value.trim(),
+                  updated_by: currentProfile ? currentProfile.full_name : 'Developer / Admin'
+                })
+              });
+              if (!resp.ok) throw new Error('Gagal menyimpan pengaturan Telegram CS.');
+              alert('Pengaturan Grup & Topik Telegram CS berhasil disimpan!');
+              renderMasterDeveloperModule('tg_cs');
+            } catch (err) { alert(err.message); }
+          });
+        })
+        .catch(function(err) {
+          body.innerHTML = '<div class="empty-state data-error">' + escapeHTML(err.message) + '</div>';
+        });
     }
   }
 
@@ -3610,7 +3659,7 @@
 
       '<footer class="public-footer-wrap">',
       '  <svg class="footer-wave-top" viewBox="0 0 1440 48" preserveAspectRatio="none"><path d="M0,0 L1440,0 L1440,22 C1180,48 920,4 720,26 C480,50 240,10 0,30 Z" fill="' + escapeHTML(cfg.background || '#f8fafc') + '"></path></svg>',
-      '  <div class="public-footer-inner"><div><strong>' + escapeHTML(cfg.appName) + ' — ' + escapeHTML(cfg.unitName) + '</strong><br><span>' + escapeHTML(cfg.schoolName) + '</span></div><div><span>Database Terintegrasi Google Sheets &amp; Telegram Cloud Bot</span></div></div>',
+      '  <div class="public-footer-inner"><div><strong>' + escapeHTML(cfg.appName) + ' — ' + escapeHTML(cfg.unitName) + '</strong><br><span>' + escapeHTML(cfg.schoolName) + '</span></div><div><span>#Mencetak Generasi Calon Pemimpin yang Berakhlak, Hafidz dan Berprestasi</span></div></div>',
       '</footer>'
     ].join('');
 
@@ -4538,6 +4587,7 @@
 
   async function renderOperasionalK3Module(tabName) {
     if (tabName) activeK3Tab = tabName;
+    if (activeK3Tab === 'tg_cs') activeK3Tab = 'jadwal';
     const content = document.getElementById('dashboardContent');
     content.innerHTML = [
       '<section class="module-panel">',
@@ -4549,7 +4599,6 @@
       '    <button type="button" class="sub-tab ' + (activeK3Tab === 'jadwal' ? 'active' : '') + '" data-k3t="jadwal">1. Jadwal Bulanan CS (Kalender 1–31)</button>',
       '    <button type="button" class="sub-tab ' + (activeK3Tab === 'insidental' ? 'active' : '') + '" data-k3t="insidental">2. Tugas Insidental K3</button>',
       '    <button type="button" class="sub-tab ' + (activeK3Tab === 'rekap' ? 'active' : '') + '" data-k3t="rekap">3. Tugas Selesai &amp; Rekap Admin</button>',
-      (isAnyDeveloper() || isAdminUser()) ? '<button type="button" class="sub-tab ' + (activeK3Tab === 'tg_cs' ? 'active' : '') + '" data-k3t="tg_cs">4. Pengaturan Grup &amp; Topik Telegram CS</button>' : '',
       '  </div>',
       '  <div id="k3SubBody"><div class="empty-state">Memuat data Operasional K3...</div></div>',
       '</section>'
@@ -4909,46 +4958,6 @@
         });
         if (!exportRows.length) return alert('Belum ada data tugas selesai untuk direkap.');
         downloadExcelWorkbook('Rekap_Operasional_K3_' + activeK3Ym + '.xlsx', 'Rekap_K3', exportRows);
-      });
-    } else if (activeK3Tab === 'tg_cs') {
-      body.innerHTML = [
-        '<div class="inline-form-box">',
-        '  <h4 style="margin:0 0 8px;">✈️ Pengaturan Grup Telegram &amp; Topik Khusus Tim CS / K3</h4>',
-        '  <p style="font-size:12px;color:#475569;margin-top:0;">Masukkan Chat ID Grup Telegram khusus CS (contoh: <code>-100xxxxxxxxxx</code>) dan Message Thread ID masing-masing topik seperti di grup TIM Squad CS Anda:</p>',
-        '  <form id="k3TgCfgForm"><div class="form-grid-3">',
-        '    <div class="form-field"><label>Chat ID Grup CS *</label><input type="text" id="k3tg_gid" value="' + escapeHTML(tgConfig.group_chat_id || '') + '" placeholder="-100xxxxxxxxxx"></div>',
-        '    <div class="form-field"><label>Topic ID: # General</label><input type="text" id="k3tg_gen" value="' + escapeHTML(tgConfig.topic_general || '') + '" placeholder="Opsional"></div>',
-        '    <div class="form-field"><label>Topic ID: Sekolah Putra</label><input type="text" id="k3tg_sp" value="' + escapeHTML(tgConfig.topic_sekolah_putra || '') + '" placeholder="ID Topik Sekolah Putra"></div>',
-        '    <div class="form-field"><label>Topic ID: Asrama Putra</label><input type="text" id="k3tg_ap" value="' + escapeHTML(tgConfig.topic_asrama_putra || '') + '" placeholder="ID Topik Asrama Putra"></div>',
-        '    <div class="form-field"><label>Topic ID: Sekolah Putri</label><input type="text" id="k3tg_spi" value="' + escapeHTML(tgConfig.topic_sekolah_putri || '') + '" placeholder="ID Topik Sekolah Putri"></div>',
-        '    <div class="form-field"><label>Topic ID: Asrama Putri</label><input type="text" id="k3tg_api" value="' + escapeHTML(tgConfig.topic_asrama_putri || '') + '" placeholder="ID Topik Asrama Putri"></div>',
-        '    <div class="form-field full"><label>Chat ID Pribadi Para Petugas CS (Pisahkan dengan koma, opsional)</label><input type="text" id="k3tg_csids" value="' + escapeHTML((tgConfig.cs_chat_ids || []).join(', ')) + '" placeholder="Contoh: 123456789, 987654321"></div>',
-        '  </div><button type="submit" class="btn-sm">💾 Simpan Pengaturan Grup Telegram CS</button></form>',
-        '</div>'
-      ].join('');
-
-      document.getElementById('k3TgCfgForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        try {
-          const resp = await fetch('/api/k3', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'save_tg_config',
-              group_chat_id: document.getElementById('k3tg_gid').value.trim(),
-              topic_general: document.getElementById('k3tg_gen').value.trim(),
-              topic_sekolah_putra: document.getElementById('k3tg_sp').value.trim(),
-              topic_asrama_putra: document.getElementById('k3tg_ap').value.trim(),
-              topic_sekolah_putri: document.getElementById('k3tg_spi').value.trim(),
-              topic_asrama_putri: document.getElementById('k3tg_api').value.trim(),
-              cs_chat_ids: document.getElementById('k3tg_csids').value.trim(),
-              updated_by: currentProfile ? currentProfile.full_name : 'Developer / Admin'
-            })
-          });
-          if (!resp.ok) throw new Error('Gagal menyimpan pengaturan Telegram CS.');
-          alert('Pengaturan Grup & Topik Telegram CS berhasil disimpan!');
-          renderOperasionalK3Module('tg_cs');
-        } catch (err) { alert(err.message); }
       });
     }
   }
