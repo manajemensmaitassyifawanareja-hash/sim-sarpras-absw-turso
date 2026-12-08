@@ -44,7 +44,20 @@ export const DEFAULT_UI_CONFIG = {
   tableDensity: 'normal',
   logoYayasanUrl: 'https://lh3.googleusercontent.com/d/' + DEFAULT_LOGO_IDS.yayasan + '=w300',
   logoSekolahUrl: 'https://lh3.googleusercontent.com/d/' + DEFAULT_LOGO_IDS.sekolah + '=w300',
-  logoGarudaUrl: 'https://lh3.googleusercontent.com/d/' + DEFAULT_LOGO_IDS.garuda + '=w300'
+  logoGarudaUrl: 'https://lh3.googleusercontent.com/d/' + DEFAULT_LOGO_IDS.garuda + '=w300',
+  publicBgMode: 'gradient',
+  publicBgValue: 'linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%)',
+  internalBgMode: 'gradient',
+  internalBgValue: 'linear-gradient(135deg, #f8fafc 0%, #f0fdf4 100%)',
+  loginBgMode: 'gradient',
+  loginBgValue: 'linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #14532d 100%)',
+  loginBgImageUrl: '',
+  publicHeaderGradient: 'linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #14532d 100%)',
+  customIcons: {
+    m0: '📊', m1: '🛠️', m2: '📦', m3: '🧹', m4: '🔩', m5: '❄️',
+    m6: '📄', m7: '⚙️', m8: '📈', m9: '📋', m10: '🧹', m11: '✈️',
+    p_dash: '📊', p_wo: '📝', p_pjm: '📅', p_sejati: '🧹', p_lacak: '🔍', p_sop: '📘'
+  }
 };
 
 export const TABLE_COLUMNS = {

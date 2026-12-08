@@ -186,7 +186,7 @@ export async function GET(request) {
     let rooms = [];
     try {
       const roomsRes = await db.execute(
-        'SELECT id, name, building, floor FROM rooms ORDER BY building ASC, name ASC'
+        'SELECT id, name, building, floor, pic_room FROM rooms ORDER BY building ASC, name ASC'
       );
       rooms = roomsRes.rows;
     } catch {
@@ -200,11 +200,21 @@ export async function GET(request) {
     const subsRes = await db.execute(
       'SELECT chat_id, username, full_name, role_label FROM telegram_subscribers WHERE is_active = 1 ORDER BY full_name ASC'
     );
+    let teachers = [];
+    try {
+      const tRes = await db.execute(
+        'SELECT id, full_name, telegram_username, telegram_chat_id, unit FROM teacher_contacts ORDER BY full_name ASC'
+      );
+      teachers = tRes.rows;
+    } catch {
+      teachers = [];
+    }
 
     return NextResponse.json({
       rooms,
       agendas: agendasRes.rows,
       subscribers: subsRes.rows,
+      teachers,
     });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -271,6 +281,7 @@ export async function POST(request) {
           : 'Ruang UKS'
         : '-';
 
+      const defaultPj = room.pic_room || room.assigned_pj_name || '';
       await db.execute({
         sql: `INSERT INTO sejati_room_checklists 
               (id, agenda_id, room_id, building, room_name, room_category, assigned_pj_name, assigned_pj_chat_id, assigned_task_note, ruang_transit_penempatan)
@@ -282,7 +293,7 @@ export async function POST(request) {
           room.building,
           room.name,
           category,
-          room.assigned_pj_name || '',
+          defaultPj,
           room.assigned_pj_chat_id || '',
           room.assigned_task_note || '',
           transitLocation,
@@ -334,6 +345,59 @@ export async function PUT(request) {
     const body = await request.json();
     const { action, item, rows } = body;
 
+
+    // Reset seluruh hasil pengecekan, status ruangan, bukti & (opsional) PJ pada agenda tertentu
+    if (action === 'reset_agenda' && body.agenda_id) {
+      const clearPj = Boolean(body.clear_pj);
+      if (clearPj) {
+        await db.execute({
+          sql: `UPDATE sejati_room_checklists SET
+                  assigned_pj_name = '',
+                  assigned_pj_chat_id = '',
+                  assigned_task_note = '',
+                  chk_1_kunci_pintu_jendela = 0,
+                  chk_2_colokan_elektronik = 0,
+                  chk_3_kelas_bersih_kursi_tengah = 0,
+                  chk_4_asrama_nonaktif_santri_stay = 0,
+                  chk_5_koridor_bersih = 0,
+                  chk_6_lampu_mati = 0,
+                  chk_7_temuan_kerusakan = '',
+                  santri_tidak_pulang_count = 0,
+                  evidence_file_name = '',
+                  evidence_data_url = '',
+                  status_ruangan = 'Belum Dicek',
+                  checked_by = '',
+                  checked_at = NULL
+                WHERE agenda_id = ?`,
+          args: [body.agenda_id],
+        });
+      } else {
+        await db.execute({
+          sql: `UPDATE sejati_room_checklists SET
+                  chk_1_kunci_pintu_jendela = 0,
+                  chk_2_colokan_elektronik = 0,
+                  chk_3_kelas_bersih_kursi_tengah = 0,
+                  chk_4_asrama_nonaktif_santri_stay = 0,
+                  chk_5_koridor_bersih = 0,
+                  chk_6_lampu_mati = 0,
+                  chk_7_temuan_kerusakan = '',
+                  santri_tidak_pulang_count = 0,
+                  evidence_file_name = '',
+                  evidence_data_url = '',
+                  status_ruangan = 'Belum Dicek',
+                  checked_by = '',
+                  checked_at = NULL
+                WHERE agenda_id = ?`,
+          args: [body.agenda_id],
+        });
+      }
+      await db.execute({
+        sql: "UPDATE sejati_agendas SET status = 'Berjalan' WHERE id = ?",
+        args: [body.agenda_id],
+      });
+      return NextResponse.json({ success: true });
+    }
+
     // Import batch hasil pengecekan dari CSV (Internal)
     if (action === 'import_batch' && Array.isArray(rows)) {
       let updated = 0;
@@ -370,6 +434,25 @@ export async function PUT(request) {
         updated++;
       }
       return NextResponse.json({ success: true, updated });
+    }
+
+    // Update pembagian PJ Gedung (berlaku untuk seluruh ruangan pada gedung tersebut)
+    if (action === 'assign_building_pj' && body.agenda_id && body.building) {
+      await db.execute({
+        sql: `UPDATE sejati_room_checklists SET
+                assigned_pj_name = ?,
+                assigned_pj_chat_id = ?,
+                assigned_task_note = ?
+              WHERE agenda_id = ? AND building = ?`,
+        args: [
+          body.assigned_pj_name || '',
+          body.assigned_pj_chat_id || '',
+          body.assigned_task_note || '',
+          body.agenda_id,
+          body.building,
+        ],
+      });
+      return NextResponse.json({ success: true });
     }
 
     // Update pembagian PJ & tugas per ruangan dari Internal
@@ -467,6 +550,48 @@ export async function PUT(request) {
     }
 
     return NextResponse.json({ error: 'Payload tidak valid' }, { status: 400 });
+  } catch (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(request) {
+  const db = getDb();
+  const { searchParams } = new URL(request.url);
+  const agendaId = searchParams.get('id');
+
+  try {
+    await ensureTables(db);
+    if (!agendaId) {
+      return NextResponse.json({ error: 'ID agenda wajib disertakan.' }, { status: 400 });
+    }
+
+    const agRes = await db.execute({
+      sql: 'SELECT agenda_code, agenda_title FROM sejati_agendas WHERE id = ?',
+      args: [agendaId],
+    });
+
+    await db.execute({
+      sql: 'DELETE FROM sejati_room_checklists WHERE agenda_id = ?',
+      args: [agendaId],
+    });
+    await db.execute({
+      sql: 'DELETE FROM sejati_agendas WHERE id = ?',
+      args: [agendaId],
+    });
+
+    if (agRes.rows.length && searchParams.get('notify') === '1') {
+      const groupId = process.env.TELEGRAM_GROUP_CHAT_ID;
+      if (groupId) {
+        const ag = agRes.rows[0];
+        await sendTelegramMessage(
+          groupId,
+          `🚫 <b>AGENDA KERJA BAKTI SEJATI DIBATALKAN</b>\nKode: <code>${ag.agenda_code}</code>\nAgenda: <b>${ag.agenda_title}</b>\n\nAgenda ini telah dibatalkan oleh Admin Sarpras.`
+        );
+      }
+    }
+
+    return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

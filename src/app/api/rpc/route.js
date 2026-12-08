@@ -149,8 +149,13 @@ const handlers = {
     ]);
     const woByReport = {};
     wos.forEach((w) => { woByReport[String(w.report_id)] = w; });
+    const uiCfgsPub = await readTable('ui_configs');
+    const permRowPub = uiCfgsPub.find((x) => x.key === 'role_permissions_v1');
+    let rolePermissionsPub = {};
+    if (permRowPub?.config_json) { try { rolePermissionsPub = JSON.parse(permRowPub.config_json); } catch (e) {} }
     return {
       design,
+      rolePermissions: rolePermissionsPub,
       botUsername,
       areas: SIX_OFFICIAL_AREAS,
       rooms: rooms.map((rm) => ({ id: rm.id, name: rm.name, building: rm.building, floor: rm.floor || '' })),
@@ -166,17 +171,46 @@ const handlers = {
       publicBorrowings: borrowings.filter((b) => !String(b.status || '').toUpperCase().includes('TOLAK')).map((b) => ({
         pjm_code: b.pjm_code, booking_type: b.booking_type || (b.room_name ? 'ruangan' : 'sarana'), borrower_name: b.borrower_name, building: b.building, room_name: b.room_name, facility_name: b.facility_name, borrowing_date: String(b.borrowing_date || '').slice(0, 10), return_date: String(b.return_date || b.borrowing_date || '').slice(0, 10), start_time: String(b.start_time || '07:00').slice(0, 5), end_time: String(b.end_time || '12:00').slice(0, 5), purpose: b.purpose, status: b.status
       })),
-      publicStats: {
-        srpTotal: reports.length,
-        srpQueue: reports.filter((r) => String(r.status).toLowerCase() !== 'selesai').length,
-        srpDone: reports.filter((r) => String(r.status).toLowerCase() === 'selesai').length,
-        tgsTotal: tasks.length,
-        tgsQueue: tasks.filter((t) => String(t.status).toLowerCase() !== 'selesai').length,
-        tgsDone: tasks.filter((t) => String(t.status).toLowerCase() === 'selesai').length,
-        pjmTotal: borrowings.length,
-        pjmApproved: borrowings.filter((b) => String(b.status).toLowerCase().includes('setuju')).length,
-        pjmPending: borrowings.filter((b) => { const st = String(b.status).toLowerCase(); return st.includes('menunggu') || st.includes('pemeriksaan'); }).length
-      }
+      publicStats: (() => {
+        const bldCounts = {};
+        const dmgCounts = {};
+        const normDmg = (t) => {
+          const s = String(t || '').toLowerCase();
+          if (s.includes('ac') || s.includes('dingin') || s.includes('freon')) return 'Unit AC & Pendingin';
+          if (s.includes('lampu') || s.includes('listrik') || s.includes('saklar') || s.includes('stopkontak') || s.includes('kabel')) return 'Kelistrikan & Lampu';
+          if (s.includes('keran') || s.includes('air') || s.includes('kloset') || s.includes('toilet') || s.includes('pipa') || s.includes('bocor') || s.includes('wudhu')) return 'Sanitasi, Keran & Air';
+          if (s.includes('pintu') || s.includes('jendela') || s.includes('kunci') || s.includes('engsel')) return 'Pintu, Jendela & Kunci';
+          if (s.includes('meja') || s.includes('kursi') || s.includes('lemari') || s.includes('ranjang')) return 'Meubel (Meja/Kursi/Lemari)';
+          if (s.includes('tv') || s.includes('proyektor') || s.includes('sound') || s.includes('cctv') || s.includes('wifi') || s.includes('internet')) return 'Audio Visual & Jaringan';
+          const clean = String(t || 'Lainnya').replace(/^\[.*?\]\s*/g, '').trim();
+          return clean ? clean.slice(0, 32) : 'Sarana Umum';
+        };
+        reports.forEach((r) => {
+          const b = String(r.building || 'LAINNYA').trim().toUpperCase();
+          bldCounts[b] = (bldCounts[b] || 0) + 1;
+          const cat = normDmg(r.report_title || r.description);
+          dmgCounts[cat] = (dmgCounts[cat] || 0) + 1;
+        });
+        tasks.forEach((t) => {
+          const b = String(t.building || 'LAINNYA').trim().toUpperCase();
+          bldCounts[b] = (bldCounts[b] || 0) + 1;
+        });
+        const topBuildings = Object.entries(bldCounts).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count).slice(0, 6);
+        const topDamages = Object.entries(dmgCounts).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count).slice(0, 6);
+        return {
+          srpTotal: reports.length,
+          srpQueue: reports.filter((r) => !['selesai', 'ditolak'].includes(String(r.status).toLowerCase())).length,
+          srpDone: reports.filter((r) => String(r.status).toLowerCase() === 'selesai').length,
+          tgsTotal: tasks.length,
+          tgsQueue: tasks.filter((t) => !['selesai', 'ditolak'].includes(String(t.status).toLowerCase())).length,
+          tgsDone: tasks.filter((t) => String(t.status).toLowerCase() === 'selesai').length,
+          pjmTotal: borrowings.length,
+          pjmApproved: borrowings.filter((b) => String(b.status).toLowerCase().includes('setuju')).length,
+          pjmPending: borrowings.filter((b) => { const st = String(b.status).toLowerCase(); return st.includes('menunggu') || st.includes('pemeriksaan'); }).length,
+          topBuildings,
+          topDamages
+        };
+      })()
     };
   },
 
@@ -227,6 +261,15 @@ const handlers = {
     if (pjm) {
       return { found: true, type: 'PJM', code: pjm.pjm_code, title: pjm.room_name ? `Booking Ruangan: ${pjm.room_name}` : pjm.facility_name, location: `${pjm.building || '-'} (${pjm.borrowing_date})`, reporter: pjm.borrower_name, assigned_to: pjm.approved_by || 'Menunggu Verifikasi', status: pjm.status, created_at: pjm.created_at };
     }
+    if (code.startsWith('K3-')) {
+      try {
+        const k3Res = await getDb().execute({ sql: 'SELECT * FROM k3_tickets WHERE UPPER(k3_code) = ? LIMIT 1', args: [code] });
+        if (k3Res.rows.length) {
+          const k3 = k3Res.rows[0];
+          return { found: true, type: 'K3', code: k3.k3_code, title: `[${k3.k3_category}] ${k3.title}`, location: `${k3.building} · ${k3.room}`, reporter: k3.reporter_name, assigned_to: k3.assigned_cs || 'Tim CS', status: k3.status, created_at: k3.created_at };
+        }
+      } catch (e) {}
+    }
     const asset = items.find((it) => String(it.code).toUpperCase() === code);
     if (asset) {
       const rm = rooms.find((r) => String(r.id) === String(asset.room_id));
@@ -255,7 +298,7 @@ const handlers = {
     const worker = autoAssignWorkerByBuilding(building);
 
     await insertRow('damage_reports', { id, tracking_code: srpCode, reporter_name: reporterName, building, room, report_title: title, description: desc, status: 'Diterima', photos_json: JSON.stringify(uploadedLinks), reporter_chat_id: '', created_at: now });
-    await insertRow('work_orders', { id, report_id: id, title: `[SRP] ${title}`, assigned_to: worker, instructions: desc, status: 'Antrean', completion_photo_url: '', created_by: reporterName, created_at: now, completed_at: '', wo_category: 'SRP' });
+    await insertRow('work_orders', { id, report_id: id, title: `[SRP] ${title}`, assigned_to: worker, instructions: desc, status: 'Diterima', completion_photo_url: '', created_by: reporterName, created_at: now, completed_at: '', wo_category: 'SRP' });
     await appendAuditLog('', 'create_damage_report', 'damage_reports', id, { source: 'public', tracking_code: srpCode });
     await sendToGroupTopic('wo', `🔧 <b>LAPORAN KERUSAKAN BARU (SRP)</b>\nKode: <code>${escapeHtml(srpCode)}</code>\nGedung: <b>${escapeHtml(building)}</b> (${escapeHtml(room)})\nJudul: ${escapeHtml(title)}\nPelapor: ${escapeHtml(reporterName)}\nPetugas Gedung: <b>${escapeHtml(worker)}</b>`, [[{ text: '▶️ Kerjakan', callback_data: `WO_WIP:${woId}` }, { text: '✅ Pekerjaan Selesai', callback_data: `WO_DONE:${woId}` }]]);
     return { success: true, tracking_code: srpCode, assigned_to: worker, bot_username: await getTelegramBotUsername() };
@@ -277,7 +320,7 @@ const handlers = {
     const worker = autoAssignWorkerByBuilding(building);
 
     await insertRow('operational_tasks', { id, task_code: tgsCode, requester_name: reqName, service_category: cat, building, room, task_type: cat, task_title: title, description: desc, schedule_date: payload.schedule_date || '', photos_json: '[]', status: 'Diterima', work_order_id: woId, reporter_chat_id: '', created_at: now });
-    await insertRow('work_orders', { id: woId, report_id: id, title: `[TGS] ${title}`, assigned_to: worker, instructions: desc, status: 'Antrean', completion_photo_url: '', created_by: reqName, created_at: now, completed_at: '', wo_category: 'TGS' });
+    await insertRow('work_orders', { id: woId, report_id: id, title: `[TGS] ${title}`, assigned_to: worker, instructions: desc, status: 'Diterima', completion_photo_url: '', created_by: reqName, created_at: now, completed_at: '', wo_category: 'TGS' });
     await appendAuditLog('', 'create_operational_task', 'operational_tasks', id, { task_code: tgsCode });
     await sendToGroupTopic('wo', `🛠️ <b>PELAYANAN OPERASIONAL BARU (TGS)</b>\nKode: <code>${escapeHtml(tgsCode)}</code>\nKategori: ${escapeHtml(cat)}\nGedung: <b>${escapeHtml(building)}</b> (${escapeHtml(room)})\nKegiatan: ${escapeHtml(title)}\nPemohon: ${escapeHtml(reqName)}\nPetugas: <b>${escapeHtml(worker)}</b>`, [[{ text: '▶️ Kerjakan', callback_data: `WO_WIP:${woId}` }, { text: '✅ Pekerjaan Selesai', callback_data: `WO_DONE:${woId}` }]]);
     return { success: true, task_code: tgsCode, assigned_to: worker, bot_username: await getTelegramBotUsername() };
@@ -373,8 +416,104 @@ const handlers = {
       }),
       scheduledInspections: getCfg('scheduled_inspections_v1', []),
       auditSarana: getCfg('audit_sarana_data', {}),
+      rolePermissions: getCfg('role_permissions_v1', {}),
       designState
     };
+  },
+
+  async sendWoQueueAlertServer(token) {
+    const user = await requireAuth(token);
+    if (!isAdminOrDev(user) && !isWks(user)) throw new Error('Hanya Admin / Pimpinan yang dapat mengirim alert antrean WO ke grup.');
+    const [wos, reps, tasks] = await Promise.all([
+      readTable('work_orders'),
+      readTable('damage_reports'),
+      readTable('operational_tasks')
+    ]);
+    const srcMap = {};
+    reps.forEach((r) => { srcMap[String(r.id)] = { code: r.tracking_code, loc: `${r.building} (${r.room})` }; });
+    tasks.forEach((t) => { srcMap[String(t.id)] = { code: t.task_code, loc: `${t.building} (${t.room})` }; });
+
+    const active = wos.filter((w) => !['selesai', 'ditutup', 'ditolak'].includes(String(w.status || '').toLowerCase()));
+    if (!active.length) throw new Error('Tidak ada antrean WO aktif saat ini.');
+
+    const lines = active.slice(0, 15).map((w, idx) => {
+      const s = srcMap[String(w.report_id)] || {};
+      return `${idx + 1}. <code>${escapeHtml(s.code || '-')}</code> <b>${escapeHtml(w.title)}</b>
+   📍 ${escapeHtml(s.loc || '-')} | 👷 ${escapeHtml(w.assigned_to || '-')} | <i>${escapeHtml(w.status)}</i>`;
+    }).join('\n');
+
+    const extraNote = active.length > 15 ? `\n...dan ${active.length - 15} antrean WO lainnya.` : '';
+    const msg = `🚨 <b>PENGINGAT ANTREAN WORK ORDER AKTIF (${active.length} WO)</b>\nDiingatkan oleh: <b>${escapeHtml(user.full_name)}</b>\n\n${lines}${extraNote}\n\nMohon tim lapangan segera menindaklanjuti &amp; update status beserta foto bukti selesai.`;
+    await sendToGroupTopic('wo', msg);
+    await appendAuditLog(user.id, 'send_wo_queue_alert', 'work_orders', 'QUEUE_ALERT', { active_count: active.length });
+    return { success: true, count: active.length };
+  },
+
+  async importHistoricalWoBatchServer(token, rows) {
+    const user = await requireAuth(token);
+    if (!isAdminOrDev(user)) throw new Error('Akses ditolak.');
+    const db = getDb();
+    let importedCount = 0;
+
+    const parseYmd = (rawD) => {
+      if (!rawD) return wibNowLabel('ymd-full');
+      if (typeof rawD === 'number' && rawD > 20000) {
+        // Excel serial date
+        const d = new Date(Math.round((rawD - 25569) * 86400 * 1000));
+        if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      }
+      const s = String(rawD).trim();
+      const isoM = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (isoM) return `${isoM[1]}-${isoM[2].padStart(2, '0')}-${isoM[3].padStart(2, '0')}`;
+      const idM = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (idM) return `${idM[3]}-${idM[2].padStart(2, '0')}-${idM[1].padStart(2, '0')}`;
+      const d = new Date(s);
+      if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      return wibNowLabel('ymd-full');
+    };
+
+    for (let i = 0; i < (rows || []).length; i++) {
+      const r = rows[i] || {};
+      const title = String(r.title || '').trim();
+      if (!title) continue;
+      const ymd = parseYmd(r.date);
+      const yymmdd = ymd.replace(/-/g, '').slice(2, 8);
+      const catRaw = String(r.category || 'SRP').toUpperCase();
+      const isTgs = catRaw.includes('TGS') || catRaw.includes('OPERASIONAL') || catRaw.includes('TUGAS');
+      const prefix = isTgs ? 'TGS' : 'SRP';
+      const seqStr = String(i + 1).padStart(3, '0') + uuid().slice(0, 2).toUpperCase();
+      const autoCode = `${prefix}-${yymmdd}-${seqStr}`;
+      const srcId = uuid();
+      const woId = uuid();
+      const createdIso = `${ymd}T08:00:00.000Z`;
+      const building = String(r.building || 'GEDUNG SEKOLAH PUTRA').trim().toUpperCase();
+      const room = String(r.room || '-').trim();
+      const reporter = String(r.reporter || 'Rekap Historis').trim();
+      const worker = String(r.assigned_to || autoAssignWorkerByBuilding(building)).trim();
+      const stRaw = String(r.status || 'Selesai').trim();
+      const statusNorm = /tolak/i.test(stRaw) ? 'Ditolak' : (/kerja|proses|sparepart/i.test(stRaw) ? 'Dikerjakan/Menunggu Sparepart' : (/terima|antre/i.test(stRaw) ? 'Diterima' : 'Selesai'));
+
+      if (isTgs) {
+        await insertRow('operational_tasks', {
+          id: srcId, task_code: autoCode, requester_name: reporter, service_category: 'Operasional',
+          building, room, task_type: 'Operasional', task_title: title, description: r.notes || title,
+          schedule_date: ymd, photos_json: '[]', status: statusNorm, work_order_id: woId, reporter_chat_id: '', created_at: createdIso
+        });
+      } else {
+        await insertRow('damage_reports', {
+          id: srcId, tracking_code: autoCode, reporter_name: reporter, building, room,
+          report_title: title, description: r.notes || title, status: statusNorm, photos_json: '[]', reporter_chat_id: '', created_at: createdIso
+        });
+      }
+      await insertRow('work_orders', {
+        id: woId, report_id: srcId, title: `[${prefix}] ${title}`, assigned_to: worker,
+        instructions: r.notes || title, status: statusNorm, completion_photo_url: '',
+        created_by: reporter, created_at: createdIso, completed_at: statusNorm === 'Selesai' ? createdIso : '', wo_category: prefix
+      });
+      importedCount++;
+    }
+    await appendAuditLog(user.id, 'import_historical_wo', 'work_orders', 'BATCH_IMPORT', { importedCount });
+    return { success: true, importedCount };
   },
 
   async updateDamageReportStatusServer(token, reportId, newStatus, contextLabel) {
@@ -976,6 +1115,22 @@ const handlers = {
     await upsertUiConfig('audit_sarana_data', auditPayload || {}, user.full_name);
     await appendAuditLog(user.id, 'save_audit_sarana', 'ui_configs', 'audit_sarana_data', { updated_by: user.full_name });
     return { success: true };
+  },
+
+  async saveRolePermissionsServer(token, permPayload) {
+    const user = await requireAuth(token);
+    if (user.role !== 'master_developer') throw new Error('Hanya Master Developer yang dapat mengatur hak akses akun.');
+    await upsertUiConfig('role_permissions_v1', permPayload || {}, user.full_name);
+    await appendAuditLog(user.id, 'save_role_permissions', 'ui_configs', 'role_permissions_v1', { updated_by: user.full_name });
+    return { success: true };
+  },
+
+  async uploadThemeBackgroundServer(token, fileObj, originUrl) {
+    const user = await requireAuth(token);
+    if (!['master_developer', 'developer'].includes(user.role)) throw new Error('Akses ditolak.');
+    if (!fileObj?.base64) throw new Error('File gambar tidak valid.');
+    const url = await saveMediaFile(fileObj, 'THEME_BG');
+    return { success: true, url: `${originUrl}${url}` };
   },
 
   async saveUiDraftServer(token, draftObj) {

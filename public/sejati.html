@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="shortcut icon" type="image/png" href="/favicon.png" />
   <title>Agenda SEJATI & Notifikasi Telegram — SIM SARPRAS ABSW</title>
   <style>
     :root {
@@ -264,7 +266,20 @@
         page-break-inside: avoid;
       }
     }
-  </style>
+  /* SEJATI_MOBILE_OPT */
+
+    @media (max-width: 768px) {
+      .topbar { padding: 12px 14px; }
+      .topbar h1 { font-size: 0.98rem; }
+      .container { padding: 0 10px; margin: 12px auto; }
+      .card { padding: 13px 12px; }
+      .mode-bar { flex-direction: column; }
+      .mode-btn { width: 100%; text-align: left; }
+      .grid-form, .building-grid { grid-template-columns: 1fr; }
+      .btn { width: 100%; justify-content: center; }
+    }
+    
+</style>
 </head>
 <body>
 
@@ -283,8 +298,8 @@
   </div>
 
   <div class="container">
-    <!-- NAVIGASI 3 MODE -->
-    <div class="mode-bar no-print">
+    <!-- NAVIGASI MODE (Tab Internal & Web Developer HANYA muncul setelah login di Portal Internal) -->
+    <div class="mode-bar no-print" id="modeBarWrap" style="display:none;">
       <button class="mode-btn active" id="mode-public" onclick="switchMode('public')">
         1. Portal Petugas Lapangan (Update Per Ruangan & Upload Bukti)
       </button>
@@ -300,7 +315,7 @@
     <!-- MODE 1: PORTAL PUBLIK PETUGAS LAPANGAN (PER RUANGAN)      -->
     <!-- ========================================================= -->
     <div id="panel-public">
-      <div class="tg-banner no-print">
+      <div class="tg-banner no-print" style="display:none;">
         <div>
           <strong>📲 Aktifkan Notifikasi Penugasan & Pengumuman via Telegram</strong>
           <div style="font-size:0.82rem; color:var(--muted);">
@@ -414,15 +429,17 @@
             <h2 style="margin:0;">B. Lembar Kerja & Penugasan PJ Ruangan (Siap Print / Export / Upload)</h2>
             <div style="font-size:0.82rem; color:var(--muted);">Tentukan Petugas/PJ & tugas setiap ruangan, unduh form print dengan kop surat resmi, atau upload/export CSV rekap.</div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <select id="intAgendaSelector" style="width:auto; min-width:240px;" onchange="loadInternalAgenda(this.value)"></select>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="intAgendaSelector" style="width:auto; min-width:230px;" onchange="loadInternalAgenda(this.value)"></select>
             <button class="btn btn-success btn-sm" onclick="saveAllPjAssignments()">💾 Simpan PJ & Tugas</button>
-            <button class="btn btn-outline btn-sm" onclick="downloadSejatiCsv()">⬇️ Download / Export CSV</button>
+            <button class="btn btn-sm" style="background:#d97706; color:#fff;" onclick="resetCurrentAgenda()">🔄 Reset Acara / Atur Ulang PJ</button>
+            <button class="btn btn-sm" style="background:#dc2626; color:#fff;" onclick="cancelCurrentAgenda()">🚫 Batalkan Acara</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadSejatiCsv()">⬇️ Export CSV</button>
             <label class="btn btn-outline btn-sm" style="margin:0;">
-              ⬆️ Upload Hasil CSV
+              ⬆️ Upload CSV
               <input type="file" accept=".csv" style="display:none;" onchange="handleCsvUpload(event)" />
             </label>
-            <button class="btn btn-dark btn-sm" onclick="window.print()">🖨️ Download / Print Form (Kop Surat)</button>
+            <button class="btn btn-dark btn-sm" onclick="window.print()">🖨️ Print Form (Kop Surat)</button>
           </div>
         </div>
 
@@ -585,6 +602,7 @@
     let allRooms = [];
     let agendasList = [];
     let subscribersList = [];
+    let teachersList = [];
     let selectedIntRoomIds = new Set();
 
     let internalAgenda = null;
@@ -617,7 +635,20 @@
     }
 
     async function initApp() {
-      switchMode(initialMode);
+      const sessionToken = localStorage.getItem('sim_sarpras_absw_gs_token') || '';
+      const isLoggedIn = Boolean(sessionToken);
+
+      if (isLoggedIn) {
+        const mb = document.getElementById('modeBarWrap');
+        if (mb && urlParams.get('embed') !== '1') mb.style.display = 'flex';
+      } else if (initialMode !== 'public') {
+        alert('Akses ditolak! Halaman Internal & Management Web Developer hanya dapat dibuka setelah Login Internal.');
+        window.location.href = '/app.html';
+        return;
+      }
+
+      const safeMode = isLoggedIn ? initialMode : 'public';
+      switchMode(safeMode);
       try {
         const [sejatiRes, tgRes] = await Promise.all([
           fetch('/api/sejati'),
@@ -629,6 +660,7 @@
         allRooms = (sejatiData.rooms && sejatiData.rooms.length > 0) ? sejatiData.rooms : FALLBACK_ROOMS;
         agendasList = sejatiData.agendas || [];
         subscribersList = tgData.subscribers || [];
+        teachersList = sejatiData.teachers || [];
 
         if (tgData.bot_username) {
           const botUrl = `https://t.me/${tgData.bot_username}?start=sarpras`;
@@ -731,7 +763,7 @@
           </div>
 
           <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:14px; font-size:0.86rem;">
-            <div><strong>Petugas / PJ Ditunjuk:</strong> ${r.assigned_pj_name || 'Belum ditentukan'}</div>
+            <div><strong>Penanggung Jawab &amp; Petugas Ruangan:</strong> ${r.assigned_pj_name || 'Belum ditentukan'}</div>
             <div><strong>Instruksi / Tugas Khusus:</strong> ${r.assigned_task_note || 'Kerjakan pengecekan 7 prioritas standar SEJATI'}</div>
           </div>
 
@@ -945,6 +977,9 @@
       }
     }
 
+    let buildingPjMap = {};
+    let roomWorkersMap = {};
+
     async function loadInternalAgenda(id) {
       if (!id) return;
       const res = await fetch('/api/sejati?id=' + encodeURIComponent(id));
@@ -953,6 +988,44 @@
 
       internalAgenda = data.agenda;
       internalRows = data.checklists || [];
+      buildingPjMap = {};
+      roomWorkersMap = {};
+
+      // Also map default room pic from allRooms (DIR) if assigned_pj_name is empty
+      internalRows.forEach((r, idx) => {
+        let raw = String(r.assigned_pj_name || '').trim();
+        if (!raw && r.room_id) {
+          const matchedRoom = allRooms.find((rm) => String(rm.id) === String(r.room_id) || String(rm.name || '').trim().toLowerCase() === String(r.room_name || '').trim().toLowerCase());
+          if (matchedRoom && matchedRoom.pic_room) {
+            raw = matchedRoom.pic_room;
+            r.assigned_pj_name = raw;
+          }
+        }
+        let parsedPj = '';
+        let workerStr = raw;
+        const mPj = raw.match(/^\[PJ Gedung:\s*([^\]]+)\]\s*(.*)$/i);
+        if (mPj) {
+          parsedPj = mPj[1].trim();
+          workerStr = mPj[2].trim();
+        }
+        if (parsedPj && !buildingPjMap[r.building]) {
+          buildingPjMap[r.building] = { pjName: parsedPj, pjChatId: '', taskNote: '' };
+        }
+        const workers = workerStr ? workerStr.split(/\s*[;,|]\s*/).map((s) => s.trim()).filter(Boolean) : [];
+        roomWorkersMap[idx] = [
+          workers[0] || '',
+          workers[1] || '',
+          workers[2] || ''
+        ];
+      });
+
+      // Ensure every building has an entry in buildingPjMap
+      const buildings = [...new Set(internalRows.map((r) => r.building))];
+      buildings.forEach((b) => {
+        if (!buildingPjMap[b]) {
+          buildingPjMap[b] = { pjName: '', pjChatId: '', taskNote: '' };
+        }
+      });
 
       document.getElementById('sheetSubHeader').textContent =
         `Nomor Agenda: ${internalAgenda.agenda_code} | Nama Agenda: ${internalAgenda.agenda_title} | Tanggal: ${internalAgenda.execution_date}`;
@@ -963,6 +1036,29 @@
       renderInternalTable();
     }
 
+    function getAllBuildingPjNamesSet() {
+      const set = new Set();
+      Object.values(buildingPjMap).forEach((info) => {
+        const nm = String(info?.pjName || '').trim();
+        if (nm) set.add(nm.toLowerCase());
+      });
+      return set;
+    }
+
+    function getAllSelectedWorkersExcept(exceptRowIdx, exceptSlotIdx) {
+      const set = new Set();
+      Object.keys(roomWorkersMap).forEach((rKey) => {
+        const rIdx = Number(rKey);
+        const slots = roomWorkersMap[rIdx] || [];
+        slots.forEach((nm, sIdx) => {
+          if (rIdx === exceptRowIdx && sIdx === exceptSlotIdx) return;
+          const clean = String(nm || '').trim();
+          if (clean) set.add(clean.toLowerCase());
+        });
+      });
+      return set;
+    }
+
     function renderInternalTable() {
       const container = document.getElementById('internalTableContainer');
       if (!internalRows.length) {
@@ -970,20 +1066,95 @@
         return;
       }
 
+      // Build candidate list from uploaded Master Guru (teachersList)
+      const teacherCandidates = [];
+      const seenTeacher = new Set();
+      teachersList.forEach((t) => {
+        const nm = String(t.full_name || '').trim();
+        if (nm && !seenTeacher.has(nm.toLowerCase())) {
+          seenTeacher.add(nm.toLowerCase());
+          teacherCandidates.push({
+            name: nm,
+            unit: t.unit || '',
+            chatId: t.telegram_chat_id || ''
+          });
+        }
+      });
+      teacherCandidates.sort((a, b) => a.name.localeCompare(b.name));
+
+      const buildings = [...new Set(internalRows.map((r) => r.building))];
+      const allBuildingPjs = getAllBuildingPjNamesSet();
+
+      // Top section: PJ Gedung cards (1 PJ per Gedung from Master Guru)
+      const bldCardsHtml = buildings.map((b, bIdx) => {
+        const info = buildingPjMap[b] || { pjName: '', pjChatId: '', taskNote: '' };
+        const curPjLower = String(info.pjName || '').trim().toLowerCase();
+
+        // Exclude PJ already assigned to OTHER buildings so PJ Gedung is also clean & unique
+        const otherBuildingPjs = new Set();
+        buildings.forEach((ob, obIdx) => {
+          if (obIdx !== bIdx) {
+            const onm = String(buildingPjMap[ob]?.pjName || '').trim().toLowerCase();
+            if (onm) otherBuildingPjs.add(onm);
+          }
+        });
+
+        const tSelectOpts = '<option value="">-- Pilih PJ Gedung (Master Guru) --</option>' +
+          teacherCandidates
+            .filter((t) => !otherBuildingPjs.has(t.name.toLowerCase()))
+            .map((t) => {
+              const sel = curPjLower === t.name.toLowerCase() ? 'selected' : '';
+              return `<option value="${t.name.replace(/"/g, '&quot;')}" data-chat="${t.chatId || ''}" ${sel}>${t.name}${t.unit ? ' (' + t.unit + ')' : ''}</option>`;
+            }).join('');
+
+        return `
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+            <div style="font-size:0.78rem;font-weight:800;color:#14532d;margin-bottom:6px;">🏢 PJ GEDUNG: ${b}</div>
+            <div style="display:grid;gap:6px;">
+              <select onchange="onSelectBuildingPj(${bIdx}, this)" style="padding:5px 7px;font-size:0.8rem;">${tSelectOpts}</select>
+              <input type="text" placeholder="Catatan umum gedung (opsional)..." value="${String(info.taskNote || '').replace(/"/g, '&quot;')}" oninput="buildingPjMap['${b.replace(/'/g, "\'")}'].taskNote = this.value" style="padding:5px 7px;font-size:0.78rem;" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const printBldSummary = buildings.map((b) => {
+        const info = buildingPjMap[b] || {};
+        return `<div><strong>${b}:</strong> ${info.pjName || '..............................'}${info.taskNote ? ' (' + info.taskNote + ')' : ''}</div>`;
+      }).join('');
+
+      const doneCount = internalRows.filter((x) => x.status_ruangan === 'Selesai Dicek').length;
+
       let html = `
-        <table class="checklist-table">
+        <div class="no-print" style="margin-bottom:12px;padding:12px;background:#ecfdf5;border:1px solid #86efac;border-radius:10px;">
+          <div style="font-weight:800;font-size:0.86rem;color:#065f46;margin-bottom:4px;">👥 1. Penetapan PJ Gedung (Dari Data Guru Master)</div>
+          <div style="font-size:0.78rem;color:#166534;margin-bottom:8px;">Guru yang sudah dipilih sebagai <strong>PJ Gedung</strong> otomatis tidak akan muncul lagi pada pilihan dropdown <strong>Petugas Ruangan</strong> di bawah.</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">${bldCardsHtml}</div>
+        </div>
+        <div class="print-only" style="display:none;margin-bottom:8px;padding:6px 10px;border:1px solid #334155;border-radius:6px;font-size:0.78rem;">
+          <strong>Penanggung Jawab (PJ) Per Gedung:</strong>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:3px 14px;margin-top:3px;">${printBldSummary}</div>
+        </div>
+        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; font-size:0.82rem;">
+          <span><strong>2. Pembagian Petugas per Ruangan:</strong> Pilih <strong>2 s.d. 3 Guru</strong> dari dropdown pada tiap ruangan (nama PJ Gedung &amp; petugas yang sudah dipilih otomatis terkunci).</span>
+          <span style="color:#1e40af; font-weight:700;">Progres: ${doneCount}/${internalRows.length} ruangan selesai</span>
+        </div>
+        <table class="checklist-table" style="min-width:1160px;">
           <thead>
             <tr>
-              <th style="width:28px;">No</th>
-              <th style="width:165px;">Gedung & Ruangan</th>
-              <th style="width:185px;">Petugas / PJ & Tugas Khusus</th>
-              <th style="width:55px;">1. Kunci</th>
-              <th style="width:85px;">2. Colokan OFF<br><small style="font-weight:400;">(Kecuali CCTV/Net IPB Putra)</small></th>
-              <th style="width:75px;">3. Kelas Bersih & Kursi Tengah</th>
-              <th style="width:130px;">4. Asrama OFF & Transit Santri</th>
-              <th style="width:55px;">5. Koridor</th>
-              <th style="width:55px;">6. Lampu Mati</th>
-              <th>7. List Kerusakan / Potensi Rusak & Bukti</th>
+              <th style="width:32px;">No</th>
+              <th style="width:165px;">Gedung &amp; Ruangan</th>
+              <th style="width:130px;">PJ Gedung</th>
+              <th style="width:165px;">Petugas 1 (Wajib)</th>
+              <th style="width:165px;">Petugas 2 (Wajib)</th>
+              <th style="width:165px;">Petugas 3 (Opsional)</th>
+              <th style="width:52px;">1. Kunci</th>
+              <th style="width:86px;">2. Colokan OFF<br><small style="font-weight:400;">(Kecuali CCTV/Net IPB Putra)</small></th>
+              <th style="width:76px;">3. Kelas Bersih &amp; Kursi</th>
+              <th style="width:120px;">4. Asrama OFF &amp; Transit</th>
+              <th style="width:52px;">5. Koridor</th>
+              <th style="width:52px;">6. Lampu Mati</th>
+              <th style="min-width:145px;">7. Temuan Kerusakan &amp; Bukti</th>
             </tr>
           </thead>
           <tbody>
@@ -992,12 +1163,42 @@
       internalRows.forEach((r, idx) => {
         const isAsrama = r.room_category === 'ASRAMA';
         const isIpbPutra = r.building.toUpperCase().includes('PUTRA') && r.room_name.toUpperCase().includes('IPB');
+        const pjGedungName = (buildingPjMap[r.building]?.pjName) || '-';
+        const slots = roomWorkersMap[idx] || ['', '', ''];
 
-        let subOptions = '<option value="">-- Pilih Akun TG Tertaut --</option>';
-        subscribersList.forEach((s) => {
-          const sel = String(r.assigned_pj_chat_id) === String(s.chat_id) ? 'selected' : '';
-          subOptions += `<option value="${s.chat_id}" ${sel}>${s.full_name} (${s.chat_id})</option>`;
-        });
+        // Build 3 separate dropdown columns (Petugas 1, Petugas 2, Petugas 3)
+        const dropdownCellsHtml = [0, 1, 2].map((slotIdx) => {
+          const curVal = String(slots[slotIdx] || '').trim();
+          const curValLower = curVal.toLowerCase();
+          const usedElsewhere = getAllSelectedWorkersExcept(idx, slotIdx);
+
+          const availTeachers = teacherCandidates.filter((t) => {
+            const tLow = t.name.toLowerCase();
+            if (tLow === curValLower) return true;
+            if (allBuildingPjs.has(tLow)) return false;
+            if (usedElsewhere.has(tLow)) return false;
+            return true;
+          });
+
+          const opts = `<option value="">-- Pilih Guru ${slotIdx + 1} --</option>` +
+            availTeachers.map((t) => {
+              const sel = t.name.toLowerCase() === curValLower ? 'selected' : '';
+              return `<option value="${t.name.replace(/"/g, '&quot;')}" ${sel}>${t.name}${t.unit ? ' (' + t.unit + ')' : ''}</option>`;
+            }).join('');
+
+          return `
+            <td>
+              <div class="screen-input">
+                <select onchange="onSelectRoomWorker(${idx}, ${slotIdx}, this.value)" style="padding:4px 5px;font-size:0.75rem;width:100%;">
+                  ${opts}
+                </select>
+              </div>
+              <div class="print-only" style="display:none;font-size:0.75rem;">
+                ${curVal || '-'}
+              </div>
+            </td>
+          `;
+        }).join('');
 
         html += `
           <tr>
@@ -1006,17 +1207,10 @@
               <div style="font-size:0.7rem; font-weight:700; color:#475569;">${r.building}</div>
               <div style="font-weight:700;">${r.room_name}</div>
             </td>
-            <td>
-              <div class="screen-input">
-                <input type="text" placeholder="Nama PJ Ruangan" value="${(r.assigned_pj_name || '').replace(/"/g, '&quot;')}" onchange="internalRows[${idx}].assigned_pj_name = this.value" style="margin-bottom:4px; padding:4px 6px; font-size:0.78rem;" />
-                <select onchange="onSelectPjTelegram(${idx}, this.value)" style="margin-bottom:4px; padding:4px; font-size:0.75rem;">${subOptions}</select>
-                <input type="text" placeholder="Tugas khusus..." value="${(r.assigned_task_note || '').replace(/"/g, '&quot;')}" onchange="internalRows[${idx}].assigned_task_note = this.value" style="padding:4px 6px; font-size:0.76rem;" />
-              </div>
-              <div class="print-only" style="display:none; font-size:0.76rem;">
-                <strong>PJ:</strong> ${r.assigned_pj_name || '....................'}<br/>
-                <strong>Tugas:</strong> ${r.assigned_task_note || 'Standar 7 Poin'}
-              </div>
+            <td style="font-size:0.76rem;">
+              <strong>${pjGedungName}</strong>
             </td>
+            ${dropdownCellsHtml}
             <td class="center">${r.chk_1_kunci_pintu_jendela ? '☑' : '☐'}</td>
             <td class="center">
               ${r.chk_2_colokan_elektronik ? '☑' : '☐'}
@@ -1059,24 +1253,91 @@
       container.innerHTML = html;
     }
 
-    function onSelectPjTelegram(idx, chatId) {
-      internalRows[idx].assigned_pj_chat_id = chatId;
-      const found = subscribersList.find((s) => String(s.chat_id) === String(chatId));
-      if (found && !internalRows[idx].assigned_pj_name) {
-        internalRows[idx].assigned_pj_name = found.full_name;
-        renderInternalTable();
+    function onSelectBuildingPj(bIdx, selEl) {
+      const buildings = [...new Set(internalRows.map((r) => r.building))];
+      const b = buildings[bIdx];
+      if (!b) return;
+      const nameVal = String(selEl.value || '').trim();
+      const opt = selEl.options[selEl.selectedIndex];
+      const chatVal = opt ? (opt.dataset.chat || '') : '';
+      if (!buildingPjMap[b]) buildingPjMap[b] = { pjName: '', pjChatId: '', taskNote: '' };
+      buildingPjMap[b].pjName = nameVal;
+      buildingPjMap[b].pjChatId = chatVal;
+
+      // If this teacher was previously selected as a room worker, automatically clear them from roomWorkersMap
+      if (nameVal) {
+        const lowerPj = nameVal.toLowerCase();
+        Object.keys(roomWorkersMap).forEach((rKey) => {
+          roomWorkersMap[rKey] = (roomWorkersMap[rKey] || ['', '', '']).map((w) =>
+            String(w || '').trim().toLowerCase() === lowerPj ? '' : w
+          );
+        });
       }
+      renderInternalTable();
+    }
+
+    function onSelectRoomWorker(rowIdx, slotIdx, val) {
+      if (!roomWorkersMap[rowIdx]) roomWorkersMap[rowIdx] = ['', '', ''];
+      const cleanVal = String(val || '').trim();
+      roomWorkersMap[rowIdx][slotIdx] = cleanVal;
+      renderInternalTable();
     }
 
     async function saveAllPjAssignments() {
-      for (const item of internalRows) {
+      // Validate each room that has at least 1 worker selected must have 2 to 3 workers
+      const invalidRooms = [];
+      internalRows.forEach((r, idx) => {
+        const chosen = (roomWorkersMap[idx] || []).map((x) => String(x || '').trim()).filter(Boolean);
+        if (chosen.length > 0 && (chosen.length < 2 || chosen.length > 3)) {
+          invalidRooms.push(`${r.building} - ${r.room_name} (${chosen.length} orang)`);
+        }
+      });
+
+      if (invalidRooms.length > 0) {
+        alert(
+          'Setiap ruangan yang diisi petugas wajib memilih 2 s.d. 3 guru.\nPeriksa ruangan berikut:\n• ' +
+          invalidRooms.join('\n• ')
+        );
+        return;
+      }
+
+      for (let idx = 0; idx < internalRows.length; idx++) {
+        const item = internalRows[idx];
+        const bInfo = buildingPjMap[item.building] || { pjName: '', pjChatId: '', taskNote: '' };
+        const chosenWorkers = (roomWorkersMap[idx] || []).map((x) => String(x || '').trim()).filter(Boolean);
+
+        // Combine PJ Gedung + Room Workers clearly so both Public Portal & Print/CSV retain complete info
+        const combinedDisplay = bInfo.pjName
+          ? `[PJ Gedung: ${bInfo.pjName}] ${chosenWorkers.join(', ')}`.trim()
+          : chosenWorkers.join(', ');
+
+        // Collect all Telegram Chat IDs (PJ Gedung + Room Workers)
+        const chatIdsSet = new Set();
+        if (bInfo.pjChatId) chatIdsSet.add(String(bInfo.pjChatId));
+        if (bInfo.pjName) {
+          const tPj = teachersList.find((x) => String(x.full_name || '').toLowerCase() === bInfo.pjName.toLowerCase());
+          if (tPj && tPj.telegram_chat_id) chatIdsSet.add(String(tPj.telegram_chat_id));
+        }
+        chosenWorkers.forEach((wName) => {
+          const tW = teachersList.find((x) => String(x.full_name || '').toLowerCase() === wName.toLowerCase());
+          if (tW && tW.telegram_chat_id) chatIdsSet.add(String(tW.telegram_chat_id));
+        });
+
+        item.assigned_pj_name = combinedDisplay;
+        item.assigned_pj_chat_id = Array.from(chatIdsSet).join(',');
+        if (bInfo.taskNote && !item.assigned_task_note) {
+          item.assigned_task_note = bInfo.taskNote;
+        }
+
         await fetch('/api/sejati', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'assign_pj', item }),
         });
       }
-      alert('Pembagian Petugas/PJ dan tugas setiap ruangan berhasil disimpan!');
+
+      await loadInternalAgenda(internalAgenda.id);
+      alert('Penetapan PJ Gedung & 2–3 Petugas Ruangan berhasil disimpan!');
     }
 
     function downloadSejatiCsv() {
@@ -1121,6 +1382,70 @@
       if (res.ok) {
         alert(`Berhasil mengimpor ${data.updated} baris hasil pengecekan!`);
         await loadInternalAgenda(internalAgenda.id);
+      }
+    }
+
+
+    async function resetCurrentAgenda() {
+      if (!internalAgenda) {
+        alert('Pilih agenda terlebih dahulu.');
+        return;
+      }
+      const modeChoice = prompt(
+        `RESET ACARA "${internalAgenda.agenda_title}" (${internalAgenda.agenda_code})\n\n` +
+        `Ketik angka pilihan Anda:\n` +
+        `1 = Reset hasil checklist saja (nama PJ ruangan tetap dipertahankan)\n` +
+        `2 = Reset total (hapus semua pembagian PJ ruangan + hasil checklist agar diatur dari awal)`,
+        '2'
+      );
+      if (modeChoice !== '1' && modeChoice !== '2') return;
+      const clearPj = modeChoice === '2';
+
+      const res = await fetch('/api/sejati', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reset_agenda',
+          agenda_id: internalAgenda.id,
+          clear_pj: clearPj,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(
+          clearPj
+            ? 'Acara berhasil direset total! Silakan atur ulang PJ & tugas masing-masing ruangan.'
+            : 'Hasil pengecekan berhasil direset ke status Belum Dicek (pembagian PJ tetap tersimpan).'
+        );
+        await loadInternalAgenda(internalAgenda.id);
+        await onPublicAgendaChange();
+      } else {
+        alert('Gagal mereset acara: ' + (data.error || 'Terjadi kesalahan'));
+      }
+    }
+
+    async function cancelCurrentAgenda() {
+      if (!internalAgenda) {
+        alert('Pilih agenda terlebih dahulu.');
+        return;
+      }
+      if (!confirm(`Yakin ingin MEMBATALKAN dan MENGHAPUS permanen agenda "${internalAgenda.agenda_title}" (${internalAgenda.agenda_code})?`)) {
+        return;
+      }
+      const notifyTg = confirm('Kirim pemberitahuan pembatalan agenda ini ke grup Telegram?');
+      const res = await fetch(`/api/sejati?id=${encodeURIComponent(internalAgenda.id)}&notify=${notifyTg ? '1' : '0'}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('Agenda SEJATI telah dibatalkan dan dihapus. Anda dapat membuat acara baru atau mengatur ruangan dari awal.');
+        internalAgenda = null;
+        internalRows = [];
+        document.getElementById('internalTableContainer').innerHTML = '<p style="color:var(--muted);">Agenda dibatalkan. Silakan pilih ruangan di Bagian A untuk memulai acara baru.</p>';
+        document.getElementById('sheetSubHeader').textContent = 'Nomor Agenda: - | Tanggal Pelaksanaan: -';
+        await initApp();
+      } else {
+        alert('Gagal membatalkan agenda: ' + (data.error || 'Terjadi kesalahan'));
       }
     }
 
