@@ -3680,7 +3680,7 @@
       tgStartUrl
         ? '<a href="' + escapeHTML(tgStartUrl) + '" target="_blank" class="btn-sm" style="background:#0088cc;color:#ffffff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">✈️ Klik untuk Start Bot Telegram</a>'
         : '<span style="font-size:11.5px;color:#b45309;">Bot Telegram sedang disiapkan — simpan kode tiket Anda.</span>',
-      '      <a href="' + escapeHTML(trackUrl) + '" target="_blank" class="btn-sm btn-outline" style="text-decoration:none;">🔍 Lacak Status</a>',
+      '      <button type="button" class="btn-sm btn-outline js-direct-track-btn" data-code="' + escapeHTML(cleanCode) + '">🔍 Lacak Status</button>',
       '    </div>',
       '  </div>',
       '  <div style="text-align:center;background:#ffffff;padding:8px;border-radius:10px;border:1px solid #bbf7d0;">',
@@ -3693,6 +3693,17 @@
     const qrEl = document.getElementById(qrId);
     if (qrEl && typeof QRCode !== 'undefined') {
       new QRCode(qrEl, { text: trackUrl, width: 116, height: 116 });
+    }
+    const directBtn = msgEl.querySelector('.js-direct-track-btn');
+    if (directBtn) {
+      directBtn.addEventListener('click', function() {
+        pendingTrackCode = directBtn.dataset.code || cleanCode;
+        activePublicPage = 'lacak';
+        document.querySelectorAll('#pubSidebar .sidebar-item').forEach(function(b) {
+          b.classList.toggle('active', b.dataset.pubpage === 'lacak');
+        });
+        renderActivePublicPage();
+      });
     }
   }
 
@@ -3941,6 +3952,18 @@
           : '<div class="empty-state">Belum ada data kerusakan.</div>') +
       '  </div>',
       '</div>',
+      '<div class="provider-grid-2" style="margin-bottom:16px;">',
+      '  <div class="provider-card"><h3><span>💰 Inventaris Berdasarkan Sumber Dana</span><span class="badge badge-green">Info Umum · Donat</span></h3>' +
+        ((st.invByFunding && st.invByFunding.length)
+          ? '<div style="position:relative;height:250px;width:100%;"><canvas id="donutChartInvFunding"></canvas></div>'
+          : '<div class="empty-state">Belum ada data sumber dana inventaris.</div>') +
+      '  </div>',
+      '  <div class="provider-card"><h3><span>📦 Inventaris Berdasarkan Kondisi Aset</span><span class="badge badge-blue">Info Umum · Donat</span></h3>' +
+        ((st.invByCondition && st.invByCondition.length)
+          ? '<div style="position:relative;height:250px;width:100%;"><canvas id="donutChartInvCondition"></canvas></div>'
+          : '<div class="empty-state">Belum ada data kondisi inventaris.</div>') +
+      '  </div>',
+      '</div>',
       '<section class="public-panel">',
       '  <div class="public-panel-header"><h2>Progres Perbaikan &amp; Layanan Terkini</h2><span class="badge badge-green" id="activeAreaLabel">' + areaTitle + '</span></div>',
       '  <div class="table-wrap"><table class="data-table"><thead><tr><th>No. Tiket</th><th>Gedung</th><th>Ruangan</th><th>Uraian Layanan</th><th>Petugas</th><th>Status</th><th>Waktu</th></tr></thead><tbody id="publicStatusTableBody"></tbody></table></div>',
@@ -3961,6 +3984,8 @@
 
   let _polarBuildingChartInst = null;
   let _polarDamageChartInst = null;
+  let _donutInvFundingChartInst = null;
+  let _donutInvConditionChartInst = null;
   function renderPublicPolarCharts(st) {
     if (typeof Chart === 'undefined') {
       setTimeout(function() { renderPublicPolarCharts(st); }, 250);
@@ -4024,6 +4049,54 @@
           responsive: true,
           maintainAspectRatio: false,
           scales: { r: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } },
+          plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } }
+        }
+      });
+    }
+    const fCanvas = document.getElementById('donutChartInvFunding');
+    if (fCanvas && st.invByFunding && st.invByFunding.length) {
+      if (_donutInvFundingChartInst) { try { _donutInvFundingChartInst.destroy(); } catch (e) {} }
+      const fundPalette = ['#059669', '#2563eb', '#d97706', '#7c3aed', '#0891b2', '#64748b'];
+      _donutInvFundingChartInst = new Chart(fCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: st.invByFunding.map(function(x) { return x.label + ' (' + x.count + ' unit)'; }),
+          datasets: [{
+            label: 'Jumlah Unit',
+            data: st.invByFunding.map(function(x) { return Number(x.count || 0); }),
+            backgroundColor: st.invByFunding.map(function(_, idx) { return fundPalette[idx % fundPalette.length]; }),
+            borderColor: '#ffffff',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } }
+        }
+      });
+    }
+    const cCanvas = document.getElementById('donutChartInvCondition');
+    if (cCanvas && st.invByCondition && st.invByCondition.length) {
+      if (_donutInvConditionChartInst) { try { _donutInvConditionChartInst.destroy(); } catch (e) {} }
+      const condColorMap = { 'Baik': '#16a34a', 'Rusak Ringan': '#f59e0b', 'Rusak Berat': '#dc2626' };
+      _donutInvConditionChartInst = new Chart(cCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: st.invByCondition.map(function(x) { return x.label + ' (' + x.count + ' unit)'; }),
+          datasets: [{
+            label: 'Jumlah Unit',
+            data: st.invByCondition.map(function(x) { return Number(x.count || 0); }),
+            backgroundColor: st.invByCondition.map(function(x) { return condColorMap[x.label] || '#3b82f6'; }),
+            borderColor: '#ffffff',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
           plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } }
         }
       });
@@ -4094,7 +4167,8 @@
   }
 
   function buildTicketTrackUrl(code) {
-    return 'https://s.id/SIMSARPRASABSW?lacak=' + encodeURIComponent(String(code || '').trim());
+    const baseUrl = window.location.href.split('?')[0].split('#')[0];
+    return baseUrl + '?lacak=' + encodeURIComponent(String(code || '').trim());
   }
 
   function renderPublicPengajuanPage(vp) {

@@ -137,13 +137,15 @@ async function sendInspectionAlertToTelegram(item) {
 
 const handlers = {
   async getPublicPortalDataServer() {
-    const [reports, tasks, wos, borrowings, rooms, teachers, design, botUsername] = await Promise.all([
+    const [reports, tasks, wos, borrowings, rooms, teachers, items, categories, design, botUsername] = await Promise.all([
       readTable('damage_reports'),
       readTable('operational_tasks'),
       readTable('work_orders'),
       readTable('borrowings'),
       readTable('rooms'),
       readTable('teacher_contacts'),
+      readTable('items'),
+      readTable('categories'),
       getPublishedDesign(),
       getTelegramBotUsername()
     ]);
@@ -208,7 +210,35 @@ const handlers = {
           pjmApproved: borrowings.filter((b) => String(b.status).toLowerCase().includes('setuju')).length,
           pjmPending: borrowings.filter((b) => { const st = String(b.status).toLowerCase(); return st.includes('menunggu') || st.includes('pemeriksaan'); }).length,
           topBuildings,
-          topDamages
+          topDamages,
+          ...(() => {
+            const catMap = {};
+            categories.forEach((c) => { catMap[c.id] = String(c.name || '').toLowerCase(); });
+            const invItems = items.filter((it) => {
+              const tag = String(it.model_type || '').toUpperCase();
+              const cname = catMap[it.category_id] || '';
+              const isChem = tag === 'BHP_CHEMICAL' || cname.includes('chemical') || cname.includes('bhp') || cname.includes('kebersihan');
+              const isSpare = tag === 'FIFO_SPAREPART' || cname.includes('sparepart') || cname.includes('teknis');
+              return !isChem && !isSpare;
+            });
+            const fundMap = {};
+            const condMap = { 'Baik': 0, 'Rusak Ringan': 0, 'Rusak Berat': 0 };
+            invItems.forEach((it) => {
+              const qty = Math.max(1, Number(it.quantity || 1));
+              const fundRaw = String(it.funding_source || '').trim() || 'Belum Tercatat';
+              fundMap[fundRaw] = (fundMap[fundRaw] || 0) + qty;
+              const condRaw = String(it.condition || 'Baik').trim();
+              const condNorm = /berat|hilang/i.test(condRaw) ? 'Rusak Berat' : (/ringan/i.test(condRaw) ? 'Rusak Ringan' : 'Baik');
+              condMap[condNorm] = (condMap[condNorm] || 0) + qty;
+            });
+            const invByFunding = Object.entries(fundMap)
+              .map(([label, count]) => ({ label, count }))
+              .sort((a, b) => b.count - a.count);
+            const invByCondition = Object.entries(condMap)
+              .filter(([, count]) => count > 0)
+              .map(([label, count]) => ({ label, count }));
+            return { invByFunding, invByCondition };
+          })()
         };
       })()
     };
