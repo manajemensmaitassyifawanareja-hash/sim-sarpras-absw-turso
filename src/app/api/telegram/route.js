@@ -522,6 +522,18 @@ export async function POST(req) {
       return Response.json({ ok: true });
     }
 
+    if (text.startsWith('/cekid')) {
+      const topicInfo = threadId ? `<code>${threadId}</code>` : '<i>(General / Bukan Topik)</i>';
+      await sendTelegramRaw(
+        chatId,
+        `🆔 <b>INFO ID TELEGRAM</b>
+• <b>Chat ID Grup / Chat:</b> <code>${chatId}</code>
+• <b>Topic ID (Thread ID):</b> ${topicInfo}`,
+        threadId
+      );
+      return Response.json({ ok: true });
+    }
+
     if (text.startsWith('/menu')) {
       await clearTgState(chatId);
       await sendBotMainMenu(chatId, threadId);

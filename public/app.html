@@ -762,6 +762,7 @@
       return list;
     }
     if (isCleaningService()) return [0, 1, 3, 6, 10, 12];
+    if (isUnitPjRole()) return [0, 1, 2, 6, 10, 12];
     if (isWksUser()) return [0, 1, 8, 9, 6, 10, 12];
     if (isSarprasField()) return [0, 1, 4, 5, 9, 6, 10];
     if (isAdminUser()) return [0, 1, 2, 3, 4, 5, 8, 9, 6, 7, 10, 11, 12];
@@ -1224,7 +1225,182 @@
     document.getElementById('btnActReplaceItem').addEventListener('click', function() { applyFix('Diganti Baru'); });
   }
 
+  function buildSequentialUnitCode(baseCode, unitIndex, totalUnits) {
+    const raw = String(baseCode || 'INV-001').trim();
+    if (totalUnits <= 1) return raw;
+    const padLen = Math.max(2, String(totalUnits).length);
+    const seqStr = String(unitIndex + 1).padStart(padLen, '0');
+    // Jika kode sudah berakhiran angka urut (misal -001 atau .01), ganti angka terakhirnya; jika tidak, tambahkan -01, -02, dst.
+    if (/([-.])(\d+)$/.test(raw)) {
+      return raw.replace(/([-.])(\d+)$/, function(_, sep) { return sep + seqStr; });
+    }
+    return raw + '-' + seqStr;
+  }
+
+  function expandItemsByQuantityForUnitCards(itemsList) {
+    const list = Array.isArray(itemsList) ? itemsList : [itemsList];
+    const expanded = [];
+    list.forEach(function(it) {
+      if (!it) return;
+      const qtyCount = Math.max(1, Math.min(200, Math.floor(Number(it.quantity || 1))));
+      for (let u = 0; u < qtyCount; u++) {
+        expanded.push({
+          item: it,
+          unitIndex: u,
+          totalUnits: qtyCount,
+          unitCode: buildSequentialUnitCode(it.code, u, qtyCount),
+          unitLabel: qtyCount > 1 ? ('Unit ' + (u + 1) + ' / ' + qtyCount) : '1 Unit'
+        });
+      }
+    });
+    return expanded;
+  }
+
   function openAssetQrLabelPopup(itemsList, titleLabel) {
+    const units = expandItemsByQuantityForUnitCards(itemsList);
+    if (!units.length) return;
+    const w = window.open('', '_blank', 'width=980,height=740');
+    if (!w) return alert('Izinkan pop-up di browser Anda untuk mencetak Kartu Inventaris Satuan.');
+    const cfg = activeDesign;
+    const lYay = normalizeImgSrc(cfg.logoYayasanUrl || OFFICIAL_ASSETS.logoYayasanUrl);
+    const lSek = normalizeImgSrc(cfg.logoSekolahUrl || OFFICIAL_ASSETS.logoSekolahUrl);
+    const lGar = normalizeImgSrc(cfg.logoGarudaUrl || OFFICIAL_ASSETS.logoGarudaUrl);
+
+    const cardsHtml = units.map(function(uObj, idx) {
+      const it = uObj.item;
+      const codeStr = uObj.unitCode;
+      const yearMatch = String(it.purchase_date || '').match(/\b(20\d{2})\b/) || String(it.code || '').match(/\.(20\d{2})$/);
+      const yearVal = yearMatch ? yearMatch[1] : String(new Date().getFullYear());
+      const catVal = String(it.model_type || it.category_name || 'Inventaris Sarana').trim();
+      const fundVal = String(it.funding_source || 'Sarpras Sekolah').trim();
+      const roomVal = String(it.room_id || '-').trim();
+      const bldVal = String(it.building || '').trim();
+      const condVal = String(it.condition || 'Baik').trim();
+      const seqNote = uObj.totalUnits > 1 ? (' (' + (uObj.unitIndex + 1) + '/' + uObj.totalUnits + ')') : '';
+      const qrPayload = buildTicketTrackUrl(codeStr) + (roomVal !== '-' ? (' | Ruang: ' + roomVal) : '');
+
+      return [
+        '<div class="inv-card-wrap">',
+        '  <div class="inv-top-band">',
+        '    <div class="inv-top-left">',
+        '      <div class="inv-main-title">INVENTORY</div>',
+        '      <div class="inv-school-sub">' + escapeHTML(cfg.schoolName || 'SMAIT ASSYIFA BOARDING SCHOOL WANAREJA') + '</div>',
+        '    </div>',
+        '    <div class="inv-top-logos">',
+        '      <div class="inv-logo-circle"><img src="' + escapeHTML(lYay) + '" alt="Yayasan"></div>',
+        '      <div class="inv-logo-circle"><img src="' + escapeHTML(lSek) + '" alt="Sekolah"></div>',
+        '      <div class="inv-logo-circle"><img src="' + escapeHTML(lGar) + '" alt="Garuda"></div>',
+        '    </div>',
+        '  </div>',
+        '  <div class="inv-sub-bar">' + escapeHTML((cfg.unitName || 'SARPRAS ABSW') + ' · ' + roomVal + (bldVal ? ' (' + bldVal + ')' : '')) + '</div>',
+        '  <div class="inv-body-grid">',
+        '    <div class="inv-col-left">',
+        '      <div class="inv-field-row">',
+        '        <span class="inv-ico-box">📦</span>',
+        '        <div class="inv-field-content">',
+        '          <div class="inv-lbl">ASSET NAME</div>',
+        '          <div class="inv-val">' + escapeHTML(it.name || '-') + (it.brand ? ' <small>(' + escapeHTML(it.brand) + ')</small>' : '') + '</div>',
+        '          <div class="inv-line"></div>',
+        '        </div>',
+        '      </div>',
+        '      <div class="inv-field-row">',
+        '        <span class="inv-ico-box">🗂️</span>',
+        '        <div class="inv-field-content">',
+        '          <div class="inv-lbl">ASSET CATEGORY</div>',
+        '          <div class="inv-val">' + escapeHTML(catVal) + ' · <em>' + escapeHTML(condVal) + '</em></div>',
+        '          <div class="inv-line"></div>',
+        '        </div>',
+        '      </div>',
+        '      <div class="inv-field-row">',
+        '        <span class="inv-ico-box">🗓️</span>',
+        '        <div class="inv-field-content">',
+        '          <div class="inv-lbl">YEAR ACQUISITION</div>',
+        '          <div class="inv-val">' + escapeHTML(yearVal) + '</div>',
+        '          <div class="inv-line"></div>',
+        '        </div>',
+        '      </div>',
+        '    </div>',
+        '    <div class="inv-divider-v"></div>',
+        '    <div class="inv-col-right">',
+        '      <div class="inv-field-row">',
+        '        <span class="inv-ico-box">💰</span>',
+        '        <div class="inv-field-content">',
+        '          <div class="inv-lbl">FUNDING SOURCES</div>',
+        '          <div class="inv-val">' + escapeHTML(fundVal) + '</div>',
+        '          <div class="inv-line"></div>',
+        '        </div>',
+        '      </div>',
+        '      <div class="inv-bottom-qr-row">',
+        '        <div class="inv-id-block">',
+        '          <div class="inv-id-caption">ASSET ID' + escapeHTML(seqNote) + '</div>',
+        '          <div class="inv-id-pill">' + escapeHTML(codeStr) + '</div>',
+        '          <div class="inv-scan-hint">Please scan QR code for details</div>',
+        '        </div>',
+        '        <div class="inv-qr-box"><div class="inv-qr-target" id="icqr_' + idx + '" data-url="' + escapeHTML(qrPayload) + '"></div></div>',
+        '      </div>',
+        '    </div>',
+        '  </div>',
+        '</div>'
+      ].join('');
+    }).join('');
+
+    const htmlDoc = [
+      '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>' + escapeHTML(titleLabel || 'Kartu Inventaris Satuan') + '</title>',
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>',
+      '<style>',
+      '  @page { size: A4 portrait; margin: 10mm; }',
+      '  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }',
+      '  body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 10px; background: #f1f5f9; color: #0f172a; }',
+      '  .no-print { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 14px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 12.5px; }',
+      '  .no-print button { background: #7f1d1d; color: #fff; border: 0; padding: 8px 16px; border-radius: 7px; font-weight: 700; cursor: pointer; }',
+      '  .cards-stack { display: flex; flex-direction: column; align-items: center; gap: 14px; }',
+      '  .inv-card-wrap { width: 100%; max-width: 680px; background: #ffffff; border: 2px solid #0f2942; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12); page-break-inside: avoid; break-inside: avoid; }',
+      '  .inv-top-band { background: linear-gradient(100deg, #6e0d1d 0%, #8f1428 48%, #102a43 100%); color: #ffffff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }',
+      '  .inv-main-title { font-size: 30px; font-weight: 900; letter-spacing: 1px; line-height: 1.05; }',
+      '  .inv-school-sub { font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; margin-top: 3px; opacity: 0.95; text-transform: uppercase; }',
+      '  .inv-top-logos { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }',
+      '  .inv-logo-circle { width: 44px; height: 44px; border-radius: 50%; background: #ffffff; padding: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.6); }',
+      '  .inv-logo-circle img { width: 100%; height: 100%; object-fit: contain; display: block; }',
+      '  .inv-sub-bar { background: #0d2b45; color: #ffffff; text-align: center; font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; padding: 5px 12px; text-transform: uppercase; }',
+      '  .inv-body-grid { padding: 14px 18px 16px; display: flex; align-items: stretch; gap: 16px; background: #ffffff; }',
+      '  .inv-col-left { flex: 1.05; display: flex; flex-direction: column; gap: 10px; }',
+      '  .inv-divider-v { width: 1.5px; background: #94a3b8; align-self: stretch; }',
+      '  .inv-col-right { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }',
+      '  .inv-field-row { display: flex; align-items: flex-start; gap: 10px; }',
+      '  .inv-ico-box { width: 28px; height: 28px; border-radius: 6px; background: #0d2b45; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; margin-top: 1px; }',
+      '  .inv-field-content { flex: 1; min-width: 0; }',
+      '  .inv-lbl { font-size: 10.5px; font-weight: 800; color: #0f2942; letter-spacing: 0.4px; }',
+      '  .inv-val { font-size: 12px; font-weight: 700; color: #1e293b; margin-top: 2px; min-height: 16px; word-break: break-word; }',
+      '  .inv-val small { font-weight: 600; color: #475569; }',
+      '  .inv-line { border-bottom: 1.5px solid #1e293b; margin-top: 3px; width: 100%; }',
+      '  .inv-bottom-qr-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 4px; }',
+      '  .inv-id-block { flex: 1; }',
+      '  .inv-id-caption { font-size: 10px; font-weight: 800; color: #0f2942; margin-bottom: 3px; }',
+      '  .inv-id-pill { display: inline-block; background: #0d2b45; color: #ffffff; font-family: "Courier New", monospace; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 5px; letter-spacing: 0.5px; word-break: break-all; }',
+      '  .inv-scan-hint { font-size: 9px; font-weight: 700; color: #0f2942; margin-top: 4px; }',
+      '  .inv-qr-box { border: 1.5px solid #0d2b45; border-radius: 6px; padding: 4px; background: #ffffff; flex-shrink: 0; }',
+      '  @media print { body { background: #fff; padding: 0; } .no-print { display: none !important; } .cards-stack { gap: 10mm; } }',
+      '</style></head><body>',
+      '<div class="no-print"><span>Total <strong>' + units.length + ' kartu inventaris satuan</strong> (otomatis dipecah sesuai jumlah barang &amp; kode berurutan).</span><button onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>',
+      '<div class="cards-stack">' + cardsHtml + '</div>',
+      '<script>',
+      '  window.onload = function() {',
+      '    document.querySelectorAll(".inv-qr-target").forEach(function(el) {',
+      '      if (typeof QRCode !== "undefined") {',
+      '        try { new QRCode(el, { text: el.dataset.url || "", width: 78, height: 78 }); } catch(e) {}',
+      '      }',
+      '    });',
+      '    setTimeout(function() { window.print(); }, 500);',
+      '  };',
+      '<\/script></body></html>'
+    ].join('');
+
+    w.document.open();
+    w.document.write(htmlDoc);
+    w.document.close();
+  }
+
+  function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     const list = Array.isArray(itemsList) ? itemsList : [itemsList];
     if (!list.length) return;
     const w = window.open('', '_blank', 'width=960,height=720');
@@ -1341,6 +1517,7 @@
       const dirBldOpts = '<option value="ALL">Semua Gedung (' + allRoomList.length + ' Ruangan)</option>' + Object.keys(dirBldSet).map(function(b) { return '<option value="' + escapeHTML(b) + '" ' + (activeDirBuildingFilter === b ? 'selected' : '') + '>' + escapeHTML(b) + '</option>'; }).join('');
 
       body.innerHTML = [
+        '<div class="area-chips" id="dirUnitQuickChips" style="margin-bottom:10px;"><button type="button" class="area-chip active" data-uq="">Semua Unit DIR</button><button type="button" class="area-chip" data-uq="LABKOM">💻 Labkom A/B/C</button><button type="button" class="area-chip" data-uq="PERPUS">📚 Perpustakaan</button><button type="button" class="area-chip" data-uq="LAB ">🔬 Lab IPA (Fis/Kim/Bio)</button><button type="button" class="area-chip" data-uq="RAPAT">🤝 Humas &amp; Ruang Tamu</button></div>' +
         '<div class="toolbar"><div class="toolbar-filters"><select id="dirBuildingSelect" style="min-width:210px;">' + dirBldOpts + '</select><select id="dirRoomSelect" style="min-width:260px;"></select></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + (canEdit ? '<button type="button" class="btn-sm btn-info" id="btnToggleAddDirItem">+ Tambah Inventaris di Ruang Ini</button>' : '') + '<button type="button" class="btn-sm btn-outline" id="btnPrintDirQrLabels">🏷️ Cetak Semua Label QR Ruangan</button><button type="button" class="btn-sm" id="btnPrintDirCard">🖨️ Cetak Kartu Inventaris Ruangan (PDF)</button></div></div>',
         canEdit ? '<div id="addDirItemBox" class="inline-form-box hidden"><h4 id="addDirItemTitle" style="color:#14532d;">📦 KEDATANGAN BARANG (Otomatis Masuk ke DIR Ruangan Ini)</h4><form id="addDirItemForm"><div class="form-grid-3"><div class="form-field"><label>Nama Barang *</label><input type="text" id="dir_i_name" required placeholder="Contoh: AC Split / Meja Siswa"></div><div class="form-field"><label>Merk *</label><input type="text" id="dir_i_brand" required placeholder="Contoh: Daikin / Olympic"></div><div class="form-field"><label>Tanggal Datang *</label><input type="date" id="dir_i_date" required value="' + new Date().toISOString().slice(0, 10) + '"></div><div class="form-field"><label>Jumlah *</label><input type="number" id="dir_i_qty" min="1" value="1" required></div><div class="form-field"><label>Sumber Dana *</label><select id="dir_i_fund" required><option value="BOS">BOS</option><option value="Yayasan">Yayasan</option><option value="Komite / Orang Tua">Komite / Orang Tua</option><option value="Hibah">Hibah</option><option value="Mandiri / Operasional">Mandiri / Operasional</option></select></div><div class="form-field"><label>Kode Barang (Otomatis) *</label><input type="text" id="dir_i_code" readonly style="background:#f1f5f9;font-weight:800;color:#0f172a;font-family:\'JetBrains Mono\',monospace;" required></div><div class="form-field"><label>Satuan</label><input type="text" id="dir_i_unit" value="Unit" required></div><div class="form-field"><label>Kondisi</label><select id="dir_i_cond"><option value="Baik">Baik</option><option value="Rusak Ringan">Rusak Ringan</option><option value="Rusak Berat">Rusak Berat</option></select></div><div class="form-field"><label>Kategori</label><select id="dir_i_cat" required>' + catOptions + '</select></div></div><div class="form-actions"><button type="submit" class="btn-sm">💾 Simpan Kedatangan Barang ke DIR</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelAddDirItem">Batal</button></div></form></div>' : '',
         '<div id="dirCardContainer"></div>'
@@ -1407,12 +1584,33 @@
       }
 
       populateDirRooms(); renderSelectedRoomCard();
+      document.querySelectorAll('#dirUnitQuickChips .area-chip').forEach(function(chip) {
+        chip.addEventListener('click', function() {
+          document.querySelectorAll('#dirUnitQuickChips .area-chip').forEach(function(c) { c.classList.toggle('active', c === chip); });
+          const kw = chip.dataset.uq || '';
+          const matched = allRoomList.filter(function(rm) {
+            const up = (rm.name + ' ' + rm.building).toUpperCase();
+            if (!kw) return true;
+            if (kw === 'LAB ') return /LAB\s*(FISIKA|KIMIA|BIOLOGI|IPA)/i.test(up);
+            if (kw === 'RAPAT') return /RAPAT|TAMU|AULA|HUMAS/i.test(up);
+            return up.indexOf(kw) !== -1;
+          });
+          const sel = document.getElementById('dirRoomSelect');
+          if (matched.length) {
+            activeDirRoomKey = matched[0].key;
+            sel.innerHTML = matched.map(function(rm) { return '<option value="' + escapeHTML(rm.key) + '" ' + (rm.key === activeDirRoomKey ? 'selected' : '') + '>' + escapeHTML(rm.name) + ' (' + escapeHTML(rm.building) + ')</option>'; }).join('');
+          } else {
+            populateDirRooms();
+          }
+          renderSelectedRoomCard();
+        });
+      });
       document.getElementById('dirBuildingSelect').addEventListener('change', function(e) { activeDirBuildingFilter = e.target.value; populateDirRooms(); renderSelectedRoomCard(); });
       document.getElementById('dirRoomSelect').addEventListener('change', function(e) { activeDirRoomKey = e.target.value; renderSelectedRoomCard(); });
       document.getElementById('btnPrintDirQrLabels').addEventListener('click', function() {
         const list = getSelectedRoomItems();
         if (!list.length) return alert('Belum ada barang di ruangan ini.');
-        openAssetQrLabelPopup(list, 'Label QR Ruangan');
+        openAssetQrLabelPopup(list, 'Kartu Inventaris Satuan Ruangan');
       });
       const bAddD = document.getElementById('btnToggleAddDirItem'); if (bAddD) bAddD.addEventListener('click', function() { document.getElementById('addDirItemBox').classList.toggle('hidden'); });
       const bCanD = document.getElementById('btnCancelAddDirItem'); if (bCanD) bCanD.addEventListener('click', function() { document.getElementById('addDirItemBox').classList.add('hidden'); });
@@ -2875,7 +3073,7 @@
     } else if (activeDevTab === 'users' && isMaster) {
       const users = sysData.profiles || [];
       body.innerHTML = [
-        '<div class="inline-form-box"><h4>Buat Akun Pengguna Baru</h4><form id="createAccForm"><div class="form-grid-3"><div class="form-field"><label>Nama Lengkap *</label><input type="text" id="u_name" required></div><div class="form-field"><label>Username / Email *</label><input type="text" id="u_email" required></div><div class="form-field"><label>Password *</label><input type="text" id="u_pass" required></div><div class="form-field"><label>Role *</label><select id="u_role"><option value="admin">Admin Sarpras</option><option value="sarpras">Petugas Lapangan</option><option value="cleaning_service">Cleaning Service (CS)</option><option value="wks_humsar">WKS Humsar</option><option value="developer">Developer Biasa</option></select></div></div><button type="submit" class="btn-sm">+ Buat Akun</button></form></div>',
+        '<div class="inline-form-box"><h4>Buat Akun Pengguna Baru</h4><form id="createAccForm"><div class="form-grid-3"><div class="form-field"><label>Nama Lengkap *</label><input type="text" id="u_name" required></div><div class="form-field"><label>Username / Email *</label><input type="text" id="u_email" required></div><div class="form-field"><label>Password *</label><input type="text" id="u_pass" required></div><div class="form-field"><label>Role *</label><select id="u_role"><option value="admin">Admin Sarpras</option><option value="sarpras">Petugas Lapangan</option><option value="cleaning_service">Cleaning Service (CS)</option><option value="wks_humsar">WKS Humsar</option><option value="pj_labkom_putra">PJ Labkom Putra</option><option value="pj_labkom_putri">PJ Labkom Putri</option><option value="pustakawan_putra">Pustakawan Putra</option><option value="pustakawan_putri">Pustakawan Putri</option><option value="pj_lab_ipa_putra">PJ Lab IPA Putra</option><option value="pj_lab_ipa_putri">PJ Lab IPA Putri</option><option value="pj_humas_alumni">PJ Humas &amp; Alumni</option><option value="developer">Developer Biasa</option></select></div></div><button type="submit" class="btn-sm">+ Buat Akun</button></form></div>',
         '<div class="table-wrap"><table class="data-table"><thead><tr><th>Nama &amp; Username</th><th>Role</th><th>Ubah Username / Reset Password</th><th>Kontrol Keamanan</th></tr></thead><tbody>' +
         users.map(function(u) {
           const isMain = u.role === 'master_developer';
@@ -2895,6 +3093,13 @@
         { key: 'wks_humsar', label: 'WKS HUMSAR', def: [0, 1, 8, 9, 6, 10, 12] },
         { key: 'sarpras', label: 'Petugas Lapangan', def: [0, 1, 4, 5, 9, 6, 10] },
         { key: 'cleaning_service', label: 'Cleaning Service (CS)', def: [0, 1, 3, 6, 10, 12] },
+        { key: 'pj_labkom_putra', label: 'PJ Labkom Putra', def: [0, 1, 2, 6, 10, 12] },
+        { key: 'pj_labkom_putri', label: 'PJ Labkom Putri', def: [0, 1, 2, 6, 10, 12] },
+        { key: 'pustakawan_putra', label: 'Pustakawan Putra', def: [0, 1, 2, 6, 10, 12] },
+        { key: 'pustakawan_putri', label: 'Pustakawan Putri', def: [0, 1, 2, 6, 10, 12] },
+        { key: 'pj_lab_ipa_putra', label: 'PJ Lab IPA Putra', def: [0, 1, 2, 6, 10, 12] },
+        { key: 'pj_lab_ipa_putri', label: 'PJ Lab IPA Putri', def: [0, 1, 2, 6, 10, 12] },
+        { key: 'pj_humas_alumni', label: 'PJ Humas & Alumni', def: [0, 1, 2, 6, 10, 12] },
         { key: 'developer', label: 'Developer Biasa', def: [0, 1, 2, 3, 4, 5, 8, 9, 6, 7, 10, 11, 12] }
       ];
       const modLabels = [
@@ -3394,7 +3599,8 @@
   function isWksUser() { return currentProfile && currentProfile.role === 'sarpras' && currentProfile.is_wks_humsar === true; }
   function isSarprasField() { return currentProfile && currentProfile.role === 'sarpras' && currentProfile.is_wks_humsar === false; }
   function isCleaningService() { return currentProfile && currentProfile.role === 'cleaning_service'; }
-  function canOperateSarpras() { return isSarprasField() || isCleaningService() || isAdminUser() || isAnyDeveloper(); }
+  function isUnitPjRole() { return currentProfile && ['pj_labkom_putra', 'pj_labkom_putri', 'pustakawan_putra', 'pustakawan_putri', 'pj_lab_ipa_putra', 'pj_lab_ipa_putri', 'pj_humas_alumni'].indexOf(currentProfile.role) !== -1; }
+  function canOperateSarpras() { return isSarprasField() || isCleaningService() || isUnitPjRole() || isAdminUser() || isAnyDeveloper(); }
   function canManageRoomsAndMaster() { return isAdminUser() || isAnyDeveloper(); }
   function canResetAndAutoProc() { return isAdminUser() || isMasterDeveloper(); }
 
@@ -3408,6 +3614,13 @@
     if (p.role === 'developer') return 'Developer';
     if (p.role === 'admin') return 'Admin';
     if (p.role === 'cleaning_service') return 'Cleaning Service (CS)';
+    if (p.role === 'pj_labkom_putra') return 'PJ Labkom Putra';
+    if (p.role === 'pj_labkom_putri') return 'PJ Labkom Putri';
+    if (p.role === 'pustakawan_putra') return 'Pustakawan Putra';
+    if (p.role === 'pustakawan_putri') return 'Pustakawan Putri';
+    if (p.role === 'pj_lab_ipa_putra') return 'PJ Lab IPA Putra';
+    if (p.role === 'pj_lab_ipa_putri') return 'PJ Lab IPA Putri';
+    if (p.role === 'pj_humas_alumni') return 'PJ Humas & Alumni';
     if (p.role === 'sarpras' && p.is_wks_humsar) return 'WKS HUMSAR';
     if (p.role === 'sarpras') return 'Petugas Lapangan';
     return p.role;
