@@ -56,10 +56,7 @@ function buildMultiPageLandscapePdf(pagesOps) {
   const pageIds = [];
   for (const opsStr of pagesOps) {
     const streamBuf = Buffer.from(opsStr, 'latin1');
-    const contentId = addObj(`<< /Length ${streamBuf.length} >>
-stream
-${opsStr}
-endstream`);
+    const contentId = addObj(`<< /Length ${streamBuf.length} >>\nstream\n${opsStr}\nendstream`);
     const pageId = addObj(
       `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 842 595] ` +
       `/Resources << /Font << /F1 ${fontRegId} 0 R /F2 ${fontBoldId} 0 R >> >> ` +
@@ -71,32 +68,20 @@ endstream`);
   objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
   objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
 
-  let pdf = '%PDF-1.4
-';
+  let pdf = '%PDF-1.4\n';
   const offsets = [0];
   for (let i = 0; i < objects.length; i++) {
     offsets.push(Buffer.byteLength(pdf, 'latin1'));
-    pdf += `${i + 1} 0 obj
-${objects[i]}
-endobj
-`;
+    pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
   }
 
   const xrefPos = Buffer.byteLength(pdf, 'latin1');
-  pdf += `xref
-0 ${objects.length + 1}
-`;
-  pdf += '0000000000 65535 f 
-';
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += '0000000000 65535 f \n';
   for (let i = 1; i <= objects.length; i++) {
-    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n 
-`;
+    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
   }
-  pdf += `trailer
-<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>
-startxref
-${xrefPos}
-%%EOF`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
   return Buffer.from(pdf, 'latin1');
 }
 
@@ -145,8 +130,8 @@ export function buildPurchaseRequisitionPdf({
   const drawHeaderAndMeta = (isFirstPage) => {
     // Top official dark green banner
     drawRect(marginX, 515, tableW, 46, [0.078, 0.325, 0.176], null);
-    drawText(marginX + 14, 543, 'YAYASAN AS-SYIFA AL-KHOERIYYAH — SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA', 11, true, [1, 1, 1]);
-    drawText(marginX + 14, 527, 'UNIT SARANA & PRASARANA (SARPRAS ABSW) — SUBANG, JAWA BARAT', 8.5, false, [0.85, 0.96, 0.88]);
+    drawText(marginX + 14, 543, 'YAYASAN AS-SYIFA AL-KHOERIYYAH - SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA', 11, true, [1, 1, 1]);
+    drawText(marginX + 14, 527, 'UNIT SARANA & PRASARANA (SARPRAS ABSW) - SUBANG, JAWA BARAT', 8.5, false, [0.85, 0.96, 0.88]);
 
     drawText(marginX, 496, docTitle, 12, true, [0.06, 0.09, 0.16]);
 
@@ -199,8 +184,7 @@ export function buildPurchaseRequisitionPdf({
     const rowH = Math.max(22, maxLines * 11 + 8);
 
     if (curY - rowH < 95) {
-      pages.push(ops.join('
-'));
+      pages.push(ops.join('\n'));
       ops = [];
       curY = drawHeaderAndMeta(false);
       curY = drawTableHeader(curY);
@@ -245,8 +229,7 @@ export function buildPurchaseRequisitionPdf({
   // Total Row
   const totH = 26;
   if (curY - totH - 95 < 24) {
-    pages.push(ops.join('
-'));
+    pages.push(ops.join('\n'));
     ops = [];
     curY = drawHeaderAndMeta(false);
   }
@@ -268,8 +251,7 @@ export function buildPurchaseRequisitionPdf({
   drawText(marginX + 480, sigTop - 12, 'Mengetahui & Menyetujui, WKS HUMSAR', 9, false);
   drawText(marginX + 480, sigTop - 54, '( ANIS FAHRUROZI, S.Pd.I., Gr )', 9, true);
 
-  pages.push(ops.join('
-'));
+  pages.push(ops.join('\n'));
   const buffer = buildMultiPageLandscapePdf(pages);
   return {
     buffer,
@@ -302,7 +284,7 @@ export function buildPickupListPdf({
     moduleType,
     dateStr,
     requesterName,
-    notes: `Pengambilan Stok Gudang — Area: ${area || '-'}${notes ? ' (' + notes + ')' : ''}`,
+    notes: `Pengambilan Stok Gudang - Area: ${area || '-'}${notes ? ' (' + notes + ')' : ''}`,
     items: mappedItems,
     statusLabel
   });
