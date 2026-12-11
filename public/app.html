@@ -7,6 +7,12 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
   <link rel="shortcut icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#059669">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SIM SARPRAS">
   <title>SIM SARPRAS DIGITAL — SARPRAS ABSW</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,6 +72,218 @@
   .btn-warning { background: #d97706; color: #ffffff; }
   .btn-outline { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; }
   .btn-outline:hover { border-color: var(--primary); background: #ecfdf5; color: var(--primary-dark); }
+
+  /* ===== MODERN SOFT APP DROPDOWN & SEARCHABLE PICKER ===== */
+  select,
+  .form-field select,
+  .toolbar select,
+  table.data-table select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 15px 15px;
+    padding: 9px 34px 9px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    cursor: pointer;
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+  }
+  select:hover,
+  .form-field select:hover,
+  .toolbar select:hover,
+  table.data-table select:hover {
+    border-color: #10b981;
+    background-color: #f8fafc;
+  }
+  select:focus,
+  .form-field select:focus,
+  .toolbar select:focus,
+  table.data-table select:focus {
+    outline: none;
+    border-color: #059669;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3.5px rgba(5, 150, 105, 0.14);
+  }
+  /* Soft custom searchable dropdown trigger & floating panel */
+  .soft-dd-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .soft-dd-trigger {
+    width: 100%;
+    min-height: 39px;
+    padding: 8px 34px 8px 12px;
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 15px 15px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: all .18s ease;
+  }
+  .soft-dd-trigger:hover {
+    border-color: #10b981;
+    background-color: #f0fdf4;
+    transform: none;
+    opacity: 1;
+  }
+  .soft-dd-trigger.is-placeholder {
+    color: #64748b;
+    font-weight: 500;
+  }
+  .soft-dd-trigger-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+  }
+  .soft-dd-panel {
+    position: fixed;
+    z-index: 10050;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+    animation: sarprasFadeUp .15s ease-out;
+  }
+  .soft-dd-search-box {
+    padding: 9px 10px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .soft-dd-search-box input {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 12.5px;
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .soft-dd-search-box input:focus {
+    outline: none;
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+  }
+  .soft-dd-list {
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .soft-dd-opt {
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    color: #1e293b;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: background .12s ease;
+  }
+  .soft-dd-opt:hover {
+    background: #ecfdf5;
+    color: #065f46;
+  }
+  .soft-dd-opt.selected {
+    background: #d1fae5;
+    color: #064e3b;
+    font-weight: 700;
+  }
+  .soft-dd-opt.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .soft-dd-opt-main {
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .soft-dd-opt-sub {
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.3;
+  }
+  .soft-dd-empty {
+    padding: 16px 12px;
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+  }
+  /* Searchable Afkir item picker card */
+  .af-search-picker {
+    position: relative;
+    width: 100%;
+  }
+  .af-search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .af-search-input {
+    width: 100%;
+    padding: 8px 32px 8px 11px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    font-size: 12.5px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    transition: all .16s ease;
+  }
+  .af-search-input:focus {
+    outline: none !important;
+    border-color: #059669 !important;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14) !important;
+  }
+  .af-clear-btn {
+    position: absolute;
+    right: 8px;
+    background: #e2e8f0 !important;
+    color: #475569 !important;
+    border-radius: 999px !important;
+    width: 20px;
+    height: 20px;
+    padding: 0 !important;
+    font-size: 11px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .af-selected-chip {
+    margin-top: 5px;
+    padding: 6px 9px;
+    background: #ecfdf5;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    font-size: 11.5px;
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
 
   /* ===== MODAL GLOBAL ===== */
   .modal-backdrop {
@@ -723,6 +941,49 @@
       padding: 22px 18px !important;
       border-radius: 14px !important;
     }
+    /* Form 10 Item Afkir bertumpuk vertikal di HP agar tidak terpotong ke samping */
+    table.afkir-input-table,
+    table.afkir-input-table thead,
+    table.afkir-input-table tbody,
+    table.afkir-input-table tr,
+    table.afkir-input-table td {
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    table.afkir-input-table {
+      min-width: 0 !important;
+    }
+    table.afkir-input-table thead {
+      display: none !important;
+    }
+    table.afkir-input-table tr.af-batch-row {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 10px !important;
+      padding: 10px !important;
+      margin-bottom: 10px !important;
+    }
+    table.afkir-input-table tr.af-batch-row td {
+      border: 0 !important;
+      padding: 4px 0 !important;
+      text-align: left !important;
+    }
+    table.afkir-input-table tr.af-batch-row td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    table.afkir-input-table tr.af-batch-row select,
+    table.afkir-input-table tr.af-batch-row input {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      text-align: left !important;
+    }
   }
 </style>
 
@@ -841,7 +1102,8 @@
       isMasterDeveloper()
         ? '<select id="masterContextSelect" style="padding:5px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:11px;font-weight:700;"><option value="master_developer" ' + (activeExecutionContext === 'master_developer' ? 'selected' : '') + '>Master Developer</option><option value="operasional_lapangan" ' + (activeExecutionContext === 'operasional_lapangan' ? 'selected' : '') + '>Operasional Lapangan</option></select>'
         : '',
-      '      <button class="btn-sm btn-outline" id="btnRefreshData">🔄 Sinkronkan</button>',
+      '      <button type="button" class="btn-sm btn-info" onclick="triggerInstallSarprasApp()">📲 Pasang di HP</button>
+      <button class="btn-sm btn-outline" id="btnRefreshData">🔄 Sinkronkan</button>',
       '    </div>',
       '  </div>',
       '  <main id="dashboardContent" class="fade-enter"></main>',
@@ -1412,7 +1674,227 @@
       '    });',
       '    setTimeout(function() { window.print(); }, 500);',
       '  };',
-      '<\/script></body></html>'
+      '<\/script>
+  <script>
+  (function() {
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.querySelectorAll('.js-install-pwa-btn').forEach(function(b) { b.classList.remove('hidden'); });
+    });
+
+    window.triggerInstallSarprasApp = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      openModal([
+        '<h3 style="margin-top:0;">📲 Pasang SIM SARPRAS di Layar Utama HP</h3>',
+        '<p style="font-size:13px;color:#334155;">Agar pekerja lapangan, CS, dan admin bisa membuka aplikasi langsung dari ikon layar depan HP tanpa mengetik link:</p>',
+        isIos
+          ? '<ol style="font-size:13px;line-height:1.6;padding-left:20px;"><li>Buka link aplikasi ini di browser <strong>Safari</strong> iPhone/iPad.</li><li>Tekan ikon <strong>Bagikan (Share / kotak panah atas)</strong> di bagian bawah layar.</li><li>Pilih <strong>"Tambahkan ke Layar Utama" (Add to Home Screen)</strong>, lalu tekan <strong>Tambah</strong>.</li></ol>'
+          : '<ol style="font-size:13px;line-height:1.6;padding-left:20px;"><li>Buka link aplikasi ini di browser <strong>Google Chrome</strong> Android.</li><li>Tekan ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas browser.</li><li>Pilih <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke Layar utama"</strong>.</li><li>Ikon <strong>SIM SARPRAS</strong> akan langsung muncul di layar depan HP Anda seperti aplikasi Android!</li></ol>',
+        '<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:10px 12px;font-size:12px;color:#14532d;margin-top:10px;">💡 <strong>Tips untuk Grup Telegram / WhatsApp:</strong> Sematkan (Pin) pesan berisi link aplikasi ini di grup kerja lapangan &amp; admin agar anggota baru tinggal klik dan langsung pasang ke layar utama HP.</div>',
+        '<div style="margin-top:14px;text-align:right;"><button type="button" class="btn-sm" onclick="closeModal()">Mengerti</button></div>'
+      ].join(''));
+    };
+
+
+    // =========================================================================
+    // GLOBAL SOFT APP DROPDOWN ENHANCER (Mengganti tampilan select kaku/sheet)
+    // =========================================================================
+    let activeSoftDdPanel = null;
+    function closeSoftDdPanel() {
+      if (activeSoftDdPanel) {
+        activeSoftDdPanel.remove();
+        activeSoftDdPanel = null;
+      }
+    }
+    document.addEventListener('click', function(ev) {
+      if (activeSoftDdPanel && !activeSoftDdPanel.contains(ev.target) && !ev.target.closest('.soft-dd-trigger')) {
+        closeSoftDdPanel();
+      }
+    });
+    window.addEventListener('resize', closeSoftDdPanel);
+
+    function enhanceSelectToSoftAppDropdown(sel) {
+      if (!sel || sel.dataset.softEnhanced === '1' || sel.multiple) return;
+      if (sel.classList.contains('hidden')) return;
+      sel.dataset.softEnhanced = '1';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'soft-dd-wrap';
+      if (sel.style.minWidth) wrap.style.minWidth = sel.style.minWidth;
+      if (sel.style.maxWidth) wrap.style.maxWidth = sel.style.maxWidth;
+      if (sel.style.width) wrap.style.width = sel.style.width;
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'soft-dd-trigger';
+      const txtSpan = document.createElement('span');
+      txtSpan.className = 'soft-dd-trigger-text';
+      trigger.appendChild(txtSpan);
+
+      function syncTriggerLabel() {
+        if (sel.classList.contains('hidden')) {
+          wrap.classList.add('hidden');
+          return;
+        } else {
+          wrap.classList.remove('hidden');
+        }
+        const opt = sel.options[sel.selectedIndex];
+        const label = opt ? opt.textContent : '-- Pilih --';
+        txtSpan.textContent = label;
+        trigger.classList.toggle('is-placeholder', !sel.value);
+      }
+
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(trigger);
+      wrap.appendChild(sel);
+      sel.style.display = 'none';
+      syncTriggerLabel();
+
+      // Observe option list or hidden class changes on original <select>
+      const optObs = new MutationObserver(syncTriggerLabel);
+      optObs.observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled'] });
+      sel.addEventListener('change', syncTriggerLabel);
+
+      trigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (sel.disabled) return;
+        const alreadyOpen = activeSoftDdPanel && activeSoftDdPanel.dataset.forId === sel.id && activeSoftDdPanel._sourceSelect === sel;
+        closeSoftDdPanel();
+        if (alreadyOpen) return;
+
+        const rect = trigger.getBoundingClientRect();
+        const panel = document.createElement('div');
+        panel.className = 'soft-dd-panel';
+        panel._sourceSelect = sel;
+        panel.dataset.forId = sel.id || '';
+        const panelW = Math.max(rect.width, Math.min(340, window.innerWidth - 16));
+        panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - panelW - 8)) + 'px';
+        panel.style.width = panelW + 'px';
+
+        const optsArr = Array.from(sel.options);
+        const showSearch = optsArr.length >= 6;
+        let searchInp = null;
+
+        if (showSearch) {
+          const sBox = document.createElement('div');
+          sBox.className = 'soft-dd-search-box';
+          searchInp = document.createElement('input');
+          searchInp.type = 'text';
+          searchInp.placeholder = '🔍 Cari pilihan...';
+          sBox.appendChild(searchInp);
+          panel.appendChild(sBox);
+        }
+
+        const listBox = document.createElement('div');
+        listBox.className = 'soft-dd-list';
+
+        function renderOpts(filterQ) {
+          listBox.innerHTML = '';
+          const q = String(filterQ || '').toLowerCase().trim();
+          const filtered = optsArr.filter(function(o) {
+            return !q || String(o.textContent || '').toLowerCase().indexOf(q) !== -1;
+          });
+          if (!filtered.length) {
+            listBox.innerHTML = '<div class="soft-dd-empty">Pilihan tidak ditemukan.</div>';
+            return;
+          }
+          filtered.forEach(function(o) {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'soft-dd-opt' + (o.value === sel.value ? ' selected' : '') + (o.disabled ? ' disabled' : '');
+            itemDiv.innerHTML = '<div class="soft-dd-opt-main">' + escapeHTML(o.textContent) + '</div>';
+            itemDiv.addEventListener('click', function() {
+              if (o.disabled) return;
+              sel.value = o.value;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              syncTriggerLabel();
+              closeSoftDdPanel();
+            });
+            listBox.appendChild(itemDiv);
+          });
+        }
+
+        renderOpts('');
+        panel.appendChild(listBox);
+        document.body.appendChild(panel);
+
+        // Position below or above trigger depending on available viewport space
+        const panelH = panel.offsetHeight || 260;
+        if (rect.bottom + panelH + 8 > window.innerHeight && rect.top > panelH + 8) {
+          panel.style.top = Math.max(8, rect.top - panelH - 4) + 'px';
+        } else {
+          panel.style.top = Math.min(rect.bottom + 4, window.innerHeight - panelH - 8) + 'px';
+        }
+
+        activeSoftDdPanel = panel;
+        if (searchInp) {
+          searchInp.addEventListener('input', function() { renderOpts(searchInp.value); });
+          setTimeout(function() { searchInp.focus(); }, 20);
+        }
+      });
+    }
+
+    function scanAndEnhanceSelects(rootNode) {
+      if (!rootNode || !rootNode.querySelectorAll) return;
+      rootNode.querySelectorAll('select').forEach(enhanceSelectToSoftAppDropdown);
+    }
+
+    scanAndEnhanceSelects(document.body);
+    const domSelectObserver = new MutationObserver(function(muts) {
+      muts.forEach(function(m) {
+        m.addedNodes.forEach(function(node) {
+          if (node.nodeType === 1) {
+            if (node.tagName === 'SELECT') enhanceSelectToSoftAppDropdown(node);
+            else scanAndEnhanceSelects(node);
+          }
+        });
+      });
+    });
+    domSelectObserver.observe(document.body, { childList: true, subtree: true });
+
+    // Check if opened directly from Telegram "📄 Buka Berkas Surat Afkir" button (?surat_afkir=AFK-XXXX)
+    const params = new URLSearchParams(window.location.search);
+    const suratAfkirCode = params.get('surat_afkir');
+    if (suratAfkirCode) {
+      fetch('/api/rpc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fn: 'getPublicAfkirLetterServer', args: [suratAfkirCode] })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        const data = res && res.result;
+        if (!data || !data.found || !data.rows || !data.rows.length) return;
+        const rows = data.rows;
+        const first = rows[0];
+        const totalQty = rows.reduce(function(s, x) { return s + Number(x.quantity || 0); }, 0);
+        const rowsHtml = rows.map(function(x, i) {
+          return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td><code>' + escapeHTML(x.item_code || '-') + '</code></td><td><strong>' + escapeHTML(x.item_name || '-') + '</strong></td><td>' + escapeHTML((x.building || '-') + ' — ' + (x.room_name || '-')) + '</td><td style="text-align:center;"><strong>' + Number(x.quantity || 0) + ' ' + escapeHTML(x.unit || 'Unit') + '</strong></td><td>' + escapeHTML(x.reason || '-') + (x.notes ? '<br><small>' + escapeHTML(x.notes) + '</small>' : '') + '</td><td>' + escapeHTML(x.status || '-') + '</td></tr>';
+        }).join('');
+        openModal([
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">',
+          '  <h3 style="margin:0;">📄 Berita Acara Perucatan / Afkir Sarana</h3>',
+          '  <div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-info" onclick="window.print()">🖨️ Cetak / PDF</button><button type="button" class="btn-sm btn-secondary" onclick="closeModal()">Tutup</button></div>',
+          '</div>',
+          '<div style="font-size:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;">',
+          '  <strong>No. Dokumen:</strong> ' + escapeHTML(first.batch_code || first.disposal_code) + ' &nbsp;|&nbsp; <strong>Tanggal:</strong> ' + escapeHTML(first.disposal_date || '-') + '<br>',
+          '  <strong>Pengaju:</strong> ' + escapeHTML(first.requested_by || '-') + ' &nbsp;|&nbsp; <strong>Total:</strong> ' + rows.length + ' jenis item (' + totalQty + ' unit)',
+          '</div>',
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Lokasi DIR</th><th>Jumlah</th><th>Alasan &amp; Keterangan</th><th>Status</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'
+        ].join(''));
+      })
+      .catch(function() {});
+    }
+  })();
+  </script>
+</body></html>'
     ].join('');
 
     w.document.open();
@@ -1763,25 +2245,28 @@
 
       function buildAfkirRowHtml(rowNum) {
         return '<tr class="af-batch-row">' +
-          '<td style="text-align:center;font-weight:700;">' + rowNum + '</td>' +
-          '<td><select class="af-r-item" style="width:100%;min-width:230px;padding:6px;border:1px solid #cbd5e1;border-radius:6px;"><option value="">-- Pilih Barang dari DIR / Inventaris --</option>' +
-            candidateItems.map(function(it) {
-              return '<option value="' + escapeHTML(it.id) + '" data-unit="' + escapeHTML(it.unit || 'Unit') + '" data-max="' + Number(it.quantity || 0) + '" data-loc="' + escapeHTML((it.building || '-') + ' — ' + (it.room_id || '-')) + '">' +
-                escapeHTML(it.name || '-') + ' [' + escapeHTML(it.room_id || '-') + '] (Sisa: ' + Number(it.quantity || 0) + ' ' + escapeHTML(it.unit || 'Unit') + ')' +
-              '</option>';
-            }).join('') +
-          '</select></td>' +
-          '<td class="af-r-loc" style="font-size:11.5px;color:#475569;">-</td>' +
-          '<td><input type="number" class="af-r-qty" min="1" value="1" disabled style="width:74px;padding:6px;border:1px solid #cbd5e1;border-radius:6px;text-align:right;"></td>' +
-          '<td class="af-r-unit" style="font-weight:700;">-</td>' +
-          '<td><select class="af-r-reason" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;">' +
+          '<td data-label="Item Ke-" style="text-align:center;font-weight:800;color:#059669;">#' + rowNum + '</td>' +
+          '<td data-label="Cari &amp; Pilih Barang (Semua Ruangan DIR)">' +
+            '<div class="af-search-picker">' +
+              '<input type="hidden" class="af-r-item" value="">' +
+              '<div class="af-search-input-wrap">' +
+                '<input type="text" class="af-r-search af-search-input" autocomplete="off" placeholder="🔍 Ketik nama barang / kode / ruangan (misal: Kursi, Dispenser, Kelas X-1)...">' +
+                '<button type="button" class="af-clear-btn hidden" title="Hapus pilihan">✕</button>' +
+              '</div>' +
+              '<div class="af-selected-chip hidden"></div>' +
+            '</div>' +
+          '</td>' +
+          '<td data-label="Lokasi DIR" class="af-r-loc" style="font-size:11.5px;color:#475569;">-</td>' +
+          '<td data-label="Jumlah Diafkirkan"><input type="number" class="af-r-qty" min="1" value="1" disabled style="width:74px;padding:7px;border:1.5px solid #cbd5e1;border-radius:10px;text-align:right;"></td>' +
+          '<td data-label="Satuan" class="af-r-unit" style="font-weight:700;">-</td>' +
+          '<td data-label="Alasan Perucatan / Afkir"><select class="af-r-reason" data-soft-dd="1" style="font-size:12px;">' +
             '<option value="Rusak Berat / Tidak Layak Pakai">Rusak Berat / Tidak Layak Pakai</option>' +
             '<option value="Rongsok / Sisa Bongkaran">Rongsok / Sisa Bongkaran</option>' +
             '<option value="Usang / Tidak Ekonomis Diperbaiki">Usang / Tidak Ekonomis Diperbaiki</option>' +
             '<option value="Hibah / Penyaluran Sosial">Hibah / Penyaluran Sosial</option>' +
             '<option value="Hilang / Musnah">Hilang / Musnah</option>' +
           '</select></td>' +
-          '<td><input type="text" class="af-r-ket" placeholder="Tindak lanjut / keterangan..." style="width:100%;min-width:150px;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;"></td>' +
+          '<td data-label="Keterangan / Tindak Lanjut"><input type="text" class="af-r-ket" placeholder="Tindak lanjut / keterangan..." style="width:100%;min-width:150px;padding:7px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:12px;"></td>' +
           '</tr>';
       }
 
@@ -1871,7 +2356,7 @@
           '      <div class="form-field"><label>Tanggal Pengajuan *</label><input type="date" id="af_b_date" value="' + new Date().toISOString().slice(0, 10) + '" required></div>',
           '      <div class="form-field"><label>Catatan Umum Berita Acara (Opsional)</label><input type="text" id="af_b_common_ket" placeholder="Contoh: Hasil pemeriksaan & perapihan barang rusak berat/rongsok"></div>',
           '    </div>',
-          '    <div class="table-wrap" style="margin-bottom:12px;"><table class="data-table"><thead><tr><th style="width:42px;text-align:center;">No</th><th>Barang (Terintegrasi DIR)</th><th style="width:165px;">Lokasi DIR</th><th style="width:82px;">Jumlah</th><th style="width:72px;">Satuan</th><th style="width:185px;">Alasan Afkir</th><th>Keterangan</th></tr></thead><tbody id="afkirTenRowsBody">' + tenRowsHtml + '</tbody></table></div>',
+          '    <div class="table-wrap" style="margin-bottom:12px;"><table class="data-table afkir-input-table"><thead><tr><th style="width:42px;text-align:center;">No</th><th>Barang (Terintegrasi DIR)</th><th style="width:165px;">Lokasi DIR</th><th style="width:82px;">Jumlah</th><th style="width:72px;">Satuan</th><th style="width:185px;">Alasan Afkir</th><th>Keterangan</th></tr></thead><tbody id="afkirTenRowsBody">' + tenRowsHtml + '</tbody></table></div>',
           '    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">',
           '      <button type="submit" class="btn-sm btn-warning" id="btnSubmitAfkirBatch">📤 Ajukan &amp; Terbitkan Surat Afkir</button>',
           '    </div>',
@@ -1900,26 +2385,107 @@
         '</tbody></table></div>'
       ].join('');
 
+      let activeFloatingSearchPanel = null;
+      function closeFloatingSearchPanel() {
+        if (activeFloatingSearchPanel) {
+          activeFloatingSearchPanel.remove();
+          activeFloatingSearchPanel = null;
+        }
+      }
+      document.addEventListener('click', function(ev) {
+        if (activeFloatingSearchPanel && !activeFloatingSearchPanel.contains(ev.target) && !ev.target.classList.contains('af-r-search')) {
+          closeFloatingSearchPanel();
+        }
+      });
+
       document.querySelectorAll('#afkirTenRowsBody .af-batch-row').forEach(function(tr) {
-        const sel = tr.querySelector('.af-r-item');
+        const hiddenId = tr.querySelector('.af-r-item');
+        const searchInp = tr.querySelector('.af-r-search');
+        const clearBtn = tr.querySelector('.af-clear-btn');
+        const chipBox = tr.querySelector('.af-selected-chip');
         const locTd = tr.querySelector('.af-r-loc');
         const qtyInp = tr.querySelector('.af-r-qty');
         const unitTd = tr.querySelector('.af-r-unit');
-        sel.addEventListener('change', function() {
-          const opt = sel.options[sel.selectedIndex];
-          if (!sel.value) {
+
+        function selectCandidateItem(it) {
+          if (!it) {
+            hiddenId.value = '';
+            searchInp.value = '';
+            clearBtn.classList.add('hidden');
+            chipBox.classList.add('hidden');
+            chipBox.innerHTML = '';
             locTd.textContent = '-';
             unitTd.textContent = '-';
             qtyInp.disabled = true;
             qtyInp.value = 1;
             return;
           }
-          const maxQty = Math.max(1, Number(opt.dataset.max || 1));
-          locTd.textContent = opt.dataset.loc || '-';
-          unitTd.textContent = opt.dataset.unit || 'Unit';
+          const maxQty = Math.max(1, Number(it.quantity || 1));
+          const locText = (it.building || '-') + ' — ' + (it.room_id || '-');
+          hiddenId.value = it.id;
+          searchInp.value = (it.name || '-') + ' [' + (it.room_id || '-') + ']';
+          clearBtn.classList.remove('hidden');
+          chipBox.classList.remove('hidden');
+          chipBox.innerHTML = '<span>✅ <strong>' + escapeHTML(it.name || '-') + '</strong> · ' + escapeHTML(locText) + ' (Sisa: <strong>' + maxQty + ' ' + escapeHTML(it.unit || 'Unit') + '</strong>)</span>';
+          locTd.textContent = locText;
+          unitTd.textContent = it.unit || 'Unit';
           qtyInp.disabled = false;
           qtyInp.max = maxQty;
           if (Number(qtyInp.value) > maxQty) qtyInp.value = maxQty;
+          closeFloatingSearchPanel();
+        }
+
+        function openCandidateDropdown(queryStr) {
+          closeFloatingSearchPanel();
+          const q = String(queryStr || '').toLowerCase().trim();
+          const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+          const matches = candidateItems.filter(function(it) {
+            if (!tokens.length) return true;
+            const hay = [it.name, it.code, it.brand, it.building, it.room_id, it.condition].join(' ').toLowerCase();
+            return tokens.every(function(tok) { return hay.indexOf(tok) !== -1; });
+          }).slice(0, 45);
+
+          const rect = searchInp.getBoundingClientRect();
+          const panel = document.createElement('div');
+          panel.className = 'soft-dd-panel';
+          panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 310) - 8)) + 'px';
+          panel.style.top = Math.min(rect.bottom + 4, window.innerHeight - 280) + 'px';
+          panel.style.width = Math.max(rect.width, Math.min(380, window.innerWidth - 16)) + 'px';
+
+          const listDiv = document.createElement('div');
+          listDiv.className = 'soft-dd-list';
+          if (!matches.length) {
+            listDiv.innerHTML = '<div class="soft-dd-empty">Tidak ditemukan barang yang cocok dengan "' + escapeHTML(queryStr) + '".</div>';
+          } else {
+            matches.forEach(function(it) {
+              const rowEl = document.createElement('div');
+              rowEl.className = 'soft-dd-opt' + (String(hiddenId.value) === String(it.id) ? ' selected' : '');
+              rowEl.innerHTML = '<div class="soft-dd-opt-main">' + escapeHTML(it.name || '-') + ' <span style="color:#059669;font-weight:800;">(Sisa: ' + Number(it.quantity || 0) + ' ' + escapeHTML(it.unit || 'Unit') + ')</span></div>' +
+                '<div class="soft-dd-opt-sub">📍 ' + escapeHTML(it.building || '-') + ' — <strong>' + escapeHTML(it.room_id || '-') + '</strong> · Kode: ' + escapeHTML(it.code || '-') + ' · Kondisi: ' + escapeHTML(it.condition || 'Baik') + '</div>';
+              rowEl.addEventListener('click', function() { selectCandidateItem(it); });
+              listDiv.appendChild(rowEl);
+            });
+          }
+          panel.appendChild(listDiv);
+          document.body.appendChild(panel);
+          activeFloatingSearchPanel = panel;
+        }
+
+        searchInp.addEventListener('focus', function() { openCandidateDropdown(searchInp.value); });
+        searchInp.addEventListener('input', function() {
+          if (hiddenId.value) {
+            hiddenId.value = '';
+            chipBox.classList.add('hidden');
+            locTd.textContent = '-';
+            unitTd.textContent = '-';
+            qtyInp.disabled = true;
+          }
+          clearBtn.classList.toggle('hidden', !searchInp.value);
+          openCandidateDropdown(searchInp.value);
+        });
+        clearBtn.addEventListener('click', function() {
+          selectCandidateItem(null);
+          searchInp.focus();
         });
       });
 
@@ -1944,14 +2510,12 @@
           const btn = document.getElementById('btnSubmitAfkirBatch');
           btn.disabled = true; btn.textContent = '⏳ Memproses (' + picked.length + ' item)...';
           try {
-            const submittedCodes = [];
-            for (let k = 0; k < picked.length; k++) {
-              const rSave = await runGas('submitAssetDisposalServer', sessionToken, picked[k]);
-              if (rSave && rSave.disposal_code) submittedCodes.push(rSave.disposal_code);
-            }
+            const rSave = await runGas('submitAssetDisposalBatchServer', sessionToken, picked);
+            const batchCodeRes = (rSave && rSave.batch_code) || ('AFK-' + Date.now());
+            const submittedCodes = (rSave && rSave.items ? rSave.items.map(function(x) { return x.disposal_code; }) : [batchCodeRes]);
             const suratBox = document.getElementById('afkirBatchSuratBox');
             suratBox.style.display = 'block';
-            suratBox.innerHTML = '<strong>✅ Pengajuan ' + picked.length + ' Item Afkir Berhasil Dikirim!</strong> Kode: <strong>' + escapeHTML(submittedCodes.join(', ')) + '</strong><br><button type="button" class="btn-sm btn-info" id="btnOpenGeneratedAfkirSurat" style="margin-top:8px;">📄 Buka &amp; Cetak Surat Berita Acara Afkir (' + picked.length + ' Item)</button>';
+            suratBox.innerHTML = '<strong>✅ Pengajuan ' + picked.length + ' Item Afkir Berhasil Dikirim ke WKS HUMSAR!</strong> No. Berita Acara: <strong>' + escapeHTML(batchCodeRes) + '</strong><br><button type="button" class="btn-sm btn-info" id="btnOpenGeneratedAfkirSurat" style="margin-top:8px;">📄 Buka &amp; Cetak Surat Berita Acara Afkir (' + picked.length + ' Item)</button>';
             const batchPreviewRows = picked.map(function(p, idx) {
               const itObj = items.find(function(x) { return String(x.id) === String(p.item_id); }) || {};
               return {
@@ -4124,7 +4688,8 @@
       '    </div>',
       '    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">',
       '      <span class="live-clock-pill js-live-clock">🕒 Memuat waktu...</span>',
-      '<button type="button" class="login-top-button" id="btnTogglePubMenu" style="background:#059669;color:#ffffff;">☰ Menu Layanan</button>',
+      '<button type="button" class="login-top-button" id="btnTogglePubMenu" style="background:#059669;color:#ffffff;">☰ Menu Layanan</button>
+      <button type="button" class="login-top-button" onclick="triggerInstallSarprasApp()" style="background:#0284c7;color:#ffffff;">📲 Pasang di HP</button>',
       renderSarprasUnitLogoSVG(),
       '      <button class="login-top-button" id="openLogin">🔐 Login Internal</button>',
       '    </div>',

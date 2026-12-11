@@ -85,13 +85,21 @@ async function upsertUiConfigRow(keyName, dataObj, userName) {
 // Alias upsertUiConfig agar pemanggilan upsertUiConfig(...) di handlers berjalan mulus
 const upsertUiConfig = upsertUiConfigRow;
 
-async function notifyWksPjmTelegram(borrowingObj) {
+async function notifyWksPjmTelegram(borrowingObj, originUrl = '') {
   const objName = borrowingObj.booking_type === 'ruangan' ? borrowingObj.room_name : borrowingObj.facility_name;
-  const msgHtml = `📋 <b>PENGAJUAN PEMINJAMAN (PJM)</b>\nKode: <code>${escapeHtml(borrowingObj.pjm_code)}</code>\nObjek: <b>${escapeHtml(objName || '-')}</b>\nGedung: ${escapeHtml(borrowingObj.building || '-')}\nTanggal: ${escapeHtml(borrowingObj.borrowing_date)} (${escapeHtml(borrowingObj.start_time)}–${escapeHtml(borrowingObj.end_time)})\nPemohon: <b>${escapeHtml(borrowingObj.borrower_name)}</b>\nKeperluan: ${escapeHtml(borrowingObj.purpose || '-')}\nStatus: <i>${escapeHtml(borrowingObj.status)}</i>`;
-  const kb = [[
+  const baseOrigin = originUrl || process.env.NEXT_PUBLIC_APP_URL || '';
+  const docLink = borrowingObj.letter_pdf_url
+    ? (String(borrowingObj.letter_pdf_url).startsWith('http') ? borrowingObj.letter_pdf_url : `${baseOrigin}${borrowingObj.letter_pdf_url}`)
+    : (baseOrigin ? `${baseOrigin}/app.html?lacak=${encodeURIComponent(borrowingObj.pjm_code)}` : '');
+  const msgHtml = `📋 <b>PENGAJUAN PEMINJAMAN (PJM)</b>\nKode: <code>${escapeHtml(borrowingObj.pjm_code)}</code>\nObjek: <b>${escapeHtml(objName || '-')}</b>\nGedung: ${escapeHtml(borrowingObj.building || '-')}\nTanggal: ${escapeHtml(borrowingObj.borrowing_date)} (${escapeHtml(borrowingObj.start_time)}–${escapeHtml(borrowingObj.end_time)})\nPemohon: <b>${escapeHtml(borrowingObj.borrower_name)}</b>\nKeperluan: ${escapeHtml(borrowingObj.purpose || '-')}\nStatus: <i>${escapeHtml(borrowingObj.status)}</i>` + (docLink ? `\n📎 <a href="${escapeHtml(docLink)}">Buka Berkas Pengajuan</a>` : '');
+  const kb = [];
+  if (docLink && docLink.startsWith('http')) {
+    kb.push([{ text: '📄 Buka Berkas Pengajuan', url: docLink }]);
+  }
+  kb.push([
     { text: '✅ Setujui (WKS)', callback_data: `PJM_APP:${borrowingObj.id}` },
     { text: '❌ Tolak (WKS)', callback_data: `PJM_REJ:${borrowingObj.id}` }
-  ]];
+  ]);
   const topicKey = borrowingObj.booking_type === 'ruangan' ? 'peminjaman_ruangan' : 'peminjaman_barang';
   await sendToGroupTopic(topicKey, msgHtml, kb);
   try {
@@ -140,6 +148,7 @@ async function ensureAssetDisposalTable() {
     CREATE TABLE IF NOT EXISTS asset_disposals (
       id TEXT PRIMARY KEY,
       disposal_code TEXT UNIQUE NOT NULL,
+      batch_code TEXT DEFAULT '',
       item_id TEXT NOT NULL,
       item_code TEXT DEFAULT '',
       item_name TEXT NOT NULL,
@@ -157,6 +166,7 @@ async function ensureAssetDisposalTable() {
       created_at TEXT NOT NULL
     )
   `);
+  try { await getDb().execute("ALTER TABLE asset_disposals ADD COLUMN batch_code TEXT DEFAULT ''"); } catch (e) {}
 }
 
 const handlers = {
@@ -375,7 +385,7 @@ const handlers = {
     const pjmCode = `PJM-${wibNowLabel('ymd')}-${id.slice(0, 5).toUpperCase()}`;
     const bRow = { id, pjm_code: pjmCode, borrower_name: borrowerName, building: payload.building || '-', room_name: bType === 'ruangan' ? (payload.room_name || '-') : '', facility_name: bType === 'sarana' ? (payload.facility_name || '-') : '', borrowing_date: payload.borrowing_date || '', return_date: payload.return_date || payload.borrowing_date || '', start_time: startT, end_time: endT, purpose: payload.purpose || '-', letter_pdf_url: letterPdfUrl, status: 'Pemeriksaan Admin', approved_by: '', approved_at: '', reporter_chat_id: '', created_at: new Date().toISOString(), booking_type: bType };
     await insertRow('borrowings', bRow);
-    await notifyWksPjmTelegram(bRow);
+    await notifyWksPjmTelegram(bRow, originUrl);
     return { success: true, pjm_code: pjmCode, bot_username: await getTelegramBotUsername() };
   },
 
@@ -637,7 +647,7 @@ const handlers = {
     return { summary: { total: rows.length, selesai, pakYudi, pakBimo }, rows };
   },
 
-  async updateBorrowingStatusServer(token, borrowingId, nextStatus, contextLabel) {
+  async updateBorrowingStatusServer(token, borrowingId, nextStatus, contextLabel, originUrl) {
     const user = await requireAuth(token);
     const patch = { status: nextStatus };
     if (nextStatus === 'Disetujui' || nextStatus === 'Ditolak') {
@@ -647,7 +657,7 @@ const handlers = {
     }
     const updated = await updateRowById('borrowings', borrowingId, patch);
     if (nextStatus === 'Menunggu Persetujuan WKS') {
-      await notifyWksPjmTelegram(updated);
+      await notifyWksPjmTelegram(updated, originUrl);
     }
     await appendAuditLog(user.id, 'update_borrowing_status', 'borrowings', borrowingId, { new_status: nextStatus, executed_as: contextLabel || user.role });
     return { success: true };
@@ -946,76 +956,139 @@ const handlers = {
   },
 
 
-  async submitAssetDisposalServer(token, payload) {
+  async submitAssetDisposalBatchServer(token, itemsPayload, originUrl) {
     const user = await requireAuth(token);
     if (!canOperateSarprasServer(user) && !isWks(user)) throw new Error('Akses ditolak.');
     await ensureAssetDisposalTable();
+    const list = Array.isArray(itemsPayload) ? itemsPayload : [itemsPayload];
+    if (!list.length) throw new Error('Pilih minimal 1 barang untuk diajukan afkir.');
     const items = await readTable('items');
-    const target = items.find((i) => String(i.id) === String(payload.item_id));
-    if (!target) throw new Error('Data aset tidak ditemukan.');
-    const qtyVal = Number(payload.quantity || 0);
-    if (qtyVal <= 0 || qtyVal > Number(target.quantity || 0)) {
-      throw new Error('Jumlah perucatan/afkir melebihi sisa stok aset.');
-    }
-    const id = uuid();
-    const code = `AFK-${wibNowLabel('ymd')}-${id.slice(0, 5).toUpperCase()}`;
+    const batchCode = `AFK-${wibNowLabel('ymd')}-${uuid().slice(0, 5).toUpperCase()}`;
     const now = new Date().toISOString();
-    const dDate = String(payload.disposal_date || wibNowLabel('ymd-full')).slice(0, 10);
-    await getDb().execute({
-      sql: `INSERT INTO asset_disposals
-            (id, disposal_code, item_id, item_code, item_name, building, room_name, quantity, unit, reason, notes, disposal_date, status, requested_by, approved_by, approved_at, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Menunggu Persetujuan WKS', ?, '', '', ?)`,
-      args: [
-        id, code, target.id, target.code || '', target.name || '',
-        target.building || '', target.room_id || '', qtyVal, target.unit || 'Unit',
-        String(payload.reason || '').trim(), String(payload.notes || '').trim(),
-        dDate, user.full_name, now
-      ]
-    });
-    await appendAuditLog(user.id, 'submit_asset_disposal', 'asset_disposals', id, { disposal_code: code, item_name: target.name, quantity: qtyVal });
-    await sendToGroupTopic('wo', `🗑️ <b>PENGAJUAN PERUCATAN / AFKIR SARANA</b>
-Kode: <code>${escapeHtml(code)}</code>
-Aset: <b>${escapeHtml(target.name)}</b> (${escapeHtml(target.code || '-')})
-Lokasi: ${escapeHtml(target.building || '-')} — ${escapeHtml(target.room_id || '-')}
-Jumlah: <b>${qtyVal} ${escapeHtml(target.unit || 'Unit')}</b>
-Alasan: ${escapeHtml(payload.reason || '-')}
-Diajukan oleh: <b>${escapeHtml(user.full_name)}</b>`);
-    return { success: true, disposal_code: code };
+    const createdRows = [];
+
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i] || {};
+      const target = items.find((it) => String(it.id) === String(p.item_id));
+      if (!target) throw new Error(`Data aset baris #${i + 1} tidak ditemukan.`);
+      const qtyVal = Number(p.quantity || 0);
+      if (qtyVal <= 0 || qtyVal > Number(target.quantity || 0)) {
+        throw new Error(`Jumlah afkir "${target.name}" melebihi sisa stok (${target.quantity}).`);
+      }
+      const id = uuid();
+      const itemDispCode = list.length === 1 ? batchCode : `${batchCode}-${String(i + 1).padStart(2, '0')}`;
+      const dDate = String(p.disposal_date || wibNowLabel('ymd-full')).slice(0, 10);
+      await getDb().execute({
+        sql: `INSERT INTO asset_disposals
+              (id, disposal_code, batch_code, item_id, item_code, item_name, building, room_name, quantity, unit, reason, notes, disposal_date, status, requested_by, approved_by, approved_at, created_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Menunggu Persetujuan WKS', ?, '', '', ?)`,
+        args: [
+          id, itemDispCode, batchCode, target.id, target.code || '', target.name || '',
+          target.building || '', target.room_id || '', qtyVal, target.unit || 'Unit',
+          String(p.reason || '').trim(), String(p.notes || '').trim(),
+          dDate, user.full_name, now
+        ]
+      });
+      createdRows.push({
+        id,
+        disposal_code: itemDispCode,
+        batch_code: batchCode,
+        item_name: target.name,
+        item_code: target.code || '-',
+        building: target.building || '-',
+        room_name: target.room_id || '-',
+        quantity: qtyVal,
+        unit: target.unit || 'Unit',
+        reason: p.reason || '-'
+      });
+    }
+
+    await appendAuditLog(user.id, 'submit_asset_disposal_batch', 'asset_disposals', batchCode, { batch_code: batchCode, count: createdRows.length });
+
+    const baseOrigin = originUrl || process.env.NEXT_PUBLIC_APP_URL || '';
+    const suratUrl = baseOrigin ? `${baseOrigin}/app.html?surat_afkir=${encodeURIComponent(batchCode)}` : '';
+    const summaryLines = createdRows.slice(0, 10).map((r, idx) =>
+      `${idx + 1}. <b>${escapeHtml(r.item_name)}</b> (${r.quantity} ${escapeHtml(r.unit)}) — ${escapeHtml(r.room_name)}`
+    ).join('\n');
+
+    const msgHtml = `🗑️ <b>PENGAJUAN PERUCATAN / AFKIR SARANA</b>\nNo. Berita Acara: <code>${escapeHtml(batchCode)}</code>\nTotal Item: <b>${createdRows.length} jenis barang</b>\nDiajukan oleh: <b>${escapeHtml(user.full_name)}</b>\n\n<b>Rincian Barang:</b>\n${summaryLines}` +
+      (suratUrl ? `\n\n📄 <a href="${escapeHtml(suratUrl)}">Buka Surat Berita Acara Afkir</a>` : '');
+
+    const kb = [];
+    if (suratUrl && suratUrl.startsWith('http')) {
+      kb.push([{ text: '📄 Buka Berkas Surat Afkir', url: suratUrl }]);
+    }
+    kb.push([
+      { text: '✅ Setujui Semua (WKS)', callback_data: `AFK_APP:${batchCode}` },
+      { text: '❌ Tolak (WKS)', callback_data: `AFK_REJ:${batchCode}` }
+    ]);
+
+    await sendToGroupTopic('wo', msgHtml, kb);
+    try {
+      const wksChats = await getTgLinkedChatsByFilter((u) => u && u.is_wks_humsar === true);
+      for (const c of wksChats) {
+        await sendTelegramRaw(c.chatId, `🔔 <b>PERSETUJUAN WKS — PERUCATAN / AFKIR SARANA</b>\n\n${msgHtml}\n\nSilakan buka berkas lalu klik Setujui atau Tolak:`, null, kb);
+      }
+    } catch (e) {}
+
+    return { success: true, batch_code: batchCode, items: createdRows };
   },
 
-  async decideAssetDisposalServer(token, disposalId, decision) {
+  async submitAssetDisposalServer(token, payload, originUrl) {
+    const res = await handlers.submitAssetDisposalBatchServer(token, [payload], originUrl);
+    return { success: true, disposal_code: res.batch_code };
+  },
+
+  async decideAssetDisposalServer(token, disposalOrBatchId, decision) {
     const user = await requireAuth(token);
     if (!isWks(user) && user.role !== 'master_developer') {
       throw new Error('Hanya WKS HUMSAR atau Master Developer yang berhak menyetujui/menolak perucatan sarana.');
     }
     await ensureAssetDisposalTable();
-    const res = await getDb().execute({ sql: 'SELECT * FROM asset_disposals WHERE id = ? LIMIT 1', args: [String(disposalId)] });
+    const res = await getDb().execute({
+      sql: 'SELECT * FROM asset_disposals WHERE id = ? OR batch_code = ? OR disposal_code = ?',
+      args: [String(disposalOrBatchId), String(disposalOrBatchId), String(disposalOrBatchId)]
+    });
     if (!res.rows.length) throw new Error('Data pengajuan afkir tidak ditemukan.');
-    const row = res.rows[0];
-    if (String(row.status) !== 'Menunggu Persetujuan WKS') {
-      throw new Error('Pengajuan ini sudah diproses sebelumnya.');
-    }
+    const pendingRows = res.rows.filter((r) => String(r.status) === 'Menunggu Persetujuan WKS');
+    if (!pendingRows.length) throw new Error('Pengajuan ini sudah diproses sebelumnya.');
+
     const nextSt = decision === 'Disetujui' ? 'Disetujui' : 'Ditolak';
     const now = new Date().toISOString();
+    const items = await readTable('items');
 
-    if (nextSt === 'Disetujui') {
-      const items = await readTable('items');
-      const target = items.find((i) => String(i.id) === String(row.item_id));
-      if (target) {
-        const nextQty = Math.max(0, Number(target.quantity || 0) - Number(row.quantity || 0));
-        await updateRowById('items', target.id, {
-          quantity: nextQty,
-          description: `${target.description || ''} [Afkr ${row.disposal_code}: -${row.quantity} ${row.unit} (${row.disposal_date})]`.trim()
-        });
+    for (const row of pendingRows) {
+      if (nextSt === 'Disetujui') {
+        const target = items.find((i) => String(i.id) === String(row.item_id));
+        if (target) {
+          const nextQty = Math.max(0, Number(target.quantity || 0) - Number(row.quantity || 0));
+          target.quantity = nextQty;
+          await updateRowById('items', target.id, {
+            quantity: nextQty,
+            description: `${target.description || ''} [Afkir ${row.disposal_code}: -${row.quantity} ${row.unit} (${row.disposal_date})]`.trim()
+          });
+        }
       }
+      await getDb().execute({
+        sql: 'UPDATE asset_disposals SET status = ?, approved_by = ?, approved_at = ? WHERE id = ?',
+        args: [nextSt, user.full_name, now, String(row.id)]
+      });
     }
 
-    await getDb().execute({
-      sql: 'UPDATE asset_disposals SET status = ?, approved_by = ?, approved_at = ? WHERE id = ?',
-      args: [nextSt, user.full_name, now, String(disposalId)]
+    await appendAuditLog(user.id, 'decide_asset_disposal', 'asset_disposals', String(disposalOrBatchId), { decision: nextSt, count: pendingRows.length, decided_by: user.full_name });
+    return { success: true, status: nextSt, count: pendingRows.length };
+  },
+
+  async getPublicAfkirLetterServer(batchOrCode) {
+    await ensureAssetDisposalTable();
+    const q = String(batchOrCode || '').trim();
+    if (!q) return { found: false };
+    const res = await getDb().execute({
+      sql: 'SELECT * FROM asset_disposals WHERE batch_code = ? OR disposal_code = ? ORDER BY disposal_code ASC',
+      args: [q, q]
     });
-    await appendAuditLog(user.id, 'decide_asset_disposal', 'asset_disposals', disposalId, { disposal_code: row.disposal_code, decision: nextSt, decided_by: user.full_name });
-    return { success: true, status: nextSt };
+    if (!res.rows.length) return { found: false };
+    return { found: true, rows: res.rows.map((r) => ({ ...r })) };
   },
 
   async saveScheduledInspectionServer(token, payload) {

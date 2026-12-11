@@ -285,6 +285,59 @@ export async function POST(req) {
         return Response.json({ ok: true });
       }
 
+      if (cmd === 'AFK_APP' || cmd === 'AFK_REJ') {
+        const linked = await getTgLinkedUser(fromId);
+        const canApprove = linked && (linked.is_wks_humsar === true || linked.role === 'master_developer');
+        if (!canApprove) {
+          await answerCallbackQuery(cq.id, '⚠️ Hanya WKS HUMSAR yang sudah menautkan akun (/start) yang berhak menyetujui.');
+          return Response.json({ ok: true });
+        }
+        const db = getDb();
+        const res = await db.execute({
+          sql: 'SELECT * FROM asset_disposals WHERE batch_code = ? OR disposal_code = ? OR id = ?',
+          args: [String(arg), String(arg), String(arg)]
+        });
+        const pendingRows = (res.rows || []).filter((r) => String(r.status) === 'Menunggu Persetujuan WKS');
+        if (!pendingRows.length) {
+          await answerCallbackQuery(cq.id, 'Pengajuan afkir tidak ditemukan atau sudah diproses.');
+          return Response.json({ ok: true });
+        }
+        const nextSt = cmd === 'AFK_APP' ? 'Disetujui' : 'Ditolak';
+        const now = new Date().toISOString();
+        const items = await readTable('items');
+        for (const row of pendingRows) {
+          if (nextSt === 'Disetujui') {
+            const target = items.find((i) => String(i.id) === String(row.item_id));
+            if (target) {
+              const nextQty = Math.max(0, Number(target.quantity || 0) - Number(row.quantity || 0));
+              target.quantity = nextQty;
+              await updateRowById('items', target.id, {
+                quantity: nextQty,
+                description: `${target.description || ''} [Afkir ${row.disposal_code}: -${row.quantity} ${row.unit} (${row.disposal_date})]`.trim()
+              });
+            }
+          }
+          await db.execute({
+            sql: 'UPDATE asset_disposals SET status = ?, approved_by = ?, approved_at = ? WHERE id = ?',
+            args: [nextSt, linked.full_name, now, String(row.id)]
+          });
+        }
+        await answerCallbackQuery(cq.id, `Status Afkir: ${nextSt}`);
+        if (cq.message) {
+          const badge = nextSt === 'Disetujui'
+            ? `✅ <b>DISETUJUI OLEH ${escapeHtml(linked.full_name)}</b> (Stok DIR otomatis disesuaikan)`
+            : `❌ <b>DITOLAK OLEH ${escapeHtml(linked.full_name)}</b>`;
+          const suratUrl = `${originUrl}/app.html?surat_afkir=${encodeURIComponent(arg)}`;
+          await editTelegramMessage(
+            cq.message.chat.id,
+            cq.message.message_id,
+            `🗑️ <b>PENGAJUAN PERUCATAN / AFKIR SARANA</b>\nNo. Berita Acara: <code>${escapeHtml(arg)}</code>\nJumlah Item: <b>${pendingRows.length} jenis barang</b>\n\n${badge}`,
+            [[{ text: '📄 Buka Berkas Surat Afkir', url: suratUrl }]]
+          );
+        }
+        return Response.json({ ok: true });
+      }
+
       if (cmd === 'PJM_APP' || cmd === 'PJM_REJ') {
         const linked = await getTgLinkedUser(fromId);
         const canApprove = linked && (linked.is_wks_humsar === true || linked.role === 'master_developer');

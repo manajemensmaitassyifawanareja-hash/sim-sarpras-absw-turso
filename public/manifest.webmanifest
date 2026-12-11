@@ -1,0 +1,25 @@
+{
+  "name": "SIM SARPRAS DIGITAL — ABSW",
+  "short_name": "SIM SARPRAS",
+  "description": "Sistem Informasi Manajemen Sarana, Prasarana, K3 & Reservasi SMAIT As-Syifa Boarding School Wanareja",
+  "start_url": "/app.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo-sarpras.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
