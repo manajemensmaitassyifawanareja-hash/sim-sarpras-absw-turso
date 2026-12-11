@@ -81,6 +81,55 @@ export async function editTelegramMessage(chatId, messageId, htmlText, inlineKey
   } catch (e) {}
 }
 
+export async function editTelegramCaption(chatId, messageId, htmlCaption, inlineKeyboard = null) {
+  if (!BOT_TOKEN || !chatId || !messageId) return;
+  const payload = {
+    chat_id: String(chatId),
+    message_id: Number(messageId),
+    caption: htmlCaption,
+    parse_mode: 'HTML'
+  };
+  if (inlineKeyboard) payload.reply_markup = { inline_keyboard: inlineKeyboard };
+  try {
+    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/editMessageCaption`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {}
+}
+
+export async function sendTelegramDocument(chatId, pdfBuffer, filename, htmlCaption = '', threadId = null, inlineKeyboard = null) {
+  if (!BOT_TOKEN || !chatId || !pdfBuffer) return { ok: false };
+  try {
+    const form = new FormData();
+    form.append('chat_id', String(chatId));
+    if (threadId) form.append('message_thread_id', String(Number(threadId)));
+    if (htmlCaption) {
+      form.append('caption', String(htmlCaption).slice(0, 1020));
+      form.append('parse_mode', 'HTML');
+    }
+    if (inlineKeyboard) {
+      form.append('reply_markup', JSON.stringify({ inline_keyboard: inlineKeyboard }));
+    }
+    const blob = new Blob([pdfBuffer], { type: 'application/pdf' });
+    form.append('document', blob, filename || 'Pengajuan_Sarpras.pdf');
+
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
+      method: 'POST',
+      body: form
+    });
+    return await res.json();
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+export async function sendDocumentToGroupTopic(topicKey, pdfBuffer, filename, htmlCaption = '', inlineKeyboard = null) {
+  const tid = await getTopicId(topicKey);
+  return sendTelegramDocument(GROUP_CHAT_ID, pdfBuffer, filename, htmlCaption, tid, inlineKeyboard);
+}
+
 export async function answerCallbackQuery(callbackId, text = 'Diproses') {
   if (!BOT_TOKEN || !callbackId) return;
   try {

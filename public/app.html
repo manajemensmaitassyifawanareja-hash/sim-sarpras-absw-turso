@@ -685,11 +685,84 @@
   @keyframes splashSpin { to { transform: rotate(360deg); } }
   @keyframes splashSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(250%); } }
 
-  /* ===== OPTIMALISASI RESPONSIF MOBILE / HANDPHONE ===== */
+  /* ===== OPTIMALISASI SMOOTH ROUNDED & RESPONSIF LAYAR 16:9 / 9:16 ===== */
   html, body {
+    width: 100%;
     max-width: 100vw;
     overflow-x: hidden;
+    overflow-x: clip;
   }
+  /* Smooth rounded modern app surfaces */
+  .public-panel, .module-panel, .provider-card {
+    border-radius: 20px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.055);
+  }
+  .pub-stat-card, .stat-card, .wo-card, .inline-form-box, .public-side-nav {
+    border-radius: 18px;
+  }
+  .clue-banner, .wo-kind-box, .jp-box, .cal-cell, .sidebar-item, .stage-step {
+    border-radius: 14px;
+  }
+  .form-field input,
+  .form-field select,
+  .form-field textarea,
+  .soft-dd-trigger {
+    border-radius: 14px;
+    border-width: 1.5px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  input[type="file"] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    background: #f8fafc;
+    font-size: 12px;
+    color: #334155;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  input[type="file"]::file-selector-button {
+    border: 0;
+    border-radius: 999px;
+    padding: 6px 13px;
+    margin-right: 10px;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+  input[type="file"]::file-selector-button:hover {
+    background: #cbd5e1;
+  }
+  .form-actions button[type="submit"],
+  #btnRunTrack {
+    border-radius: 999px;
+    padding: 11px 20px;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.22);
+  }
+  /* Prevent CSS Grid & Flex items from pushing containers past viewport width */
+  .public-body-shell,
+  .public-side-content,
+  .public-panel,
+  .module-panel,
+  .public-panel > *,
+  .module-panel > *,
+  .form-grid > *,
+  .form-grid-3 > *,
+  .wo-kind-grid > *,
+  .cal-grid > *,
+  .jp-grid-9 > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   /* Tipografi proporsional & konsisten */
   h1, h2, h3, h4 { letter-spacing: -0.015em; line-height: 1.3; }
   .public-panel-header h2, .dashboard-title h2 { font-size: 17px; font-weight: 800; line-height: 1.35; }
@@ -739,8 +812,9 @@
       font-size: 11px !important;
     }
     .public-header-inner .login-top-button {
-      padding: 8px 12px !important;
+      padding: 8px 14px !important;
       font-size: 11.5px !important;
+      border-radius: 999px !important;
       text-align: center !important;
     }
     .public-brand-text h1 {
@@ -754,24 +828,32 @@
     .public-body-shell {
       padding: 10px 10px 28px !important;
       gap: 10px !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+    }
+    .public-side-content {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
     }
     .public-side-nav {
       padding: 10px !important;
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 6px !important;
-      border-radius: 12px !important;
+      gap: 7px !important;
+      border-radius: 18px !important;
     }
     .public-side-nav .sidebar-section-lbl {
       grid-column: 1 / -1 !important;
-      padding: 0 2px 4px !important;
+      padding: 0 4px 4px !important;
       font-size: 10px !important;
     }
     .public-side-nav .sidebar-item {
-      padding: 9px 8px !important;
+      padding: 9px 10px !important;
       font-size: 11px !important;
       line-height: 1.3 !important;
       border: 1px solid #e2e8f0;
+      border-radius: 14px !important;
       background: #f8fafc;
       min-height: 44px;
     }
@@ -788,13 +870,17 @@
       max-width: 100vw !important;
     }
     .internal-topbar {
-      padding: 8px 10px !important;
+      padding: 8px 12px !important;
+      border-radius: 16px !important;
       gap: 6px !important;
     }
     .public-panel, .module-panel, .provider-card, .inline-form-box, .wo-card {
-      padding: 13px 12px !important;
-      border-radius: 12px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 14px 13px !important;
+      border-radius: 20px !important;
       margin-bottom: 12px !important;
+      overflow-x: clip !important;
     }
     .public-panel-header, .dashboard-title {
       flex-direction: column !important;
@@ -804,8 +890,14 @@
       padding-bottom: 10px !important;
     }
     .public-panel-header h2, .dashboard-title h2 {
-      font-size: 14.5px !important;
+      font-size: 15px !important;
       line-height: 1.35 !important;
+    }
+    .clue-banner {
+      padding: 11px 12px !important;
+      border-radius: 14px !important;
+      font-size: 12px !important;
+      word-break: break-word !important;
     }
     .stats-grid, .public-stats-bar {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -813,8 +905,8 @@
       margin-bottom: 12px !important;
     }
     .stat-card, .pub-stat-card {
-      padding: 11px 11px !important;
-      border-radius: 12px !important;
+      padding: 12px 12px !important;
+      border-radius: 18px !important;
     }
     .stat-card p, .pub-stat-card span {
       font-size: 11px !important;
@@ -829,7 +921,8 @@
     .area-filter-wrap {
       flex-direction: column !important;
       align-items: stretch !important;
-      padding: 10px 11px !important;
+      padding: 11px 12px !important;
+      border-radius: 18px !important;
       gap: 8px !important;
     }
     .area-chips {
@@ -838,28 +931,140 @@
       gap: 6px !important;
     }
     .area-chip {
-      padding: 7px 4px !important;
-      font-size: 10px !important;
+      padding: 8px 6px !important;
+      font-size: 10.5px !important;
+      border-radius: 999px !important;
       text-align: center !important;
     }
-    .sub-tabs {
+    /* Sub-tabs wrap cleanly into rounded pill grid on mobile without overflowing right edge */
+    .public-panel .sub-tabs {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-bottom: 10px !important;
+    }
+    .public-panel .sub-tab {
+      width: 100% !important;
+      min-width: 0 !important;
+      white-space: normal !important;
+      text-align: center !important;
+      line-height: 1.3 !important;
+      font-size: 11.5px !important;
+      padding: 9px 8px !important;
+      border-radius: 14px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .module-panel .sub-tabs {
+      display: flex !important;
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
       -webkit-overflow-scrolling: touch;
+      width: 100% !important;
+      max-width: 100% !important;
       padding-bottom: 8px !important;
       gap: 6px !important;
     }
-    .sub-tab {
+    .module-panel .sub-tab {
       flex-shrink: 0 !important;
       white-space: nowrap !important;
       font-size: 11.5px !important;
-      padding: 7px 11px !important;
+      padding: 8px 12px !important;
+      border-radius: 999px !important;
+    }
+    /* 7-column calendar perfectly scaled to fit 100% of mobile screen */
+    .cal-header-bar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+    .cal-header-bar > div {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+    }
+    .cal-header-bar button {
+      border-radius: 999px !important;
+      width: 100% !important;
+      justify-content: center !important;
+    }
+    .cal-grid {
+      width: 100% !important;
+      max-width: 100% !important;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+      gap: 3px !important;
+    }
+    .cal-day-head {
+      padding: 5px 1px !important;
+      font-size: 10px !important;
+      border-radius: 8px !important;
+    }
+    .cal-cell {
+      min-height: 52px !important;
+      padding: 4px 3px !important;
+      border-radius: 10px !important;
+      overflow: hidden !important;
+    }
+    .cal-date-num {
+      font-size: 11px !important;
+    }
+    .cal-pill {
+      font-size: 8.5px !important;
+      padding: 2px 3px !important;
+      border-radius: 4px !important;
+    }
+    /* JP 1-9 grid & time inputs */
+    .jp-grid-9 {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+    }
+    .jp-box {
+      min-height: 58px !important;
+      border-radius: 14px !important;
+      font-size: 12.5px !important;
+    }
+    /* All form inputs, selects, textareas, and file pickers strictly bounded inside 100% width */
+    .form-field {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-bottom: 12px !important;
+    }
+    .form-field input,
+    .form-field select,
+    .form-field textarea,
+    .soft-dd-wrap,
+    .soft-dd-trigger {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      border-radius: 14px !important;
+      font-size: 13px !important;
+      padding: 10px 13px !important;
+    }
+    .form-field select,
+    .soft-dd-trigger {
+      padding-right: 34px !important;
+    }
+    .form-actions {
+      width: 100% !important;
+    }
+    .form-actions button[type="submit"],
+    #btnRunTrack {
+      width: 100% !important;
+      border-radius: 999px !important;
+      padding: 12px 18px !important;
+      font-size: 13.5px !important;
+      justify-content: center !important;
     }
     .import-bar, .link-gen-bar {
       flex-direction: column !important;
       align-items: stretch !important;
       gap: 7px !important;
-      padding: 10px 11px !important;
+      padding: 11px 12px !important;
+      border-radius: 16px !important;
     }
     .import-bar span {
       margin-right: 0 !important;
@@ -870,6 +1075,7 @@
     .link-gen-bar input, .link-gen-bar button {
       width: 100% !important;
       max-width: 100% !important;
+      border-radius: 999px !important;
       text-align: center !important;
       justify-content: center !important;
     }
@@ -891,6 +1097,7 @@
       width: 100% !important;
       min-width: 0 !important;
       max-width: 100% !important;
+      border-radius: 14px !important;
     }
     .table-wrap {
       width: 100% !important;
@@ -898,6 +1105,7 @@
       overflow-x: auto !important;
       -webkit-overflow-scrolling: touch;
       display: block !important;
+      border-radius: 14px !important;
     }
     table.data-table {
       min-width: 560px;
@@ -907,25 +1115,30 @@
       padding: 7px 8px !important;
     }
     .btn-xs, .btn-sm {
-      padding: 6px 10px !important;
+      padding: 7px 12px !important;
       font-size: 11.5px !important;
+      border-radius: 999px !important;
     }
     .form-grid, .form-grid-3, .wo-kind-grid {
       grid-template-columns: 1fr !important;
       gap: 0 !important;
+      width: 100% !important;
     }
     .wo-kind-box {
       margin-bottom: 8px !important;
-      padding: 11px 12px !important;
+      padding: 12px 14px !important;
+      border-radius: 16px !important;
+      width: 100% !important;
     }
     .left-sidebar {
       width: 82vw !important;
       max-width: 290px !important;
+      border-radius: 0 20px 20px 0 !important;
       box-shadow: 8px 0 30px rgba(15, 23, 42, 0.35);
     }
     .modal-card {
-      padding: 14px !important;
-      border-radius: 14px !important;
+      padding: 16px !important;
+      border-radius: 20px !important;
     }
     .public-footer-wrap {
       padding: 32px 14px 20px !important;
@@ -933,11 +1146,11 @@
     .public-footer-inner {
       flex-direction: column !important;
       align-items: flex-start !important;
-      text-align: justify !important;
+      text-align: left !important;
     }
     .login-card {
       padding: 22px 18px !important;
-      border-radius: 14px !important;
+      border-radius: 20px !important;
     }
     /* Form 10 Item Afkir bertumpuk vertikal di HP agar tidak terpotong ke samping */
     table.afkir-input-table,
@@ -958,8 +1171,8 @@
     table.afkir-input-table tr.af-batch-row {
       background: #ffffff !important;
       border: 1px solid #cbd5e1 !important;
-      border-radius: 10px !important;
-      padding: 10px !important;
+      border-radius: 16px !important;
+      padding: 12px !important;
       margin-bottom: 10px !important;
     }
     table.afkir-input-table tr.af-batch-row td {
@@ -981,6 +1194,45 @@
       min-width: 0 !important;
       max-width: 100% !important;
       text-align: left !important;
+    }
+  }
+
+  /* ===== ADAPTASI LAYAR 16:9 LANDSCAPE HP ===== */
+  @media (max-width: 960px) and (max-height: 540px) and (orientation: landscape) {
+    .public-header-wrap {
+      padding: 10px 16px 26px !important;
+    }
+    .public-body-shell {
+      padding: 10px 14px 24px !important;
+      gap: 12px !important;
+    }
+    .public-side-nav {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      border-radius: 16px !important;
+    }
+    .public-side-nav .sidebar-section-lbl {
+      grid-column: 1 / -1 !important;
+    }
+    .public-panel, .module-panel {
+      padding: 14px 16px !important;
+      border-radius: 18px !important;
+    }
+    .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0 12px !important;
+    }
+    .wo-kind-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    .jp-grid-9 {
+      grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+      gap: 5px !important;
+    }
+    .cal-cell {
+      min-height: 54px !important;
     }
   }
 </style>
@@ -1471,6 +1723,66 @@
   }
 
 /* ===== MODUL 2: MANAJEMEN ASET & DAFTAR INVENTARIS RUANGAN (DIR) ===== */
+  function extractRoomPrefixCode(roomName) {
+    const raw = String(roomName || '').trim().toUpperCase();
+    if (!raw) return '000';
+    // Ambil kode di depan nama ruangan sebelum tanda '-', '–', '—', '.', '/', atau spasi (misal: "201 - RUANG KELAS..." -> "201", "A12 - LABKOM" -> "A12")
+    const mSep = raw.match(/^([A-Z0-9]{1,8})\s*[-–—./]\s*/);
+    if (mSep) return mSep[1];
+    const mNum = raw.match(/^(\d{1,6})/);
+    if (mNum) return mNum[1];
+    const alnum = raw.replace(/[^A-Z0-9]/g, '');
+    return (alnum.slice(0, 3) || 'RGN');
+  }
+
+  function generateRoomBasedAssetCode(roomName, itemName, catName, dateStr, allItemsList) {
+    const roomPrefix = extractRoomPrefixCode(roomName);
+    const list = Array.isArray(allItemsList) ? allItemsList : [];
+    const targetRoomLower = String(roomName || '').trim().toLowerCase();
+    const targetItemLower = String(itemName || '').trim().toLowerCase();
+
+    // Cari nomor urut tertinggi (segmen ke-2, 4 digit) pada ruangan / kode ruangan tersebut
+    let maxSeq = 0;
+    let matchedTypeCode = '';
+    list.forEach(function(it) {
+      const codeStr = String(it.code || '').trim().toUpperCase();
+      const parts = codeStr.split('.');
+      const sameRoom = (targetRoomLower && String(it.room_id || '').trim().toLowerCase() === targetRoomLower) ||
+                       (parts.length >= 2 && parts[0] === roomPrefix);
+      if (sameRoom) {
+        if (parts.length >= 2 && /^\d+$/.test(parts[1])) {
+          const seqNum = parseInt(parts[1], 10);
+          if (seqNum > maxSeq && seqNum < 9000) maxSeq = seqNum;
+        } else {
+          maxSeq += 1;
+        }
+      }
+      // Jika nama barang sama sudah pernah ada dengan format 5 segmen, gunakan kode jenis (segmen ke-3) yang konsisten
+      if (!matchedTypeCode && targetItemLower && String(it.name || '').trim().toLowerCase() === targetItemLower) {
+        if (parts.length >= 3 && /^[A-Z0-9]{2,4}$/.test(parts[2])) {
+          matchedTypeCode = parts[2];
+        }
+      }
+    });
+
+    const seq4 = String(maxSeq + 1).padStart(4, '0');
+    let type3 = matchedTypeCode;
+    if (!type3) {
+      const seedStr = (String(itemName || '') + '|' + String(catName || '')).toUpperCase().trim();
+      const hashVal = seedStr
+        ? seedStr.split('').reduce(function(acc, ch) { return (acc * 31 + ch.charCodeAt(0)) % 99; }, 7)
+        : 0;
+      type3 = String(501 + hashVal).padStart(3, '0');
+    }
+
+    const cleanDate = String(dateStr || new Date().toISOString().slice(0, 10)).trim();
+    const mDate = cleanDate.match(/^(\d{4})-(\d{2})/);
+    const yyyy = mDate ? mDate[1] : String(new Date().getFullYear());
+    const mm = mDate ? mDate[2] : String(new Date().getMonth() + 1).padStart(2, '0');
+
+    return roomPrefix + '.' + seq4 + '.' + type3 + '.' + mm + '.' + yyyy;
+  }
+
   function generateNumericAssetId(brand, catName, seqNum) {
     const cleanCat = String(catName || '01').split('').reduce(function(acc, ch) { return acc + ch.charCodeAt(0); }, 0) % 90 + 10;
     const cleanBrand = String(brand || '00').split('').reduce(function(acc, ch) { return acc + ch.charCodeAt(0); }, 0) % 90 + 10;
@@ -1820,14 +2132,30 @@
       function renderSelectedRoomCard() {
         const box = document.getElementById('dirCardContainer'); const rm = uniqueRooms[activeDirRoomKey];
         if (!rm) { box.innerHTML = '<div class="empty-state">Belum ada ruangan terdaftar.</div>'; return; }
-        const addTitle = document.getElementById('addDirItemTitle'); if (addTitle) addTitle.textContent = '📦 KEDATANGAN BARANG → DIR: ' + rm.building + ' — ' + rm.name;
+        const roomPrefix = extractRoomPrefixCode(rm.name);
+        const addTitle = document.getElementById('addDirItemTitle');
+        if (addTitle) addTitle.textContent = '📦 KEDATANGAN BARANG → DIR: ' + rm.building + ' — ' + rm.name + ' (Kode Ruangan: ' + roomPrefix + ')';
+        if (typeof refreshDirArrivalCode === 'function') refreshDirArrivalCode();
         const roomItems = getSelectedRoomItems();
-        box.innerHTML = '<div id="printableDirCard" style="border:2px solid #14532d;border-radius:12px;overflow:hidden;background:#ffffff;"><div style="background:#14532d;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:15px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><span style="background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;">' + escapeHTML(rm.building) + '</span></div><div style="padding:12px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;"><div><strong>Nama Ruangan:</strong> ' + escapeHTML(rm.name) + '</div><div><strong>Penanggung Jawab:</strong> ' + escapeHTML(rm.pic || '-') + '</div><div><strong>Total Jenis Barang:</strong> ' + roomItems.length + ' Item</div></div><div class="table-wrap" style="border:0;border-radius:0;"><table class="data-table"><thead><tr><th>No</th><th>Kode ID (Klik QR)</th><th>Nama Barang</th><th>Merk</th><th>Jumlah</th><th>Rincian Kondisi</th><th>Status</th>' + (canEdit || canManageDir ? '<th>Tambah / Kurangi / Pindah</th>' : '') + '</tr></thead><tbody>' +
+        box.innerHTML = '<div id="printableDirCard" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;"><div style="background:#14532d;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:15px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">' + escapeHTML(rm.building) + ' — ' + escapeHTML(rm.name) + ' (' + roomItems.length + ' Item)</span>' + (canEdit ? '<button type="button" class="btn-sm btn-green-bar-add-dir" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div><div style="padding:12px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;"><div><strong>Nama Ruangan:</strong> ' + escapeHTML(rm.name) + ' <span class="badge badge-green">Kode: ' + escapeHTML(roomPrefix) + '</span></div><div><strong>Penanggung Jawab:</strong> ' + escapeHTML(rm.pic || '-') + '</div><div><strong>Total Jenis Barang:</strong> ' + roomItems.length + ' Item</div></div><div class="table-wrap" style="border:0;border-radius:0;"><table class="data-table"><thead><tr><th>No</th><th>Kode ID (Klik QR)</th><th>Nama Barang</th><th>Merk</th><th>Jumlah</th><th>Rincian Kondisi</th><th>Status</th>' + (canEdit || canManageDir ? '<th>Tambah / Kurangi / Pindah</th>' : '') + '</tr></thead><tbody>' +
           (roomItems.length ? roomItems.map(function(it, i) {
             return '<tr><td>' + (i + 1) + '</td><td><button type="button" class="btn-xs btn-outline btn-qr-it" data-id="' + it.id + '">' + escapeHTML(it.code) + '</button></td><td><strong>' + escapeHTML(it.name) + '</strong></td><td>' + escapeHTML(it.brand || '-') + '</td><td><strong>' + Number(it.quantity) + ' ' + escapeHTML(it.unit) + '</strong></td><td><small>' + escapeHTML(it.specification || '-') + '</small></td><td>' + statusBadge(it.condition || 'Baik') + '</td>' +
               (canEdit || canManageDir ? '<td style="white-space:nowrap;"><button type="button" class="btn-xs btn-warning btn-dir-step" data-id="' + it.id + '" data-delta="-1">-1</button> <button type="button" class="btn-xs btn-dir-step" data-id="' + it.id + '" data-delta="1">+1</button> ' + (String(it.condition || '').toLowerCase().indexOf('rusak') !== -1 ? '<button type="button" class="btn-xs btn-warning btn-fix-it" data-id="' + it.id + '" title="Perbaiki / Ganti">⚙️</button> ' : '') + '<button type="button" class="btn-xs btn-info btn-edit-dir-it" data-id="' + it.id + '">Ubah</button> <button type="button" class="btn-xs btn-outline btn-move-dir-it" data-id="' + it.id + '">Pindah</button> <button type="button" class="btn-xs btn-danger btn-del-dir-it" data-id="' + it.id + '" data-name="' + escapeHTML(it.name) + '">Hapus</button></td>' : '') + '</tr>';
           }).join('') : '<tr><td colspan="8" style="text-align:center;padding:18px;color:#64748b;">Belum ada barang di ruangan ini.</td></tr>') + '</tbody></table></div></div>';
 
+        const greenAddDirBtn = box.querySelector('.btn-green-bar-add-dir');
+        if (greenAddDirBtn) {
+          greenAddDirBtn.addEventListener('click', function() {
+            const addBox = document.getElementById('addDirItemBox');
+            if (addBox) {
+              addBox.classList.remove('hidden');
+              if (typeof refreshDirArrivalCode === 'function') refreshDirArrivalCode();
+              addBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              const nameInp = document.getElementById('dir_i_name');
+              if (nameInp) setTimeout(function() { nameInp.focus(); }, 120);
+            }
+          });
+        }
         box.querySelectorAll('.btn-fix-it').forEach(function(btn) { btn.addEventListener('click', function() { const target = items.find(function(x) { return String(x.id) === String(btn.dataset.id); }); openItemRepairModal(target); }); });
         box.querySelectorAll('.btn-qr-it').forEach(function(btn) {
           btn.addEventListener('click', function() {
@@ -1894,25 +2222,17 @@
       });
       const bAddD = document.getElementById('btnToggleAddDirItem'); if (bAddD) bAddD.addEventListener('click', function() { document.getElementById('addDirItemBox').classList.toggle('hidden'); });
       const bCanD = document.getElementById('btnCancelAddDirItem'); if (bCanD) bCanD.addEventListener('click', function() { document.getElementById('addDirItemBox').classList.add('hidden'); });
-      function generateArrivalAssetCode(nama, merk, sumberDana, tglDatang, seqNum) {
-        const abr = function(txt, fallback) {
-          const clean = String(txt || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-          return (clean.slice(0, 3) || fallback).padEnd(3, 'X');
-        };
-        const dPart = String(tglDatang || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
-        const seqPart = String(seqNum || 1).padStart(3, '0');
-        return abr(nama, 'BRG') + '-' + abr(merk, 'MRK') + '-' + abr(sumberDana, 'DANA') + '-' + dPart + '-' + seqPart;
-      }
       function refreshDirArrivalCode() {
         const cEl = document.getElementById('dir_i_code');
         if (!cEl) return;
+        const rm = uniqueRooms[activeDirRoomKey];
+        const roomName = rm ? rm.name : '';
         const nVal = (document.getElementById('dir_i_name') || {}).value || '';
-        const mVal = (document.getElementById('dir_i_brand') || {}).value || '';
-        const fVal = (document.getElementById('dir_i_fund') || {}).value || '';
+        const catId = (document.getElementById('dir_i_cat') || {}).value || '';
         const dVal = (document.getElementById('dir_i_date') || {}).value || '';
-        cEl.value = generateArrivalAssetCode(nVal, mVal, fVal, dVal, items.length + 1);
+        cEl.value = generateRoomBasedAssetCode(roomName, nVal, catMap[catId] || '', dVal, items);
       }
-      ['dir_i_name', 'dir_i_brand', 'dir_i_fund', 'dir_i_date'].forEach(function(fid) {
+      ['dir_i_name', 'dir_i_brand', 'dir_i_fund', 'dir_i_date', 'dir_i_cat'].forEach(function(fid) {
         const el = document.getElementById(fid);
         if (el) {
           el.addEventListener('input', refreshDirArrivalCode);
@@ -2364,17 +2684,33 @@
       canEdit ? '<div class="link-gen-bar"><strong style="font-size:12px;color:#1e3a8a;">2. 🔗 Generate Inventaris dari Link Google Sheets:</strong><input type="text" id="invSheetUrlInp" placeholder="Tempel URL Google Sheets..."><input type="text" id="invSheetTabInp" placeholder="Nama Tab (opsional)" style="max-width:150px;"><button type="button" class="btn-sm btn-info" id="btnFetchInvLink">Tarik &amp; Generate</button></div>' : '',
       '<div id="invPrevBox" class="inline-form-box hidden"><h4>Preview Import Inventaris</h4><p id="invPrevSum" style="font-size:12px;"></p><div class="table-wrap" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"><table class="data-table"><thead><tr><th>Kode</th><th>Nama Barang</th><th>Gedung &amp; Ruang</th><th>Total</th><th>Kondisi</th></tr></thead><tbody id="invPrevBody"></tbody></table></div><button type="button" class="btn-sm" id="btnSaveImpInv">Simpan Semua</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelImpInv">Batal</button></div>',
       '<div class="toolbar"><div class="toolbar-filters"><select id="invBuildingFilter" style="min-width:180px;">' + invBldOpts + '</select><select id="invRoomFilter" style="min-width:180px;"><option value="ALL">Semua Ruangan</option></select><select id="invCatFilter"><option value="">Semua Kategori</option>' + catOptions + '</select><input type="text" id="invSearch" placeholder="Cari kode, nama, merk, PIC..."></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + (canEdit ? '<button class="btn-sm" id="btnToggleAddInv">+ Tambah Barang Manual</button>' : '') + '<button type="button" class="btn-sm btn-outline" id="btnPrintBankQrLabels">🏷️ Cetak Label QR (Sesuai Filter)</button><button type="button" class="btn-sm btn-info" id="btnPrintBankDirCard">🖨️ Cetak Kartu DIR Ruangan (PDF)</button></div></div>',
-      '<div id="addInvBox" class="inline-form-box hidden"><h4>Tambah Item Inventaris Aset (Filter Gedung &amp; Ruangan Dulu)</h4><form id="addInvForm"><div class="form-grid-3"><div class="form-field"><label>1. Pilih Gedung *</label><select id="i_bld" required><option value="">-- Pilih Gedung --</option>' + SIX_OFFICIAL_AREAS.map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('') + '</select></div><div class="form-field"><label>2. Pilih / Ketik Ruangan *</label><select id="i_room_sel" style="margin-bottom:4px;"><option value="">-- Pilih Ruangan --</option></select><input type="text" id="i_room" list="roomOptionsList" placeholder="Atau ketik ruangan baru..."><datalist id="roomOptionsList">' + roomDatalist + '</datalist></div><div class="form-field"><label>Kode Barang (Otomatis Angka) *</label><div style="display:flex;gap:6px;"><input type="text" id="i_code" required value="' + generateNumericAssetId('', '', items.length + 1) + '"><button type="button" class="btn-xs btn-info" id="btnGenAutoId">Auto ID</button></div></div><div class="form-field"><label>Nama Barang *</label><input type="text" id="i_name" required></div><div class="form-field"><label>Kategori *</label><select id="i_cat" required>' + catOptions + '</select></div><div class="form-field"><label>Merk</label><input type="text" id="i_brand"></div><div class="form-field"><label>Stok Awal *</label><input type="number" id="i_qty" min="0" value="1" required></div><div class="form-field"><label>Satuan *</label><input type="text" id="i_unit" value="Unit" required></div><div class="form-field"><label>Kondisi</label><select id="i_cond"><option value="Baik">Baik</option><option value="Rusak Ringan">Rusak Ringan</option><option value="Rusak Berat">Rusak Berat</option></select></div><div class="form-field"><label>Stok Minimum *</label><input type="number" id="i_min" min="0" value="2" required></div><div class="form-field"><label>PIC</label><input type="text" id="i_pic"></div><div class="form-field"><label>Spesifikasi</label><input type="text" id="i_desc"></div></div><div class="form-actions"><button type="submit" class="btn-sm">Simpan Barang ke Ruangan</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelAddInv">Batal</button></div></form></div>',
-      '<div id="bankDirBanner" style="border:2px solid #14532d;border-radius:12px;overflow:hidden;background:#ffffff;margin-bottom:12px;"><div style="background:#14532d;color:#ffffff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><strong style="font-size:14px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><span id="bankDirLocationBadge" style="background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;">Semua Gedung &amp; Ruangan</span></div></div>',
+      '<div id="bankDirBanner" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;margin-bottom:12px;"><div style="background:#14532d;color:#ffffff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:14.5px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span id="bankDirLocationBadge" style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">Semua Gedung &amp; Ruangan</span>' + (canEdit ? '<button type="button" class="btn-sm hidden" id="btnGreenBannerAddInv" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div></div>',
+      '<div id="addInvBox" class="inline-form-box hidden"><h4 id="addInvBoxTitle" style="color:#14532d;">➕ Tambah Item Inventaris Aset ke Ruangan</h4><form id="addInvForm"><div class="form-grid-3"><div class="form-field"><label>1. Gedung *</label><select id="i_bld" required><option value="">-- Pilih Gedung --</option>' + Object.keys(invBldSet).map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('') + '</select></div><div class="form-field"><label>2. Ruangan (Kode Otomatis dari Ruangan) *</label><select id="i_room_sel" style="margin-bottom:4px;"><option value="">-- Pilih Ruangan --</option></select><input type="text" id="i_room" list="roomOptionsList" placeholder="Atau ketik ruangan baru..."><datalist id="roomOptionsList">' + roomDatalist + '</datalist></div><div class="form-field"><label>Kode Barang (Otomatis Sesuai Ruangan) *</label><div style="display:flex;gap:6px;"><input type="text" id="i_code" required style="font-weight:800;font-family:'JetBrains Mono',monospace;" value="' + generateRoomBasedAssetCode('', '', '', '', items) + '"><button type="button" class="btn-xs btn-info" id="btnGenAutoId">Auto Kode</button></div></div><div class="form-field"><label>Nama Barang *</label><input type="text" id="i_name" required placeholder="Contoh: AC / CCTV / Meja Siswa"></div><div class="form-field"><label>Kategori *</label><select id="i_cat" required>' + catOptions + '</select></div><div class="form-field"><label>Merk</label><input type="text" id="i_brand" placeholder="Contoh: Daikin / Hikvision"></div><div class="form-field"><label>Stok Awal *</label><input type="number" id="i_qty" min="0" value="1" required></div><div class="form-field"><label>Satuan *</label><input type="text" id="i_unit" value="Unit" required></div><div class="form-field"><label>Kondisi</label><select id="i_cond"><option value="Baik">Baik</option><option value="Rusak Ringan">Rusak Ringan</option><option value="Rusak Berat">Rusak Berat</option></select></div><div class="form-field"><label>Stok Minimum *</label><input type="number" id="i_min" min="0" value="2" required></div><div class="form-field"><label>PIC</label><input type="text" id="i_pic"></div><div class="form-field"><label>Spesifikasi</label><input type="text" id="i_desc"></div></div><div class="form-actions"><button type="submit" class="btn-sm">💾 Simpan Barang ke Ruangan</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelAddInv">Batal</button></div></form></div>',
       '<div id="invTableInfo" style="font-size:11px;color:#64748b;margin-bottom:6px;"></div>',
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode (Klik QR)</th><th>Nama &amp; Merk</th><th>Kategori</th><th>Lokasi</th><th>Stok</th><th>Kondisi</th><th>PIC</th>' + (canEdit ? '<th>Aksi</th>' : '') + '</tr></thead><tbody id="invTableBody"></tbody></table></div>'
     ].join('');
 
+    function refreshBankAutoCode() {
+      const codeInp = document.getElementById('i_code');
+      if (!codeInp) return;
+      const roomVal = (
+        (document.getElementById('i_room') || {}).value ||
+        (document.getElementById('i_room_sel') || {}).value ||
+        (activeInvRoomFilter !== 'ALL' ? activeInvRoomFilter : '')
+      ).trim();
+      const nameVal = (document.getElementById('i_name') || {}).value || '';
+      const catId = (document.getElementById('i_cat') || {}).value || '';
+      codeInp.value = generateRoomBasedAssetCode(roomVal, nameVal, catMap[catId] || '', '', items);
+    }
+
     const btnGenId = document.getElementById('btnGenAutoId');
-    if (btnGenId) btnGenId.addEventListener('click', function() {
-      const brandVal = document.getElementById('i_brand').value.trim();
-      const catId = document.getElementById('i_cat').value;
-      document.getElementById('i_code').value = generateNumericAssetId(brandVal, catMap[catId] || '', items.length + 1);
+    if (btnGenId) btnGenId.addEventListener('click', refreshBankAutoCode);
+    ['i_name', 'i_cat', 'i_room'].forEach(function(fid) {
+      const el = document.getElementById(fid);
+      if (el) {
+        el.addEventListener('input', refreshBankAutoCode);
+        el.addEventListener('change', refreshBankAutoCode);
+      }
     });
 
     function populateInvRoomFilter() {
@@ -2398,10 +2734,20 @@
     function renderRows() {
       const filtered = getBankFilteredItems();
       const locBadge = document.getElementById('bankDirLocationBadge');
+      const greenAddBtn = document.getElementById('btnGreenBannerAddInv');
       if (locBadge) {
         const bText = activeInvBuildingFilter === 'ALL' ? 'Semua Gedung' : activeInvBuildingFilter;
         const rText = activeInvRoomFilter === 'ALL' ? 'Semua Ruangan' : activeInvRoomFilter;
         locBadge.textContent = bText + ' — ' + rText + ' (' + filtered.length + ' Item)';
+      }
+      if (greenAddBtn) {
+        if (activeInvRoomFilter !== 'ALL') {
+          const rPref = extractRoomPrefixCode(activeInvRoomFilter);
+          greenAddBtn.textContent = '+ Tambah Inventaris (' + rPref + ')';
+          greenAddBtn.classList.remove('hidden');
+        } else {
+          greenAddBtn.classList.add('hidden');
+        }
       }
       const shown = filtered.slice(0, 150);
       document.getElementById('invTableInfo').textContent = filtered.length > 150 ? ('Menampilkan 150 dari ' + filtered.length + ' item.') : ('Total ' + filtered.length + ' item.');
@@ -2549,10 +2895,51 @@
     });
     document.getElementById('btnCancelImpInv').addEventListener('click', function() { pendingImport = []; document.getElementById('invPrevBox').classList.add('hidden'); });
     document.getElementById('btnSaveImpInv').addEventListener('click', async function() { const b = this; b.disabled = true; b.textContent = '⏳ Menyimpan (' + pendingImport.length + ' data)...'; try { await runGas('importItemsBatchServer', sessionToken, pendingImport, getContextLabel()); alert('Berhasil menyimpan ' + pendingImport.length + ' data!'); await reloadAllDataAndRender(2); } catch (e) { alert(e.message); } finally { b.disabled = false; b.textContent = '💾 Simpan Hasil Import'; } });
-    const btnAdd = document.getElementById('btnToggleAddInv'); if (btnAdd) btnAdd.addEventListener('click', function() { document.getElementById('addInvBox').classList.toggle('hidden'); });
-    document.getElementById('btnCancelAddInv').addEventListener('click', function() { document.getElementById('addInvBox').classList.add('hidden'); });
     const iBldEl = document.getElementById('i_bld');
     const iRoomSelEl = document.getElementById('i_room_sel');
+    function openAddInvForSelectedRoom(forcedBld, forcedRoom) {
+      const box = document.getElementById('addInvBox');
+      if (!box) return;
+      box.classList.remove('hidden');
+      let targetBld = forcedBld || (activeInvBuildingFilter !== 'ALL' ? activeInvBuildingFilter : '');
+      const targetRoom = forcedRoom || (activeInvRoomFilter !== 'ALL' ? activeInvRoomFilter : '');
+      if (!targetBld && targetRoom) {
+        const matchedRm = rooms.find(function(r) { return String(r.name || '').trim() === targetRoom; }) ||
+                          items.find(function(it) { return String(it.room_id || '').trim() === targetRoom; });
+        if (matchedRm && matchedRm.building) targetBld = String(matchedRm.building).trim().toUpperCase();
+      }
+      if (iBldEl && targetBld) {
+        iBldEl.value = targetBld;
+        iBldEl.dispatchEvent(new Event('change'));
+      }
+      if (targetRoom) {
+        if (iRoomSelEl) iRoomSelEl.value = targetRoom;
+        const rInp = document.getElementById('i_room');
+        if (rInp) rInp.value = targetRoom;
+        const titleEl = document.getElementById('addInvBoxTitle');
+        if (titleEl) {
+          titleEl.textContent = '➕ Tambah Sarana / Inventaris → ' + (targetBld ? targetBld + ' — ' : '') + targetRoom + ' (Kode Depan: ' + extractRoomPrefixCode(targetRoom) + ')';
+        }
+      }
+      refreshBankAutoCode();
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const nameInp = document.getElementById('i_name');
+      if (nameInp) setTimeout(function() { nameInp.focus(); }, 120);
+    }
+
+    const btnGreenBannerAdd = document.getElementById('btnGreenBannerAddInv');
+    if (btnGreenBannerAdd) {
+      btnGreenBannerAdd.addEventListener('click', function() {
+        openAddInvForSelectedRoom();
+      });
+    }
+    const btnAdd = document.getElementById('btnToggleAddInv');
+    if (btnAdd) btnAdd.addEventListener('click', function() {
+      const box = document.getElementById('addInvBox');
+      if (box.classList.contains('hidden')) openAddInvForSelectedRoom();
+      else box.classList.add('hidden');
+    });
+    document.getElementById('btnCancelAddInv').addEventListener('click', function() { document.getElementById('addInvBox').classList.add('hidden'); });
     if (iBldEl && iRoomSelEl) {
       iBldEl.addEventListener('change', function() {
         const bVal = iBldEl.value.toUpperCase();
@@ -2563,7 +2950,14 @@
         iRoomSelEl.innerHTML = '<option value="">-- Pilih Ruangan (' + list.length + ') --</option>' + list.map(function(rn) { return '<option value="' + escapeHTML(rn) + '">' + escapeHTML(rn) + '</option>'; }).join('');
       });
       iRoomSelEl.addEventListener('change', function() {
-        if (iRoomSelEl.value) document.getElementById('i_room').value = iRoomSelEl.value;
+        if (iRoomSelEl.value) {
+          document.getElementById('i_room').value = iRoomSelEl.value;
+          const titleEl = document.getElementById('addInvBoxTitle');
+          if (titleEl) {
+            titleEl.textContent = '➕ Tambah Sarana / Inventaris → ' + iRoomSelEl.value + ' (Kode Depan: ' + extractRoomPrefixCode(iRoomSelEl.value) + ')';
+          }
+          refreshBankAutoCode();
+        }
       });
     }
     document.getElementById('addInvForm').addEventListener('submit', async function(e) {
@@ -2666,7 +3060,7 @@
       const areaOpts = SIX_OFFICIAL_AREAS.map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('');
       const itemPlaceholder = isChem ? '-- Pilih Bahan / Alat Kebersihan --' : '-- Pilih Suku Cadang --';
       const pickupTitle = isChem ? '🧹 Pengambilan Bahan &amp; Alat Kebersihan (List 1–7 Barang)' : '🔩 Pengambilan Suku Cadang (List 1–7 Barang)';
-      const pickupListTitle = isChem ? '📋 Daftar Pengajuan Pengambilan Bahan &amp; Alat Kebersihan' : '📋 Daftar Pengajuan Pengambilan Suku Cadang';
+      const pickupListTitle = isChem ? '📋 Daftar Pengajuan Pengambilan Bahan &amp; Alat Kebersihan' : '📋 Daftar Pengajuan Pengambilan Suku Cadang (Persetujuan WKS)';
       const targetReqCat = isChem ? 'pickup_cs' : 'pickup_sparepart';
       const pickupItemOpts = '<option value="">' + itemPlaceholder + '</option>' + displayItems.map(function(it) {
         const stok = Number(it.quantity || 0);
@@ -2708,18 +3102,32 @@
         '</div>'
       ].join('') : '') +
       (!isCs && canEdit && !isWksUser() ? '<div class="inline-form-box"><div style="display:flex;justify-content:space-between;align-items:center;"><h4 style="margin:0;">➕ Input Stok Masuk (Batch FIFO)</h4><button type="button" class="btn-sm btn-outline" id="btnToggleChemIn">Tampilkan / Sembunyikan</button></div><form id="fifoTxForm" class="hidden" style="margin-top:10px;"><div class="form-grid-3"><div class="form-field"><label>Barang *</label><select id="f_item" required><option value="">-- Pilih --</option>' + displayItems.map(function(it) { return '<option value="' + it.id + '">' + escapeHTML(it.name) + ' (Stok: ' + it.quantity + ' ' + escapeHTML(it.unit) + ')</option>'; }).join('') + '</select></div><input type="hidden" id="f_type" value="in"><div class="form-field"><label>Jumlah Masuk *</label><input type="number" id="f_qty" min="1" value="1" required></div><div class="form-field"><label>Kode Batch</label><input type="text" id="f_batch" value="BCH-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '"></div><div class="form-field"><label>Kedaluwarsa</label><input type="date" id="f_exp"></div><div class="form-field" style="grid-column:span 2;"><label>Keterangan *</label><input type="text" id="f_notes" required placeholder="Contoh: Pembelian baru"></div></div><button type="submit" class="btn-sm">Simpan Stok Masuk</button></form></div>' : '') +
+      '<div class="clue-banner" style="margin-top:12px;">' +
+        (isChem
+          ? 'ℹ️ <strong>Alur Bahan &amp; Alat Kebersihan CS:</strong> Pengajuan langsung muncul di Grup Telegram CS &amp; Admin dapat langsung menyetujui jika stok mencukupi.'
+          : 'ℹ️ <strong>Alur Pengambilan Suku Cadang:</strong> Setiap pengajuan dari tim lapangan otomatis mengirimkan <strong>File PDF Rincian Suku Cadang</strong> ke <strong>WKS HUMSAR</strong> untuk diketahui &amp; disetujui terlebih dahulu.') +
+      '</div>' +
       '<h4 style="margin:14px 0 8px;">' + pickupListTitle + '</h4>' +
-      '<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode &amp; Waktu</th><th>Pemohon &amp; Area</th><th>Daftar Barang</th><th>Status</th>' + (canApproveAdminOnly ? '<th>Aksi Admin</th>' : '') + '</tr></thead><tbody>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode &amp; Waktu</th><th>Pemohon &amp; Area</th><th>Daftar Barang</th><th>Status</th><th>Dokumen &amp; Aksi</th></tr></thead><tbody>' +
       (pickupReqs.map(function(r) {
         let meta = {}; try { meta = JSON.parse(r.items_json || '{}'); } catch (e) {}
         const listHtml = (meta.items || []).map(function(x, idx) { return (idx + 1) + '. ' + escapeHTML(x.name) + ' (<strong>' + x.qty + ' ' + escapeHTML(x.unit) + '</strong>)'; }).join('<br>');
-        let actHtml = '-';
-        if (canApproveAdminOnly) {
-          if (r.status === 'Menunggu Persetujuan Admin') actHtml = '<button class="btn-xs btn-p-act" data-code="' + escapeHTML(r.req_code) + '" data-act="APPROVE">Setujui</button> <button class="btn-xs btn-danger btn-p-act" data-code="' + escapeHTML(r.req_code) + '" data-act="REJECT">Tolak</button>';
-          else if (r.status === 'Disetujui Admin') actHtml = '<button class="btn-xs btn-info btn-p-act" data-code="' + escapeHTML(r.req_code) + '" data-act="READY">Barang Siap Diambil</button>';
-          else if (r.status === 'Barang Siap Diambil') actHtml = '<button class="btn-xs btn-p-act" data-code="' + escapeHTML(r.req_code) + '" data-act="DONE">Selesai Diambil</button>';
+        const canApproveThis = isChem
+          ? canApproveAdminOnly
+          : (isWksUser() || isMasterDeveloper());
+        let actParts = [];
+        if (meta.pdf_url) {
+          actParts.push('<a href="' + escapeHTML(meta.pdf_url) + '" target="_blank" class="btn-xs btn-outline" style="text-decoration:none;">📄 PDF</a>');
         }
-        return '<tr><td><strong>' + escapeHTML(r.req_code) + '</strong><br><small>' + escapeHTML(formatDate(r.created_at)) + '</small></td><td><strong>' + escapeHTML(r.created_by) + '</strong><br><small>' + escapeHTML(meta.area || '-') + '</small></td><td><small>' + (listHtml || '-') + '</small></td><td>' + statusBadge(r.status) + '</td>' + (canApproveAdminOnly ? '<td style="white-space:nowrap;">' + actHtml + '</td>' : '') + '</tr>';
+        if (canApproveThis && (r.status === 'Menunggu Persetujuan Admin' || r.status === 'Menunggu Persetujuan WKS')) {
+          actParts.push('<button class="btn-xs btn-p-act" data-code="' + escapeHTML(r.req_code) + '" data-act="APPROVE">✅ Setujui</button>');
+          actParts.push('<button class="btn-xs btn-danger btn-p-act" data-code="' + escapeHTML(r.req_code) + '" data-act="REJECT">❌ Tolak</button>');
+        } else if ((canApproveAdminOnly || isWksUser()) && (r.status === 'Disetujui Admin' || r.status === 'Disetujui WKS')) {
+          actParts.push('<button class="btn-xs btn-info btn-p-act" data-code="' + escapeHTML(r.req_code) + '" data-act="READY">Barang Siap Diambil</button>');
+        } else if ((canApproveAdminOnly || isWksUser()) && r.status === 'Barang Siap Diambil') {
+          actParts.push('<button class="btn-xs btn-p-act" data-code="' + escapeHTML(r.req_code) + '" data-act="DONE">Selesai Diambil</button>');
+        }
+        return '<tr><td><strong>' + escapeHTML(r.req_code) + '</strong><br><small>' + escapeHTML(formatDate(r.created_at)) + '</small></td><td><strong>' + escapeHTML(r.created_by) + '</strong><br><small>' + escapeHTML(meta.area || '-') + '</small></td><td><small>' + (listHtml || '-') + '</small></td><td>' + statusBadge(r.status) + '</td><td style="white-space:nowrap;">' + (actParts.length ? actParts.join(' ') : '-') + '</td></tr>';
       }).join('') || '<tr><td colspan="5" style="text-align:center;">Belum ada pengajuan pengambilan barang.</td></tr>') + '</tbody></table></div>';
 
       function bindPickupRowEvents(tr) {
@@ -2766,8 +3174,10 @@
           const res = await runGas('submitCsMultiPickupServer', sessionToken, { module_type: mode, area: area, notes: notes, items: chosen }, getContextLabel());
           const botUser = String(res.bot_username || sysData.botUsername || '').replace(/^@+/, '').trim();
           const tgLink = botUser ? ('https://t.me/' + encodeURIComponent(botUser) + '?start=' + encodeURIComponent(res.req_code)) : '';
+          const stNotice = res.status ? (' (Status: ' + escapeHTML(res.status) + ')') : '';
           msg.className = 'report-message success'; msg.style.display = 'block';
-          msg.innerHTML = '<strong>✅ Pengambilan Berhasil Diajukan!</strong> Kode: <strong>' + escapeHTML(res.req_code) + '</strong> (Status: Menunggu Persetujuan Admin)<br>' +
+          msg.innerHTML = '<strong>✅ Pengambilan Berhasil Diajukan!</strong> Kode: <strong>' + escapeHTML(res.req_code) + '</strong>' + stNotice + '<br>' +
+            (res.pdf_url ? '<a href="' + escapeHTML(res.pdf_url) + '" target="_blank" class="btn-sm btn-info" style="margin-top:8px;margin-right:6px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📄 Lihat File PDF (Terkirim ke WKS)</a>' : '') +
             (tgLink ? '<a href="' + escapeHTML(tgLink) + '" target="_blank" class="btn-sm" style="margin-top:8px;background:#0088cc;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">✈️ Dapatkan Notifikasi (Start Bot Telegram)</a>' : '');
           await reloadAllDataAndRender(modIdx);
         } catch (err) {
@@ -2791,40 +3201,132 @@
     } else if (currentSubTab === 'ajuan') {
       const lowItems = displayItems.filter(function(it) { return Number(it.quantity || 0) <= Number(it.minimum_stock || 0); });
       if (!bhpDraftRows[mode] || !bhpDraftRows[mode].length) {
-        const seedSrc = (lowItems.length ? lowItems : displayItems).slice(0, 10);
+        const seedSrc = (lowItems.length ? lowItems : displayItems).slice(0, 8);
         bhpDraftRows[mode] = seedSrc.map(function(it) {
           const need = Math.max(1, Number(it.minimum_stock || 5) - Number(it.quantity || 0));
-          return { ket: it.name, qty: need, harga: Number(it.purchase_price || 0) };
+          return {
+            ket: it.name,
+            qty: need,
+            unit: it.unit || (isChem ? 'Pcs' : 'Unit'),
+            harga: Number(it.purchase_price || 0),
+            buy_method: 'Online',
+            link_url: '',
+            store_name: ''
+          };
         });
-        while (bhpDraftRows[mode].length < 10) {
-          bhpDraftRows[mode].push({ ket: '', qty: 1, harga: 0 });
+        while (bhpDraftRows[mode].length < 8) {
+          bhpDraftRows[mode].push({
+            ket: '',
+            qty: 1,
+            unit: isChem ? 'Pcs' : 'Unit',
+            harga: 0,
+            buy_method: 'Online',
+            link_url: '',
+            store_name: ''
+          });
         }
       }
 
+      const purchaseCatKey = isChem ? 'purchase_chemical' : 'purchase_sparepart';
+      const purchaseHistory = (sysData.bhpRequisitions || []).filter(function(r) { return r.category === purchaseCatKey; });
+      const canApproveWks = isWksUser() || isMasterDeveloper();
+
       function renderAjuanTable() {
         const ajuanRows = bhpDraftRows[mode];
-        const kasMasuk = Number(bhpCashIn[mode] || 0);
-        let totalPengeluaran = 0;
+        let totalPengajuan = 0;
         const rowsHtml = ajuanRows.map(function(r, idx) {
-          const peng = Number(r.qty || 0) * Number(r.harga || 0);
-          totalPengeluaran += peng;
-          return '<tr><td style="text-align:center;">' + (idx + 1) + '</td><td><input type="text" class="aj-ket" data-idx="' + idx + '" value="' + escapeHTML(r.ket) + '" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:4px;"></td><td><input type="number" class="aj-qty" data-idx="' + idx + '" min="0" value="' + Number(r.qty || 0) + '" style="width:72px;padding:5px;border:1px solid #cbd5e1;border-radius:4px;text-align:right;"></td><td><input type="number" class="aj-hrg" data-idx="' + idx + '" min="0" value="' + Number(r.harga || 0) + '" style="width:110px;padding:5px;border:1px solid #cbd5e1;border-radius:4px;text-align:right;"></td><td style="text-align:right;">-</td><td style="text-align:right;"><strong>' + formatRupiah(peng) + '</strong></td></tr>';
+          const subTotal = Number(r.qty || 0) * Number(r.harga || 0);
+          totalPengajuan += subTotal;
+          const mVal = r.buy_method === 'Offline' ? 'Offline' : 'Online';
+          const isOnline = mVal === 'Online';
+          return '<tr>' +
+            '<td style="text-align:center;font-weight:700;">' + (idx + 1) + '</td>' +
+            '<td><input type="text" class="aj-ket" data-idx="' + idx + '" value="' + escapeHTML(r.ket || '') + '" placeholder="Nama barang..." style="width:100%;min-width:170px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;"></td>' +
+            '<td><input type="number" class="aj-qty" data-idx="' + idx + '" min="0" value="' + Number(r.qty || 0) + '" style="width:68px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;text-align:right;"></td>' +
+            '<td><input type="text" class="aj-unit" data-idx="' + idx + '" value="' + escapeHTML(r.unit || 'Pcs') + '" style="width:66px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;"></td>' +
+            '<td><input type="number" class="aj-hrg" data-idx="' + idx + '" min="0" value="' + Number(r.harga || 0) + '" placeholder="0" style="width:110px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;text-align:right;"></td>' +
+            '<td style="text-align:right;white-space:nowrap;"><strong>' + formatRupiah(subTotal) + '</strong></td>' +
+            '<td><select class="aj-method" data-idx="' + idx + '" style="min-width:105px;padding:6px;font-size:12px;"><option value="Online" ' + (isOnline ? 'selected' : '') + '>🌐 Online</option><option value="Offline" ' + (!isOnline ? 'selected' : '') + '>🏪 Offline</option></select></td>' +
+            '<td><input type="url" class="aj-link" data-idx="' + idx + '" value="' + escapeHTML(r.link_url || '') + '" placeholder="' + (isOnline ? 'https://tokopedia.com/...' : 'Opsional (mode Offline)') + '" style="width:100%;min-width:175px;padding:6px 8px;border:1px solid ' + (isOnline ? '#93c5fd' : '#e2e8f0') + ';background:' + (isOnline ? '#eff6ff' : '#f8fafc') + ';border-radius:8px;font-size:12px;"></td>' +
+            '<td><input type="text" class="aj-store" data-idx="' + idx + '" value="' + escapeHTML(r.store_name || '') + '" placeholder="' + (!isOnline ? 'Nama toko / supplier...' : 'Opsional (mode Online)') + '" style="width:100%;min-width:155px;padding:6px 8px;border:1px solid ' + (!isOnline ? '#86efac' : '#e2e8f0') + ';background:' + (!isOnline ? '#f0fdf4' : '#f8fafc') + ';border-radius:8px;font-size:12px;"></td>' +
+          '</tr>';
         }).join('');
 
+        const historyRowsHtml = purchaseHistory.length ? purchaseHistory.map(function(h) {
+          let meta = {};
+          try { meta = JSON.parse(h.items_json || '{}'); } catch (e) {}
+          const listStr = (meta.items || []).map(function(x, i) {
+            const via = x.buy_method === 'Online'
+              ? ('Online' + (x.link_url ? ' — <a href="' + escapeHTML(x.link_url) + '" target="_blank" style="color:#1d4ed8;">Link</a>' : ''))
+              : ('Offline' + (x.store_name ? ' — Toko: ' + escapeHTML(x.store_name) : ''));
+            return (i + 1) + '. <strong>' + escapeHTML(x.ket) + '</strong> (' + x.qty + ' ' + escapeHTML(x.unit || 'Pcs') + ' × ' + formatRupiah(x.harga) + ') <small style="color:#475569;">[' + via + ']</small>';
+          }).join('<br>');
+          let actBtns = [];
+          if (meta.pdf_url) {
+            actBtns.push('<a href="' + escapeHTML(meta.pdf_url) + '" target="_blank" class="btn-xs btn-info" style="text-decoration:none;">📄 Buka File PDF</a>');
+          }
+          if (canApproveWks && h.status === 'Menunggu Persetujuan WKS') {
+            actBtns.push('<button type="button" class="btn-xs btn-pur-dec" data-code="' + escapeHTML(h.req_code) + '" data-dec="Disetujui">✅ Setujui (WKS)</button>');
+            actBtns.push('<button type="button" class="btn-xs btn-danger btn-pur-dec" data-code="' + escapeHTML(h.req_code) + '" data-dec="Ditolak">❌ Tolak</button>');
+          }
+          return '<tr>' +
+            '<td><strong>' + escapeHTML(h.req_code) + '</strong><br><small>' + escapeHTML(formatDate(h.created_at)) + '</small></td>' +
+            '<td><strong>' + escapeHTML(h.created_by || '-') + '</strong>' + (meta.notes ? '<br><small style="color:#64748b;">' + escapeHTML(meta.notes) + '</small>' : '') + '</td>' +
+            '<td><small>' + (listStr || '-') + '</small></td>' +
+            '<td style="text-align:right;white-space:nowrap;"><strong>' + formatRupiah(h.total_expense || 0) + '</strong></td>' +
+            '<td>' + statusBadge(h.status || 'Menunggu Persetujuan WKS') + (meta.approved_by ? '<br><small style="color:#475569;">Oleh: ' + escapeHTML(meta.approved_by) + '</small>' : '') + '</td>' +
+            '<td style="white-space:nowrap;">' + (actBtns.length ? actBtns.join(' ') : '-') + '</td>' +
+          '</tr>';
+        }).join('') : '<tr><td colspan="6" style="text-align:center;padding:16px;color:#64748b;">Belum ada riwayat pengajuan pengadaan yang dikirim ke Telegram.</td></tr>';
+
         body.innerHTML = [
-          '<div class="import-bar"><span>Format Ajuan BHP (' + (isChem ? 'Bahan &amp; Alat Kebersihan' : 'Suku Cadang') + '):</span><label for="fileImpAjuan" class="btn-sm btn-info" style="cursor:pointer;margin:0;color:white;">📥 Import Excel Ajuan</label><input type="file" id="fileImpAjuan" accept=".xlsx,.xls,.csv" class="hidden"><button type="button" class="btn-sm btn-outline" id="btnAddAjuanRow">+ Baris</button><button type="button" class="btn-sm" id="btnExpAjuanXlsx">⬇ Export Excel Ajuan (.xlsx)</button></div>',
-          '<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;"><label style="font-size:12px;font-weight:700;">Kas Masuk (Rp): <input type="number" id="ajKasMasukInp" min="0" value="' + kasMasuk + '" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;width:140px;"></label><span style="font-size:12px;color:#475569;">Sisa Saldo: <strong>' + formatRupiah(kasMasuk - totalPengeluaran) + '</strong></span></div>',
-          '<div class="table-wrap"><table class="data-table ajuan-bhp-table"><thead><tr><th style="width:45px;text-align:center;">No.</th><th>KETERANGAN</th><th style="width:90px;text-align:right;">QTY</th><th style="width:130px;text-align:right;">HARGA</th><th style="width:130px;text-align:right;">PEMASUKAN</th><th style="width:140px;text-align:right;">PENGELUARAN</th></tr></thead><tbody>' +
-            '<tr class="ajuan-summary-row"><td style="text-align:center;">-</td><td>Kas masuk</td><td></td><td></td><td style="text-align:right;">' + formatRupiah(kasMasuk) + '</td><td style="text-align:right;">' + formatRupiah(totalPengeluaran) + '</td></tr>' +
+          '<div class="clue-banner">Isi daftar barang yang diajukan beserta <strong>Harga Satuan</strong>, lalu pilih <strong>Online</strong> (isi <strong>Link Barang</strong>) atau <strong>Offline</strong> (isi <strong>Nama Toko</strong>). Saat klik <strong>Ajukan &amp; Kirim File PDF ke Telegram (WKS)</strong>, dokumen PDF langsung terkirim ke Telegram <strong>WKS HUMSAR</strong> &amp; Grup.</div>',
+          '<div class="import-bar">',
+          '  <span>Pengajuan Pengadaan (' + (isChem ? 'Bahan &amp; Alat Kebersihan' : 'Suku Cadang / Sparepart') + '):</span>',
+          '  <label for="fileImpAjuan" class="btn-sm btn-outline" style="cursor:pointer;margin:0;">📥 Import Excel</label>',
+          '  <input type="file" id="fileImpAjuan" accept=".xlsx,.xls,.csv" class="hidden">',
+          '  <button type="button" class="btn-sm btn-outline" id="btnAddAjuanRow">+ Tambah Baris</button>',
+          '  <button type="button" class="btn-sm btn-outline" id="btnExpAjuanXlsx">⬇ Export Excel (.xlsx)</button>',
+          '  <button type="button" class="btn-sm" id="btnSendAjuanPdfTg">📤 Ajukan &amp; Kirim File PDF ke Telegram (WKS)</button>',
+          '</div>',
+          '<div class="form-field" style="margin-bottom:10px;"><label>Keterangan / Keperluan Pengajuan (Ditampilkan di Kop PDF)</label><input type="text" id="ajNotesInp" placeholder="Contoh: Pengadaan rutin bulan ini / Kebutuhan perbaikan AC &amp; sanitasi..."></div>',
+          '<div class="table-wrap"><table class="data-table ajuan-bhp-table"><thead><tr><th style="width:40px;text-align:center;">No.</th><th>Nama Barang / Keterangan</th><th style="width:74px;text-align:right;">QTY</th><th style="width:74px;">Satuan</th><th style="width:120px;text-align:right;">Harga Satuan</th><th style="width:130px;text-align:right;">Jumlah Harga</th><th style="width:115px;">Metode Beli</th><th>Link Barang (Jika Online)</th><th>Nama Toko (Jika Offline)</th></tr></thead><tbody>' +
             rowsHtml +
-          '</tbody></table></div>'
+            '<tr class="ajuan-summary-row"><td colspan="5" style="text-align:right;">TOTAL PENGAJUAN PEMBELIAN</td><td style="text-align:right;">' + formatRupiah(totalPengajuan) + '</td><td colspan="3"></td></tr>' +
+          '</tbody></table></div>',
+          '<div id="ajuanPdfResultMsg" class="report-message" style="margin-top:10px;"></div>',
+          '<h4 style="margin:18px 0 8px;">📋 Riwayat Pengajuan Pengadaan &amp; File PDF (' + purchaseHistory.length + ')</h4>',
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode &amp; Tanggal</th><th>Pengaju &amp; Keperluan</th><th>Rincian Barang &amp; Link / Toko</th><th style="text-align:right;">Total Harga</th><th>Status WKS</th><th>File PDF &amp; Aksi</th></tr></thead><tbody>' + historyRowsHtml + '</tbody></table></div>'
         ].join('');
 
-        document.getElementById('ajKasMasukInp').addEventListener('change', function(e) { bhpCashIn[mode] = Number(e.target.value || 0); renderAjuanTable(); });
         body.querySelectorAll('.aj-ket').forEach(function(inp) { inp.addEventListener('change', function() { bhpDraftRows[mode][Number(inp.dataset.idx)].ket = inp.value; }); });
         body.querySelectorAll('.aj-qty').forEach(function(inp) { inp.addEventListener('change', function() { bhpDraftRows[mode][Number(inp.dataset.idx)].qty = Number(inp.value || 0); renderAjuanTable(); }); });
+        body.querySelectorAll('.aj-unit').forEach(function(inp) { inp.addEventListener('change', function() { bhpDraftRows[mode][Number(inp.dataset.idx)].unit = inp.value; }); });
         body.querySelectorAll('.aj-hrg').forEach(function(inp) { inp.addEventListener('change', function() { bhpDraftRows[mode][Number(inp.dataset.idx)].harga = Number(inp.value || 0); renderAjuanTable(); }); });
-        document.getElementById('btnAddAjuanRow').addEventListener('click', function() { bhpDraftRows[mode].push({ ket: '', qty: 1, harga: 0 }); renderAjuanTable(); });
+        body.querySelectorAll('.aj-method').forEach(function(sel) {
+          sel.addEventListener('change', function() {
+            bhpDraftRows[mode][Number(sel.dataset.idx)].buy_method = sel.value;
+            renderAjuanTable();
+          });
+        });
+        body.querySelectorAll('.aj-link').forEach(function(inp) {
+          inp.addEventListener('change', function() {
+            const idx = Number(inp.dataset.idx);
+            bhpDraftRows[mode][idx].link_url = inp.value.trim();
+            if (inp.value.trim()) bhpDraftRows[mode][idx].buy_method = 'Online';
+          });
+        });
+        body.querySelectorAll('.aj-store').forEach(function(inp) {
+          inp.addEventListener('change', function() {
+            const idx = Number(inp.dataset.idx);
+            bhpDraftRows[mode][idx].store_name = inp.value.trim();
+            if (inp.value.trim() && !bhpDraftRows[mode][idx].link_url) bhpDraftRows[mode][idx].buy_method = 'Offline';
+          });
+        });
+        document.getElementById('btnAddAjuanRow').addEventListener('click', function() {
+          bhpDraftRows[mode].push({ ket: '', qty: 1, unit: isChem ? 'Pcs' : 'Unit', harga: 0, buy_method: 'Online', link_url: '', store_name: '' });
+          renderAjuanTable();
+        });
         document.getElementById('fileImpAjuan').addEventListener('change', function(e) {
           const f = e.target.files[0]; if (!f) return;
           parseSpreadsheetFile(f, function(err, rows) {
@@ -2833,16 +3335,78 @@
               const n = {}; Object.keys(r || {}).forEach(function(k) { n[String(k).toLowerCase().replace(/[^a-z0-9]/g, '')] = r[k]; });
               const ket = String(n.keterangan || n.namabarang || n.nama || n.item || '').trim();
               if (!ket || ket.toLowerCase() === 'kas masuk') return null;
-              return { ket: ket, qty: Number(n.qty || n.jumlah || 1), harga: Number(n.harga || n.hargasatuan || 0) };
+              const lnk = String(n.linkbarang || n.link || n.url || '').trim();
+              const toko = String(n.namatoko || n.toko || n.supplier || '').trim();
+              return {
+                ket: ket,
+                qty: Number(n.qty || n.jumlah || 1),
+                unit: String(n.satuan || n.unit || (isChem ? 'Pcs' : 'Unit')).trim(),
+                harga: Number(n.harga || n.hargasatuan || 0),
+                buy_method: lnk ? 'Online' : (toko ? 'Offline' : 'Online'),
+                link_url: lnk,
+                store_name: toko
+              };
             }).filter(Boolean);
-            if (!mapped.length) return alert('Kolom KETERANGAN tidak ditemukan di Excel.');
+            if (!mapped.length) return alert('Kolom Nama Barang / Keterangan tidak ditemukan di Excel.');
             bhpDraftRows[mode] = mapped; renderAjuanTable();
           });
         });
         document.getElementById('btnExpAjuanXlsx').addEventListener('click', function() {
-          const out = [{ 'No.': '', KETERANGAN: 'Kas masuk', QTY: '', HARGA: '', PEMASUKAN: kasMasuk, PENGELUARAN: totalPengeluaran }];
-          bhpDraftRows[mode].forEach(function(r, i) { out.push({ 'No.': i + 1, KETERANGAN: r.ket, QTY: r.qty, HARGA: r.harga, PEMASUKAN: '', PENGELUARAN: Number(r.qty || 0) * Number(r.harga || 0) }); });
-          downloadExcelWorkbook('Format_Ajuan_' + mode + '.xlsx', 'Ajuan_' + mode, out);
+          const out = bhpDraftRows[mode].filter(function(r) { return String(r.ket || '').trim() !== ''; }).map(function(r, i) {
+            return {
+              'No.': i + 1,
+              'Nama Barang': r.ket,
+              QTY: Number(r.qty || 0),
+              Satuan: r.unit || 'Pcs',
+              'Harga Satuan': Number(r.harga || 0),
+              'Jumlah Harga': Number(r.qty || 0) * Number(r.harga || 0),
+              'Metode Beli': r.buy_method || 'Online',
+              'Link Barang (Online)': r.link_url || '',
+              'Nama Toko (Offline)': r.store_name || ''
+            };
+          });
+          out.push({ 'No.': '', 'Nama Barang': 'TOTAL PENGAJUAN', QTY: '', Satuan: '', 'Harga Satuan': '', 'Jumlah Harga': totalPengajuan, 'Metode Beli': '', 'Link Barang (Online)': '', 'Nama Toko (Offline)': '' });
+          downloadExcelWorkbook('Pengajuan_Pengadaan_' + mode + '.xlsx', 'Pengajuan_' + mode, out);
+        });
+        document.getElementById('btnSendAjuanPdfTg').addEventListener('click', async function() {
+          const validRows = bhpDraftRows[mode].filter(function(r) { return String(r.ket || '').trim() !== '' && Number(r.qty || 0) > 0; });
+          if (!validRows.length) return alert('Isi minimal 1 barang dengan jumlah > 0 terlebih dahulu.');
+          const btn = this;
+          const msgEl = document.getElementById('ajuanPdfResultMsg');
+          btn.disabled = true; btn.textContent = '⏳ Membuat PDF & Mengirim ke Telegram WKS...';
+          try {
+            const res = await runGas('submitPurchaseRequisitionPdfServer', sessionToken, {
+              module_type: mode,
+              notes: (document.getElementById('ajNotesInp') || {}).value || '',
+              items: validRows
+            });
+            msgEl.className = 'report-message success';
+            msgEl.style.display = 'block';
+            msgEl.innerHTML = '<strong>✅ File PDF Pengajuan Berhasil Terkirim ke Telegram WKS HUMSAR &amp; Grup!</strong><br>' +
+              'No. Pengajuan: <strong>' + escapeHTML(res.req_code) + '</strong> · Total: <strong>' + formatRupiah(res.total) + '</strong><br>' +
+              (res.pdf_url ? '<a href="' + escapeHTML(res.pdf_url) + '" target="_blank" class="btn-sm btn-info" style="margin-top:8px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📄 Buka / Unduh File PDF (' + escapeHTML(res.pdf_filename || 'Pengajuan.pdf') + ')</a>' : '');
+            await reloadAllDataAndRender(modIdx);
+          } catch (err) {
+            msgEl.className = 'report-message error';
+            msgEl.style.display = 'block';
+            msgEl.textContent = 'Gagal mengirim PDF pengajuan: ' + err.message;
+            btn.disabled = false; btn.textContent = '📤 Ajukan & Kirim File PDF ke Telegram (WKS)';
+          }
+        });
+        body.querySelectorAll('.btn-pur-dec').forEach(function(btn) {
+          btn.addEventListener('click', async function() {
+            const dec = btn.dataset.dec;
+            if (!confirm('Konfirmasi ' + dec + ' pengajuan pengadaan ' + btn.dataset.code + '?')) return;
+            btn.disabled = true;
+            try {
+              await runGas('decidePurchaseRequisitionServer', sessionToken, btn.dataset.code, dec);
+              alert('Status pengajuan diperbarui menjadi: ' + dec + ' WKS');
+              await reloadAllDataAndRender(modIdx);
+            } catch (err) {
+              alert(err.message);
+              btn.disabled = false;
+            }
+          });
         });
       }
       renderAjuanTable();
@@ -5373,9 +5937,9 @@
     vp.innerHTML = [
       '<section class="public-panel">',
       '  <div class="public-panel-header"><h2>Lacak Status Pengajuan &amp; Cek Aset Inventaris</h2><span class="badge badge-blue">SRP · TGS · PJM · Kode Aset</span></div>',
-      '  <form id="trackForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">',
-      '    <input type="text" id="trackCodeInp" value="' + escapeHTML(pendingTrackCode) + '" required placeholder="Masukkan kode tiket (misal: SRP-261130-XXXX / TGS-... / PJM-...) atau Kode Aset" style="flex:1;min-width:240px;padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;">',
-      '    <button type="submit" id="btnRunTrack">🔍 Lacak Sekarang</button>',
+      '  <form id="trackForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;width:100%;max-width:100%;">',
+      '    <input type="text" id="trackCodeInp" value="' + escapeHTML(pendingTrackCode) + '" required placeholder="Masukkan kode tiket (SRP / TGS / PJM) atau Kode Aset..." style="flex:1;min-width:0;width:100%;padding:11px 15px;border:1.5px solid #cbd5e1;border-radius:14px;font-size:13px;">',
+      '    <button type="submit" id="btnRunTrack" style="border-radius:999px;">🔍 Lacak Sekarang</button>',
       '  </form>',
       '  <div id="trackResultBox"></div>',
       '</section>'

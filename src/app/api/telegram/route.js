@@ -17,6 +17,7 @@ import {
   getTelegramBotUsername,
   sendTelegramRaw,
   editTelegramMessage,
+  editTelegramCaption,
   answerCallbackQuery,
   sendToGroupTopic,
   getTgState,
@@ -76,10 +77,17 @@ async function trackPublicTicket(rawCode) {
   return { found: false };
 }
 
-async function applyPickupActionInternal(reqCode, actionCode, actorName) {
+async function applyPickupActionInternal(reqCode, actionCode, actorName, linkedUser = null) {
   const reqs = await readTable('bhp_requisitions', 150);
   const req = reqs.find((r) => String(r.req_code || '').toUpperCase() === String(reqCode).toUpperCase());
   if (!req) return { ok: false, error: 'Data pengajuan tidak ditemukan.' };
+  const isSparePickup = req.category === 'pickup_sparepart';
+  if (isSparePickup && (actionCode === 'APPROVE' || actionCode === 'REJECT')) {
+    const canWks = linkedUser && (linkedUser.is_wks_humsar === true || linkedUser.role === 'master_developer');
+    if (!canWks) {
+      return { ok: false, error: '⚠️ Pengambilan suku cadang wajib disetujui oleh WKS HUMSAR yang sudah menautkan akun (/start).' };
+    }
+  }
   let meta = {};
   try { meta = JSON.parse(req.items_json || '{}'); } catch (e) {}
   const itemsList = Array.isArray(meta.items) ? meta.items : [];
@@ -87,8 +95,8 @@ async function applyPickupActionInternal(reqCode, actionCode, actorName) {
   let nextStatus = req.status;
 
   if (actionCode === 'APPROVE') {
-    nextStatus = 'Disetujui Admin';
-    for (const tid of txIds) { try { await updateRowById('stock_transactions', tid, { approval_status: 'Disetujui Admin' }); } catch (e) {} }
+    nextStatus = isSparePickup ? 'Disetujui WKS' : 'Disetujui Admin';
+    for (const tid of txIds) { try { await updateRowById('stock_transactions', tid, { approval_status: nextStatus }); } catch (e) {} }
   } else if (actionCode === 'REJECT') {
     nextStatus = 'Ditolak';
     for (const tid of txIds) { try { await updateRowById('stock_transactions', tid, { approval_status: 'Ditolak' }); } catch (e) {} }
@@ -371,17 +379,71 @@ export async function POST(req) {
         return Response.json({ ok: true });
       }
 
+      if (cmd === 'PUR_APP' || cmd === 'PUR_REJ') {
+        const linked = await getTgLinkedUser(fromId);
+        const canApprove = linked && (linked.is_wks_humsar === true || linked.role === 'master_developer');
+        if (!canApprove) {
+          await answerCallbackQuery(cq.id, '⚠️ Hanya WKS HUMSAR yang sudah menautkan akun (/start) yang berhak menyetujui.');
+          return Response.json({ ok: true });
+        }
+        const reqs = await readTable('bhp_requisitions', 150);
+        const target = reqs.find((r) => String(r.req_code || '').toUpperCase() === String(arg).toUpperCase());
+        if (!target) {
+          await answerCallbackQuery(cq.id, 'Data pengajuan pengadaan tidak ditemukan.');
+          return Response.json({ ok: true });
+        }
+        const nextSt = cmd === 'PUR_APP' ? 'Disetujui WKS' : 'Ditolak WKS';
+        let meta = {};
+        try { meta = JSON.parse(target.items_json || '{}'); } catch (e) {}
+        meta.approved_by = linked.full_name;
+        meta.approved_at = new Date().toISOString();
+        await updateRowById('bhp_requisitions', target.id, {
+          status: nextSt,
+          items_json: JSON.stringify(meta)
+        });
+        await answerCallbackQuery(cq.id, `Status Pengajuan: ${nextSt}`);
+        if (cq.message) {
+          const itemsArr = Array.isArray(meta.items) ? meta.items : [];
+          const formatRp = (n) => 'Rp ' + Math.round(Number(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+          const lines = itemsArr.slice(0, 10).map((x, i) => `${i + 1}. <b>${escapeHtml(x.ket)}</b> (${x.qty} ${escapeHtml(x.unit || 'Pcs')} = ${formatRp(x.subtotal)})`).join('\n');
+          const badge = cmd === 'PUR_APP'
+            ? `✅ <b>DISETUJUI OLEH WKS HUMSAR (${escapeHtml(linked.full_name)})</b>`
+            : `❌ <b>DITOLAK OLEH WKS HUMSAR (${escapeHtml(linked.full_name)})</b>`;
+          const captionText = `📋 <b>PENGAJUAN PENGADAAN SARPRAS</b>\nNo. Ajuan: <code>${escapeHtml(target.req_code)}</code>\nPengaju: ${escapeHtml(target.created_by)}\nTotal: <b>${formatRp(target.total_expense)}</b>\n\n${lines}\n\n${badge}`;
+          if (cq.message.document) {
+            await editTelegramCaption(cq.message.chat.id, cq.message.message_id, captionText, null);
+          } else {
+            await editTelegramMessage(cq.message.chat.id, cq.message.message_id, captionText, null);
+          }
+        }
+        const topic = target.category === 'purchase_chemical' ? 'pengambilan_kebersihan' : 'wo';
+        await sendToGroupTopic(
+          topic,
+          `${cmd === 'PUR_APP' ? '✅' : '❌'} <b>KEPUTUSAN WKS — PENGAJUAN PENGADAAN (${escapeHtml(target.req_code)})</b>\nStatus: <b>${escapeHtml(nextSt)}</b> oleh <b>${escapeHtml(linked.full_name)}</b>.`
+        );
+        return Response.json({ ok: true });
+      }
+
       if (cmd === 'BHP_APP' || cmd === 'BHP_REJ' || cmd === 'BHP_READY') {
+        const linked = await getTgLinkedUser(fromId);
         const act = cmd === 'BHP_APP' ? 'APPROVE' : (cmd === 'BHP_REJ' ? 'REJECT' : 'READY');
-        const res = await applyPickupActionInternal(arg, act, actor);
+        const actorDisplay = linked ? linked.full_name : actor;
+        const res = await applyPickupActionInternal(arg, act, actorDisplay, linked);
         await answerCallbackQuery(cq.id, res.ok ? `Status: ${res.nextStatus}` : (res.error || 'Gagal'));
         if (res.ok && cq.message) {
+          const isSparePickup = res.req.category === 'pickup_sparepart';
           const listText = res.itemsList.map((x, i) => `${i + 1}. ${escapeHtml(x.name)} — <b>${x.qty} ${escapeHtml(x.unit)}</b>`).join('\n');
           const statusBanner = act === 'APPROVE'
-            ? `✅ <b>DISETUJUI OLEH ${escapeHtml(actor)}</b>`
-            : (act === 'REJECT' ? `❌ <b>DITOLAK OLEH ${escapeHtml(actor)}</b>` : `📦 <b>BARANG SIAP DIAMBIL (${escapeHtml(actor)})</b>`);
+            ? `✅ <b>DISETUJUI OLEH ${escapeHtml(actorDisplay)}</b>`
+            : (act === 'REJECT' ? `❌ <b>DITOLAK OLEH ${escapeHtml(actorDisplay)}</b>` : `📦 <b>BARANG SIAP DIAMBIL (${escapeHtml(actorDisplay)})</b>`);
           const nextKb = act === 'APPROVE' ? [[{ text: '📦 Barang Siap Diambil', callback_data: `BHP_READY:${arg}` }]] : null;
-          await editTelegramMessage(cq.message.chat.id, cq.message.message_id, `🧹 <b>PENGAMBILAN BARANG / LOGISTIK</b>\nKode: <code>${escapeHtml(arg)}</code>\nPemohon: ${escapeHtml(res.req.created_by)}\nArea: ${escapeHtml(res.area)}\n\n${listText}\n\n${statusBanner}`, nextKb);
+          const headerTitle = isSparePickup ? '🔩 <b>PENGAMBILAN SUKU CADANG (FIFO)</b>' : '🧹 <b>PENGAMBILAN BAHAN &amp; ALAT KEBERSIHAN</b>';
+          const updatedHtml = `${headerTitle}\nKode: <code>${escapeHtml(arg)}</code>\nPemohon: ${escapeHtml(res.req.created_by)}\nArea: ${escapeHtml(res.area)}\n\n${listText}\n\n${statusBanner}`;
+          if (cq.message.document) {
+            await editTelegramCaption(cq.message.chat.id, cq.message.message_id, updatedHtml, nextKb);
+          } else {
+            await editTelegramMessage(cq.message.chat.id, cq.message.message_id, updatedHtml, nextKb);
+          }
         }
         return Response.json({ ok: true });
       }

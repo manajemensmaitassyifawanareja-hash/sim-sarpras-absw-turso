@@ -1,0 +1,309 @@
+function pdfEscape(str) {
+  return String(str ?? '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
+}
+
+function wrapText(text, maxChars) {
+  const s = String(text ?? '').trim();
+  if (!s) return ['-'];
+  const words = s.split(/\s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    if (w.length > maxChars) {
+      if (cur) { lines.push(cur); cur = ''; }
+      for (let i = 0; i < w.length; i += maxChars) {
+        lines.push(w.slice(i, i + maxChars));
+      }
+      continue;
+    }
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length <= maxChars) {
+      cur = next;
+    } else {
+      lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.length ? lines : ['-'];
+}
+
+function formatRp(num) {
+  const n = Math.round(Number(num || 0));
+  return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function buildMultiPageLandscapePdf(pagesOps) {
+  // A4 Landscape: 842 x 595 pt
+  const objects = [];
+  const addObj = (content) => {
+    objects.push(content);
+    return objects.length; // 1-based object id
+  };
+
+  const catalogId = addObj(''); // placeholder 1
+  const pagesId = addObj('');   // placeholder 2
+  const fontRegId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  const fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+
+  const pageIds = [];
+  for (const opsStr of pagesOps) {
+    const streamBuf = Buffer.from(opsStr, 'latin1');
+    const contentId = addObj(`<< /Length ${streamBuf.length} >>
+stream
+${opsStr}
+endstream`);
+    const pageId = addObj(
+      `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 842 595] ` +
+      `/Resources << /Font << /F1 ${fontRegId} 0 R /F2 ${fontBoldId} 0 R >> >> ` +
+      `/Contents ${contentId} 0 R >>`
+    );
+    pageIds.push(pageId);
+  }
+
+  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+  objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+
+  let pdf = '%PDF-1.4
+';
+  const offsets = [0];
+  for (let i = 0; i < objects.length; i++) {
+    offsets.push(Buffer.byteLength(pdf, 'latin1'));
+    pdf += `${i + 1} 0 obj
+${objects[i]}
+endobj
+`;
+  }
+
+  const xrefPos = Buffer.byteLength(pdf, 'latin1');
+  pdf += `xref
+0 ${objects.length + 1}
+`;
+  pdf += '0000000000 65535 f 
+';
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n 
+`;
+  }
+  pdf += `trailer
+<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>
+startxref
+${xrefPos}
+%%EOF`;
+  return Buffer.from(pdf, 'latin1');
+}
+
+export function buildPurchaseRequisitionPdf({
+  reqCode,
+  moduleType,
+  dateStr,
+  requesterName,
+  notes,
+  items,
+  statusLabel
+}) {
+  const isChem = String(moduleType || '').toLowerCase() === 'chemical';
+  const docTitle = isChem
+    ? 'FORMULIR PENGAJUAN PENGADAAN BAHAN & ALAT KEBERSIHAN'
+    : 'FORMULIR PENGAJUAN PENGADAAN SUKU CADANG (SPAREPART)';
+
+  const marginX = 36;
+  const tableW = 842 - marginX * 2; // 770 pt
+  // Columns: No(30), Nama Barang(225), Qty(42), Satuan(55), Harga Satuan(95), Jumlah Harga(103), Link Online / Nama Toko(220)
+  const colWidths = [30, 225, 42, 55, 95, 103, 220];
+  const colHeaders = ['No', 'Nama Barang / Uraian', 'Qty', 'Satuan', 'Harga Satuan', 'Jumlah Harga', 'Metode & Link Online / Nama Toko'];
+
+  const pages = [];
+  let ops = [];
+
+  const drawText = (x, y, text, size = 9, bold = false, rgb = [0.06, 0.09, 0.16]) => {
+    ops.push(
+      `BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb[0].toFixed(3)} ${rgb[1].toFixed(3)} ${rgb[2].toFixed(3)} rg ` +
+      `1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${pdfEscape(text)}) Tj ET`
+    );
+  };
+
+  const drawRect = (x, y, w, h, fillRgb = null, strokeRgb = [0.2, 0.25, 0.33], lineW = 0.7) => {
+    ops.push(`${lineW} w`);
+    if (fillRgb) {
+      ops.push(`${fillRgb[0].toFixed(3)} ${fillRgb[1].toFixed(3)} ${fillRgb[2].toFixed(3)} rg`);
+    }
+    if (strokeRgb) {
+      ops.push(`${strokeRgb[0].toFixed(3)} ${strokeRgb[1].toFixed(3)} ${strokeRgb[2].toFixed(3)} RG`);
+    }
+    const op = fillRgb && strokeRgb ? 'B' : (fillRgb ? 'f' : 'S');
+    ops.push(`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re ${op}`);
+  };
+
+  const drawHeaderAndMeta = (isFirstPage) => {
+    // Top official dark green banner
+    drawRect(marginX, 515, tableW, 46, [0.078, 0.325, 0.176], null);
+    drawText(marginX + 14, 543, 'YAYASAN AS-SYIFA AL-KHOERIYYAH — SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA', 11, true, [1, 1, 1]);
+    drawText(marginX + 14, 527, 'UNIT SARANA & PRASARANA (SARPRAS ABSW) — SUBANG, JAWA BARAT', 8.5, false, [0.85, 0.96, 0.88]);
+
+    drawText(marginX, 496, docTitle, 12, true, [0.06, 0.09, 0.16]);
+
+    if (isFirstPage) {
+      drawRect(marginX, 444, tableW, 44, [0.97, 0.98, 0.99], [0.75, 0.8, 0.85], 0.6);
+      drawText(marginX + 10, 473, `No. Pengajuan : ${reqCode}`, 9, true);
+      drawText(marginX + 10, 459, `Diajukan Oleh : ${requesterName || '-'}`, 9, false);
+      drawText(marginX + 10, 447, `Keperluan     : ${notes || '-'}`, 8.5, false, [0.28, 0.33, 0.41]);
+
+      drawText(marginX + 430, 473, `Tanggal Ajuan : ${dateStr}`, 9, false);
+      drawText(marginX + 430, 459, `Status        : ${statusLabel || 'Menunggu Persetujuan WKS'}`, 9, true, [0.7, 0.32, 0.03]);
+      return 434;
+    }
+    return 482;
+  };
+
+  const drawTableHeader = (topY) => {
+    const h = 24;
+    const bottomY = topY - h;
+    let cx = marginX;
+    for (let c = 0; c < colWidths.length; c++) {
+      drawRect(cx, bottomY, colWidths[c], h, [0.88, 0.92, 0.96], [0.25, 0.32, 0.4], 0.7);
+      drawText(cx + 5, bottomY + 8, colHeaders[c], 8.5, true, [0.06, 0.09, 0.16]);
+      cx += colWidths[c];
+    }
+    return bottomY;
+  };
+
+  let curY = drawHeaderAndMeta(true);
+  curY = drawTableHeader(curY);
+
+  let grandTotal = 0;
+  const list = Array.isArray(items) ? items : [];
+
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i] || {};
+    const qty = Number(it.qty || 0);
+    const harga = Number(it.harga || 0);
+    const subtotal = qty * harga;
+    grandTotal += subtotal;
+
+    const method = String(it.buy_method || (it.link_url ? 'Online' : 'Offline')).trim();
+    const targetInfo = method === 'Online'
+      ? `[ONLINE] ${it.link_url || '-'}`
+      : `[OFFLINE] Toko: ${it.store_name || '-'}`;
+
+    const nameLines = wrapText(it.ket || '-', 40);
+    const infoLines = wrapText(targetInfo, 40);
+    const maxLines = Math.max(nameLines.length, infoLines.length, 1);
+    const rowH = Math.max(22, maxLines * 11 + 8);
+
+    if (curY - rowH < 95) {
+      pages.push(ops.join('
+'));
+      ops = [];
+      curY = drawHeaderAndMeta(false);
+      curY = drawTableHeader(curY);
+    }
+
+    const rowBottom = curY - rowH;
+    const rowFill = i % 2 === 1 ? [0.985, 0.99, 0.995] : [1, 1, 1];
+    let cx = marginX;
+    for (let c = 0; c < colWidths.length; c++) {
+      drawRect(cx, rowBottom, colWidths[c], rowH, rowFill, [0.35, 0.42, 0.5], 0.6);
+      cx += colWidths[c];
+    }
+
+    let colX = marginX;
+    drawText(colX + 8, curY - 14, String(i + 1), 8.5, false);
+    colX += colWidths[0];
+
+    nameLines.forEach((ln, li) => {
+      drawText(colX + 5, curY - 13 - li * 11, ln, 8.5, true);
+    });
+    colX += colWidths[1];
+
+    drawText(colX + 8, curY - 14, String(qty), 8.5, false);
+    colX += colWidths[2];
+
+    drawText(colX + 5, curY - 14, String(it.unit || 'Pcs'), 8.5, false);
+    colX += colWidths[3];
+
+    drawText(colX + 5, curY - 14, formatRp(harga), 8.5, false);
+    colX += colWidths[4];
+
+    drawText(colX + 5, curY - 14, formatRp(subtotal), 8.5, true);
+    colX += colWidths[5];
+
+    infoLines.forEach((ln, li) => {
+      drawText(colX + 5, curY - 13 - li * 11, ln, 8, false, method === 'Online' ? [0.05, 0.32, 0.65] : [0.08, 0.45, 0.22]);
+    });
+
+    curY = rowBottom;
+  }
+
+  // Total Row
+  const totH = 26;
+  if (curY - totH - 95 < 24) {
+    pages.push(ops.join('
+'));
+    ops = [];
+    curY = drawHeaderAndMeta(false);
+  }
+  const totBottom = curY - totH;
+  const leftSpanW = colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3] + colWidths[4];
+  drawRect(marginX, totBottom, leftSpanW, totH, [0.996, 0.976, 0.76], [0.25, 0.32, 0.4], 0.8);
+  drawText(marginX + 12, totBottom + 9, 'TOTAL ANGGARAN PENGAJUAN PEMBELIAN', 9.5, true);
+
+  drawRect(marginX + leftSpanW, totBottom, colWidths[5] + colWidths[6], totH, [0.996, 0.976, 0.76], [0.25, 0.32, 0.4], 0.8);
+  drawText(marginX + leftSpanW + 8, totBottom + 9, formatRp(grandTotal), 10, true, [0.078, 0.325, 0.176]);
+
+  // Signature block
+  const sigTop = totBottom - 18;
+  drawText(marginX + 40, sigTop, 'Diajukan oleh,', 9, false);
+  drawText(marginX + 40, sigTop - 12, 'Petugas / Admin SARPRAS ABSW', 9, false);
+  drawText(marginX + 40, sigTop - 54, `( ${requesterName || '....................................'} )`, 9, true);
+
+  drawText(marginX + 480, sigTop, `Subang, ${dateStr}`, 9, false);
+  drawText(marginX + 480, sigTop - 12, 'Mengetahui & Menyetujui, WKS HUMSAR', 9, false);
+  drawText(marginX + 480, sigTop - 54, '( ANIS FAHRUROZI, S.Pd.I., Gr )', 9, true);
+
+  pages.push(ops.join('
+'));
+  const buffer = buildMultiPageLandscapePdf(pages);
+  return {
+    buffer,
+    base64: buffer.toString('base64'),
+    filename: `${reqCode}.pdf`,
+    grandTotal
+  };
+}
+
+export function buildPickupListPdf({
+  reqCode,
+  moduleType,
+  dateStr,
+  requesterName,
+  area,
+  notes,
+  items,
+  statusLabel
+}) {
+  const mappedItems = (Array.isArray(items) ? items : []).map((x) => ({
+    ket: x.name || x.ket || '-',
+    qty: Number(x.qty || 0),
+    unit: x.unit || 'Unit',
+    harga: Number(x.price || x.harga || 0),
+    buy_method: 'Offline',
+    store_name: `Gudang Stok Sarpras (${area || '-'})`
+  }));
+  return buildPurchaseRequisitionPdf({
+    reqCode,
+    moduleType,
+    dateStr,
+    requesterName,
+    notes: `Pengambilan Stok Gudang — Area: ${area || '-'}${notes ? ' (' + notes + ')' : ''}`,
+    items: mappedItems,
+    statusLabel
+  });
+}

@@ -18,7 +18,8 @@ import {
   SIX_OFFICIAL_AREAS,
   DEFAULT_UI_CONFIG
 } from '@/lib/db';
-import { getTelegramBotUsername, sendTelegramRaw, sendToGroupTopic, getTgLinkedChatsByFilter } from '@/lib/telegram';
+import { getTelegramBotUsername, sendTelegramRaw, sendToGroupTopic, sendTelegramDocument, sendDocumentToGroupTopic, getTgLinkedChatsByFilter } from '@/lib/telegram';
+import { buildPurchaseRequisitionPdf, buildPickupListPdf } from '@/lib/pdfGenerator';
 
 function sanitizeProfile(p) {
   return {
@@ -858,13 +859,15 @@ const handlers = {
     return { success: true };
   },
 
-  async submitCsMultiPickupServer(token, payload) {
+  async submitCsMultiPickupServer(token, payload, originUrl) {
     const user = await requireAuth(token);
     if (isWks(user) || !canOperateSarprasServer(user)) throw new Error('Akses ditolak.');
     const area = String(payload.area || '').trim();
     const notes = String(payload.notes || '').trim();
     const modType = String(payload.module_type || '').toLowerCase() === 'sparepart' ? 'sparepart' : 'chemical';
-    const reqCategory = modType === 'sparepart' ? 'pickup_sparepart' : 'pickup_cs';
+    const isSparepart = modType === 'sparepart';
+    const reqCategory = isSparepart ? 'pickup_sparepart' : 'pickup_cs';
+    const initialApprovalStatus = isSparepart ? 'Menunggu Persetujuan WKS' : 'Menunggu Persetujuan Admin';
     const reqItems = Array.isArray(payload.items) ? payload.items : [];
     if (!area || !reqItems.length) throw new Error('Area dan minimal 1 barang wajib diisi.');
 
@@ -891,18 +894,71 @@ const handlers = {
         toDeduct -= take;
       }
       const txId = uuid();
-      await insertRow('stock_transactions', { id: txId, item_id: target.id, module_type: modType, transaction_type: 'out', batch_code: deducted.join(', ') || reqCode, expired_date: '', quantity: numQty, remaining_batch_qty: 0, approval_status: 'Menunggu Persetujuan Admin', notes: `[${reqCode}] [${area}] ${notes}`, created_by: user.id, created_at: now });
+      await insertRow('stock_transactions', { id: txId, item_id: target.id, module_type: modType, transaction_type: 'out', batch_code: deducted.join(', ') || reqCode, expired_date: '', quantity: numQty, remaining_batch_qty: 0, approval_status: initialApprovalStatus, notes: `[${reqCode}] [${area}] ${notes}`, created_by: user.id, created_at: now });
       target.quantity = Number(target.quantity || 0) - numQty;
       await updateRowById('items', target.id, { quantity: target.quantity });
       txIds.push(txId);
-      savedList.push({ item_id: target.id, name: target.name, qty: numQty, unit: target.unit || 'Unit' });
+      savedList.push({ item_id: target.id, name: target.name, qty: numQty, unit: target.unit || 'Unit', price: Number(target.purchase_price || 0) });
     }
 
-    await insertRow('bhp_requisitions', { id: uuid(), req_code: reqCode, category: reqCategory, month_label: wibNowLabel('datetime'), cash_in: 0, total_expense: savedList.length, items_json: JSON.stringify({ area, notes, items: savedList, tx_ids: txIds }), status: 'Menunggu Persetujuan Admin', requester_chat_id: '', created_by: user.full_name, created_at: now });
+    let pdfUrl = '';
+    let pdfData = null;
+    if (isSparepart) {
+      pdfData = buildPickupListPdf({
+        reqCode,
+        moduleType: 'sparepart',
+        dateStr: wibNowLabel('ymd-full'),
+        requesterName: user.full_name,
+        area,
+        notes,
+        items: savedList,
+        statusLabel: initialApprovalStatus
+      });
+      const savedMedia = await saveMediaFile({
+        name: pdfData.filename,
+        type: 'application/pdf',
+        base64: pdfData.base64
+      }, 'PICKUP_SPR');
+      if (savedMedia) pdfUrl = `${originUrl}${savedMedia}`;
+    }
+
+    await insertRow('bhp_requisitions', {
+      id: uuid(),
+      req_code: reqCode,
+      category: reqCategory,
+      month_label: wibNowLabel('datetime'),
+      cash_in: 0,
+      total_expense: savedList.length,
+      items_json: JSON.stringify({ area, notes, items: savedList, tx_ids: txIds, pdf_url: pdfUrl }),
+      status: initialApprovalStatus,
+      requester_chat_id: '',
+      created_by: user.full_name,
+      created_at: now
+    });
+
     const listText = savedList.map((x, i) => `${i + 1}. ${escapeHtml(x.name)} — <b>${x.qty} ${escapeHtml(x.unit)}</b>`).join('\n');
-    const tgHeader = modType === 'sparepart' ? '🔩 <b>PENGAJUAN PENGAMBILAN SUKU CADANG (FIFO)</b>' : '🧹 <b>PENGAJUAN PENGAMBILAN BAHAN &amp; ALAT KEBERSIHAN</b>';
-    await sendToGroupTopic('pengambilan_kebersihan', `${tgHeader}\nKode: <code>${escapeHtml(reqCode)}</code>\nPemohon: <b>${escapeHtml(user.full_name)}</b>\nArea: ${escapeHtml(area)}\n\n${listText}\n\nMohon persetujuan Admin:`, [[{ text: '✅ Setuju', callback_data: `BHP_APP:${reqCode}` }, { text: '❌ Tolak', callback_data: `BHP_REJ:${reqCode}` }]]);
-    return { success: true, req_code: reqCode, items: savedList, bot_username: await getTelegramBotUsername() };
+    if (isSparepart) {
+      const captionHtml = `🔩 <b>PENGAJUAN PENGAMBILAN SUKU CADANG (FIFO)</b>\nKode: <code>${escapeHtml(reqCode)}</code>\nTim Lapangan: <b>${escapeHtml(user.full_name)}</b>\nArea: ${escapeHtml(area)}\n\n${listText}\n\nWajib diketahui &amp; disetujui <b>WKS HUMSAR</b> terlebih dahulu:`;
+      const kbWks = [[{ text: '✅ Setujui (WKS)', callback_data: `BHP_APP:${reqCode}` }, { text: '❌ Tolak (WKS)', callback_data: `BHP_REJ:${reqCode}` }]];
+      if (pdfData?.buffer) {
+        await sendDocumentToGroupTopic('wo', pdfData.buffer, pdfData.filename, captionHtml, kbWks);
+        try {
+          const wksChats = await getTgLinkedChatsByFilter((u) => u && u.is_wks_humsar === true);
+          for (const c of wksChats) {
+            await sendTelegramDocument(c.chatId, pdfData.buffer, pdfData.filename, `🔔 <b>PERSETUJUAN WKS — PENGAMBILAN SUKU CADANG</b>\n\n${captionHtml}`, null, kbWks);
+          }
+        } catch (e) {}
+      } else {
+        await sendToGroupTopic('wo', captionHtml, kbWks);
+      }
+    } else {
+      await sendToGroupTopic(
+        'pengambilan_kebersihan',
+        `🧹 <b>PENGAJUAN PENGAMBILAN BAHAN &amp; ALAT KEBERSIHAN</b>\nKode: <code>${escapeHtml(reqCode)}</code>\nPemohon CS: <b>${escapeHtml(user.full_name)}</b>\nArea: ${escapeHtml(area)}\n\n${listText}\n\nStok tersedia — Admin dapat langsung menyetujui:`,
+        [[{ text: '✅ Setujui (Admin)', callback_data: `BHP_APP:${reqCode}` }, { text: '❌ Tolak', callback_data: `BHP_REJ:${reqCode}` }]]
+      );
+    }
+    return { success: true, req_code: reqCode, status: initialApprovalStatus, pdf_url: pdfUrl, items: savedList, bot_username: await getTelegramBotUsername() };
   },
 
   async updatePickupRequestStatusServer(token, reqCode, actionCode) {
@@ -911,10 +967,173 @@ const handlers = {
     const reqs = await readTable('bhp_requisitions');
     const reqRow = reqs.find((r) => String(r.req_code).toUpperCase() === String(reqCode).toUpperCase());
     if (!reqRow) throw new Error('Data pengajuan tidak ditemukan.');
-    const mapSt = { APPROVE: 'Disetujui Admin', REJECT: 'Ditolak', READY: 'Barang Siap Diambil', DONE: 'Selesai Diambil' };
+    const isSparePickup = reqRow.category === 'pickup_sparepart';
+    if (isSparePickup && (actionCode === 'APPROVE' || actionCode === 'REJECT') && !isWks(user) && user.role !== 'master_developer') {
+      throw new Error('Pengambilan suku cadang wajib disetujui/ditolak oleh WKS HUMSAR terlebih dahulu.');
+    }
+    const mapSt = {
+      APPROVE: isSparePickup ? 'Disetujui WKS' : 'Disetujui Admin',
+      REJECT: 'Ditolak',
+      READY: 'Barang Siap Diambil',
+      DONE: 'Selesai Diambil'
+    };
     const nextStatus = mapSt[actionCode] || reqRow.status;
+    let meta = {};
+    try { meta = JSON.parse(reqRow.items_json || '{}'); } catch (e) {}
+    const txIds = Array.isArray(meta.tx_ids) ? meta.tx_ids : [];
+    const itemsList = Array.isArray(meta.items) ? meta.items : [];
+    if (actionCode === 'REJECT' && reqRow.status !== 'Ditolak') {
+      const items = await readTable('items');
+      for (const it of itemsList) {
+        const cur = items.find((x) => String(x.id) === String(it.item_id));
+        if (cur) await updateRowById('items', cur.id, { quantity: Number(cur.quantity || 0) + Number(it.qty || 0) });
+      }
+      for (const tid of txIds) { try { await updateRowById('stock_transactions', tid, { approval_status: 'Ditolak' }); } catch (e) {} }
+    } else if (actionCode === 'APPROVE') {
+      for (const tid of txIds) { try { await updateRowById('stock_transactions', tid, { approval_status: nextStatus }); } catch (e) {} }
+    }
     await updateRowById('bhp_requisitions', reqRow.id, { status: nextStatus });
     return { success: true, status: nextStatus };
+  },
+
+  async submitPurchaseRequisitionPdfServer(token, payload, originUrl) {
+    const user = await requireAuth(token);
+    if (!canOperateSarprasServer(user) && !isWks(user)) throw new Error('Akses ditolak.');
+    const modType = String(payload.module_type || '').toLowerCase() === 'sparepart' ? 'sparepart' : 'chemical';
+    const isChem = modType === 'chemical';
+    const notes = String(payload.notes || '').trim();
+    const rawItems = Array.isArray(payload.items) ? payload.items : [];
+    const cleanItems = rawItems.map((r) => {
+      const ket = String(r.ket || '').trim();
+      const qty = Number(r.qty || 0);
+      const harga = Number(r.harga || 0);
+      const unit = String(r.unit || 'Pcs').trim() || 'Pcs';
+      const linkUrl = String(r.link_url || '').trim();
+      const storeName = String(r.store_name || '').trim();
+      const buyMethod = String(r.buy_method || (linkUrl ? 'Online' : 'Offline')).trim() === 'Online' ? 'Online' : 'Offline';
+      if (!ket || qty <= 0) return null;
+      return { ket, qty, unit, harga, subtotal: qty * harga, buy_method: buyMethod, link_url: linkUrl, store_name: storeName };
+    }).filter(Boolean);
+
+    if (!cleanItems.length) throw new Error('Isi minimal 1 barang dengan jumlah > 0 untuk diajukan.');
+
+    const prefix = isChem ? 'AJU-CHM' : 'AJU-SPR';
+    const reqCode = `${prefix}-${wibNowLabel('ymd')}-${uuid().slice(0, 5).toUpperCase()}`;
+    const dateStr = wibNowLabel('ymd-full');
+    const now = new Date().toISOString();
+    const statusLabel = 'Menunggu Persetujuan WKS';
+
+    const pdfData = buildPurchaseRequisitionPdf({
+      reqCode,
+      moduleType: modType,
+      dateStr,
+      requesterName: user.full_name,
+      notes,
+      items: cleanItems,
+      statusLabel
+    });
+
+    const savedMedia = await saveMediaFile({
+      name: pdfData.filename,
+      type: 'application/pdf',
+      base64: pdfData.base64
+    }, 'AJUAN_BHP_PDF');
+    const pdfUrl = savedMedia ? `${originUrl}${savedMedia}` : '';
+
+    await insertRow('bhp_requisitions', {
+      id: uuid(),
+      req_code: reqCode,
+      category: isChem ? 'purchase_chemical' : 'purchase_sparepart',
+      month_label: wibNowLabel('datetime'),
+      cash_in: 0,
+      total_expense: pdfData.grandTotal,
+      items_json: JSON.stringify({
+        module_type: modType,
+        notes,
+        items: cleanItems,
+        pdf_url: pdfUrl,
+        pdf_filename: pdfData.filename
+      }),
+      status: statusLabel,
+      requester_chat_id: '',
+      created_by: user.full_name,
+      created_at: now
+    });
+
+    const formatRp = (n) => 'Rp ' + Math.round(Number(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const summaryLines = cleanItems.slice(0, 12).map((x, i) => {
+      const via = x.buy_method === 'Online'
+        ? `🌐 Online${x.link_url ? ` (${escapeHtml(x.link_url)})` : ''}`
+        : `🏪 Offline${x.store_name ? ` — Toko: <b>${escapeHtml(x.store_name)}</b>` : ''}`;
+      return `${i + 1}. <b>${escapeHtml(x.ket)}</b> (${x.qty} ${escapeHtml(x.unit)} × ${formatRp(x.harga)} = <b>${formatRp(x.subtotal)}</b>)\n    ${via}`;
+    }).join('\n');
+
+    const titleBanner = isChem
+      ? '🧹 <b>PENGAJUAN PENGADAAN BAHAN &amp; ALAT KEBERSIHAN</b>'
+      : '🔩 <b>PENGAJUAN PENGADAAN SUKU CADANG (SPAREPART)</b>';
+
+    const captionHtml = `${titleBanner}\nNo. Ajuan: <code>${escapeHtml(reqCode)}</code>\nPengaju: <b>${escapeHtml(user.full_name)}</b>\nTotal Anggaran: <b>${formatRp(pdfData.grandTotal)}</b>\n\n${summaryLines}\n\n📎 <i>File PDF terlampir di atas. Mohon persetujuan WKS HUMSAR:</i>`;
+
+    const kbWks = [[
+      { text: '✅ Setujui Pengajuan (WKS)', callback_data: `PUR_APP:${reqCode}` },
+      { text: '❌ Tolak (WKS)', callback_data: `PUR_REJ:${reqCode}` }
+    ]];
+
+    const groupTopic = isChem ? 'pengambilan_kebersihan' : 'wo';
+    await sendDocumentToGroupTopic(groupTopic, pdfData.buffer, pdfData.filename, captionHtml, kbWks);
+
+    try {
+      const wksChats = await getTgLinkedChatsByFilter((u) => u && u.is_wks_humsar === true);
+      for (const c of wksChats) {
+        await sendTelegramDocument(
+          c.chatId,
+          pdfData.buffer,
+          pdfData.filename,
+          `🔔 <b>PERSETUJUAN WKS HUMSAR</b>\n\n${captionHtml}`,
+          null,
+          kbWks
+        );
+      }
+    } catch (e) {}
+
+    await appendAuditLog(user.id, 'submit_purchase_requisition_pdf', 'bhp_requisitions', reqCode, {
+      module_type: modType,
+      total: pdfData.grandTotal,
+      count: cleanItems.length
+    });
+
+    return {
+      success: true,
+      req_code: reqCode,
+      pdf_url: pdfUrl,
+      pdf_filename: pdfData.filename,
+      total: pdfData.grandTotal
+    };
+  },
+
+  async decidePurchaseRequisitionServer(token, reqCode, decision) {
+    const user = await requireAuth(token);
+    if (!isWks(user) && user.role !== 'master_developer') {
+      throw new Error('Hanya WKS HUMSAR atau Master Developer yang berhak menyetujui/menolak pengajuan pengadaan ini.');
+    }
+    const reqs = await readTable('bhp_requisitions');
+    const target = reqs.find((r) => String(r.req_code).toUpperCase() === String(reqCode).toUpperCase());
+    if (!target) throw new Error('Data pengajuan tidak ditemukan.');
+    const nextSt = decision === 'Disetujui' ? 'Disetujui WKS' : 'Ditolak WKS';
+    let meta = {};
+    try { meta = JSON.parse(target.items_json || '{}'); } catch (e) {}
+    meta.approved_by = user.full_name;
+    meta.approved_at = new Date().toISOString();
+    await updateRowById('bhp_requisitions', target.id, {
+      status: nextSt,
+      items_json: JSON.stringify(meta)
+    });
+    const topic = target.category === 'purchase_chemical' ? 'pengambilan_kebersihan' : 'wo';
+    await sendToGroupTopic(
+      topic,
+      `${decision === 'Disetujui' ? '✅' : '❌'} <b>UPDATE PENGAJUAN PENGADAAN (${escapeHtml(target.req_code)})</b>\nStatus: <b>${escapeHtml(nextSt)}</b> oleh <b>${escapeHtml(user.full_name)}</b>.`
+    );
+    return { success: true, status: nextSt };
   },
 
   async processFifoTransactionServer(token, payload) {
