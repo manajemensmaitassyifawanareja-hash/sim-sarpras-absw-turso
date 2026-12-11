@@ -4,9 +4,9 @@
   <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
-  <link rel="shortcut icon" type="image/png" href="/favicon.png">
-  <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/api/favicon">
+  <link rel="shortcut icon" type="image/png" href="/api/favicon">
+  <link rel="apple-touch-icon" href="/api/favicon">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#059669">
   <meta name="mobile-web-app-capable" content="yes">
@@ -333,9 +333,8 @@
     height: 56px; width: auto; background: transparent; padding: 0; border-radius: 0;
     box-shadow: none; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .public-header-wrap .logo-slot img, .splash-screen .logo-slot img { mix-blend-mode: lighten; }
   .logo-slot img {
-    height: 56px; max-height: 56px; width: auto; max-width: 72px; object-fit: contain; display: block;
+    height: 54px; max-height: 54px; width: auto; max-width: 70px; object-fit: contain; display: block;
     background: transparent; filter: none;
   }
   .sidebar-brand .official-logos-row {
@@ -344,10 +343,9 @@
     border-radius: 12px;
     gap: 10px;
   }
-  .sidebar-brand .logo-slot, .sidebar-brand .public-header-wrap .logo-slot img, .splash-screen .logo-slot img { mix-blend-mode: lighten; }
-  .logo-slot img {
-    height: 36px; max-height: 36px; max-width: 46px;
-    mix-blend-mode: lighten;
+  .sidebar-brand .logo-slot { height: 38px; }
+  .sidebar-brand .logo-slot img {
+    height: 38px; max-height: 38px; max-width: 48px;
   }
   .logo-fallback { font-size: 8px; font-weight: 800; color: #ffffff; text-align: center; line-height: 1.2; }
 
@@ -3619,11 +3617,18 @@
         '  <div class="form-field"><label>Ikon Pemeliharaan AC</label><input type="text" id="ic_m5" value="' + escapeHTML(ico.m5 || '❄️') + '"></div>',
         '</div>',
 
-        '<h4 style="margin:14px 0 8px;border-top:1px solid #cbd5e1;padding-top:12px;">🏛️ Tiga Logo Resmi</h4>',
+        '<h4 style="margin:14px 0 8px;border-top:1px solid #cbd5e1;padding-top:12px;">🌐 Logo Browser (Favicon Tab Browser &amp; Ikon Aplikasi HP)</h4>',
+        '<div class="form-grid-3" style="align-items:end;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:12px;">',
+        '  <div class="form-field" style="margin-bottom:0;"><label>Upload File Logo Browser (PNG/JPG/ICO/SVG)</label><input type="file" id="d_fav_file" accept="image/png,image/jpeg,image/webp,image/x-icon,image/svg+xml"><div class="form-help">Otomatis dibersihkan background hitamnya &amp; disimpan permanen ke server.</div></div>',
+        '  <div class="form-field" style="margin-bottom:0;"><label>Atau URL / ID Google Drive Logo Browser</label><div style="display:flex;gap:6px;"><input type="text" id="d_fav_url" value="' + escapeHTML(draft.browserFaviconUrl || '/favicon.png') + '" placeholder="/favicon.png atau URL gambar"><button type="button" class="btn-xs btn-secondary" id="btnResetFavUrl">Default</button></div></div>',
+        '  <div class="form-field" style="margin-bottom:0;"><label>Pratinjau Tab Browser</label><div style="display:inline-flex;align-items:center;gap:8px;background:#1e293b;color:#f8fafc;padding:7px 12px;border-radius:8px;font-size:11.5px;border:1px solid #334155;"><img id="d_fav_prev" src="' + escapeHTML(normalizeImgSrc(draft.browserFaviconUrl || '/favicon.png')) + '" style="width:18px;height:18px;object-fit:contain;border-radius:3px;"><span>SIM SARPRAS DIGITAL</span></div></div>',
+        '</div>',
+
+        '<h4 style="margin:14px 0 8px;border-top:1px solid #cbd5e1;padding-top:12px;">🏛️ Tiga Logo Resmi (Otomatis Transparan Tanpa Background Hitam)</h4>',
         '<div class="form-grid-3">',
-        '  <div class="form-field"><label>Logo Kiri: Yayasan</label><input type="text" id="d_l2" value="' + escapeHTML(draft.logoYayasanUrl || OFFICIAL_ASSETS.logoYayasanUrl) + '"></div>',
-        '  <div class="form-field"><label>Logo Tengah: Sekolah</label><input type="text" id="d_l1" value="' + escapeHTML(draft.logoSekolahUrl || OFFICIAL_ASSETS.logoSekolahUrl) + '"></div>',
-        '  <div class="form-field"><label>Logo Kanan: Garuda</label><input type="text" id="d_l3" value="' + escapeHTML(draft.logoGarudaUrl || OFFICIAL_ASSETS.logoGarudaUrl) + '"></div>',
+        '  <div class="form-field"><label>Logo Kiri: Yayasan (URL / ID Drive)</label><div style="display:flex;gap:5px;margin-bottom:5px;"><input type="text" id="d_l2" value="' + escapeHTML(draft.logoYayasanUrl || OFFICIAL_ASSETS.logoYayasanUrl) + '"><button type="button" class="btn-xs btn-outline js-clean-logo-inp" data-target="d_l2" title="Hapus background hitam">✨</button></div><input type="file" class="js-upload-logo-file" data-target="d_l2" accept="image/png,image/jpeg,image/webp" style="font-size:11px;"></div>',
+        '  <div class="form-field"><label>Logo Tengah: Sekolah (URL / ID Drive)</label><div style="display:flex;gap:5px;margin-bottom:5px;"><input type="text" id="d_l1" value="' + escapeHTML(draft.logoSekolahUrl || OFFICIAL_ASSETS.logoSekolahUrl) + '"><button type="button" class="btn-xs btn-outline js-clean-logo-inp" data-target="d_l1" title="Hapus background hitam">✨</button></div><input type="file" class="js-upload-logo-file" data-target="d_l1" accept="image/png,image/jpeg,image/webp" style="font-size:11px;"></div>',
+        '  <div class="form-field"><label>Logo Kanan: Garuda (URL / ID Drive)</label><div style="display:flex;gap:5px;margin-bottom:5px;"><input type="text" id="d_l3" value="' + escapeHTML(draft.logoGarudaUrl || OFFICIAL_ASSETS.logoGarudaUrl) + '"><button type="button" class="btn-xs btn-outline js-clean-logo-inp" data-target="d_l3" title="Hapus background hitam">✨</button></div><input type="file" class="js-upload-logo-file" data-target="d_l3" accept="image/png,image/jpeg,image/webp" style="font-size:11px;"></div>',
         '</div>',
         '<div class="form-actions"><button type="submit" class="btn-sm btn-info">1. Simpan Draft</button> <button type="button" class="btn-sm btn-outline" id="btnPrevRun">2. Preview Responsif</button> ' + (isMaster ? '<button type="button" class="btn-sm" id="btnPubRun" ' + (previewApproved ? '' : 'disabled') + '>3. Approval &amp; Publish ke Semua Pengguna</button>' : '') + '</div></form></div>',
         '<div class="wo-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>Preview Responsif</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-sm ' + (previewVp === 'desktop' ? '' : 'btn-secondary') + '" data-vp="desktop">Desktop</button><button type="button" class="btn-sm ' + (previewVp === 'tablet' ? '' : 'btn-secondary') + '" data-vp="tablet">Tablet</button><button type="button" class="btn-sm ' + (previewVp === 'mobile' ? '' : 'btn-secondary') + '" data-vp="mobile">Mobile</button></div></div><div class="preview-stage-wrap"><div class="preview-frame ' + (previewVp === 'tablet' ? 'vp-tablet' : previewVp === 'mobile' ? 'vp-mobile' : '') + '" style="background:' + escapeHTML(draft.publicBgValue || draft.background) + ';padding:14px;"><div style="background:' + escapeHTML(draft.publicHeaderGradient || 'linear-gradient(135deg,#0f172a,#1e293b,#14532d)') + ';color:#fff;padding:14px;border-radius:' + Number(draft.cardRadius || 14) + 'px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div style="display:flex;align-items:center;gap:10px;">' + renderThreeOfficialLogos(draft) + '<div><strong>' + escapeHTML(draft.appName) + '</strong><br><small>' + escapeHTML(draft.schoolName) + '</small></div></div>' + renderSarprasUnitLogoSVG() + '</div></div></div></div>'
@@ -3631,6 +3636,96 @@
 
       document.getElementById('btnClearLoginBg').addEventListener('click', function() {
         document.getElementById('d_lgn_img').value = '';
+      });
+
+      const favUrlInp = document.getElementById('d_fav_url');
+      const favPrevImg = document.getElementById('d_fav_prev');
+      if (favUrlInp && favPrevImg) {
+        favUrlInp.addEventListener('input', function() {
+          favPrevImg.src = normalizeImgSrc(favUrlInp.value.trim() || '/favicon.png');
+        });
+      }
+      const btnResetFav = document.getElementById('btnResetFavUrl');
+      if (btnResetFav) {
+        btnResetFav.addEventListener('click', function() {
+          favUrlInp.value = '/favicon.png';
+          if (favPrevImg) favPrevImg.src = '/favicon.png';
+          applyBrowserFavicon('/favicon.png');
+        });
+      }
+      const favFileInp = document.getElementById('d_fav_file');
+      if (favFileInp) {
+        favFileInp.addEventListener('change', async function(e) {
+          const f = e.target.files[0];
+          if (!f) return;
+          try {
+            const rawObj = await fileToBase64Obj(f);
+            const cleanedDataUrl = await stripBlackBackgroundFromDataUrl(rawObj.base64);
+            const up = await runGas('uploadThemeBackgroundServer', sessionToken, {
+              name: (f.name || 'favicon').replace(/\.[^.]+$/, '') + '.png',
+              type: 'image/png',
+              base64: cleanedDataUrl
+            });
+            if (up && up.url) {
+              favUrlInp.value = up.url;
+              if (favPrevImg) favPrevImg.src = up.url;
+              applyBrowserFavicon(up.url);
+              alert('Logo browser berhasil diupload & dibersihkan! Klik "1. Simpan Draft" lalu "3. Approval & Publish" agar permanen di semua browser.');
+            }
+          } catch (err) {
+            alert('Gagal upload logo browser: ' + err.message);
+          }
+        });
+      }
+
+      body.querySelectorAll('.js-upload-logo-file').forEach(function(inp) {
+        inp.addEventListener('change', async function(e) {
+          const f = e.target.files[0];
+          if (!f) return;
+          const targetId = inp.dataset.target;
+          const targetInp = document.getElementById(targetId);
+          try {
+            const rawObj = await fileToBase64Obj(f);
+            const cleanedDataUrl = await stripBlackBackgroundFromDataUrl(rawObj.base64);
+            const up = await runGas('uploadThemeBackgroundServer', sessionToken, {
+              name: (f.name || 'logo').replace(/\.[^.]+$/, '') + '.png',
+              type: 'image/png',
+              base64: cleanedDataUrl
+            });
+            if (up && up.url && targetInp) {
+              targetInp.value = up.url;
+              alert('Logo berhasil diupload dengan background transparan! Klik "1. Simpan Draft" lalu "3. Approval & Publish".');
+            }
+          } catch (err) {
+            alert('Gagal upload logo: ' + err.message);
+          }
+        });
+      });
+
+      body.querySelectorAll('.js-clean-logo-inp').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
+          const targetInp = document.getElementById(btn.dataset.target);
+          if (!targetInp || !targetInp.value.trim()) return;
+          btn.disabled = true; btn.textContent = '⏳';
+          try {
+            const cleanUrl = await getTransparentLogoDataUrl(normalizeImgSrc(targetInp.value.trim()));
+            if (cleanUrl && cleanUrl.indexOf('data:image/png') === 0) {
+              const up = await runGas('uploadThemeBackgroundServer', sessionToken, {
+                name: 'clean_logo_' + Date.now() + '.png',
+                type: 'image/png',
+                base64: cleanUrl
+              });
+              if (up && up.url) {
+                targetInp.value = up.url;
+                alert('Background hitam logo berhasil dibersihkan menjadi transparan! Klik "1. Simpan Draft" lalu "3. Approval & Publish".');
+              }
+            }
+          } catch (err) {
+            alert('Gagal membersihkan logo: ' + err.message);
+          } finally {
+            btn.disabled = false; btn.textContent = '✨';
+          }
+        });
       });
 
       document.getElementById('d_lgn_file').addEventListener('change', async function(e) {
@@ -3661,6 +3756,7 @@
           internalBgValue: document.getElementById('d_int_bg').value,
           loginBgValue: document.getElementById('d_lgn_grad').value,
           loginBgImageUrl: document.getElementById('d_lgn_img').value.trim(),
+          browserFaviconUrl: document.getElementById('d_fav_url').value.trim(),
           logoSekolahUrl: document.getElementById('d_l1').value.trim(),
           logoYayasanUrl: document.getElementById('d_l2').value.trim(),
           logoGarudaUrl: document.getElementById('d_l3').value.trim(),
@@ -4127,13 +4223,196 @@
   let bhpDraftRows = { chemical: [], sparepart: [] };
   let bhpCashIn = { chemical: 0, sparepart: 0 };
 
+  let publishedSopsCache = null;
+  let sopUnsavedChanges = false;
+  let activeSopInputMode = 'single_link';
+  let editingSopIndex = -1;
+
   let activeDesign = {
     version: 'v1.0.0', appName: 'SIM SARPRAS DIGITAL', unitName: 'SARPRAS ABSW',
     schoolName: 'SMAIT As-Syifa Boarding School Wanareja – Subang',
     primaryDark: '#047857', primary: '#059669', background: '#f8fafc',
     card: '#ffffff', border: '#e2e8f0', cardRadius: 14, btnRadius: 10, tableDensity: 'normal',
+    browserFaviconUrl: '/favicon.png',
     logoYayasanUrl: '', logoSekolahUrl: '', logoGarudaUrl: ''
   };
+
+  function applyBrowserFavicon(rawUrl) {
+    const clean = String(rawUrl || '').trim();
+    const resolved = clean
+      ? (clean.indexOf('data:image/') === 0 || clean.indexOf('http') === 0 || clean.indexOf('/') === 0
+          ? clean
+          : 'https://lh3.googleusercontent.com/d/' + clean + '=w256')
+      : '/api/favicon';
+    const bustUrl = resolved.indexOf('data:') === 0
+      ? resolved
+      : (resolved + (resolved.indexOf('?') === -1 ? '?v=' : '&v=') + encodeURIComponent(activeDesign.publishedAt || activeDesign.version || '1'));
+    document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach(function(lnk) {
+      lnk.href = bustUrl;
+    });
+  }
+
+  const CLEAN_LOGO_MEM_CACHE = {};
+  const CLEAN_LOGO_LS_KEY = 'sim_sarpras_clean_logos_v1';
+
+  function stripBlackBackgroundFromDataUrl(dataUrl) {
+    return new Promise(function(resolve) {
+      if (!dataUrl) return resolve('');
+      const img = new Image();
+      img.onload = function() {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return resolve(dataUrl);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+
+          // Check if image already has significant transparency at borders
+          let transparentEdgeCount = 0;
+          const edgeSamples = [0, w - 1, (h - 1) * w, (h - 1) * w + (w - 1)];
+          edgeSamples.forEach(function(pIdx) {
+            if (d[pIdx * 4 + 3] < 30) transparentEdgeCount++;
+          });
+          if (transparentEdgeCount >= 3) {
+            return resolve(dataUrl);
+          }
+
+          // BFS Flood-fill from outer border pixels to remove black / near-black rectangular backgrounds
+          // without erasing dark emblems/text inside the logo
+          const visited = new Uint8Array(w * h);
+          const queue = new Int32Array(w * h);
+          let head = 0, tail = 0;
+
+          function isDarkBg(pIdx) {
+            const o = pIdx * 4;
+            const a = d[o + 3];
+            if (a < 20) return true;
+            const r = d[o], g = d[o + 1], b = d[o + 2];
+            const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+            return maxC < 44;
+          }
+
+          for (let x = 0; x < w; x++) {
+            const topIdx = x;
+            const botIdx = (h - 1) * w + x;
+            if (!visited[topIdx] && isDarkBg(topIdx)) { visited[topIdx] = 1; queue[tail++] = topIdx; }
+            if (!visited[botIdx] && isDarkBg(botIdx)) { visited[botIdx] = 1; queue[tail++] = botIdx; }
+          }
+          for (let y = 0; y < h; y++) {
+            const leftIdx = y * w;
+            const rightIdx = y * w + (w - 1);
+            if (!visited[leftIdx] && isDarkBg(leftIdx)) { visited[leftIdx] = 1; queue[tail++] = leftIdx; }
+            if (!visited[rightIdx] && isDarkBg(rightIdx)) { visited[rightIdx] = 1; queue[tail++] = rightIdx; }
+          }
+
+          while (head < tail) {
+            const cur = queue[head++];
+            const o = cur * 4;
+            d[o + 3] = 0; // Make outer black background 100% transparent
+            const cx = cur % w;
+            const cy = (cur - cx) / w;
+            const neighbors = [];
+            if (cx > 0) neighbors.push(cur - 1);
+            if (cx + 1 < w) neighbors.push(cur + 1);
+            if (cy > 0) neighbors.push(cur - w);
+            if (cy + 1 < h) neighbors.push(cur + w);
+            for (let k = 0; k < neighbors.length; k++) {
+              const nb = neighbors[k];
+              if (!visited[nb]) {
+                visited[nb] = 1;
+                if (isDarkBg(nb)) {
+                  queue[tail++] = nb;
+                } else {
+                  // Smooth anti-aliased edge feathering for dark fringe pixels next to removed background
+                  const no = nb * 4;
+                  const nr = d[no], ng = d[no + 1], nbCol = d[no + 2];
+                  const maxN = nr > ng ? (nr > nbCol ? nr : nbCol) : (ng > nbCol ? ng : nbCol);
+                  if (maxN < 82) {
+                    const ratio = Math.max(0, Math.min(1, (maxN - 44) / 38));
+                    d[no + 3] = Math.round(d[no + 3] * ratio);
+                  }
+                }
+              }
+            }
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        } catch (e) {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = function() { resolve(dataUrl); };
+      img.src = dataUrl;
+    });
+  }
+
+  function getTransparentLogoDataUrl(rawSrc) {
+    const src = String(rawSrc || '').trim();
+    if (!src) return Promise.resolve('');
+    if (CLEAN_LOGO_MEM_CACHE[src]) return Promise.resolve(CLEAN_LOGO_MEM_CACHE[src]);
+    try {
+      const lsMap = JSON.parse(localStorage.getItem(CLEAN_LOGO_LS_KEY) || '{}');
+      if (lsMap[src]) {
+        CLEAN_LOGO_MEM_CACHE[src] = lsMap[src];
+        return Promise.resolve(lsMap[src]);
+      }
+    } catch (e) {}
+
+    const fetchUrl = (src.indexOf('data:') === 0 || src.indexOf('/') === 0 || src.indexOf(window.location.origin) === 0)
+      ? src
+      : ('/api/logo-proxy?url=' + encodeURIComponent(src));
+
+    return fetch(fetchUrl)
+      .then(function(r) {
+        if (!r.ok) throw new Error('fetch failed');
+        return r.blob();
+      })
+      .then(function(blob) {
+        return new Promise(function(resolve) {
+          const reader = new FileReader();
+          reader.onload = function() { resolve(reader.result); };
+          reader.onerror = function() { resolve(src); };
+          reader.readAsDataURL(blob);
+        });
+      })
+      .then(function(b64Url) {
+        return stripBlackBackgroundFromDataUrl(b64Url);
+      })
+      .then(function(cleanPng) {
+        CLEAN_LOGO_MEM_CACHE[src] = cleanPng;
+        try {
+          const lsMap = JSON.parse(localStorage.getItem(CLEAN_LOGO_LS_KEY) || '{}');
+          lsMap[src] = cleanPng;
+          localStorage.setItem(CLEAN_LOGO_LS_KEY, JSON.stringify(lsMap));
+        } catch (e) {}
+        return cleanPng;
+      })
+      .catch(function() { return src; });
+  }
+
+  function autoUpgradeRenderedLogos(rootNode) {
+    const scope = rootNode && rootNode.querySelectorAll ? rootNode : document;
+    scope.querySelectorAll('.logo-slot img, .ac-logo-box img, .inv-logo-circle img, .dir-logos img, .kop-logos img').forEach(function(imgEl) {
+      if (imgEl.dataset.logoCleaned === '1') return;
+      const orig = imgEl.getAttribute('src') || '';
+      if (!orig || orig.indexOf('data:image/png') === 0) {
+        imgEl.dataset.logoCleaned = '1';
+        return;
+      }
+      imgEl.dataset.logoCleaned = '1';
+      getTransparentLogoDataUrl(orig).then(function(cleanSrc) {
+        if (cleanSrc && cleanSrc !== orig) {
+          imgEl.src = cleanSrc;
+        }
+      });
+    });
+  }
 
   function openModal(html) {
     document.getElementById('appModalBody').innerHTML = html;
@@ -4159,16 +4438,27 @@
   }
 
   function getStoredSopList() {
+    if (Array.isArray(publishedSopsCache)) return publishedSopsCache.slice();
+    if (sysData && Array.isArray(sysData.publishedSops)) {
+      publishedSopsCache = sysData.publishedSops.slice();
+      return publishedSopsCache.slice();
+    }
     try {
       const raw = localStorage.getItem(SOP_STORAGE_KEY);
       if (raw !== null) {
         const s = JSON.parse(raw);
-        if (Array.isArray(s)) return s;
+        if (Array.isArray(s)) {
+          publishedSopsCache = s.slice();
+          return s.slice();
+        }
       }
     } catch (e) {}
     return DEFAULT_SOP_DOCS.slice();
   }
-  function saveStoredSopList(list) { localStorage.setItem(SOP_STORAGE_KEY, JSON.stringify(list)); }
+  function saveStoredSopList(list) {
+    publishedSopsCache = Array.isArray(list) ? list.slice() : [];
+    try { localStorage.setItem(SOP_STORAGE_KEY, JSON.stringify(publishedSopsCache)); } catch (e) {}
+  }
 
   function normalizeDrivePdfPreviewUrl(raw) {
     const s = String(raw || '').trim();
@@ -4208,6 +4498,7 @@
     root.style.setProperty('--card-radius', Number(activeDesign.cardRadius || 14) + 'px');
     root.style.setProperty('--btn-radius', Number(activeDesign.btnRadius || 10) + 'px');
     root.style.setProperty('--table-pad', activeDesign.tableDensity === 'compact' ? '6px 9px' : '10px 12px');
+    applyBrowserFavicon(activeDesign.browserFaviconUrl);
   }
 
   function isMasterDeveloper() { return currentProfile && currentProfile.role === 'master_developer'; }
@@ -4415,8 +4706,17 @@
   function normalizeImgSrc(val) {
     const s = String(val || '').trim();
     if (!s) return '';
-    if (s.indexOf('data:image/') === 0 || s.indexOf('http') === 0) return s;
-    return 'https://lh3.googleusercontent.com/d/' + s + '=w300';
+    const full = (s.indexOf('data:image/') === 0 || s.indexOf('http') === 0 || s.indexOf('/') === 0)
+      ? s
+      : ('https://lh3.googleusercontent.com/d/' + s + '=w300');
+    if (typeof CLEAN_LOGO_MEM_CACHE !== 'undefined' && CLEAN_LOGO_MEM_CACHE[full]) {
+      return CLEAN_LOGO_MEM_CACHE[full];
+    }
+    try {
+      const lsMap = JSON.parse(localStorage.getItem('sim_sarpras_clean_logos_v1') || '{}');
+      if (lsMap[full]) return lsMap[full];
+    } catch (e) {}
+    return full;
   }
 
   function renderThreeOfficialLogos(cfg) {
@@ -5144,42 +5444,328 @@
   function renderSopPdfViewer(vp, isPublic) {
     const sops = getStoredSopList();
     const canManage = !isPublic && canManageRoomsAndMaster();
+    const SOP_CAT_PRESETS = [
+      'Pelaporan & Pemeliharaan',
+      'Peminjaman & Reservasi',
+      'Inventaris & DIR',
+      'Logistik & FIFO',
+      'Kebersihan & K3',
+      'Audit & Kepatuhan Sarpras'
+    ];
+    const catSelectOpts = SOP_CAT_PRESETS.map(function(c) {
+      return '<option value="' + escapeHTML(c) + '">' + escapeHTML(c) + '</option>';
+    }).join('') + '<option value="__CUSTOM__">+ Ketik Kategori Baru...</option>';
+
+    let batchRowsHtml = '';
+    for (let r = 1; r <= 5; r++) {
+      batchRowsHtml += '<tr class="sop-batch-row">' +
+        '<td style="text-align:center;font-weight:800;">' + r + '</td>' +
+        '<td><select class="sb-cat" style="width:100%;min-width:165px;padding:6px;font-size:12px;">' + SOP_CAT_PRESETS.map(function(c) { return '<option value="' + escapeHTML(c) + '">' + escapeHTML(c) + '</option>'; }).join('') + '</select></td>' +
+        '<td><input type="text" class="sb-docno" placeholder="SOP-0' + r + ' (opsional)" style="width:120px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"></td>' +
+        '<td><input type="text" class="sb-title" placeholder="Judul Dokumen SOP #' + r + '..." style="width:100%;min-width:210px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"></td>' +
+        '<td><input type="text" class="sb-url" placeholder="https://drive.google.com/file/d/.../view" style="width:100%;min-width:220px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"></td>' +
+        '</tr>';
+    }
 
     vp.innerHTML = [
       '<section class="module-panel">',
-      '  <div class="dashboard-title"><div><h2>Standar Operasional Prosedur (SOP) SARPRAS</h2><p>Panduan resmi layanan pelaporan, pemeliharaan, dan peminjaman sarana prasarana.</p></div></div>',
-      canManage ? '<div class="inline-form-box"><h4>Tambah / Perbarui Link PDF SOP (Google Drive)</h4><form id="addSopForm"><div class="form-grid-3"><div class="form-field"><label>Kategori</label><input type="text" id="sop_cat" required value="Pelaporan & Pemeliharaan"></div><div class="form-field"><label>Judul Dokumen SOP *</label><input type="text" id="sop_title" required></div><div class="form-field"><label>Link Google Drive PDF *</label><input type="text" id="sop_url" required placeholder="https://drive.google.com/file/d/.../view"></div></div><button type="submit" class="btn-sm">+ Tambah SOP</button></form></div>' : '',
+      '  <div class="dashboard-title">',
+      '    <div><h2>Standar Operasional Prosedur (SOP) SARPRAS</h2><p>Panduan resmi layanan pelaporan, pemeliharaan, dan peminjaman sarana prasarana yang tersimpan permanen di Cloud Turso.</p></div>',
+      canManage ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="badge ' + (sopUnsavedChanges ? 'badge-yellow' : 'badge-green') + '">' + (sopUnsavedChanges ? '⚠️ Belum Di-Publish' : '☁️ Terpublikasi (' + sops.length + ' SOP)') + '</span><button type="button" class="btn-sm" id="btnPublishSopsTop">💾 Simpan &amp; Publish ke Semua Pengguna</button></div>' : '',
+      '  </div>',
+
+      canManage ? [
+        '<div class="inline-form-box">',
+        '  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">',
+        '    <h4 style="margin:0;">➕ Tambah Dokumen SOP (Pilih Metode Input)</h4>',
+        '    <div class="sub-tabs" style="margin:0;padding:0;border:0;">',
+        '      <button type="button" class="sub-tab ' + (activeSopInputMode === 'single_link' ? 'active' : '') + '" data-sopmode="single_link">🔗 1. Link Google Drive / URL</button>',
+        '      <button type="button" class="sub-tab ' + (activeSopInputMode === 'upload_pdf' ? 'active' : '') + '" data-sopmode="upload_pdf">📄 2. Upload File PDF Langsung</button>',
+        '      <button type="button" class="sub-tab ' + (activeSopInputMode === 'batch_multi' ? 'active' : '') + '" data-sopmode="batch_multi">📑 3. Tambah Banyak SOP (1–5 Sekaligus)</button>',
+        '    </div>',
+        '  </div>',
+
+        activeSopInputMode === 'single_link' ? [
+          '<form id="addSopForm">',
+          '  <div class="form-grid-3">',
+          '    <div class="form-field"><label>Kategori SOP *</label><select id="sop_cat_sel">' + catSelectOpts + '</select><input type="text" id="sop_cat_custom" class="hidden" placeholder="Ketik nama kategori baru..." style="margin-top:6px;"></div>',
+          '    <div class="form-field"><label>Nomor / Kode SOP (Opsional)</label><input type="text" id="sop_docno" placeholder="Contoh: SOP-SRP-01"></div>',
+          '    <div class="form-field"><label>Judul Dokumen SOP *</label><input type="text" id="sop_title" required placeholder="Contoh: SOP Pemeliharaan Berkala AC"></div>',
+          '    <div class="form-field full"><label>Link Google Drive PDF / URL PDF *</label><input type="text" id="sop_url" required placeholder="https://drive.google.com/file/d/.../view"></div>',
+          '  </div>',
+          '  <button type="submit" class="btn-sm btn-info">+ Masukkan ke Daftar SOP</button>',
+          '</form>'
+        ].join('') : '',
+
+        activeSopInputMode === 'upload_pdf' ? [
+          '<form id="uploadSopPdfForm">',
+          '  <div class="form-grid-3">',
+          '    <div class="form-field"><label>Kategori SOP *</label><select id="up_sop_cat_sel">' + catSelectOpts + '</select><input type="text" id="up_sop_cat_custom" class="hidden" placeholder="Ketik nama kategori baru..." style="margin-top:6px;"></div>',
+          '    <div class="form-field"><label>Nomor / Kode SOP (Opsional)</label><input type="text" id="up_sop_docno" placeholder="Contoh: SOP-SRP-02"></div>',
+          '    <div class="form-field"><label>Judul Dokumen SOP *</label><input type="text" id="up_sop_title" required placeholder="Contoh: SOP Peminjaman Ruangan & Sarana"></div>',
+          '    <div class="form-field full"><label>Pilih File PDF dari Perangkat (Maks. 8 MB) *</label><input type="file" id="up_sop_file" accept="application/pdf,.pdf" required><div class="form-help">File PDF langsung disimpan permanen di database server Turso tanpa perlu link Google Drive.</div></div>',
+          '  </div>',
+          '  <button type="submit" class="btn-sm btn-info" id="btnExecUploadSopPdf">📤 Upload PDF &amp; Masukkan ke Daftar</button>',
+          '</form>'
+        ].join('') : '',
+
+        activeSopInputMode === 'batch_multi' ? [
+          '<form id="batchSopForm">',
+          '  <div class="table-wrap" style="margin-bottom:10px;"><table class="data-table"><thead><tr><th style="width:40px;text-align:center;">No</th><th style="width:190px;">Kategori</th><th style="width:130px;">Kode SOP</th><th>Judul Dokumen SOP *</th><th>Link Google Drive / URL PDF *</th></tr></thead><tbody id="batchSopRowsBody">' + batchRowsHtml + '</tbody></table></div>',
+          '  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">',
+          '    <button type="button" class="btn-sm btn-outline" id="btnAddBatchSopRow">+ Tambah Baris</button>',
+          '    <button type="submit" class="btn-sm btn-info">+ Masukkan Semua Baris Terisi ke Daftar</button>',
+          '  </div>',
+          '</form>'
+        ].join('') : '',
+
+        '  <div style="margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">',
+        '    <small style="color:#334155;">Setelah menambah, mengedit, atau menghapus SOP, tekan tombol <strong>Simpan &amp; Publish</strong> agar tersimpan permanen di server dan tidak hilang saat update/deploy ulang aplikasi.</small>',
+        '    <button type="button" class="btn-sm" id="btnPublishSopsBottom">💾 Simpan &amp; Publish SOP ke Semua Pengguna</button>',
+        '  </div>',
+        '</div>'
+      ].join('') : '',
+
       '  <div style="display:grid;gap:14px;">',
-      sops.map(function(s, idx) {
+      sops.length ? sops.map(function(s, idx) {
         const prevUrl = normalizeDrivePdfPreviewUrl(s.pdfUrl);
-        return '<div class="wo-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><span class="badge badge-blue" style="margin-right:6px;">' + escapeHTML(s.category) + '</span><strong>' + escapeHTML(s.title) + '</strong></div><div style="display:flex;gap:6px;">' +
-          (s.pdfUrl ? '<a href="' + escapeHTML(s.pdfUrl) + '" target="_blank" class="btn-sm btn-outline" style="text-decoration:none;">🔗 Buka di Tab Baru</a>' : '<span class="badge badge-gray">Link PDF belum diisi</span>') +
-          (canManage ? '<button type="button" class="btn-sm btn-danger btn-del-sop" data-idx="' + idx + '">Hapus</button>' : '') +
-          '</div></div>' +
+        const isEditing = canManage && editingSopIndex === idx;
+        return '<div class="wo-card">' +
+          (isEditing ? [
+            '<div style="background:#f8fafc;border:1px solid #93c5fd;border-radius:10px;padding:12px;margin-bottom:10px;">',
+            '  <strong style="display:block;margin-bottom:8px;color:#1e3a8a;">✏️ Edit Dokumen SOP #' + (idx + 1) + '</strong>',
+            '  <div class="form-grid-3">',
+            '    <div class="form-field"><label>Kategori</label><input type="text" id="ed_sop_cat" value="' + escapeHTML(s.category || '') + '"></div>',
+            '    <div class="form-field"><label>Kode / Nomor SOP</label><input type="text" id="ed_sop_docno" value="' + escapeHTML(s.docNumber || '') + '"></div>',
+            '    <div class="form-field"><label>Judul Dokumen SOP *</label><input type="text" id="ed_sop_title" value="' + escapeHTML(s.title || '') + '"></div>',
+            '    <div class="form-field full"><label>Link PDF</label><input type="text" id="ed_sop_url" value="' + escapeHTML(s.pdfUrl || '') + '"></div>',
+            '  </div>',
+            '  <div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-save-edit-sop" data-idx="' + idx + '">✅ Terapkan Perubahan</button><button type="button" class="btn-sm btn-secondary btn-cancel-edit-sop">Batal</button></div>',
+            '</div>'
+          ].join('') : '') +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<div>' +
+              (s.docNumber ? '<span class="badge badge-master" style="margin-right:6px;">' + escapeHTML(s.docNumber) + '</span>' : '') +
+              '<span class="badge badge-blue" style="margin-right:6px;">' + escapeHTML(s.category) + '</span>' +
+              '<strong>' + escapeHTML(s.title) + '</strong>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              (s.pdfUrl ? '<a href="' + escapeHTML(s.pdfUrl) + '" target="_blank" class="btn-sm btn-outline" style="text-decoration:none;">🔗 Buka di Tab Baru</a>' : '<span class="badge badge-gray">Link PDF belum diisi</span>') +
+              (canManage ? '<button type="button" class="btn-xs btn-outline btn-move-sop" data-idx="' + idx + '" data-dir="-1" ' + (idx === 0 ? 'disabled' : '') + ' title="Naikkan">⬆️</button>' : '') +
+              (canManage ? '<button type="button" class="btn-xs btn-outline btn-move-sop" data-idx="' + idx + '" data-dir="1" ' + (idx === sops.length - 1 ? 'disabled' : '') + ' title="Turunkan">⬇️</button>' : '') +
+              (canManage ? '<button type="button" class="btn-xs btn-info btn-edit-sop" data-idx="' + idx + '">✏️ Edit</button>' : '') +
+              (canManage ? '<button type="button" class="btn-xs btn-danger btn-del-sop" data-idx="' + idx + '">Hapus</button>' : '') +
+            '</div>' +
+          '</div>' +
           (prevUrl ? '<div style="margin-top:10px;"><iframe src="' + escapeHTML(prevUrl) + '" style="width:100%;height:420px;border:1px solid #cbd5e1;border-radius:8px;" allow="autoplay"></iframe></div>' : '') +
-          '</div>';
-      }).join(''),
+        '</div>';
+      }).join('') : '<div class="empty-state">Belum ada dokumen SOP terdaftar.</div>') +
       '  </div>',
       '</section>'
     ].join('');
 
+    // Switch SOP input tabs
+    vp.querySelectorAll('[data-sopmode]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        activeSopInputMode = btn.dataset.sopmode;
+        renderSopPdfViewer(vp, isPublic);
+      });
+    });
+
+    // Category dropdown custom toggle helper
+    function bindCustomCatToggle(selId, inpId) {
+      const sel = document.getElementById(selId);
+      const inp = document.getElementById(inpId);
+      if (!sel || !inp) return;
+      sel.addEventListener('change', function() {
+        if (sel.value === '__CUSTOM__') {
+          inp.classList.remove('hidden');
+          inp.focus();
+        } else {
+          inp.classList.add('hidden');
+        }
+      });
+    }
+    bindCustomCatToggle('sop_cat_sel', 'sop_cat_custom');
+    bindCustomCatToggle('up_sop_cat_sel', 'up_sop_cat_custom');
+
+    // Option 1: Single Link SOP
     const addF = document.getElementById('addSopForm');
     if (addF) addF.addEventListener('submit', function(e) {
       e.preventDefault();
+      const selVal = document.getElementById('sop_cat_sel').value;
+      const catVal = selVal === '__CUSTOM__' ? (document.getElementById('sop_cat_custom').value.trim() || 'Umum') : selVal;
       const list = getStoredSopList();
       list.push({
         id: 'sop-' + Date.now(),
-        category: document.getElementById('sop_cat').value.trim(),
+        category: catVal,
+        docNumber: document.getElementById('sop_docno').value.trim(),
         title: document.getElementById('sop_title').value.trim(),
         pdfUrl: document.getElementById('sop_url').value.trim()
       });
+      sopUnsavedChanges = true;
       saveStoredSopList(list);
       renderSopPdfViewer(vp, isPublic);
     });
+
+    // Option 2: Direct PDF Upload to Turso
+    const upPdfF = document.getElementById('uploadSopPdfForm');
+    if (upPdfF) upPdfF.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const fileInp = document.getElementById('up_sop_file');
+      const file = fileInp && fileInp.files && fileInp.files[0];
+      if (!file) return alert('Pilih file PDF terlebih dahulu.');
+      if (file.size > 8 * 1024 * 1024) return alert('Ukuran file PDF maksimal 8 MB.');
+      const btn = document.getElementById('btnExecUploadSopPdf');
+      btn.disabled = true; btn.textContent = '⏳ Mengunggah PDF ke Server...';
+      try {
+        const fileObj = await fileToBase64Obj(file);
+        const upRes = await runGas('uploadSopPdfServer', sessionToken, fileObj);
+        if (!upRes || !upRes.url) throw new Error('Gagal mendapatkan URL file PDF.');
+        const selVal = document.getElementById('up_sop_cat_sel').value;
+        const catVal = selVal === '__CUSTOM__' ? (document.getElementById('up_sop_cat_custom').value.trim() || 'Umum') : selVal;
+        const list = getStoredSopList();
+        list.push({
+          id: 'sop-' + Date.now(),
+          category: catVal,
+          docNumber: document.getElementById('up_sop_docno').value.trim(),
+          title: document.getElementById('up_sop_title').value.trim(),
+          pdfUrl: upRes.url
+        });
+        sopUnsavedChanges = true;
+        saveStoredSopList(list);
+        renderSopPdfViewer(vp, isPublic);
+      } catch (err) {
+        alert('Gagal upload PDF: ' + err.message);
+        btn.disabled = false; btn.textContent = '📤 Upload PDF & Masukkan ke Daftar';
+      }
+    });
+
+    // Option 3: Batch Multi-SOP Input
+    const btnAddBatchRow = document.getElementById('btnAddBatchSopRow');
+    if (btnAddBatchRow) btnAddBatchRow.addEventListener('click', function() {
+      const tbody = document.getElementById('batchSopRowsBody');
+      const nextNum = tbody.querySelectorAll('.sop-batch-row').length + 1;
+      const tr = document.createElement('tr');
+      tr.className = 'sop-batch-row';
+      tr.innerHTML = '<td style="text-align:center;font-weight:800;">' + nextNum + '</td>' +
+        '<td><select class="sb-cat" style="width:100%;min-width:165px;padding:6px;font-size:12px;">' + SOP_CAT_PRESETS.map(function(c) { return '<option value="' + escapeHTML(c) + '">' + escapeHTML(c) + '</option>'; }).join('') + '</select></td>' +
+        '<td><input type="text" class="sb-docno" placeholder="SOP-0' + nextNum + ' (opsional)" style="width:120px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"></td>' +
+        '<td><input type="text" class="sb-title" placeholder="Judul Dokumen SOP #' + nextNum + '..." style="width:100%;min-width:210px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"></td>' +
+        '<td><input type="text" class="sb-url" placeholder="https://drive.google.com/file/d/.../view" style="width:100%;min-width:220px;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"></td>';
+      tbody.appendChild(tr);
+    });
+
+    const batchSopF = document.getElementById('batchSopForm');
+    if (batchSopF) batchSopF.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const added = [];
+      document.querySelectorAll('#batchSopRowsBody .sop-batch-row').forEach(function(tr, idx) {
+        const titleVal = tr.querySelector('.sb-title').value.trim();
+        const urlVal = tr.querySelector('.sb-url').value.trim();
+        if (titleVal) {
+          added.push({
+            id: 'sop-' + Date.now() + '-' + idx,
+            category: tr.querySelector('.sb-cat').value,
+            docNumber: tr.querySelector('.sb-docno').value.trim(),
+            title: titleVal,
+            pdfUrl: urlVal
+          });
+        }
+      });
+      if (!added.length) return alert('Isi minimal 1 baris Judul Dokumen SOP terlebih dahulu.');
+      const list = getStoredSopList().concat(added);
+      sopUnsavedChanges = true;
+      saveStoredSopList(list);
+      alert(added.length + ' dokumen SOP ditambahkan ke daftar! Klik "Simpan & Publish ke Semua Pengguna" untuk menyimpan permanen ke server.');
+      renderSopPdfViewer(vp, isPublic);
+    });
+
+    // Save & Publish SOPs to Turso Cloud
+    async function handlePublishSops(btnEl) {
+      const list = getStoredSopList();
+      if (!list.length && !confirm('Daftar SOP kosong. Tetap simpan & publish daftar kosong ke server?')) return;
+      const origTxt = btnEl.textContent;
+      btnEl.disabled = true; btnEl.textContent = '⏳ Menyimpan & Mempublikasikan...';
+      try {
+        const res = await runGas('savePublishedSopsServer', sessionToken, list);
+        const saved = (res && Array.isArray(res.sops)) ? res.sops : list;
+        publishedSopsCache = saved;
+        if (sysData) sysData.publishedSops = saved;
+        sopUnsavedChanges = false;
+        saveStoredSopList(saved);
+        try {
+          const cachedSys = JSON.parse(localStorage.getItem(SYS_CACHE_KEY) || 'null');
+          if (cachedSys) { cachedSys.publishedSops = saved; localStorage.setItem(SYS_CACHE_KEY, JSON.stringify(cachedSys)); }
+          const cachedPub = JSON.parse(localStorage.getItem(PUBLIC_CACHE_KEY) || 'null');
+          if (cachedPub) { cachedPub.publishedSops = saved; localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(cachedPub)); }
+        } catch (e) {}
+        alert('✅ Berhasil! ' + saved.length + ' dokumen SOP sudah disimpan & dipublikasikan ke database Turso. Data tidak akan hilang saat update/deploy ulang aplikasi.');
+        renderSopPdfViewer(vp, isPublic);
+      } catch (err) {
+        alert('Gagal menyimpan & mempublikasikan SOP: ' + err.message);
+        btnEl.disabled = false; btnEl.textContent = origTxt;
+      }
+    }
+    ['btnPublishSopsTop', 'btnPublishSopsBottom'].forEach(function(id) {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', function() { handlePublishSops(b); });
+    });
+
+    // Edit, Move, Delete SOP items
+    vp.querySelectorAll('.btn-edit-sop').forEach(function(b) {
+      b.addEventListener('click', function() {
+        editingSopIndex = Number(b.dataset.idx);
+        renderSopPdfViewer(vp, isPublic);
+      });
+    });
+    vp.querySelectorAll('.btn-cancel-edit-sop').forEach(function(b) {
+      b.addEventListener('click', function() {
+        editingSopIndex = -1;
+        renderSopPdfViewer(vp, isPublic);
+      });
+    });
+    vp.querySelectorAll('.btn-save-edit-sop').forEach(function(b) {
+      b.addEventListener('click', function() {
+        const idx = Number(b.dataset.idx);
+        const list = getStoredSopList();
+        if (!list[idx]) return;
+        const newTitle = document.getElementById('ed_sop_title').value.trim();
+        if (!newTitle) return alert('Judul SOP wajib diisi.');
+        list[idx] = Object.assign({}, list[idx], {
+          category: document.getElementById('ed_sop_cat').value.trim() || 'Umum',
+          docNumber: document.getElementById('ed_sop_docno').value.trim(),
+          title: newTitle,
+          pdfUrl: document.getElementById('ed_sop_url').value.trim()
+        });
+        editingSopIndex = -1;
+        sopUnsavedChanges = true;
+        saveStoredSopList(list);
+        renderSopPdfViewer(vp, isPublic);
+      });
+    });
+    vp.querySelectorAll('.btn-move-sop').forEach(function(b) {
+      b.addEventListener('click', function() {
+        const idx = Number(b.dataset.idx);
+        const dir = Number(b.dataset.dir);
+        const list = getStoredSopList();
+        const target = idx + dir;
+        if (target < 0 || target >= list.length) return;
+        const tmp = list[idx];
+        list[idx] = list[target];
+        list[target] = tmp;
+        sopUnsavedChanges = true;
+        saveStoredSopList(list);
+        renderSopPdfViewer(vp, isPublic);
+      });
+    });
     vp.querySelectorAll('.btn-del-sop').forEach(function(b) {
       b.addEventListener('click', function() {
+        if (!confirm('Hapus dokumen SOP ini dari daftar?')) return;
         const list = getStoredSopList();
         list.splice(Number(b.dataset.idx), 1);
+        if (editingSopIndex === Number(b.dataset.idx)) editingSopIndex = -1;
+        sopUnsavedChanges = true;
         saveStoredSopList(list);
         renderSopPdfViewer(vp, isPublic);
       });
@@ -5240,16 +5826,26 @@
     const res = await runGas('getAllSystemDataServer', sessionToken);
     sysData = res;
     currentProfile = res.currentUser;
+    if (Array.isArray(res.publishedSops)) {
+      publishedSopsCache = res.publishedSops.slice();
+      sopUnsavedChanges = false;
+      saveStoredSopList(publishedSopsCache);
+    }
     if (res.designState && res.designState.published) applyDesignTokens(res.designState.published);
     try { localStorage.setItem(SYS_CACHE_KEY, JSON.stringify(res)); } catch (e) {}
     if (typeof targetMod === 'number') activeModuleIndex = targetMod;
     renderDashboardShell();
+    autoUpgradeRenderedLogos(document.body);
   }
 
   async function refreshPublicPortalData() {
     try {
       const res = await runGas('getPublicPortalDataServer');
       if (res.design) applyDesignTokens(res.design);
+      if (Array.isArray(res.publishedSops)) {
+        publishedSopsCache = res.publishedSops.slice();
+        saveStoredSopList(publishedSopsCache);
+      }
       publicReportsCache = res.reports || [];
       publicTasksCache = res.operationalTasks || [];
       publicBorrowingsCache = res.publicBorrowings || [];
@@ -5299,6 +5895,7 @@
             if (parsedSys && parsedSys.currentUser) {
               sysData = parsedSys;
               currentProfile = parsedSys.currentUser;
+              if (Array.isArray(parsedSys.publishedSops)) publishedSopsCache = parsedSys.publishedSops.slice();
               if (parsedSys.designState && parsedSys.designState.published) applyDesignTokens(parsedSys.designState.published);
               enteredApp = true;
               clearTimeout(failsafeTimer);
@@ -5329,6 +5926,7 @@
         if (cachedPub) {
           const parsedPub = JSON.parse(cachedPub);
           if (parsedPub && parsedPub.design) {
+            if (Array.isArray(parsedPub.publishedSops)) publishedSopsCache = parsedPub.publishedSops.slice();
             applyDesignTokens(parsedPub.design);
             publicStatsCache = parsedPub.publicStats || {};
             publicReportsCache = parsedPub.reports || [];
@@ -6027,6 +6625,15 @@
       });
     });
     domSelectObserver.observe(document.body, { childList: true, subtree: true });
+    autoUpgradeRenderedLogos(document.body);
+    const logoCleanObserver = new MutationObserver(function(muts) {
+      muts.forEach(function(m) {
+        m.addedNodes.forEach(function(node) {
+          if (node.nodeType === 1) autoUpgradeRenderedLogos(node);
+        });
+      });
+    });
+    logoCleanObserver.observe(document.body, { childList: true, subtree: true });
 
     // Check if opened directly from Telegram "📄 Buka Berkas Surat Afkir" button (?surat_afkir=AFK-XXXX)
     const params = new URLSearchParams(window.location.search);

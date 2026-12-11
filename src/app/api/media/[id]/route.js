@@ -1,25 +1,29 @@
 export const dynamic = 'force-dynamic';
 
-export async function GET(req) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const fileId = searchParams.get('file_id');
-    if (!fileId) return new Response('Missing file_id', { status: 400 });
-    const token = process.env.TELEGRAM_BOT_TOKEN || '8851215455:AAEwFny_xkw2O-hKrZ6T8H6Ekebe37YsyXU';
-    const infoRes = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(fileId)}`);
-    const info = await infoRes.json();
-    if (!info?.ok || !info?.result?.file_path) return new Response('Not found', { status: 404 });
+import { getDb, ensureDatabaseReady } from '@/lib/db';
 
-    const imgRes = await fetch(`https://api.telegram.org/file/bot${token}/${info.result.file_path}`);
-    const arrayBuf = await imgRes.arrayBuffer();
-    return new Response(arrayBuf, {
+export async function GET(_req, { params }) {
+  try {
+    await ensureDatabaseReady();
+    const id = params?.id;
+    if (!id) return new Response('Missing id', { status: 400 });
+    const res = await getDb().execute({
+      sql: 'SELECT name, mime_type, data_base64 FROM media_files WHERE id = ? LIMIT 1',
+      args: [String(id)]
+    });
+    if (!res.rows.length) return new Response('Not found', { status: 404 });
+    const row = res.rows[0];
+    const b64 = String(row.data_base64 || '').replace(/^data:[^;]+;base64,/, '');
+    const buf = Buffer.from(b64, 'base64');
+    return new Response(buf, {
       status: 200,
       headers: {
-        'Content-Type': imgRes.headers.get('content-type') || 'image/jpeg',
-        'Cache-Control': 'public, max-age=86400'
+        'Content-Type': row.mime_type || 'application/octet-stream',
+        'Content-Disposition': `inline; filename="${encodeURIComponent(row.name || 'file')}"`,
+        'Cache-Control': 'public, max-age=31536000, immutable'
       }
     });
   } catch (e) {
-    return new Response('Error', { status: 500 });
+    return new Response('Error: ' + e.message, { status: 500 });
   }
 }

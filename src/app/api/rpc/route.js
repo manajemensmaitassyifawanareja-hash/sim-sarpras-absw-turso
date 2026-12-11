@@ -187,8 +187,12 @@ const handlers = {
     const permRowPub = uiCfgsPub.find((x) => x.key === 'role_permissions_v1');
     let rolePermissionsPub = {};
     if (permRowPub?.config_json) { try { rolePermissionsPub = JSON.parse(permRowPub.config_json); } catch (e) {} }
+    const sopRowPub = uiCfgsPub.find((x) => x.key === 'published_sops_v1');
+    let publishedSopsPub = null;
+    if (sopRowPub?.config_json) { try { publishedSopsPub = JSON.parse(sopRowPub.config_json); } catch (e) {} }
     return {
       design,
+      publishedSops: Array.isArray(publishedSopsPub) ? publishedSopsPub : null,
       rolePermissions: rolePermissionsPub,
       botUsername,
       areas: SIX_OFFICIAL_AREAS,
@@ -452,6 +456,7 @@ const handlers = {
       scheduledInspections: getCfg('scheduled_inspections_v1', []),
       auditSarana: getCfg('audit_sarana_data', {}),
       rolePermissions: getCfg('role_permissions_v1', {}),
+      publishedSops: getCfg('published_sops_v1', null),
       designState
     };
   },
@@ -1301,6 +1306,32 @@ const handlers = {
     if (!fileObj?.base64) throw new Error('File gambar tidak valid.');
     const url = await saveMediaFile(fileObj, 'THEME_BG');
     return { success: true, url: `${originUrl}${url}` };
+  },
+
+  async uploadSopPdfServer(token, fileObj, originUrl) {
+    const user = await requireAuth(token);
+    if (!isAdminOrDev(user)) throw new Error('Akses ditolak.');
+    if (!fileObj?.base64) throw new Error('File PDF tidak valid.');
+    const url = await saveMediaFile(fileObj, 'SOP_PDF');
+    return { success: true, url: `${originUrl}${url}` };
+  },
+
+  async savePublishedSopsServer(token, sopsArray) {
+    const user = await requireAuth(token);
+    if (!isAdminOrDev(user)) throw new Error('Hanya Admin atau Developer yang dapat menyimpan & mempublikasikan SOP.');
+    const cleanList = (Array.isArray(sopsArray) ? sopsArray : []).map((s, idx) => ({
+      id: String(s.id || `sop-${Date.now()}-${idx}`),
+      category: String(s.category || 'Umum').trim(),
+      docNumber: String(s.docNumber || '').trim(),
+      title: String(s.title || '').trim(),
+      summary: String(s.summary || '').trim(),
+      pdfUrl: String(s.pdfUrl || '').trim(),
+      updatedAt: new Date().toISOString(),
+      updatedBy: user.full_name
+    })).filter((s) => s.title);
+    await upsertUiConfigRow('published_sops_v1', cleanList, user.full_name);
+    await appendAuditLog(user.id, 'publish_sops', 'ui_configs', 'published_sops_v1', { count: cleanList.length, published_by: user.full_name });
+    return { success: true, count: cleanList.length, sops: cleanList };
   },
 
   async saveUiDraftServer(token, draftObj) {
