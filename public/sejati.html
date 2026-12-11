@@ -919,7 +919,7 @@
         card.innerHTML = `
           <div class="building-header">
             <span>${building}</span>
-            <button type="button" class="btn btn-outline btn-sm" onclick="toggleBuildingInt('${building.replace(/'/g, "\'")}')">Pilih Semua</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleBuildingInt('${building.replace(/'/g, "\\'")}')">Pilih Semua</button>
           </div>
           <div class="room-list"></div>
         `;
