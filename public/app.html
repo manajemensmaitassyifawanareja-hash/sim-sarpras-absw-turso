@@ -1046,19 +1046,19 @@
     app.style.background = cfg.internalBgValue || cfg.background || '#f8fafc';
 
     const allCatalog = [
-      { idx: 0, icon: ico.m0 || '📊', label: 'Status SIM' },
-      { idx: 1, icon: ico.m1 || '🛠️', label: 'Layanan Teknis & Reservasi' },
-      { idx: 2, icon: ico.m2 || '📦', label: 'Manajemen Aset & DIR' },
-      { idx: 3, icon: ico.m3 || '🧹', label: 'Bahan & Alat Kebersihan' },
-      { idx: 4, icon: ico.m4 || '🔩', label: 'Suku Cadang (FIFO)' },
-      { idx: 5, icon: ico.m5 || '❄️', label: 'Pemeliharaan Sarana' },
-      { idx: 8, icon: ico.m8 || '📈', label: 'Rekap & Import WO' },
-      { idx: 9, icon: ico.m9 || '📋', label: 'Audit Sarana' },
-      { idx: 6, icon: ico.m6 || '📄', label: 'Panduan SOP' },
-      { idx: 7, icon: ico.m7 || '⚙️', label: isAnyDeveloper() ? 'Konfigurasi & Master Data' : 'Master Ruangan & Guru' },
-      { idx: 10, icon: ico.m10 || '🧹', label: 'Agenda Kerja Bakti SEJATI' },
-      { idx: 12, icon: ico.m12 || '✨', label: 'Operasional K3' },
-      { idx: 11, icon: ico.m11 || '✈️', label: 'Broadcast Telegram' }
+      { idx: 0, icon: ico.m0 || '📊', label: 'Ringkasan Operasional' },
+      { idx: 1, icon: ico.m1 || '🛠️', label: 'Work Order & Reservasi' },
+      { idx: 2, icon: ico.m2 || '📦', label: 'Inventaris Ruangan (DIR) & Afkir' },
+      { idx: 3, icon: ico.m3 || '🧹', label: 'Logistik Kebersihan' },
+      { idx: 4, icon: ico.m4 || '🔩', label: 'Logistik Suku Cadang (FIFO)' },
+      { idx: 5, icon: ico.m5 || '❄️', label: 'Pemeliharaan & Jadwal Sarana' },
+      { idx: 8, icon: ico.m8 || '📈', label: 'Rekapitulasi & Arsip WO' },
+      { idx: 9, icon: ico.m9 || '📋', label: 'Evaluasi & Audit Sarana' },
+      { idx: 6, icon: ico.m6 || '📄', label: 'Dokumen SOP' },
+      { idx: 7, icon: ico.m7 || '⚙️', label: isAnyDeveloper() ? 'Pengaturan & Data Induk' : 'Data Induk Ruang & Guru' },
+      { idx: 10, icon: ico.m10 || '🧹', label: 'Penugasan SEJATI' },
+      { idx: 12, icon: ico.m12 || '✨', label: 'Jadwal & Tiket K3' },
+      { idx: 11, icon: ico.m11 || '✈️', label: 'Notifikasi & Broadcast TG' }
     ];
     const allowedIdxs = getAllowedModuleIndexesForUser();
     const menuDefs = allCatalog.filter(function(m) { return allowedIdxs.indexOf(m.idx) !== -1; });
@@ -1102,8 +1102,8 @@
       isMasterDeveloper()
         ? '<select id="masterContextSelect" style="padding:5px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:11px;font-weight:700;"><option value="master_developer" ' + (activeExecutionContext === 'master_developer' ? 'selected' : '') + '>Master Developer</option><option value="operasional_lapangan" ' + (activeExecutionContext === 'operasional_lapangan' ? 'selected' : '') + '>Operasional Lapangan</option></select>'
         : '',
-      '      <button type="button" class="btn-sm btn-info" onclick="triggerInstallSarprasApp()">📲 Pasang di HP</button>
-      <button class="btn-sm btn-outline" id="btnRefreshData">🔄 Sinkronkan</button>',
+      '      <button type="button" class="btn-sm btn-info" onclick="triggerInstallSarprasApp()">📲 Pasang di HP</button>',
+      '      <button class="btn-sm btn-outline" id="btnRefreshData">🔄 Sinkronkan</button>',
       '    </div>',
       '  </div>',
       '  <main id="dashboardContent" class="fade-enter"></main>',
@@ -1273,12 +1273,12 @@
       '<section class="module-panel">',
       '  <div class="dashboard-title"><div><h2>Layanan Teknis, Work Order &amp; Reservasi</h2><p>Sekolah Putra/Putri otomatis ke Pak Bimo · Asrama ke Pak Yudi Rahman · Masjid bisa keduanya.</p></div></div>',
       '  <div class="sub-tabs">',
-      '    <button class="sub-tab ' + (activePpTab === 'reports' ? 'active' : '') + '" data-t="reports">1. Laporan Kerusakan</button>',
-      '    <button class="sub-tab ' + (activePpTab === 'operational' ? 'active' : '') + '" data-t="operational">2. Tugas / Pelayanan Operasional</button>',
-      '    <button class="sub-tab ' + (activePpTab === 'borrow_sarana' ? 'active' : '') + '" data-t="borrow_sarana">3. Reservasi Sarana (' + itemBors.length + ')</button>',
-      '    <button class="sub-tab ' + (activePpTab === 'borrow_ruangan' ? 'active' : '') + '" data-t="borrow_ruangan">4. Reservasi Ruangan (' + roomBors.length + ')</button>',
-      '    <button class="sub-tab ' + (activePpTab === 'workorders' ? 'active' : '') + '" data-t="workorders">5. Antrian WO (' + activeWoList.length + ')</button>',
-      '    <button class="sub-tab ' + (activePpTab === 'wo_done' ? 'active' : '') + '" data-t="wo_done">6. WO Selesai (' + doneWoList.length + ')</button>',
+      '    <button class="sub-tab ' + (activePpTab === 'reports' ? 'active' : '') + '" data-t="reports">1. Tiket Kerusakan (SRP)</button>',
+      '    <button class="sub-tab ' + (activePpTab === 'operational' ? 'active' : '') + '" data-t="operational">2. Layanan Operasional (TGS)</button>',
+      '    <button class="sub-tab ' + (activePpTab === 'borrow_sarana' ? 'active' : '') + '" data-t="borrow_sarana">3. Peminjaman Barang (' + itemBors.length + ')</button>',
+      '    <button class="sub-tab ' + (activePpTab === 'borrow_ruangan' ? 'active' : '') + '" data-t="borrow_ruangan">4. Peminjaman Ruangan (' + roomBors.length + ')</button>',
+      '    <button class="sub-tab ' + (activePpTab === 'workorders' ? 'active' : '') + '" data-t="workorders">5. Antrean Eksekusi WO (' + activeWoList.length + ')</button>',
+      '    <button class="sub-tab ' + (activePpTab === 'wo_done' ? 'active' : '') + '" data-t="wo_done">6. Riwayat WO Selesai (' + doneWoList.length + ')</button>',
       '  </div>',
       '  <div id="ppBody"></div>',
       '</section>'
@@ -1674,227 +1674,7 @@
       '    });',
       '    setTimeout(function() { window.print(); }, 500);',
       '  };',
-      '<\/script>
-  <script>
-  (function() {
-    let deferredInstallPrompt = null;
-    window.addEventListener('beforeinstallprompt', function(e) {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      document.querySelectorAll('.js-install-pwa-btn').forEach(function(b) { b.classList.remove('hidden'); });
-    });
-
-    window.triggerInstallSarprasApp = async function() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        try { await deferredInstallPrompt.userChoice; } catch (e) {}
-        deferredInstallPrompt = null;
-        return;
-      }
-      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      openModal([
-        '<h3 style="margin-top:0;">📲 Pasang SIM SARPRAS di Layar Utama HP</h3>',
-        '<p style="font-size:13px;color:#334155;">Agar pekerja lapangan, CS, dan admin bisa membuka aplikasi langsung dari ikon layar depan HP tanpa mengetik link:</p>',
-        isIos
-          ? '<ol style="font-size:13px;line-height:1.6;padding-left:20px;"><li>Buka link aplikasi ini di browser <strong>Safari</strong> iPhone/iPad.</li><li>Tekan ikon <strong>Bagikan (Share / kotak panah atas)</strong> di bagian bawah layar.</li><li>Pilih <strong>"Tambahkan ke Layar Utama" (Add to Home Screen)</strong>, lalu tekan <strong>Tambah</strong>.</li></ol>'
-          : '<ol style="font-size:13px;line-height:1.6;padding-left:20px;"><li>Buka link aplikasi ini di browser <strong>Google Chrome</strong> Android.</li><li>Tekan ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas browser.</li><li>Pilih <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke Layar utama"</strong>.</li><li>Ikon <strong>SIM SARPRAS</strong> akan langsung muncul di layar depan HP Anda seperti aplikasi Android!</li></ol>',
-        '<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:10px 12px;font-size:12px;color:#14532d;margin-top:10px;">💡 <strong>Tips untuk Grup Telegram / WhatsApp:</strong> Sematkan (Pin) pesan berisi link aplikasi ini di grup kerja lapangan &amp; admin agar anggota baru tinggal klik dan langsung pasang ke layar utama HP.</div>',
-        '<div style="margin-top:14px;text-align:right;"><button type="button" class="btn-sm" onclick="closeModal()">Mengerti</button></div>'
-      ].join(''));
-    };
-
-
-    // =========================================================================
-    // GLOBAL SOFT APP DROPDOWN ENHANCER (Mengganti tampilan select kaku/sheet)
-    // =========================================================================
-    let activeSoftDdPanel = null;
-    function closeSoftDdPanel() {
-      if (activeSoftDdPanel) {
-        activeSoftDdPanel.remove();
-        activeSoftDdPanel = null;
-      }
-    }
-    document.addEventListener('click', function(ev) {
-      if (activeSoftDdPanel && !activeSoftDdPanel.contains(ev.target) && !ev.target.closest('.soft-dd-trigger')) {
-        closeSoftDdPanel();
-      }
-    });
-    window.addEventListener('resize', closeSoftDdPanel);
-
-    function enhanceSelectToSoftAppDropdown(sel) {
-      if (!sel || sel.dataset.softEnhanced === '1' || sel.multiple) return;
-      if (sel.classList.contains('hidden')) return;
-      sel.dataset.softEnhanced = '1';
-
-      const wrap = document.createElement('div');
-      wrap.className = 'soft-dd-wrap';
-      if (sel.style.minWidth) wrap.style.minWidth = sel.style.minWidth;
-      if (sel.style.maxWidth) wrap.style.maxWidth = sel.style.maxWidth;
-      if (sel.style.width) wrap.style.width = sel.style.width;
-
-      const trigger = document.createElement('button');
-      trigger.type = 'button';
-      trigger.className = 'soft-dd-trigger';
-      const txtSpan = document.createElement('span');
-      txtSpan.className = 'soft-dd-trigger-text';
-      trigger.appendChild(txtSpan);
-
-      function syncTriggerLabel() {
-        if (sel.classList.contains('hidden')) {
-          wrap.classList.add('hidden');
-          return;
-        } else {
-          wrap.classList.remove('hidden');
-        }
-        const opt = sel.options[sel.selectedIndex];
-        const label = opt ? opt.textContent : '-- Pilih --';
-        txtSpan.textContent = label;
-        trigger.classList.toggle('is-placeholder', !sel.value);
-      }
-
-      sel.parentNode.insertBefore(wrap, sel);
-      wrap.appendChild(trigger);
-      wrap.appendChild(sel);
-      sel.style.display = 'none';
-      syncTriggerLabel();
-
-      // Observe option list or hidden class changes on original <select>
-      const optObs = new MutationObserver(syncTriggerLabel);
-      optObs.observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled'] });
-      sel.addEventListener('change', syncTriggerLabel);
-
-      trigger.addEventListener('click', function(e) {
-        e.stopPropagation();
-        if (sel.disabled) return;
-        const alreadyOpen = activeSoftDdPanel && activeSoftDdPanel.dataset.forId === sel.id && activeSoftDdPanel._sourceSelect === sel;
-        closeSoftDdPanel();
-        if (alreadyOpen) return;
-
-        const rect = trigger.getBoundingClientRect();
-        const panel = document.createElement('div');
-        panel.className = 'soft-dd-panel';
-        panel._sourceSelect = sel;
-        panel.dataset.forId = sel.id || '';
-        const panelW = Math.max(rect.width, Math.min(340, window.innerWidth - 16));
-        panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - panelW - 8)) + 'px';
-        panel.style.width = panelW + 'px';
-
-        const optsArr = Array.from(sel.options);
-        const showSearch = optsArr.length >= 6;
-        let searchInp = null;
-
-        if (showSearch) {
-          const sBox = document.createElement('div');
-          sBox.className = 'soft-dd-search-box';
-          searchInp = document.createElement('input');
-          searchInp.type = 'text';
-          searchInp.placeholder = '🔍 Cari pilihan...';
-          sBox.appendChild(searchInp);
-          panel.appendChild(sBox);
-        }
-
-        const listBox = document.createElement('div');
-        listBox.className = 'soft-dd-list';
-
-        function renderOpts(filterQ) {
-          listBox.innerHTML = '';
-          const q = String(filterQ || '').toLowerCase().trim();
-          const filtered = optsArr.filter(function(o) {
-            return !q || String(o.textContent || '').toLowerCase().indexOf(q) !== -1;
-          });
-          if (!filtered.length) {
-            listBox.innerHTML = '<div class="soft-dd-empty">Pilihan tidak ditemukan.</div>';
-            return;
-          }
-          filtered.forEach(function(o) {
-            const itemDiv = document.createElement('div');
-            itemDiv.className = 'soft-dd-opt' + (o.value === sel.value ? ' selected' : '') + (o.disabled ? ' disabled' : '');
-            itemDiv.innerHTML = '<div class="soft-dd-opt-main">' + escapeHTML(o.textContent) + '</div>';
-            itemDiv.addEventListener('click', function() {
-              if (o.disabled) return;
-              sel.value = o.value;
-              sel.dispatchEvent(new Event('change', { bubbles: true }));
-              syncTriggerLabel();
-              closeSoftDdPanel();
-            });
-            listBox.appendChild(itemDiv);
-          });
-        }
-
-        renderOpts('');
-        panel.appendChild(listBox);
-        document.body.appendChild(panel);
-
-        // Position below or above trigger depending on available viewport space
-        const panelH = panel.offsetHeight || 260;
-        if (rect.bottom + panelH + 8 > window.innerHeight && rect.top > panelH + 8) {
-          panel.style.top = Math.max(8, rect.top - panelH - 4) + 'px';
-        } else {
-          panel.style.top = Math.min(rect.bottom + 4, window.innerHeight - panelH - 8) + 'px';
-        }
-
-        activeSoftDdPanel = panel;
-        if (searchInp) {
-          searchInp.addEventListener('input', function() { renderOpts(searchInp.value); });
-          setTimeout(function() { searchInp.focus(); }, 20);
-        }
-      });
-    }
-
-    function scanAndEnhanceSelects(rootNode) {
-      if (!rootNode || !rootNode.querySelectorAll) return;
-      rootNode.querySelectorAll('select').forEach(enhanceSelectToSoftAppDropdown);
-    }
-
-    scanAndEnhanceSelects(document.body);
-    const domSelectObserver = new MutationObserver(function(muts) {
-      muts.forEach(function(m) {
-        m.addedNodes.forEach(function(node) {
-          if (node.nodeType === 1) {
-            if (node.tagName === 'SELECT') enhanceSelectToSoftAppDropdown(node);
-            else scanAndEnhanceSelects(node);
-          }
-        });
-      });
-    });
-    domSelectObserver.observe(document.body, { childList: true, subtree: true });
-
-    // Check if opened directly from Telegram "📄 Buka Berkas Surat Afkir" button (?surat_afkir=AFK-XXXX)
-    const params = new URLSearchParams(window.location.search);
-    const suratAfkirCode = params.get('surat_afkir');
-    if (suratAfkirCode) {
-      fetch('/api/rpc', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fn: 'getPublicAfkirLetterServer', args: [suratAfkirCode] })
-      })
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        const data = res && res.result;
-        if (!data || !data.found || !data.rows || !data.rows.length) return;
-        const rows = data.rows;
-        const first = rows[0];
-        const totalQty = rows.reduce(function(s, x) { return s + Number(x.quantity || 0); }, 0);
-        const rowsHtml = rows.map(function(x, i) {
-          return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td><code>' + escapeHTML(x.item_code || '-') + '</code></td><td><strong>' + escapeHTML(x.item_name || '-') + '</strong></td><td>' + escapeHTML((x.building || '-') + ' — ' + (x.room_name || '-')) + '</td><td style="text-align:center;"><strong>' + Number(x.quantity || 0) + ' ' + escapeHTML(x.unit || 'Unit') + '</strong></td><td>' + escapeHTML(x.reason || '-') + (x.notes ? '<br><small>' + escapeHTML(x.notes) + '</small>' : '') + '</td><td>' + escapeHTML(x.status || '-') + '</td></tr>';
-        }).join('');
-        openModal([
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">',
-          '  <h3 style="margin:0;">📄 Berita Acara Perucatan / Afkir Sarana</h3>',
-          '  <div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-info" onclick="window.print()">🖨️ Cetak / PDF</button><button type="button" class="btn-sm btn-secondary" onclick="closeModal()">Tutup</button></div>',
-          '</div>',
-          '<div style="font-size:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;">',
-          '  <strong>No. Dokumen:</strong> ' + escapeHTML(first.batch_code || first.disposal_code) + ' &nbsp;|&nbsp; <strong>Tanggal:</strong> ' + escapeHTML(first.disposal_date || '-') + '<br>',
-          '  <strong>Pengaju:</strong> ' + escapeHTML(first.requested_by || '-') + ' &nbsp;|&nbsp; <strong>Total:</strong> ' + rows.length + ' jenis item (' + totalQty + ' unit)',
-          '</div>',
-          '<div class="table-wrap"><table class="data-table"><thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Lokasi DIR</th><th>Jumlah</th><th>Alasan &amp; Keterangan</th><th>Status</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'
-        ].join(''));
-      })
-      .catch(function() {});
-    }
-  })();
-  </script>
-</body></html>'
+      '<\/script></body></html>'
     ].join('');
 
     w.document.open();
@@ -2004,7 +1784,7 @@
     content.innerHTML = [
       '<section class="module-panel">',
       '  <div class="dashboard-title"><div><h2>Manajemen Aset &amp; Kartu Inventaris Ruangan (DIR)</h2><p>Pilih Gedung &amp; Ruangan terlebih dahulu untuk menambah atau mengurangi barang inventaris di setiap ruangan, atau kelola Bank Data Aset.</p></div></div>',
-      '  <div class="sub-tabs"><button class="sub-tab ' + (activeInvTab === 'dir_room' ? 'active' : '') + '" data-it="dir_room">1. Inventaris Per Ruangan (DIR — Tambah/Kurangi Barang)</button><button class="sub-tab ' + (activeInvTab === 'bank' ? 'active' : '') + '" data-it="bank">2. Bank Data Semua Aset &amp; Import Excel</button><button class="sub-tab ' + (activeInvTab === 'afkir' ? 'active' : '') + '" data-it="afkir">3. Perucatan / Afkir Sarana</button></div>',
+      '  <div class="sub-tabs"><button class="sub-tab ' + (activeInvTab === 'dir_room' ? 'active' : '') + '" data-it="dir_room">1. Daftar Inventaris Ruangan (DIR)</button><button class="sub-tab ' + (activeInvTab === 'bank' ? 'active' : '') + '" data-it="bank">2. Direktori Aset &amp; Import</button><button class="sub-tab ' + (activeInvTab === 'afkir' ? 'active' : '') + '" data-it="afkir">3. Perucatan / Afkir Sarana</button></div>',
       '  <div id="invSubBody"></div>',
       '</section>'
     ].join('');
@@ -2827,9 +2607,9 @@
         '<div id="fifoPrevBox" class="inline-form-box hidden"><h4>Preview Import</h4><p id="fifoPrevSum" style="font-size:12px;"></p><div class="table-wrap" style="max-height:200px;overflow-y:auto;margin-bottom:10px;"><table class="data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Stok</th><th>Satuan</th><th>Batch</th><th>Exp</th></tr></thead><tbody id="fifoPrevBody"></tbody></table></div><button type="button" class="btn-sm" id="btnSaveImpFifo">Simpan Semua</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelImpFifo">Batal</button></div>'
       ].join('') : '',
       '  <div class="sub-tabs">' +
-        '<button class="sub-tab ' + (currentSubTab === 'stok' ? 'active' : '') + '" data-ft="stok">1. Kartu Stok &amp; Batch FIFO</button>' +
-        '<button class="sub-tab ' + (currentSubTab === 'transaksi' ? 'active' : '') + '" data-ft="transaksi">2. Pengambilan Barang (FIFO)</button>' +
-        (!isCs ? '<button class="sub-tab ' + (currentSubTab === 'opname' ? 'active' : '') + '" data-ft="opname">3. Stock Opname</button><button class="sub-tab ' + (currentSubTab === 'ajuan' ? 'active' : '') + '" data-ft="ajuan">4. Format Ajuan BHP</button>' : '') +
+        '<button class="sub-tab ' + (currentSubTab === 'stok' ? 'active' : '') + '" data-ft="stok">1. Saldo Stok &amp; Batch</button>' +
+        '<button class="sub-tab ' + (currentSubTab === 'transaksi' ? 'active' : '') + '" data-ft="transaksi">2. Form Pengambilan Barang</button>' +
+        (!isCs ? '<button class="sub-tab ' + (currentSubTab === 'opname' ? 'active' : '') + '" data-ft="opname">3. Stock Opname Fisik</button><button class="sub-tab ' + (currentSubTab === 'ajuan' ? 'active' : '') + '" data-ft="ajuan">4. Rencana Ajuan BHP</button>' : '') +
       '</div>',
       '  <div id="fifoSubBody"></div>',
       '</section>'
@@ -3153,8 +2933,8 @@
       '<section class="module-panel">',
       '  <div class="dashboard-title"><div><h2>❄️ PEMELIHARAAN SARANA (Unit AC &amp; Sarana Berkala)</h2><p>Kelola kartu perawatan AC serta jadwal pemeriksaan sarana (Senin–Sabtu, tidak dijadwalkan pada hari Selasa).</p></div></div>',
       '  <div class="sub-tabs">',
-      '    <button type="button" class="sub-tab ' + (activePemeliharaanTab === 'ac' ? 'active' : '') + '" data-pt="ac">❄️ 1. AC (Pemeliharaan &amp; Kartu A5)</button>',
-      '    <button type="button" class="sub-tab ' + (activePemeliharaanTab === 'sarana' ? 'active' : '') + '" data-pt="sarana">🛠️ 2. Sarana &amp; Jadwal Pemeliharaan (Senin–Sabtu, Kecuali Selasa)</button>',
+      '    <button type="button" class="sub-tab ' + (activePemeliharaanTab === 'ac' ? 'active' : '') + '" data-pt="ac">❄️ 1. Kartu Kendali Unit AC (A5)</button>',
+      '    <button type="button" class="sub-tab ' + (activePemeliharaanTab === 'sarana' ? 'active' : '') + '" data-pt="sarana">🛠️ 2. Jadwal Inspeksi Berkala</button>',
       '  </div>',
       '  <div id="pemeliharaanSubBody"></div>',
       '</section>'
@@ -3640,7 +3420,7 @@
         '  </div>',
         '</div>'
       ].join('') : '',
-      '  <div class="sub-tabs"><button class="sub-tab ' + (activeDevTab === 'rooms' ? 'active' : '') + '" data-dt="rooms">1. Gedung &amp; Ruangan</button><button class="sub-tab ' + (activeDevTab === 'teachers' ? 'active' : '') + '" data-dt="teachers">2. Master Telegram Guru</button>' + (isDev ? '<button class="sub-tab ' + (activeDevTab === 'design' ? 'active' : '') + '" data-dt="design">3. Branding &amp; Desain</button><button class="sub-tab ' + (activeDevTab === 'history' ? 'active' : '') + '" data-dt="history">4. Rollback</button>' : '') + (isMaster ? '<button class="sub-tab ' + (activeDevTab === 'users' ? 'active' : '') + '" data-dt="users">5. Kontrol Akun</button>' : '') + '<button class="sub-tab ' + (activeDevTab === 'tg_cs' ? 'active' : '') + '" data-dt="tg_cs">6. Grup &amp; Topik Telegram CS</button></div>',
+      '  <div class="sub-tabs"><button class="sub-tab ' + (activeDevTab === 'rooms' ? 'active' : '') + '" data-dt="rooms">1. Gedung &amp; Ruangan</button><button class="sub-tab ' + (activeDevTab === 'teachers' ? 'active' : '') + '" data-dt="teachers">2. Direktori Guru &amp; Kontak</button>' + (isDev ? '<button class="sub-tab ' + (activeDevTab === 'design' ? 'active' : '') + '" data-dt="design">3. Tema &amp; Identitas Visual</button><button class="sub-tab ' + (activeDevTab === 'history' ? 'active' : '') + '" data-dt="history">4. Riwayat Versi</button>' : '') + (isMaster ? '<button class="sub-tab ' + (activeDevTab === 'users' ? 'active' : '') + '" data-dt="users">5. Manajemen Akun &amp; Akses</button>' : '') + '<button class="sub-tab ' + (activeDevTab === 'tg_cs' ? 'active' : '') + '" data-dt="tg_cs">6. Topik Telegram CS</button></div>',
       '  <div id="devBody"></div>',
       '</section>'
     ].join('');
@@ -4088,7 +3868,7 @@
     content.innerHTML = [
       '<section class="module-panel">',
       '  <div class="dashboard-title"><div><h2>Audit Sarana &amp; Prasarana (22 Objek · 330 Indikator)</h2><p>Format identik Audit Sarpras SMAIT Kampus 2 (Skor 1–4, Prioritas P1/P2/P3, &amp; Export Excel 23 Sheet).</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn-sm btn-outline" id="btnExpAuditXlsx">⬇ Export Excel 23-Sheet (.xlsx)</button><button type="button" class="btn-sm" id="btnSaveAuditServer">💾 Simpan Hasil Audit</button></div></div>',
-      '  <div class="sub-tabs"><button type="button" class="sub-tab ' + (activeAuditSubTab === 'rekap' ? 'active' : '') + '" data-at="rekap">1. Rekap Unit (22 Objek)</button><button type="button" class="sub-tab ' + (activeAuditSubTab === 'checklist' ? 'active' : '') + '" data-at="checklist">2. Checklist Penilaian Objek</button></div>',
+      '  <div class="sub-tabs"><button type="button" class="sub-tab ' + (activeAuditSubTab === 'rekap' ? 'active' : '') + '" data-at="rekap">1. Rekapitulasi 22 Objek</button><button type="button" class="sub-tab ' + (activeAuditSubTab === 'checklist' ? 'active' : '') + '" data-at="checklist">2. Instrumen Penilaian</button></div>',
       '  <div id="auditSubBody"></div>',
       '</section>'
     ].join('');
@@ -4669,13 +4449,13 @@
     const st = publicStatsCache || {};
     const activeWoCnt = Number(st.srpQueue || 0) + Number(st.tgsQueue || 0);
     const navItems = [
-      { key: 'dashboard',  icon: ico.p_dash || '📊', label: 'Beranda Layanan', badge: '' },
-      { key: 'pengajuan',  icon: ico.p_wo || '📝', label: 'Lapor Kerusakan & Bantuan', badge: activeWoCnt > 0 ? String(activeWoCnt) : '' },
-      { key: 'peminjaman', icon: ico.p_pjm || '📅', label: 'Peminjaman Ruangan & Sarana', badge: '' },
-      { key: 'k3_pub',     icon: ico.p_k3 || '✨', label: 'Layanan Kebersihan & K3', badge: 'K3' },
-      { key: 'sejati_pub', icon: ico.p_sejati || '🧹', label: 'Checklist Agenda SEJATI', badge: 'BARU' },
-      { key: 'lacak',      icon: ico.p_lacak || '🔍', label: 'Lacak Pengajuan & Aset', badge: '' },
-      { key: 'sop',        icon: ico.p_sop || '📘', label: 'Panduan & SOP', badge: '' }
+      { key: 'dashboard',  icon: ico.p_dash || '📊', label: 'Ringkasan Layanan', badge: '' },
+      { key: 'pengajuan',  icon: ico.p_wo || '📝', label: 'Pengaduan & Bantuan Teknis', badge: activeWoCnt > 0 ? String(activeWoCnt) : '' },
+      { key: 'peminjaman', icon: ico.p_pjm || '📅', label: 'Reservasi Ruang & Barang', badge: '' },
+      { key: 'k3_pub',     icon: ico.p_k3 || '✨', label: 'Kebersihan & Kerapihan (K3)', badge: 'K3' },
+      { key: 'sejati_pub', icon: ico.p_sejati || '🧹', label: 'Inspeksi Ruang SEJATI', badge: 'BARU' },
+      { key: 'lacak',      icon: ico.p_lacak || '🔍', label: 'Cek Status Tiket & Aset', badge: '' },
+      { key: 'sop',        icon: ico.p_sop || '📘', label: 'Panduan & Prosedur (SOP)', badge: '' }
     ];
     const hdrBgStyle = cfg.publicHeaderGradient ? ('background:' + escapeHTML(cfg.publicHeaderGradient) + ';') : '';
 
@@ -4688,8 +4468,8 @@
       '    </div>',
       '    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">',
       '      <span class="live-clock-pill js-live-clock">🕒 Memuat waktu...</span>',
-      '<button type="button" class="login-top-button" id="btnTogglePubMenu" style="background:#059669;color:#ffffff;">☰ Menu Layanan</button>
-      <button type="button" class="login-top-button" onclick="triggerInstallSarprasApp()" style="background:#0284c7;color:#ffffff;">📲 Pasang di HP</button>',
+      '      <button type="button" class="login-top-button" id="btnTogglePubMenu" style="background:#059669;color:#ffffff;">☰ Menu Layanan</button>',
+      '      <button type="button" class="login-top-button" onclick="triggerInstallSarprasApp()" style="background:#0284c7;color:#ffffff;">📲 Pasang di HP</button>',
       renderSarprasUnitLogoSVG(),
       '      <button class="login-top-button" id="openLogin">🔐 Login Internal</button>',
       '    </div>',
@@ -5483,69 +5263,100 @@
   }
 
   async function initializeApp() {
-    const params = new URLSearchParams(window.location.search || '');
-    const trackParam = params.get('lacak');
-    const ruangParam = params.get('ruang');
-    if (ruangParam) {
-      pendingTrackCode = 'ROOM::' + (params.get('gedung') || '') + '::' + ruangParam.trim();
-      activePublicPage = 'lacak';
-    } else if (trackParam) {
-      pendingTrackCode = trackParam.trim();
-      activePublicPage = 'lacak';
-    }
-
-    if (sessionToken && !trackParam && !ruangParam) {
+    let enteredApp = false;
+    const failsafeTimer = setTimeout(function() {
+      if (enteredApp) return;
+      enteredApp = true;
       try {
-        const cachedSys = localStorage.getItem(SYS_CACHE_KEY);
-        if (cachedSys) {
-          const parsedSys = JSON.parse(cachedSys);
-          if (parsedSys && parsedSys.currentUser) {
-            sysData = parsedSys;
-            currentProfile = parsedSys.currentUser;
-            if (parsedSys.designState && parsedSys.designState.published) applyDesignTokens(parsedSys.designState.published);
-            setTimeout(function() {
+        if (sessionToken && currentProfile) {
+          renderDashboardShell();
+        } else {
+          showPublicPortal(activePublicPage || 'dashboard');
+          if (typeof refreshPublicPortalData === 'function') refreshPublicPortalData();
+        }
+      } catch (e) {
+        app.innerHTML = '<div style="padding:24px;font-family:sans-serif;"><h3>SIM SARPRAS DIGITAL</h3><p>Portal siap digunakan.</p><button onclick="location.reload()">Muat Ulang</button></div>';
+      }
+    }, 1500);
+
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      const trackParam = params.get('lacak');
+      const ruangParam = params.get('ruang');
+      if (ruangParam) {
+        pendingTrackCode = 'ROOM::' + (params.get('gedung') || '') + '::' + ruangParam.trim();
+        activePublicPage = 'lacak';
+      } else if (trackParam) {
+        pendingTrackCode = trackParam.trim();
+        activePublicPage = 'lacak';
+      }
+
+      if (sessionToken && !trackParam && !ruangParam) {
+        try {
+          const cachedSys = localStorage.getItem(SYS_CACHE_KEY);
+          if (cachedSys) {
+            const parsedSys = JSON.parse(cachedSys);
+            if (parsedSys && parsedSys.currentUser) {
+              sysData = parsedSys;
+              currentProfile = parsedSys.currentUser;
+              if (parsedSys.designState && parsedSys.designState.published) applyDesignTokens(parsedSys.designState.published);
+              enteredApp = true;
+              clearTimeout(failsafeTimer);
               renderDashboardShell();
               reloadAllDataAndRender(activeModuleIndex).catch(function() {
                 sessionToken = ''; localStorage.removeItem(SESSION_KEY); localStorage.removeItem(SYS_CACHE_KEY);
                 showPublicPortal('dashboard');
               });
-            }, 350);
+              return;
+            }
+          }
+        } catch (e) {}
+
+        try {
+          await reloadAllDataAndRender(0);
+          enteredApp = true;
+          clearTimeout(failsafeTimer);
+          return;
+        } catch (e) {
+          sessionToken = '';
+          localStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(SYS_CACHE_KEY);
+        }
+      }
+
+      try {
+        const cachedPub = localStorage.getItem(PUBLIC_CACHE_KEY);
+        if (cachedPub) {
+          const parsedPub = JSON.parse(cachedPub);
+          if (parsedPub && parsedPub.design) {
+            applyDesignTokens(parsedPub.design);
+            publicStatsCache = parsedPub.publicStats || {};
+            publicReportsCache = parsedPub.reports || [];
+            publicTasksCache = parsedPub.operationalTasks || [];
+            publicBorrowingsCache = parsedPub.publicBorrowings || [];
+            publicRoomsCache = parsedPub.rooms || [];
+            publicTeachersCache = parsedPub.teacherContacts || [];
+            publicBotUsername = parsedPub.botUsername || '';
+            sysData = Object.assign({}, sysData || {}, { rolePermissions: parsedPub.rolePermissions || {} });
+            enteredApp = true;
+            clearTimeout(failsafeTimer);
+            showPublicPortal(activePublicPage);
+            refreshPublicPortalData();
             return;
           }
         }
       } catch (e) {}
 
-      try {
-        await reloadAllDataAndRender(0);
-        return;
-      } catch (e) {
-        sessionToken = '';
-        localStorage.removeItem(SESSION_KEY);
-        localStorage.removeItem(SYS_CACHE_KEY);
-      }
-    }
-
-    try {
-      const cachedPub = localStorage.getItem(PUBLIC_CACHE_KEY);
-      if (cachedPub) {
-        const parsedPub = JSON.parse(cachedPub);
-        if (parsedPub.design) applyDesignTokens(parsedPub.design);
-        publicReportsCache = parsedPub.reports || [];
-        publicTasksCache = parsedPub.operationalTasks || [];
-        publicBorrowingsCache = parsedPub.publicBorrowings || [];
-        publicStatsCache = parsedPub.publicStats || {};
-        publicRoomsCache = parsedPub.rooms || [];
-        publicTeachersCache = parsedPub.teacherContacts || [];
-        publicBotUsername = parsedPub.botUsername || '';
-      }
-    } catch (e) {}
-
-    setTimeout(function() {
+      enteredApp = true;
+      clearTimeout(failsafeTimer);
       showPublicPortal(activePublicPage);
       refreshPublicPortalData();
-    }, 350);
+    } catch (e) {
+      enteredApp = true;
+      clearTimeout(failsafeTimer);
+      showPublicPortal('dashboard');
+    }
   }
-
 
   /* ===== MODUL K3: LAYANAN KEBERSIHAN, KEINDAHAN & KERAPIHAN (UMUM & INTERNAL) ===== */
   function renderPublicK3Page(vp) {
@@ -6032,5 +5843,240 @@
   }
 </script>
 
+
+  <script>
+  (function() {
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.querySelectorAll('.js-install-pwa-btn').forEach(function(b) { b.classList.remove('hidden'); });
+    });
+
+    window.triggerInstallSarprasApp = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      openModal([
+        '<h3 style="margin-top:0;">📲 Pasang SIM SARPRAS di Layar Utama HP</h3>',
+        '<p style="font-size:13px;color:#334155;">Agar pekerja lapangan, CS, dan admin bisa membuka aplikasi langsung dari ikon layar depan HP tanpa mengetik link:</p>',
+        isIos
+          ? '<ol style="font-size:13px;line-height:1.6;padding-left:20px;"><li>Buka link aplikasi ini di browser <strong>Safari</strong> iPhone/iPad.</li><li>Tekan ikon <strong>Bagikan (Share / kotak panah atas)</strong> di bagian bawah layar.</li><li>Pilih <strong>"Tambahkan ke Layar Utama" (Add to Home Screen)</strong>, lalu tekan <strong>Tambah</strong>.</li></ol>'
+          : '<ol style="font-size:13px;line-height:1.6;padding-left:20px;"><li>Buka link aplikasi ini di browser <strong>Google Chrome</strong> Android.</li><li>Tekan ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas browser.</li><li>Pilih <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke Layar utama"</strong>.</li><li>Ikon <strong>SIM SARPRAS</strong> akan langsung muncul di layar depan HP Anda seperti aplikasi Android!</li></ol>',
+        '<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:10px 12px;font-size:12px;color:#14532d;margin-top:10px;">💡 <strong>Tips untuk Grup Telegram / WhatsApp:</strong> Sematkan (Pin) pesan berisi link aplikasi ini di grup kerja lapangan &amp; admin agar anggota baru tinggal klik dan langsung pasang ke layar utama HP.</div>',
+        '<div style="margin-top:14px;text-align:right;"><button type="button" class="btn-sm" onclick="closeModal()">Mengerti</button></div>'
+      ].join(''));
+    };
+
+
+    // =========================================================================
+    // GLOBAL SOFT APP DROPDOWN ENHANCER (Mengganti tampilan select kaku/sheet)
+    // =========================================================================
+    let activeSoftDdPanel = null;
+    function closeSoftDdPanel() {
+      if (activeSoftDdPanel) {
+        activeSoftDdPanel.remove();
+        activeSoftDdPanel = null;
+      }
+    }
+    document.addEventListener('click', function(ev) {
+      if (activeSoftDdPanel && !activeSoftDdPanel.contains(ev.target) && !ev.target.closest('.soft-dd-trigger')) {
+        closeSoftDdPanel();
+      }
+    });
+    window.addEventListener('resize', closeSoftDdPanel);
+
+    function enhanceSelectToSoftAppDropdown(sel) {
+      if (!sel || sel.dataset.softEnhanced === '1' || sel.multiple) return;
+      if (sel.classList.contains('hidden')) return;
+      sel.dataset.softEnhanced = '1';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'soft-dd-wrap';
+      if (sel.style.minWidth) wrap.style.minWidth = sel.style.minWidth;
+      if (sel.style.maxWidth) wrap.style.maxWidth = sel.style.maxWidth;
+      if (sel.style.width) wrap.style.width = sel.style.width;
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'soft-dd-trigger';
+      const txtSpan = document.createElement('span');
+      txtSpan.className = 'soft-dd-trigger-text';
+      trigger.appendChild(txtSpan);
+
+      function syncTriggerLabel() {
+        if (sel.classList.contains('hidden')) {
+          wrap.classList.add('hidden');
+          return;
+        } else {
+          wrap.classList.remove('hidden');
+        }
+        const opt = sel.options[sel.selectedIndex];
+        const label = opt ? opt.textContent : '-- Pilih --';
+        txtSpan.textContent = label;
+        trigger.classList.toggle('is-placeholder', !sel.value);
+      }
+
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(trigger);
+      wrap.appendChild(sel);
+      sel.style.display = 'none';
+      syncTriggerLabel();
+
+      // Observe option list or hidden class changes on original <select>
+      const optObs = new MutationObserver(syncTriggerLabel);
+      optObs.observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled'] });
+      sel.addEventListener('change', syncTriggerLabel);
+
+      trigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (sel.disabled) return;
+        const alreadyOpen = activeSoftDdPanel && activeSoftDdPanel.dataset.forId === sel.id && activeSoftDdPanel._sourceSelect === sel;
+        closeSoftDdPanel();
+        if (alreadyOpen) return;
+
+        const rect = trigger.getBoundingClientRect();
+        const panel = document.createElement('div');
+        panel.className = 'soft-dd-panel';
+        panel._sourceSelect = sel;
+        panel.dataset.forId = sel.id || '';
+        const panelW = Math.max(rect.width, Math.min(340, window.innerWidth - 16));
+        panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - panelW - 8)) + 'px';
+        panel.style.width = panelW + 'px';
+
+        const optsArr = Array.from(sel.options);
+        const showSearch = optsArr.length >= 6;
+        let searchInp = null;
+
+        if (showSearch) {
+          const sBox = document.createElement('div');
+          sBox.className = 'soft-dd-search-box';
+          searchInp = document.createElement('input');
+          searchInp.type = 'text';
+          searchInp.placeholder = '🔍 Cari pilihan...';
+          sBox.appendChild(searchInp);
+          panel.appendChild(sBox);
+        }
+
+        const listBox = document.createElement('div');
+        listBox.className = 'soft-dd-list';
+
+        function renderOpts(filterQ) {
+          listBox.innerHTML = '';
+          const q = String(filterQ || '').toLowerCase().trim();
+          const filtered = optsArr.filter(function(o) {
+            return !q || String(o.textContent || '').toLowerCase().indexOf(q) !== -1;
+          });
+          if (!filtered.length) {
+            listBox.innerHTML = '<div class="soft-dd-empty">Pilihan tidak ditemukan.</div>';
+            return;
+          }
+          filtered.forEach(function(o) {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'soft-dd-opt' + (o.value === sel.value ? ' selected' : '') + (o.disabled ? ' disabled' : '');
+            itemDiv.innerHTML = '<div class="soft-dd-opt-main">' + escapeHTML(o.textContent) + '</div>';
+            itemDiv.addEventListener('click', function() {
+              if (o.disabled) return;
+              sel.value = o.value;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              syncTriggerLabel();
+              closeSoftDdPanel();
+            });
+            listBox.appendChild(itemDiv);
+          });
+        }
+
+        renderOpts('');
+        panel.appendChild(listBox);
+        document.body.appendChild(panel);
+
+        // Position below or above trigger depending on available viewport space
+        const panelH = panel.offsetHeight || 260;
+        if (rect.bottom + panelH + 8 > window.innerHeight && rect.top > panelH + 8) {
+          panel.style.top = Math.max(8, rect.top - panelH - 4) + 'px';
+        } else {
+          panel.style.top = Math.min(rect.bottom + 4, window.innerHeight - panelH - 8) + 'px';
+        }
+
+        activeSoftDdPanel = panel;
+        if (searchInp) {
+          searchInp.addEventListener('input', function() { renderOpts(searchInp.value); });
+          setTimeout(function() { searchInp.focus(); }, 20);
+        }
+      });
+    }
+
+    function scanAndEnhanceSelects(rootNode) {
+      if (!rootNode || !rootNode.querySelectorAll) return;
+      rootNode.querySelectorAll('select').forEach(enhanceSelectToSoftAppDropdown);
+    }
+
+    scanAndEnhanceSelects(document.body);
+    const domSelectObserver = new MutationObserver(function(muts) {
+      muts.forEach(function(m) {
+        m.addedNodes.forEach(function(node) {
+          if (node.nodeType === 1) {
+            if (node.tagName === 'SELECT') enhanceSelectToSoftAppDropdown(node);
+            else scanAndEnhanceSelects(node);
+          }
+        });
+      });
+    });
+    domSelectObserver.observe(document.body, { childList: true, subtree: true });
+
+    // Check if opened directly from Telegram "📄 Buka Berkas Surat Afkir" button (?surat_afkir=AFK-XXXX)
+    const params = new URLSearchParams(window.location.search);
+    const suratAfkirCode = params.get('surat_afkir');
+    if (suratAfkirCode) {
+      fetch('/api/rpc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fn: 'getPublicAfkirLetterServer', args: [suratAfkirCode] })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        const data = res && res.result;
+        if (!data || !data.found || !data.rows || !data.rows.length) return;
+        const rows = data.rows;
+        const first = rows[0];
+        const totalQty = rows.reduce(function(s, x) { return s + Number(x.quantity || 0); }, 0);
+        const rowsHtml = rows.map(function(x, i) {
+          return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td><code>' + escapeHTML(x.item_code || '-') + '</code></td><td><strong>' + escapeHTML(x.item_name || '-') + '</strong></td><td>' + escapeHTML((x.building || '-') + ' — ' + (x.room_name || '-')) + '</td><td style="text-align:center;"><strong>' + Number(x.quantity || 0) + ' ' + escapeHTML(x.unit || 'Unit') + '</strong></td><td>' + escapeHTML(x.reason || '-') + (x.notes ? '<br><small>' + escapeHTML(x.notes) + '</small>' : '') + '</td><td>' + escapeHTML(x.status || '-') + '</td></tr>';
+        }).join('');
+        openModal([
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">',
+          '  <h3 style="margin:0;">📄 Berita Acara Perucatan / Afkir Sarana</h3>',
+          '  <div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-info" onclick="window.print()">🖨️ Cetak / PDF</button><button type="button" class="btn-sm btn-secondary" onclick="closeModal()">Tutup</button></div>',
+          '</div>',
+          '<div style="font-size:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;">',
+          '  <strong>No. Dokumen:</strong> ' + escapeHTML(first.batch_code || first.disposal_code) + ' &nbsp;|&nbsp; <strong>Tanggal:</strong> ' + escapeHTML(first.disposal_date || '-') + '<br>',
+          '  <strong>Pengaju:</strong> ' + escapeHTML(first.requested_by || '-') + ' &nbsp;|&nbsp; <strong>Total:</strong> ' + rows.length + ' jenis item (' + totalQty + ' unit)',
+          '</div>',
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Lokasi DIR</th><th>Jumlah</th><th>Alasan &amp; Keterangan</th><th>Status</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'
+        ].join(''));
+      })
+      .catch(function() {});
+    }
+  })();
+  </script>
+
+  <script>
+  window.addEventListener('error', function() {
+    const splash = document.querySelector('.splash-screen');
+    if (splash && typeof showPublicPortal === 'function') {
+      try { showPublicPortal('dashboard'); } catch (e) {}
+    }
+  });
+  window.addEventListener('unhandledrejection', function() {
+    const splash = document.querySelector('.splash-screen');
+    if (splash && typeof showPublicPortal === 'function') {
+      try { showPublicPortal('dashboard'); } catch (e) {}
+    }
+  });
+  </script>
 </body>
 </html>
