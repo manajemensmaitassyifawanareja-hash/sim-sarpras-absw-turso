@@ -420,8 +420,9 @@
     .mobile-menu-btn { display: inline-block; }
   }
   @media (max-width: 900px) {
-    .public-body-shell { flex-direction: column; }
+    .public-body-shell { flex-direction: column; gap: 10px; }
     .public-side-nav { width: 100%; position: static; }
+    .public-side-nav.collapsed-mobile { display: none !important; }
   }
   @media (max-width: 768px) {
     .stats-grid, .public-stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -473,15 +474,23 @@
     max-width: 100vw;
     overflow-x: hidden;
   }
+  /* Tipografi proporsional & konsisten */
+  h1, h2, h3, h4 { letter-spacing: -0.015em; line-height: 1.3; }
+  .public-panel-header h2, .dashboard-title h2 { font-size: 17px; font-weight: 800; line-height: 1.35; }
+  .sidebar-item { font-size: 12.5px; line-height: 1.38; font-weight: 600; }
+  .sidebar-item.active { font-weight: 700; }
+  p, .clue-banner, .dashboard-title p, .public-brand-text p, .wo-kind-box small, .form-help, .empty-state {
+    text-align: left;
+    line-height: 1.55;
+  }
+
   @media (max-width: 768px) {
     body {
-      font-size: 12.5px !important;
+      font-size: 13px !important;
       line-height: 1.55 !important;
     }
     p, .clue-banner, .dashboard-title p, .public-brand-text p, .wo-kind-box small, .form-help, .empty-state {
-      text-align: justify !important;
-      text-justify: inter-word;
-      hyphens: auto;
+      text-align: left !important;
     }
     .public-header-wrap {
       padding: 14px 12px 34px !important;
@@ -776,19 +785,19 @@
     app.style.background = cfg.internalBgValue || cfg.background || '#f8fafc';
 
     const allCatalog = [
-      { idx: 0, icon: ico.m0 || '📊', label: 'STATUS SIM' },
+      { idx: 0, icon: ico.m0 || '📊', label: 'Status SIM' },
       { idx: 1, icon: ico.m1 || '🛠️', label: 'Layanan Teknis & Reservasi' },
       { idx: 2, icon: ico.m2 || '📦', label: 'Manajemen Aset & DIR' },
-      { idx: 3, icon: ico.m3 || '🧹', label: 'Persediaan Bahan & Alat Kebersihan' },
-      { idx: 4, icon: ico.m4 || '🔩', label: 'Persediaan Suku Cadang (FIFO)' },
-      { idx: 5, icon: ico.m5 || '❄️', label: 'PEMELIHARAAN SARANA' },
-      { idx: 8, icon: ico.m8 || '📈', label: 'Rekap & Import Berkas WO' },
+      { idx: 3, icon: ico.m3 || '🧹', label: 'Bahan & Alat Kebersihan' },
+      { idx: 4, icon: ico.m4 || '🔩', label: 'Suku Cadang (FIFO)' },
+      { idx: 5, icon: ico.m5 || '❄️', label: 'Pemeliharaan Sarana' },
+      { idx: 8, icon: ico.m8 || '📈', label: 'Rekap & Import WO' },
       { idx: 9, icon: ico.m9 || '📋', label: 'Audit Sarana' },
-      { idx: 6, icon: ico.m6 || '📄', label: 'Standar Operasional (SOP)' },
-      { idx: 7, icon: ico.m7 || '⚙️', label: isAnyDeveloper() ? 'Konfigurasi & Master Data' : 'Master Ruangan & Kontak Guru' },
+      { idx: 6, icon: ico.m6 || '📄', label: 'Panduan SOP' },
+      { idx: 7, icon: ico.m7 || '⚙️', label: isAnyDeveloper() ? 'Konfigurasi & Master Data' : 'Master Ruangan & Guru' },
       { idx: 10, icon: ico.m10 || '🧹', label: 'Agenda Kerja Bakti SEJATI' },
       { idx: 12, icon: ico.m12 || '✨', label: 'Operasional K3' },
-      { idx: 11, icon: ico.m11 || '✈️', label: 'Broadcast & Akun Telegram' }
+      { idx: 11, icon: ico.m11 || '✈️', label: 'Broadcast Telegram' }
     ];
     const allowedIdxs = getAllowedModuleIndexesForUser();
     const menuDefs = allCatalog.filter(function(m) { return allowedIdxs.indexOf(m.idx) !== -1; });
@@ -840,8 +849,19 @@
     ].join('');
 
     startLiveClock();
-    document.getElementById('btnToggleSidebar').addEventListener('click', function() {
-      document.getElementById('leftSidebar').classList.toggle('open');
+    document.getElementById('btnToggleSidebar').addEventListener('click', function(ev) {
+      ev.stopPropagation();
+      const sb = document.getElementById('leftSidebar');
+      sb.classList.toggle('open');
+      this.textContent = sb.classList.contains('open') ? '✕ Tutup' : '☰ Menu';
+    });
+    document.addEventListener('click', function(ev) {
+      const sb = document.getElementById('leftSidebar');
+      const tglBtn = document.getElementById('btnToggleSidebar');
+      if (sb && sb.classList.contains('open') && !sb.contains(ev.target) && tglBtn && !tglBtn.contains(ev.target)) {
+        sb.classList.remove('open');
+        tglBtn.textContent = '☰ Menu';
+      }
     });
     document.getElementById('logoutButton').addEventListener('click', async function() {
       try { await runGas('logoutServer', sessionToken); } catch (e) {}
@@ -1502,7 +1522,7 @@
     content.innerHTML = [
       '<section class="module-panel">',
       '  <div class="dashboard-title"><div><h2>Manajemen Aset &amp; Kartu Inventaris Ruangan (DIR)</h2><p>Pilih Gedung &amp; Ruangan terlebih dahulu untuk menambah atau mengurangi barang inventaris di setiap ruangan, atau kelola Bank Data Aset.</p></div></div>',
-      '  <div class="sub-tabs"><button class="sub-tab ' + (activeInvTab === 'dir_room' ? 'active' : '') + '" data-it="dir_room">1. Inventaris Per Ruangan (DIR — Tambah/Kurangi Barang)</button><button class="sub-tab ' + (activeInvTab === 'bank' ? 'active' : '') + '" data-it="bank">2. Bank Data Semua Aset &amp; Import Excel</button></div>',
+      '  <div class="sub-tabs"><button class="sub-tab ' + (activeInvTab === 'dir_room' ? 'active' : '') + '" data-it="dir_room">1. Inventaris Per Ruangan (DIR — Tambah/Kurangi Barang)</button><button class="sub-tab ' + (activeInvTab === 'bank' ? 'active' : '') + '" data-it="bank">2. Bank Data Semua Aset &amp; Import Excel</button><button class="sub-tab ' + (activeInvTab === 'afkir' ? 'active' : '') + '" data-it="afkir">3. Perucatan / Afkir Sarana</button></div>',
       '  <div id="invSubBody"></div>',
       '</section>'
     ].join('');
@@ -1732,6 +1752,260 @@
           '</body></html>'
         ].join('');
         w.document.open(); w.document.write(docHtml); w.document.close();
+      });
+      return;
+    }
+
+    if (activeInvTab === 'afkir') {
+      const afkirList = (sysData.assetDisposals || []);
+      const candidateItems = items.filter(function(it) { return Number(it.quantity || 0) > 0; });
+      const canApproveAfkir = isWksUser() || isMasterDeveloper();
+
+      function buildAfkirRowHtml(rowNum) {
+        return '<tr class="af-batch-row">' +
+          '<td style="text-align:center;font-weight:700;">' + rowNum + '</td>' +
+          '<td><select class="af-r-item" style="width:100%;min-width:230px;padding:6px;border:1px solid #cbd5e1;border-radius:6px;"><option value="">-- Pilih Barang dari DIR / Inventaris --</option>' +
+            candidateItems.map(function(it) {
+              return '<option value="' + escapeHTML(it.id) + '" data-unit="' + escapeHTML(it.unit || 'Unit') + '" data-max="' + Number(it.quantity || 0) + '" data-loc="' + escapeHTML((it.building || '-') + ' — ' + (it.room_id || '-')) + '">' +
+                escapeHTML(it.name || '-') + ' [' + escapeHTML(it.room_id || '-') + '] (Sisa: ' + Number(it.quantity || 0) + ' ' + escapeHTML(it.unit || 'Unit') + ')' +
+              '</option>';
+            }).join('') +
+          '</select></td>' +
+          '<td class="af-r-loc" style="font-size:11.5px;color:#475569;">-</td>' +
+          '<td><input type="number" class="af-r-qty" min="1" value="1" disabled style="width:74px;padding:6px;border:1px solid #cbd5e1;border-radius:6px;text-align:right;"></td>' +
+          '<td class="af-r-unit" style="font-weight:700;">-</td>' +
+          '<td><select class="af-r-reason" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;">' +
+            '<option value="Rusak Berat / Tidak Layak Pakai">Rusak Berat / Tidak Layak Pakai</option>' +
+            '<option value="Rongsok / Sisa Bongkaran">Rongsok / Sisa Bongkaran</option>' +
+            '<option value="Usang / Tidak Ekonomis Diperbaiki">Usang / Tidak Ekonomis Diperbaiki</option>' +
+            '<option value="Hibah / Penyaluran Sosial">Hibah / Penyaluran Sosial</option>' +
+            '<option value="Hilang / Musnah">Hilang / Musnah</option>' +
+          '</select></td>' +
+          '<td><input type="text" class="af-r-ket" placeholder="Tindak lanjut / keterangan..." style="width:100%;min-width:150px;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;"></td>' +
+          '</tr>';
+      }
+
+      let tenRowsHtml = '';
+      for (let rN = 1; rN <= 10; rN++) tenRowsHtml += buildAfkirRowHtml(rN);
+
+      function openAfkirLetterPopup(recordsList, letterTitleCode) {
+        const list = Array.isArray(recordsList) ? recordsList : [];
+        if (!list.length) return alert('Tidak ada data perucatan/afkir untuk dicetak.');
+        const cfg = activeDesign;
+        const lYay = normalizeImgSrc(cfg.logoYayasanUrl || OFFICIAL_ASSETS.logoYayasanUrl);
+        const lSek = normalizeImgSrc(cfg.logoSekolahUrl || OFFICIAL_ASSETS.logoSekolahUrl);
+        const lGar = normalizeImgSrc(cfg.logoGarudaUrl || OFFICIAL_ASSETS.logoGarudaUrl);
+        const firstRec = list[0] || {};
+        const docCode = letterTitleCode || firstRec.disposal_code || ('AFK-' + new Date().toISOString().slice(0, 10).replace(/-/g, ''));
+        const tglSurat = firstRec.disposal_date || new Date().toISOString().slice(0, 10);
+        const totalQty = list.reduce(function(acc, x) { return acc + Number(x.quantity || 0); }, 0);
+
+        const bodyRows = list.map(function(x, i) {
+          return '<tr>' +
+            '<td style="text-align:center;">' + (i + 1) + '</td>' +
+            '<td><code>' + escapeHTML(x.item_code || '-') + '</code></td>' +
+            '<td><strong>' + escapeHTML(x.item_name || '-') + '</strong></td>' +
+            '<td>' + escapeHTML((x.building || '-') + ' — ' + (x.room_name || '-')) + '</td>' +
+            '<td style="text-align:center;"><strong>' + Number(x.quantity || 0) + ' ' + escapeHTML(x.unit || 'Unit') + '</strong></td>' +
+            '<td>' + escapeHTML(x.reason || '-') + (x.notes ? '<br><small>' + escapeHTML(x.notes) + '</small>' : '') + '</td>' +
+            '<td style="text-align:center;">' + escapeHTML(x.status || 'Menunggu Persetujuan WKS') + '</td>' +
+            '</tr>';
+        }).join('');
+
+        const w = window.open('', '_blank', 'width=940,height=740');
+        if (!w) return alert('Izinkan pop-up di browser Anda untuk membuka surat perucatan/afkir.');
+        const docHtml = [
+          '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Surat Perucatan / Afkir Sarana - ' + escapeHTML(docCode) + '</title>',
+          '<style>',
+          '  @page { size: A4 portrait; margin: 14mm; }',
+          '  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }',
+          '  body { font-family: "Times New Roman", Times, serif; margin: 0; padding: 12px; background: #f8fafc; color: #0f172a; font-size: 12pt; }',
+          '  .no-print { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; margin-bottom: 12px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; font-family: Arial, sans-serif; font-size: 12px; }',
+          '  .no-print button { background: #14532d; color: #fff; border: 0; padding: 7px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; }',
+          '  .sheet-paper { max-width: 780px; margin: 0 auto; background: #fff; padding: 24px 28px; border: 1px solid #cbd5e1; }',
+          '  .kop-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 3px double #0f172a; padding-bottom: 10px; margin-bottom: 14px; }',
+          '  .kop-logos { display: flex; align-items: center; gap: 8px; }',
+          '  .kop-logos img { height: 48px; width: auto; object-fit: contain; }',
+          '  .kop-txt { text-align: center; flex: 1; }',
+          '  .kop-txt .y { font-size: 11pt; font-weight: 700; }',
+          '  .kop-txt .s { font-size: 13.5pt; font-weight: 800; }',
+          '  .kop-txt .a { font-size: 9.5pt; color: #334155; }',
+          '  .doc-title { text-align: center; font-weight: 800; font-size: 12.5pt; text-decoration: underline; margin: 10px 0 4px; }',
+          '  .doc-meta { text-align: center; font-size: 10.5pt; margin-bottom: 12px; }',
+          '  p.lead { text-align: justify; line-height: 1.45; margin: 0 0 12px; }',
+          '  table.af-tbl { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 14px; }',
+          '  table.af-tbl th, table.af-tbl td { border: 1px solid #334155; padding: 6px 7px; vertical-align: top; }',
+          '  table.af-tbl th { background: #e2e8f0; text-align: center; font-weight: 700; }',
+          '  .ttd-wrap { display: flex; justify-content: space-between; gap: 20px; margin-top: 22px; font-size: 11pt; page-break-inside: avoid; }',
+          '  .ttd-col { width: 46%; text-align: center; }',
+          '  .ttd-line { margin-top: 52px; font-weight: 700; text-decoration: underline; }',
+          '  @media print { body { background: #fff; padding: 0; } .no-print { display: none !important; } .sheet-paper { border: 0; padding: 0; } }',
+          '</style></head><body>',
+          '<div class="no-print"><span>Dokumen Berita Acara Perucatan / Afkir Sarana (<strong>' + list.length + ' jenis item · ' + totalQty + ' unit</strong>)</span><button onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>',
+          '<div class="sheet-paper">',
+          '  <div class="kop-box">',
+          '    <div class="kop-logos"><img src="' + escapeHTML(lYay) + '"><img src="' + escapeHTML(lSek) + '"><img src="' + escapeHTML(lGar) + '"></div>',
+          '    <div class="kop-txt"><div class="y">YAYASAN AS-SYIFA AL-KHOERIYYAH</div><div class="s">SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA</div><div class="a">Unit SARPRAS ABSW — Jl. Raya Subang – Cikaramas Km. 12, Wanareja, Subang</div></div>',
+          '  </div>',
+          '  <div class="doc-title">BERITA ACARA PENGAJUAN PERUCATAN / AFKIR SARANA</div>',
+          '  <div class="doc-meta">Nomor Dokumen: <strong>' + escapeHTML(docCode) + '</strong> &nbsp;|&nbsp; Tanggal: <strong>' + escapeHTML(tglSurat) + '</strong></div>',
+          '  <p class="lead">Berdasarkan hasil pendataan dan pemeriksaan sarana prasarana yang terintegrasi dengan Daftar Inventaris Ruangan (DIR), diajukan perucatan / penghapusan afkir atas barang-barang berikut dengan rincian sebagaimana tercantum di bawah ini:</p>',
+          '  <table class="af-tbl"><thead><tr><th style="width:34px;">No</th><th style="width:95px;">Kode Aset</th><th>Nama Barang</th><th style="width:155px;">Gedung &amp; Ruangan (DIR)</th><th style="width:72px;">Jumlah</th><th>Alasan &amp; Keterangan</th><th style="width:95px;">Status</th></tr></thead><tbody>' + bodyRows + '</tbody></table>',
+          '  <p class="lead">Demikian berita acara pengajuan perucatan / afkir sarana ini dibuat untuk ditinjau dan disetujui sesuai ketentuan pengelolaan sarana prasarana sekolah.</p>',
+          '  <div class="ttd-wrap">',
+          '    <div class="ttd-col"><div>Mengetahui / Menyetujui,<br>WKS HUMAS &amp; SARPRAS</div><div class="ttd-line">ANIS FAHRUROZI, S.Pd.I., Gr</div></div>',
+          '    <div class="ttd-col"><div>Subang, ' + escapeHTML(tglSurat) + '<br>Petugas / Pengaju Afkir</div><div class="ttd-line">' + escapeHTML(firstRec.requested_by || (currentProfile ? currentProfile.full_name : 'Petugas Sarpras')) + '</div></div>',
+          '  </div>',
+          '</div></body></html>'
+        ].join('');
+        w.document.open(); w.document.write(docHtml); w.document.close();
+      }
+
+      body.innerHTML = [
+        '<div class="clue-banner">Ajukan perucatan / afkir hingga <strong>10 barang sekaligus</strong> langsung dari data DIR / Inventaris. Setelah diajukan, surat berita acara langsung dapat dibuka/dicetak dan saldo inventaris otomatis disesuaikan setelah disetujui <strong>WKS HUMSAR</strong>.</div>',
+        canEdit ? [
+          '<div class="inline-form-box">',
+          '  <h4>🗑️ Form Pengajuan Batch Perucatan / Afkir Sarana (Maks. 10 Item Sekaligus)</h4>',
+          '  <form id="afkirBatchForm">',
+          '    <div class="form-grid" style="margin-bottom:10px;">',
+          '      <div class="form-field"><label>Tanggal Pengajuan *</label><input type="date" id="af_b_date" value="' + new Date().toISOString().slice(0, 10) + '" required></div>',
+          '      <div class="form-field"><label>Catatan Umum Berita Acara (Opsional)</label><input type="text" id="af_b_common_ket" placeholder="Contoh: Hasil pemeriksaan & perapihan barang rusak berat/rongsok"></div>',
+          '    </div>',
+          '    <div class="table-wrap" style="margin-bottom:12px;"><table class="data-table"><thead><tr><th style="width:42px;text-align:center;">No</th><th>Barang (Terintegrasi DIR)</th><th style="width:165px;">Lokasi DIR</th><th style="width:82px;">Jumlah</th><th style="width:72px;">Satuan</th><th style="width:185px;">Alasan Afkir</th><th>Keterangan</th></tr></thead><tbody id="afkirTenRowsBody">' + tenRowsHtml + '</tbody></table></div>',
+          '    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">',
+          '      <button type="submit" class="btn-sm btn-warning" id="btnSubmitAfkirBatch">📤 Ajukan &amp; Terbitkan Surat Afkir</button>',
+          '    </div>',
+          '  </form>',
+          '  <div id="afkirBatchSuratBox" class="report-message success" style="display:none;margin-top:12px;"></div>',
+          '</div>'
+        ].join('') : '',
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 8px;">',
+        '  <h4 style="margin:0;">📋 Riwayat Pengajuan Perucatan / Afkir Sarana (' + afkirList.length + ')</h4>',
+        afkirList.length ? '<button type="button" class="btn-sm btn-info" id="btnPrintAllAfkirSurat">🖨️ Cetak Surat Semua Riwayat Afkir</button>' : '',
+        '</div>',
+        '<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode &amp; Tanggal</th><th>Aset &amp; Lokasi DIR</th><th>Jumlah</th><th>Alasan &amp; Keterangan</th><th>Pengaju</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+          (afkirList.length ? afkirList.map(function(ad) {
+            let actBtns = '<button type="button" class="btn-xs btn-outline btn-view-single-surat" data-id="' + escapeHTML(ad.id) + '">📄 Surat</button>';
+            if (ad.status === 'Menunggu Persetujuan WKS' && canApproveAfkir) {
+              actBtns += ' <button type="button" class="btn-xs btn-af-dec" data-id="' + escapeHTML(ad.id) + '" data-dec="Disetujui">✅ Setujui</button> <button type="button" class="btn-xs btn-danger btn-af-dec" data-id="' + escapeHTML(ad.id) + '" data-dec="Ditolak">❌ Tolak</button>';
+            }
+            return '<tr><td><strong>' + escapeHTML(ad.disposal_code || '-') + '</strong><br><small>' + escapeHTML(ad.disposal_date || formatDate(ad.created_at)) + '</small></td>' +
+              '<td><strong>' + escapeHTML(ad.item_name || '-') + '</strong><br><small>Kode: ' + escapeHTML(ad.item_code || '-') + ' · ' + escapeHTML(ad.building || '-') + ' — ' + escapeHTML(ad.room_name || '-') + '</small></td>' +
+              '<td><strong>' + Number(ad.quantity || 0) + ' ' + escapeHTML(ad.unit || 'Unit') + '</strong></td>' +
+              '<td><strong>' + escapeHTML(ad.reason || '-') + '</strong><br><small>' + escapeHTML(ad.notes || '-') + '</small></td>' +
+              '<td>' + escapeHTML(ad.requested_by || '-') + '</td>' +
+              '<td>' + statusBadge(ad.status || 'Menunggu Persetujuan WKS') + (ad.approved_by ? '<br><small style="color:#475569;">Oleh: ' + escapeHTML(ad.approved_by) + '</small>' : '') + '</td>' +
+              '<td style="white-space:nowrap;">' + actBtns + '</td></tr>';
+          }).join('') : '<tr><td colspan="7" style="text-align:center;padding:18px;color:#64748b;">Belum ada pengajuan perucatan / afkir sarana.</td></tr>') +
+        '</tbody></table></div>'
+      ].join('');
+
+      document.querySelectorAll('#afkirTenRowsBody .af-batch-row').forEach(function(tr) {
+        const sel = tr.querySelector('.af-r-item');
+        const locTd = tr.querySelector('.af-r-loc');
+        const qtyInp = tr.querySelector('.af-r-qty');
+        const unitTd = tr.querySelector('.af-r-unit');
+        sel.addEventListener('change', function() {
+          const opt = sel.options[sel.selectedIndex];
+          if (!sel.value) {
+            locTd.textContent = '-';
+            unitTd.textContent = '-';
+            qtyInp.disabled = true;
+            qtyInp.value = 1;
+            return;
+          }
+          const maxQty = Math.max(1, Number(opt.dataset.max || 1));
+          locTd.textContent = opt.dataset.loc || '-';
+          unitTd.textContent = opt.dataset.unit || 'Unit';
+          qtyInp.disabled = false;
+          qtyInp.max = maxQty;
+          if (Number(qtyInp.value) > maxQty) qtyInp.value = maxQty;
+        });
+      });
+
+      const afBatchForm = document.getElementById('afkirBatchForm');
+      if (afBatchForm) {
+        afBatchForm.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          const dDate = document.getElementById('af_b_date').value;
+          const commonKet = document.getElementById('af_b_common_ket').value.trim();
+          const picked = [];
+          document.querySelectorAll('#afkirTenRowsBody .af-batch-row').forEach(function(tr) {
+            const itemId = tr.querySelector('.af-r-item').value;
+            const qtyVal = Number(tr.querySelector('.af-r-qty').value || 0);
+            const reasonVal = tr.querySelector('.af-r-reason').value;
+            const ketVal = tr.querySelector('.af-r-ket').value.trim() || commonKet;
+            if (itemId && qtyVal > 0) {
+              picked.push({ item_id: itemId, quantity: qtyVal, reason: reasonVal, disposal_date: dDate, notes: ketVal });
+            }
+          });
+          if (!picked.length) return alert('Pilih minimal 1 barang dari daftar 1–10 untuk diajukan.');
+
+          const btn = document.getElementById('btnSubmitAfkirBatch');
+          btn.disabled = true; btn.textContent = '⏳ Memproses (' + picked.length + ' item)...';
+          try {
+            const submittedCodes = [];
+            for (let k = 0; k < picked.length; k++) {
+              const rSave = await runGas('submitAssetDisposalServer', sessionToken, picked[k]);
+              if (rSave && rSave.disposal_code) submittedCodes.push(rSave.disposal_code);
+            }
+            const suratBox = document.getElementById('afkirBatchSuratBox');
+            suratBox.style.display = 'block';
+            suratBox.innerHTML = '<strong>✅ Pengajuan ' + picked.length + ' Item Afkir Berhasil Dikirim!</strong> Kode: <strong>' + escapeHTML(submittedCodes.join(', ')) + '</strong><br><button type="button" class="btn-sm btn-info" id="btnOpenGeneratedAfkirSurat" style="margin-top:8px;">📄 Buka &amp; Cetak Surat Berita Acara Afkir (' + picked.length + ' Item)</button>';
+            const batchPreviewRows = picked.map(function(p, idx) {
+              const itObj = items.find(function(x) { return String(x.id) === String(p.item_id); }) || {};
+              return {
+                disposal_code: submittedCodes[idx] || ('AFK-' + (idx + 1)),
+                disposal_date: p.disposal_date,
+                item_code: itObj.code || '-',
+                item_name: itObj.name || '-',
+                building: itObj.building || '-',
+                room_name: itObj.room_id || '-',
+                quantity: p.quantity,
+                unit: itObj.unit || 'Unit',
+                reason: p.reason,
+                notes: p.notes,
+                status: 'Menunggu Persetujuan WKS',
+                requested_by: currentProfile ? currentProfile.full_name : 'Petugas Sarpras'
+              };
+            });
+            document.getElementById('btnOpenGeneratedAfkirSurat').addEventListener('click', function() {
+              openAfkirLetterPopup(batchPreviewRows, submittedCodes[0] || 'SURAT-AFKIR');
+            });
+            await reloadAllDataAndRender(2);
+          } catch (err) {
+            alert(err.message);
+            btn.disabled = false; btn.textContent = '📤 Ajukan & Terbitkan Surat Afkir';
+          }
+        });
+      }
+
+      const bPrintAllAfkir = document.getElementById('btnPrintAllAfkirSurat');
+      if (bPrintAllAfkir) bPrintAllAfkir.addEventListener('click', function() {
+        openAfkirLetterPopup(afkirList, 'REKAP-AFKIR-SARANA');
+      });
+
+      body.querySelectorAll('.btn-view-single-surat').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const found = afkirList.find(function(x) { return String(x.id) === String(btn.dataset.id); });
+          if (found) openAfkirLetterPopup([found], found.disposal_code);
+        });
+      });
+
+      body.querySelectorAll('.btn-af-dec').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
+          const dec = btn.dataset.dec;
+          if (!confirm('Konfirmasi ' + dec + ' pengajuan perucatan / afkir sarana ini?')) return;
+          btn.disabled = true;
+          try {
+            await runGas('decideAssetDisposalServer', sessionToken, btn.dataset.id, dec);
+            alert('Status pengajuan afkir diperbarui menjadi: ' + dec);
+            await reloadAllDataAndRender(2);
+          } catch (err) {
+            alert(err.message);
+            btn.disabled = false;
+          }
+        });
       });
       return;
     }
@@ -3680,7 +3954,7 @@
       tgStartUrl
         ? '<a href="' + escapeHTML(tgStartUrl) + '" target="_blank" class="btn-sm" style="background:#0088cc;color:#ffffff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">✈️ Klik untuk Start Bot Telegram</a>'
         : '<span style="font-size:11.5px;color:#b45309;">Bot Telegram sedang disiapkan — simpan kode tiket Anda.</span>',
-      '      <button type="button" class="btn-sm btn-outline js-direct-track-btn" data-code="' + escapeHTML(cleanCode) + '">🔍 Lacak Status</button>',
+      '      <a href="' + escapeHTML(trackUrl) + '" target="_blank" class="btn-sm btn-outline" style="text-decoration:none;">🔍 Lacak Status</a>',
       '    </div>',
       '  </div>',
       '  <div style="text-align:center;background:#ffffff;padding:8px;border-radius:10px;border:1px solid #bbf7d0;">',
@@ -3693,17 +3967,6 @@
     const qrEl = document.getElementById(qrId);
     if (qrEl && typeof QRCode !== 'undefined') {
       new QRCode(qrEl, { text: trackUrl, width: 116, height: 116 });
-    }
-    const directBtn = msgEl.querySelector('.js-direct-track-btn');
-    if (directBtn) {
-      directBtn.addEventListener('click', function() {
-        pendingTrackCode = directBtn.dataset.code || cleanCode;
-        activePublicPage = 'lacak';
-        document.querySelectorAll('#pubSidebar .sidebar-item').forEach(function(b) {
-          b.classList.toggle('active', b.dataset.pubpage === 'lacak');
-        });
-        renderActivePublicPage();
-      });
     }
   }
 
@@ -3861,6 +4124,7 @@
       '    </div>',
       '    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">',
       '      <span class="live-clock-pill js-live-clock">🕒 Memuat waktu...</span>',
+      '<button type="button" class="login-top-button" id="btnTogglePubMenu" style="background:#059669;color:#ffffff;">☰ Menu Layanan</button>',
       renderSarprasUnitLogoSVG(),
       '      <button class="login-top-button" id="openLogin">🔐 Login Internal</button>',
       '    </div>',
@@ -3888,6 +4152,15 @@
     ].join('');
 
     startLiveClock();
+    const btnPubMenu = document.getElementById('btnTogglePubMenu');
+    if (btnPubMenu) {
+      btnPubMenu.addEventListener('click', function() {
+        const navEl = document.getElementById('pubSidebar');
+        if (!navEl) return;
+        const isCollapsed = navEl.classList.toggle('collapsed-mobile');
+        btnPubMenu.textContent = isCollapsed ? '☰ Buka Menu' : '✕ Tutup Menu';
+      });
+    }
     document.getElementById('openLogin').addEventListener('click', function() { showLogin(); });
     document.querySelectorAll('#pubSidebar .sidebar-item').forEach(function(btn) {
       btn.addEventListener('click', function() {
@@ -3952,18 +4225,6 @@
           : '<div class="empty-state">Belum ada data kerusakan.</div>') +
       '  </div>',
       '</div>',
-      '<div class="provider-grid-2" style="margin-bottom:16px;">',
-      '  <div class="provider-card"><h3><span>💰 Inventaris Berdasarkan Sumber Dana</span><span class="badge badge-green">Info Umum · Donat</span></h3>' +
-        ((st.invByFunding && st.invByFunding.length)
-          ? '<div style="position:relative;height:250px;width:100%;"><canvas id="donutChartInvFunding"></canvas></div>'
-          : '<div class="empty-state">Belum ada data sumber dana inventaris.</div>') +
-      '  </div>',
-      '  <div class="provider-card"><h3><span>📦 Inventaris Berdasarkan Kondisi Aset</span><span class="badge badge-blue">Info Umum · Donat</span></h3>' +
-        ((st.invByCondition && st.invByCondition.length)
-          ? '<div style="position:relative;height:250px;width:100%;"><canvas id="donutChartInvCondition"></canvas></div>'
-          : '<div class="empty-state">Belum ada data kondisi inventaris.</div>') +
-      '  </div>',
-      '</div>',
       '<section class="public-panel">',
       '  <div class="public-panel-header"><h2>Progres Perbaikan &amp; Layanan Terkini</h2><span class="badge badge-green" id="activeAreaLabel">' + areaTitle + '</span></div>',
       '  <div class="table-wrap"><table class="data-table"><thead><tr><th>No. Tiket</th><th>Gedung</th><th>Ruangan</th><th>Uraian Layanan</th><th>Petugas</th><th>Status</th><th>Waktu</th></tr></thead><tbody id="publicStatusTableBody"></tbody></table></div>',
@@ -3984,8 +4245,6 @@
 
   let _polarBuildingChartInst = null;
   let _polarDamageChartInst = null;
-  let _donutInvFundingChartInst = null;
-  let _donutInvConditionChartInst = null;
   function renderPublicPolarCharts(st) {
     if (typeof Chart === 'undefined') {
       setTimeout(function() { renderPublicPolarCharts(st); }, 250);
@@ -4049,54 +4308,6 @@
           responsive: true,
           maintainAspectRatio: false,
           scales: { r: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } },
-          plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } }
-        }
-      });
-    }
-    const fCanvas = document.getElementById('donutChartInvFunding');
-    if (fCanvas && st.invByFunding && st.invByFunding.length) {
-      if (_donutInvFundingChartInst) { try { _donutInvFundingChartInst.destroy(); } catch (e) {} }
-      const fundPalette = ['#059669', '#2563eb', '#d97706', '#7c3aed', '#0891b2', '#64748b'];
-      _donutInvFundingChartInst = new Chart(fCanvas.getContext('2d'), {
-        type: 'doughnut',
-        data: {
-          labels: st.invByFunding.map(function(x) { return x.label + ' (' + x.count + ' unit)'; }),
-          datasets: [{
-            label: 'Jumlah Unit',
-            data: st.invByFunding.map(function(x) { return Number(x.count || 0); }),
-            backgroundColor: st.invByFunding.map(function(_, idx) { return fundPalette[idx % fundPalette.length]; }),
-            borderColor: '#ffffff',
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '58%',
-          plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } }
-        }
-      });
-    }
-    const cCanvas = document.getElementById('donutChartInvCondition');
-    if (cCanvas && st.invByCondition && st.invByCondition.length) {
-      if (_donutInvConditionChartInst) { try { _donutInvConditionChartInst.destroy(); } catch (e) {} }
-      const condColorMap = { 'Baik': '#16a34a', 'Rusak Ringan': '#f59e0b', 'Rusak Berat': '#dc2626' };
-      _donutInvConditionChartInst = new Chart(cCanvas.getContext('2d'), {
-        type: 'doughnut',
-        data: {
-          labels: st.invByCondition.map(function(x) { return x.label + ' (' + x.count + ' unit)'; }),
-          datasets: [{
-            label: 'Jumlah Unit',
-            data: st.invByCondition.map(function(x) { return Number(x.count || 0); }),
-            backgroundColor: st.invByCondition.map(function(x) { return condColorMap[x.label] || '#3b82f6'; }),
-            borderColor: '#ffffff',
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '58%',
           plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } }
         }
       });
@@ -4167,8 +4378,7 @@
   }
 
   function buildTicketTrackUrl(code) {
-    const baseUrl = window.location.href.split('?')[0].split('#')[0];
-    return baseUrl + '?lacak=' + encodeURIComponent(String(code || '').trim());
+    return 'https://s.id/SIMSARPRASABSW?lacak=' + encodeURIComponent(String(code || '').trim());
   }
 
   function renderPublicPengajuanPage(vp) {

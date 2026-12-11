@@ -135,17 +135,39 @@ async function sendInspectionAlertToTelegram(item) {
   return sendToGroupTopic('penjadwalan', text, kb);
 }
 
+async function ensureAssetDisposalTable() {
+  await getDb().execute(`
+    CREATE TABLE IF NOT EXISTS asset_disposals (
+      id TEXT PRIMARY KEY,
+      disposal_code TEXT UNIQUE NOT NULL,
+      item_id TEXT NOT NULL,
+      item_code TEXT DEFAULT '',
+      item_name TEXT NOT NULL,
+      building TEXT DEFAULT '',
+      room_name TEXT DEFAULT '',
+      quantity REAL DEFAULT 1,
+      unit TEXT DEFAULT 'Unit',
+      reason TEXT DEFAULT '',
+      notes TEXT DEFAULT '',
+      disposal_date TEXT DEFAULT '',
+      status TEXT DEFAULT 'Menunggu Persetujuan WKS',
+      requested_by TEXT DEFAULT '',
+      approved_by TEXT DEFAULT '',
+      approved_at TEXT DEFAULT '',
+      created_at TEXT NOT NULL
+    )
+  `);
+}
+
 const handlers = {
   async getPublicPortalDataServer() {
-    const [reports, tasks, wos, borrowings, rooms, teachers, items, categories, design, botUsername] = await Promise.all([
+    const [reports, tasks, wos, borrowings, rooms, teachers, design, botUsername] = await Promise.all([
       readTable('damage_reports'),
       readTable('operational_tasks'),
       readTable('work_orders'),
       readTable('borrowings'),
       readTable('rooms'),
       readTable('teacher_contacts'),
-      readTable('items'),
-      readTable('categories'),
       getPublishedDesign(),
       getTelegramBotUsername()
     ]);
@@ -210,35 +232,7 @@ const handlers = {
           pjmApproved: borrowings.filter((b) => String(b.status).toLowerCase().includes('setuju')).length,
           pjmPending: borrowings.filter((b) => { const st = String(b.status).toLowerCase(); return st.includes('menunggu') || st.includes('pemeriksaan'); }).length,
           topBuildings,
-          topDamages,
-          ...(() => {
-            const catMap = {};
-            categories.forEach((c) => { catMap[c.id] = String(c.name || '').toLowerCase(); });
-            const invItems = items.filter((it) => {
-              const tag = String(it.model_type || '').toUpperCase();
-              const cname = catMap[it.category_id] || '';
-              const isChem = tag === 'BHP_CHEMICAL' || cname.includes('chemical') || cname.includes('bhp') || cname.includes('kebersihan');
-              const isSpare = tag === 'FIFO_SPAREPART' || cname.includes('sparepart') || cname.includes('teknis');
-              return !isChem && !isSpare;
-            });
-            const fundMap = {};
-            const condMap = { 'Baik': 0, 'Rusak Ringan': 0, 'Rusak Berat': 0 };
-            invItems.forEach((it) => {
-              const qty = Math.max(1, Number(it.quantity || 1));
-              const fundRaw = String(it.funding_source || '').trim() || 'Belum Tercatat';
-              fundMap[fundRaw] = (fundMap[fundRaw] || 0) + qty;
-              const condRaw = String(it.condition || 'Baik').trim();
-              const condNorm = /berat|hilang/i.test(condRaw) ? 'Rusak Berat' : (/ringan/i.test(condRaw) ? 'Rusak Ringan' : 'Baik');
-              condMap[condNorm] = (condMap[condNorm] || 0) + qty;
-            });
-            const invByFunding = Object.entries(fundMap)
-              .map(([label, count]) => ({ label, count }))
-              .sort((a, b) => b.count - a.count);
-            const invByCondition = Object.entries(condMap)
-              .filter(([, count]) => count > 0)
-              .map(([label, count]) => ({ label, count }));
-            return { invByFunding, invByCondition };
-          })()
+          topDamages
         };
       })()
     };
@@ -444,6 +438,7 @@ const handlers = {
         let details = {}; try { details = JSON.parse(l.details_json || '{}'); } catch (e) {}
         return { id: l.id, user_id: l.user_id, action: l.action, table_name: l.table_name, record_id: l.record_id, details, created_at: l.created_at };
       }),
+      assetDisposals: await (async () => { await ensureAssetDisposalTable(); const r = await getDb().execute('SELECT * FROM asset_disposals ORDER BY created_at DESC LIMIT 200'); return r.rows.map((x) => ({ ...x })); })(),
       scheduledInspections: getCfg('scheduled_inspections_v1', []),
       auditSarana: getCfg('audit_sarana_data', {}),
       rolePermissions: getCfg('role_permissions_v1', {}),
@@ -950,6 +945,78 @@ const handlers = {
     return { success: true, opname_code: opCode, count };
   },
 
+
+  async submitAssetDisposalServer(token, payload) {
+    const user = await requireAuth(token);
+    if (!canOperateSarprasServer(user) && !isWks(user)) throw new Error('Akses ditolak.');
+    await ensureAssetDisposalTable();
+    const items = await readTable('items');
+    const target = items.find((i) => String(i.id) === String(payload.item_id));
+    if (!target) throw new Error('Data aset tidak ditemukan.');
+    const qtyVal = Number(payload.quantity || 0);
+    if (qtyVal <= 0 || qtyVal > Number(target.quantity || 0)) {
+      throw new Error('Jumlah perucatan/afkir melebihi sisa stok aset.');
+    }
+    const id = uuid();
+    const code = `AFK-${wibNowLabel('ymd')}-${id.slice(0, 5).toUpperCase()}`;
+    const now = new Date().toISOString();
+    const dDate = String(payload.disposal_date || wibNowLabel('ymd-full')).slice(0, 10);
+    await getDb().execute({
+      sql: `INSERT INTO asset_disposals
+            (id, disposal_code, item_id, item_code, item_name, building, room_name, quantity, unit, reason, notes, disposal_date, status, requested_by, approved_by, approved_at, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Menunggu Persetujuan WKS', ?, '', '', ?)`,
+      args: [
+        id, code, target.id, target.code || '', target.name || '',
+        target.building || '', target.room_id || '', qtyVal, target.unit || 'Unit',
+        String(payload.reason || '').trim(), String(payload.notes || '').trim(),
+        dDate, user.full_name, now
+      ]
+    });
+    await appendAuditLog(user.id, 'submit_asset_disposal', 'asset_disposals', id, { disposal_code: code, item_name: target.name, quantity: qtyVal });
+    await sendToGroupTopic('wo', `🗑️ <b>PENGAJUAN PERUCATAN / AFKIR SARANA</b>
+Kode: <code>${escapeHtml(code)}</code>
+Aset: <b>${escapeHtml(target.name)}</b> (${escapeHtml(target.code || '-')})
+Lokasi: ${escapeHtml(target.building || '-')} — ${escapeHtml(target.room_id || '-')}
+Jumlah: <b>${qtyVal} ${escapeHtml(target.unit || 'Unit')}</b>
+Alasan: ${escapeHtml(payload.reason || '-')}
+Diajukan oleh: <b>${escapeHtml(user.full_name)}</b>`);
+    return { success: true, disposal_code: code };
+  },
+
+  async decideAssetDisposalServer(token, disposalId, decision) {
+    const user = await requireAuth(token);
+    if (!isWks(user) && user.role !== 'master_developer') {
+      throw new Error('Hanya WKS HUMSAR atau Master Developer yang berhak menyetujui/menolak perucatan sarana.');
+    }
+    await ensureAssetDisposalTable();
+    const res = await getDb().execute({ sql: 'SELECT * FROM asset_disposals WHERE id = ? LIMIT 1', args: [String(disposalId)] });
+    if (!res.rows.length) throw new Error('Data pengajuan afkir tidak ditemukan.');
+    const row = res.rows[0];
+    if (String(row.status) !== 'Menunggu Persetujuan WKS') {
+      throw new Error('Pengajuan ini sudah diproses sebelumnya.');
+    }
+    const nextSt = decision === 'Disetujui' ? 'Disetujui' : 'Ditolak';
+    const now = new Date().toISOString();
+
+    if (nextSt === 'Disetujui') {
+      const items = await readTable('items');
+      const target = items.find((i) => String(i.id) === String(row.item_id));
+      if (target) {
+        const nextQty = Math.max(0, Number(target.quantity || 0) - Number(row.quantity || 0));
+        await updateRowById('items', target.id, {
+          quantity: nextQty,
+          description: `${target.description || ''} [Afkr ${row.disposal_code}: -${row.quantity} ${row.unit} (${row.disposal_date})]`.trim()
+        });
+      }
+    }
+
+    await getDb().execute({
+      sql: 'UPDATE asset_disposals SET status = ?, approved_by = ?, approved_at = ? WHERE id = ?',
+      args: [nextSt, user.full_name, now, String(disposalId)]
+    });
+    await appendAuditLog(user.id, 'decide_asset_disposal', 'asset_disposals', disposalId, { disposal_code: row.disposal_code, decision: nextSt, decided_by: user.full_name });
+    return { success: true, status: nextSt };
+  },
 
   async saveScheduledInspectionServer(token, payload) {
     const user = await requireAuth(token);
