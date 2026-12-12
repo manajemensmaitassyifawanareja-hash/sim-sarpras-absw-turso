@@ -240,10 +240,71 @@ export async function GET(request) {
 
     let rooms = [];
     try {
-      const roomsRes = await db.execute(
-        'SELECT id, name, building, floor, pic_room FROM rooms ORDER BY building ASC, name ASC'
-      );
-      rooms = roomsRes.rows;
+      const [roomsRes, itemsRes] = await Promise.all([
+        db.execute('SELECT id, name, building, floor, pic_room FROM rooms ORDER BY building ASC, name ASC'),
+        db.execute('SELECT room_id, building, pic_name FROM items')
+      ]);
+
+      const normStr = (v) => String(v ?? '').trim().replace(/\s+/g, ' ');
+      const unifiedMap = new Map();
+
+      for (const rm of (roomsRes.rows || [])) {
+        const bld = normStr(rm.building || 'UMUM').toUpperCase();
+        const nm = normStr(rm.name);
+        if (!nm) continue;
+        const key = `${bld}||${nm.toUpperCase()}`;
+        if (!unifiedMap.has(key)) {
+          unifiedMap.set(key, {
+            id: String(rm.id || `dir-${unifiedMap.size + 1}`),
+            name: nm,
+            building: bld,
+            floor: normStr(rm.floor || ''),
+            pic_room: normStr(rm.pic_room || ''),
+            item_count: 0
+          });
+        } else {
+          const cur = unifiedMap.get(key);
+          if (!cur.pic_room && rm.pic_room) cur.pic_room = normStr(rm.pic_room);
+          if (!cur.floor && rm.floor) cur.floor = normStr(rm.floor);
+        }
+      }
+
+      const nameOnlyLookup = new Map();
+      for (const [k, v] of unifiedMap.entries()) {
+        const upName = v.name.toUpperCase();
+        if (!nameOnlyLookup.has(upName)) nameOnlyLookup.set(upName, k);
+      }
+
+      for (const it of (itemsRes.rows || [])) {
+        const nm = normStr(it.room_id);
+        if (!nm) continue;
+        const bld = normStr(it.building || 'UMUM').toUpperCase();
+        let key = `${bld}||${nm.toUpperCase()}`;
+        if (!unifiedMap.has(key) && bld === 'UMUM' && nameOnlyLookup.has(nm.toUpperCase())) {
+          key = nameOnlyLookup.get(nm.toUpperCase());
+        }
+        if (!unifiedMap.has(key)) {
+          const entry = {
+            id: `dir-inv-${unifiedMap.size + 1}`,
+            name: nm,
+            building: bld,
+            floor: '',
+            pic_room: normStr(it.pic_name || ''),
+            item_count: 1
+          };
+          unifiedMap.set(key, entry);
+          if (!nameOnlyLookup.has(nm.toUpperCase())) nameOnlyLookup.set(nm.toUpperCase(), key);
+        } else {
+          const cur = unifiedMap.get(key);
+          cur.item_count = (cur.item_count || 0) + 1;
+          if (!cur.pic_room && it.pic_name) cur.pic_room = normStr(it.pic_name);
+        }
+      }
+
+      rooms = Array.from(unifiedMap.values()).sort((a, b) => {
+        const cmpB = a.building.localeCompare(b.building);
+        return cmpB !== 0 ? cmpB : a.name.localeCompare(b.name);
+      });
     } catch {
       rooms = [];
     }

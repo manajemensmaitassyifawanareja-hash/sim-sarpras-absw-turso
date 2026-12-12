@@ -499,6 +499,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:10px 12px; background:#f8fafc; border:1px solid var(--border); border-radius:14px;">
           <span id="intSelectedCount" style="font-weight:800; color:var(--primary);">0 ruangan dipilih</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="initApp()">🔄 Sinkron Ruangan DIR</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllIntRooms(true)">☑️ Centang Semua Ruangan</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="applyTaskPresetToSelected('ALL')">✨ Semua 10 Tugas (Ruangan Terpilih)</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="applyTaskPresetToSelected('SEKOLAH')">🏫 Preset Kelas/Sekolah (1–8, 10)</button>
@@ -668,32 +669,29 @@
       'Cek keamanan inventaris & catat temuan kerusakan sebelum liburan'
     ];
 
-    const FALLBACK_ROOMS = [
-      { id: 'sp-1', building: 'GEDUNG SEKOLAH PUTRA', name: '10 ABU – UNAIR' },
-      { id: 'sp-2', building: 'GEDUNG SEKOLAH PUTRA', name: '10 UMAR – UGM' },
-      { id: 'sp-3', building: 'GEDUNG SEKOLAH PUTRA', name: '10 UTSMAN – UPI' },
-      { id: 'sp-4', building: 'GEDUNG SEKOLAH PUTRA', name: '10 ALI – EROPA' },
-      { id: 'sp-5', building: 'GEDUNG SEKOLAH PUTRA', name: '11 ABU – UNPAD' },
-      { id: 'sp-6', building: 'GEDUNG SEKOLAH PUTRA', name: '11 UMAR – IPB' },
-      { id: 'sp-7', building: 'GEDUNG SEKOLAH PUTRA', name: '11 UTSMAN – ITS' },
-      { id: 'sp-8', building: 'GEDUNG SEKOLAH PUTRA', name: '12 KELAS PUTRA' },
-      { id: 'sp-9', building: 'GEDUNG SEKOLAH PUTRA', name: 'RUANG GURU PUTRA' },
-      { id: 'spi-1', building: 'GEDUNG SEKOLAH PUTRI', name: '713 - RUANG KELAS (ITB)' },
-      { id: 'spi-2', building: 'GEDUNG SEKOLAH PUTRI', name: 'KELAS 10 PUTRI' },
-      { id: 'spi-3', building: 'GEDUNG SEKOLAH PUTRI', name: 'KELAS 11 PUTRI' },
-      { id: 'spi-4', building: 'GEDUNG SEKOLAH PUTRI', name: 'KELAS 12 PUTRI' },
-      { id: 'spi-5', building: 'GEDUNG SEKOLAH PUTRI', name: 'RUANG GURU PUTRI' },
-      { id: 'ap-1', building: 'GEDUNG ASRAMA PUTRA', name: 'ASRAMA PUTRA - LANTAI 1' },
-      { id: 'ap-2', building: 'GEDUNG ASRAMA PUTRA', name: 'ASRAMA PUTRA - LANTAI 2' },
-      { id: 'ap-3', building: 'GEDUNG ASRAMA PUTRA', name: 'ASRAMA PUTRA - LANTAI 3' },
-      { id: 'ap-4', building: 'GEDUNG ASRAMA PUTRA', name: 'KANTOR MUSYRIF PUTRA' },
-      { id: 'api-1', building: 'GEDUNG ASRAMA PUTRI', name: 'ASRAMA PUTRI - LANTAI 1' },
-      { id: 'api-2', building: 'GEDUNG ASRAMA PUTRI', name: 'ASRAMA PUTRI - LANTAI 2' },
-      { id: 'api-3', building: 'GEDUNG ASRAMA PUTRI', name: 'ASRAMA PUTRI - LANTAI 3' },
-      { id: 'api-4', building: 'GEDUNG ASRAMA PUTRI', name: 'RUANG UKS PUTRI' },
-      { id: 'um-1', building: 'MASJID & AREA UMUM', name: 'MASJID ANNAJAH (SMA PUTRA)' },
-      { id: 'um-2', building: 'MASJID & AREA UMUM', name: 'MASJID FATIMAH (SMA PUTRI)' }
-    ];
+    function normalizeUniqueDirRooms(rawRooms) {
+      const map = new Map();
+      (Array.isArray(rawRooms) ? rawRooms : []).forEach((rm, idx) => {
+        const bld = String(rm.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase();
+        const nm = String(rm.name || '').trim().replace(/\s+/g, ' ');
+        if (!nm) return;
+        const key = `${bld}||${nm.toUpperCase()}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            id: String(rm.id || `dir-${idx + 1}`),
+            building: bld,
+            name: nm,
+            floor: String(rm.floor || '').trim(),
+            pic_room: String(rm.pic_room || '').trim(),
+            item_count: Number(rm.item_count || 0)
+          });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const c = a.building.localeCompare(b.building);
+        return c !== 0 ? c : a.name.localeCompare(b.name);
+      });
+    }
 
     let draftTenSlots = DEFAULT_TEN_SLOTS.slice();
     let allRooms = [];
@@ -807,7 +805,7 @@
         const sejatiData = await sejatiRes.json();
         const tgData = await tgRes.json();
 
-        allRooms = (sejatiData.rooms && sejatiData.rooms.length > 0) ? sejatiData.rooms : FALLBACK_ROOMS;
+        allRooms = normalizeUniqueDirRooms(sejatiData.rooms || []);
         agendasList = sejatiData.agendas || [];
         subscribersList = tgData.subscribers || [];
         teachersList = sejatiData.teachers || [];
@@ -828,7 +826,7 @@
         renderInternalBuildingGrid();
         populateAgendaDropdowns();
       } catch (err) {
-        allRooms = FALLBACK_ROOMS;
+        allRooms = [];
         renderInternalBuildingGrid();
       }
     }
@@ -1043,6 +1041,11 @@
     /* ================= PANEL INTERNAL SARPRAS (BAGIAN A & B) ================= */
     function renderInternalBuildingGrid() {
       const grid = document.getElementById('intBuildingGrid');
+      if (!allRooms.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;padding:18px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:16px;color:#92400e;font-size:0.86rem;"><strong>Belum ada data ruangan di Databank DIR &amp; Inventaris.</strong><br/>Silakan tambahkan atau import data ruangan terlebih dahulu pada menu <strong>Inventaris Ruangan (DIR) &amp; Afkir</strong> atau <strong>Pengaturan &amp; Data Induk → 1. Gedung &amp; Ruangan</strong>, lalu muat ulang.</div>';
+        document.getElementById('intSelectedCount').textContent = '0 ruangan dipilih';
+        return;
+      }
       const grouped = {};
       allRooms.forEach((r) => {
         if (!grouped[r.building]) grouped[r.building] = [];

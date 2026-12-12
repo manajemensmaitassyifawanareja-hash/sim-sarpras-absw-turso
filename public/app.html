@@ -2161,7 +2161,30 @@
 
       body.innerHTML = [
         '<div class="area-chips" id="dirUnitQuickChips" style="margin-bottom:10px;"><button type="button" class="area-chip active" data-uq="">Semua Unit DIR</button><button type="button" class="area-chip" data-uq="LABKOM">💻 Labkom A/B/C</button><button type="button" class="area-chip" data-uq="PERPUS">📚 Perpustakaan</button><button type="button" class="area-chip" data-uq="LAB ">🔬 Lab IPA (Fis/Kim/Bio)</button><button type="button" class="area-chip" data-uq="RAPAT">🤝 Humas &amp; Ruang Tamu</button></div>' +
-        '<div class="toolbar"><div class="toolbar-filters"><select id="dirBuildingSelect" style="min-width:210px;">' + dirBldOpts + '</select><select id="dirRoomSelect" style="min-width:260px;"></select></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + (canEdit ? '<button type="button" class="btn-sm btn-info" id="btnToggleAddDirItem">+ Tambah Inventaris di Ruang Ini</button>' : '') + '<button type="button" class="btn-sm btn-outline" id="btnSigDirRoom">✍️ Atur Penanda Tangan</button><button type="button" class="btn-sm btn-outline" id="btnPrintDirQrLabels">🏷️ Cetak Semua Label QR Ruangan</button><button type="button" class="btn-sm" id="btnPrintDirCard">🖨️ Cetak Kartu Inventaris Ruangan (PDF)</button></div></div>',
+        '<div class="toolbar"><div class="toolbar-filters"><select id="dirBuildingSelect" style="min-width:210px;">' + dirBldOpts + '</select><select id="dirRoomSelect" style="min-width:260px;"></select></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          (canEdit ? '<button type="button" class="btn-sm btn-outline" id="btnOpenAddDirRoom">+ Tambah Ruangan</button>' : '') +
+          (canEdit ? '<button type="button" class="btn-sm btn-outline" id="btnOpenRenameDirRoom">✏️ Ganti Nama Ruangan</button>' : '') +
+          (canResetAndAutoProc() ? '<button type="button" class="btn-sm btn-danger" id="btnDeleteCurrentDirRoom">🗑️ Hapus Ruangan</button>' : '') +
+          (canResetAndAutoProc() ? '<button type="button" class="btn-sm btn-warning" id="btnDedupDirRooms">🧹 Hapus Ruangan Ganda</button>' : '') +
+          (canEdit ? '<button type="button" class="btn-sm btn-info" id="btnToggleAddDirItem">+ Tambah Inventaris di Ruang Ini</button>' : '') +
+          '<button type="button" class="btn-sm btn-outline" id="btnSigDirRoom">✍️ Atur Penanda Tangan</button>' +
+          '<button type="button" class="btn-sm btn-outline" id="btnPrintDirQrLabels">🏷️ Cetak Semua Label QR Ruangan</button>' +
+          '<button type="button" class="btn-sm" id="btnPrintDirCard">🖨️ Cetak Kartu Inventaris Ruangan (PDF)</button>' +
+        '</div></div>',
+        canEdit ? [
+          '<div id="dirRoomMgmtBox" class="inline-form-box hidden" style="background:#f0fdf4;border-color:#86efac;">',
+          '  <h4 id="dirRoomMgmtTitle" style="color:#065f46;margin-bottom:8px;">🏛️ Kelola Ruangan Databank DIR (Otomatis Tersinkron ke SEJATI)</h4>',
+          '  <form id="dirRoomMgmtForm">',
+          '    <input type="hidden" id="drm_mode" value="create">',
+          '    <div class="form-grid-3">',
+          '      <div class="form-field"><label>Gedung / Area *</label><select id="drm_bld" required>' + Object.keys(dirBldSet).map(function(b) { return '<option value="' + escapeHTML(b) + '">' + escapeHTML(b) + '</option>'; }).join('') + '</select></div>',
+          '      <div class="form-field"><label>Nama Ruangan (Sertakan Kode Depan Jika Ada) *</label><input type="text" id="drm_name" required placeholder="Contoh: 201 - RUANG KELAS (UNAIR)"></div>',
+          '      <div class="form-field"><label>Lantai (Opsional)</label><input type="text" id="drm_floor" placeholder="Contoh: 1 / 2 / 3"></div>',
+          '    </div>',
+          '    <div class="form-actions"><button type="submit" class="btn-sm" id="btnSubmitDirRoomMgmt">💾 Simpan Ruangan</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelDirRoomMgmt">Batal</button></div>',
+          '  </form>',
+          '</div>'
+        ].join('') : '',
         canEdit ? '<div id="addDirItemBox" class="inline-form-box hidden"><h4 id="addDirItemTitle" style="color:#14532d;">📦 KEDATANGAN BARANG (Otomatis Masuk ke DIR Ruangan Ini)</h4><form id="addDirItemForm"><div class="form-grid-3"><div class="form-field"><label>Nama Barang *</label><input type="text" id="dir_i_name" required placeholder="Contoh: AC Split / Meja Siswa"></div><div class="form-field"><label>Merk *</label><input type="text" id="dir_i_brand" required placeholder="Contoh: Daikin / Olympic"></div><div class="form-field"><label>Tanggal Datang *</label><input type="date" id="dir_i_date" required value="' + new Date().toISOString().slice(0, 10) + '"></div><div class="form-field"><label>Jumlah *</label><input type="number" id="dir_i_qty" min="1" value="1" required></div><div class="form-field"><label>Sumber Dana *</label><select id="dir_i_fund" required><option value="BOS">BOS</option><option value="Yayasan">Yayasan</option><option value="Komite / Orang Tua">Komite / Orang Tua</option><option value="Hibah">Hibah</option><option value="Mandiri / Operasional">Mandiri / Operasional</option></select></div><div class="form-field"><label>Kode Barang (Otomatis) *</label><input type="text" id="dir_i_code" readonly style="background:#f1f5f9;font-weight:800;color:#0f172a;font-family:\'JetBrains Mono\',monospace;" required></div><div class="form-field"><label>Satuan</label><input type="text" id="dir_i_unit" value="Unit" required></div><div class="form-field"><label>Kondisi</label><select id="dir_i_cond"><option value="Baik">Baik</option><option value="Rusak Ringan">Rusak Ringan</option><option value="Rusak Berat">Rusak Berat</option></select></div><div class="form-field"><label>Kategori</label><select id="dir_i_cat" required>' + catOptions + '</select></div></div><div class="form-actions"><button type="submit" class="btn-sm">💾 Simpan Kedatangan Barang ke DIR</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelAddDirItem">Batal</button></div></form></div>' : '',
         '<div id="dirCardContainer"></div>'
       ].join('');
@@ -2458,6 +2481,135 @@
         } catch (err) { alert(err.message); }
       });
       const bSigDir1 = document.getElementById('btnSigDirRoom'); if (bSigDir1) bSigDir1.addEventListener('click', function() { openSignatoryEditorModal(); });
+
+      const drmBox = document.getElementById('dirRoomMgmtBox');
+      const drmForm = document.getElementById('dirRoomMgmtForm');
+      const bAddRm = document.getElementById('btnOpenAddDirRoom');
+      const bRenRm = document.getElementById('btnOpenRenameDirRoom');
+      const bDelRm = document.getElementById('btnDeleteCurrentDirRoom');
+      const bDedupRm = document.getElementById('btnDedupDirRooms');
+      const bCancelRm = document.getElementById('btnCancelDirRoomMgmt');
+
+      if (bCancelRm && drmBox) {
+        bCancelRm.addEventListener('click', function() { drmBox.classList.add('hidden'); });
+      }
+      if (bAddRm && drmBox) {
+        bAddRm.addEventListener('click', function() {
+          drmBox.classList.remove('hidden');
+          document.getElementById('drm_mode').value = 'create';
+          document.getElementById('dirRoomMgmtTitle').textContent = '➕ Tambah Ruangan Baru ke Databank DIR & SEJATI';
+          if (activeDirBuildingFilter !== 'ALL') document.getElementById('drm_bld').value = activeDirBuildingFilter;
+          document.getElementById('drm_name').value = '';
+          document.getElementById('drm_floor').value = '';
+          drmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          setTimeout(function() { document.getElementById('drm_name').focus(); }, 100);
+        });
+      }
+      if (bRenRm && drmBox) {
+        bRenRm.addEventListener('click', function() {
+          const rm = uniqueRooms[activeDirRoomKey];
+          if (!rm) return alert('Pilih ruangan terlebih dahulu.');
+          drmBox.classList.remove('hidden');
+          document.getElementById('drm_mode').value = 'rename';
+          document.getElementById('dirRoomMgmtTitle').textContent = '✏️ Ganti Nama / Gedung Ruangan: ' + rm.name;
+          document.getElementById('drm_bld').value = rm.building;
+          document.getElementById('drm_name').value = rm.name;
+          document.getElementById('drm_floor').value = rm.floor || '';
+          drmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          setTimeout(function() { document.getElementById('drm_name').focus(); }, 100);
+        });
+      }
+      if (drmForm) {
+        drmForm.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          const modeVal = document.getElementById('drm_mode').value;
+          const bldVal = document.getElementById('drm_bld').value;
+          const nameVal = document.getElementById('drm_name').value.trim();
+          const floorVal = document.getElementById('drm_floor').value.trim();
+          const btnSub = document.getElementById('btnSubmitDirRoomMgmt');
+          btnSub.disabled = true; btnSub.textContent = '⏳ Menyimpan...';
+          try {
+            if (modeVal === 'rename') {
+              const rm = uniqueRooms[activeDirRoomKey];
+              if (!rm) throw new Error('Ruangan asal tidak ditemukan.');
+              const res = await runGas('renameDirRoomServer', sessionToken, {
+                room_id: rm.id || '',
+                old_building: rm.building,
+                old_name: rm.name,
+                new_building: bldVal,
+                new_name: nameVal,
+                new_floor: floorVal
+              });
+              activeDirBuildingFilter = res.building || bldVal;
+              activeDirRoomKey = (res.building || bldVal) + '||' + (res.name || nameVal);
+              alert('✅ Nama ruangan berhasil diperbarui menjadi "' + nameVal + '" (' + (res.updatedItemsCount || 0) + ' item inventaris ikut diperbarui & tersinkron ke SEJATI).');
+            } else {
+              const res = await runGas('createDirRoomServer', sessionToken, {
+                building: bldVal,
+                name: nameVal,
+                floor: floorVal
+              });
+              activeDirBuildingFilter = bldVal;
+              activeDirRoomKey = bldVal + '||' + nameVal;
+              alert('✅ Ruangan "' + nameVal + '" berhasil ditambahkan ke Databank DIR & SEJATI!');
+            }
+            await reloadAllDataAndRender(2);
+          } catch (err) {
+            alert(err.message);
+            btnSub.disabled = false; btnSub.textContent = '💾 Simpan Ruangan';
+          }
+        });
+      }
+      if (bDelRm) {
+        bDelRm.addEventListener('click', async function() {
+          const rm = uniqueRooms[activeDirRoomKey];
+          if (!rm) return alert('Pilih ruangan terlebih dahulu.');
+          const roomItems = getSelectedRoomItems();
+          let itemAction = 'unassign';
+          if (roomItems.length > 0) {
+            const choice = prompt(
+              'Ruangan "' + rm.name + '" memiliki ' + roomItems.length + ' jenis barang inventaris.\n\n' +
+              'Ketik angka pilihan Anda:\n' +
+              '1 = Hapus ruangan saja (barang dipindahkan ke status Tanpa Ruangan)\n' +
+              '2 = Hapus ruangan BESERTA seluruh barang di dalamnya',
+              '1'
+            );
+            if (choice !== '1' && choice !== '2') return;
+            itemAction = choice === '2' ? 'delete_items' : 'unassign';
+          } else {
+            if (!confirm('Hapus ruangan "' + rm.name + '" (' + rm.building + ') dari Databank DIR & SEJATI?')) return;
+          }
+          bDelRm.disabled = true;
+          try {
+            await runGas('deleteDirRoomServer', sessionToken, {
+              room_id: rm.id || '',
+              building: rm.building,
+              name: rm.name,
+              item_action: itemAction
+            });
+            activeDirRoomKey = '';
+            alert('✅ Ruangan "' + rm.name + '" berhasil dihapus dari Databank DIR & SEJATI.');
+            await reloadAllDataAndRender(2);
+          } catch (err) {
+            alert(err.message);
+            bDelRm.disabled = false;
+          }
+        });
+      }
+      if (bDedupRm) {
+        bDedupRm.addEventListener('click', async function() {
+          if (!confirm('Bersihkan ruangan ganda & sinkronkan seluruh ruangan dari Databank Inventaris ke DIR & SEJATI?')) return;
+          bDedupRm.disabled = true; bDedupRm.textContent = '⏳ Menyinkronkan...';
+          try {
+            const res = await runGas('deduplicateRoomsServer', sessionToken);
+            alert('✅ Selesai! ' + (res.removedDuplicates || 0) + ' ruangan ganda dihapus, ' + (res.syncedFromItems || 0) + ' ruangan dari inventaris disinkronkan. Total ruangan unik: ' + (res.totalUniqueRooms || 0) + '.');
+            await reloadAllDataAndRender(2);
+          } catch (err) {
+            alert(err.message);
+            bDedupRm.disabled = false; bDedupRm.textContent = '🧹 Hapus Ruangan Ganda';
+          }
+        });
+      }
       document.getElementById('btnPrintDirCard').addEventListener('click', function() {
         const rm = uniqueRooms[activeDirRoomKey];
         if (!rm) return alert('Pilih ruangan terlebih dahulu.');
@@ -2885,7 +3037,15 @@
       '<div class="import-bar"><span>1. Upload File Excel / CSV Bank Data Aset:</span><button class="btn-sm btn-outline" id="btnDlTplInv">Download Template (.xlsx)</button><button class="btn-sm btn-outline" id="btnExpInvXlsx">Export (.xlsx)</button>' + (canResetAndAutoProc() ? '<button type="button" class="btn-sm btn-danger" id="btnResetZeroInv">⚠️ Reset Jadi Nol</button><button type="button" class="btn-sm btn-warning" id="btnDedupInv">🧹 Hapus Data Ganda</button><button type="button" class="btn-sm btn-danger" id="btnClearAllInv">🗑️ Kosongkan Semua Barang</button>' : '') + (canEdit ? '<label for="fileImpInv" class="btn-sm btn-info" style="cursor:pointer;margin:0;color:white;">Upload Excel/CSV</label><input type="file" id="fileImpInv" accept=".xlsx,.xls,.csv" class="hidden">' : '') + '</div>',
       canEdit ? '<div class="link-gen-bar"><strong style="font-size:12px;color:#1e3a8a;">2. 🔗 Generate Inventaris dari Link Google Sheets:</strong><input type="text" id="invSheetUrlInp" placeholder="Tempel URL Google Sheets..."><input type="text" id="invSheetTabInp" placeholder="Nama Tab (opsional)" style="max-width:150px;"><button type="button" class="btn-sm btn-info" id="btnFetchInvLink">Tarik &amp; Generate</button></div>' : '',
       '<div id="invPrevBox" class="inline-form-box hidden"><h4>Preview Import Inventaris</h4><p id="invPrevSum" style="font-size:12px;"></p><div class="table-wrap" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"><table class="data-table"><thead><tr><th>Kode</th><th>Nama Barang</th><th>Gedung &amp; Ruang</th><th>Total</th><th>Kondisi</th></tr></thead><tbody id="invPrevBody"></tbody></table></div><button type="button" class="btn-sm" id="btnSaveImpInv">Simpan Semua</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelImpInv">Batal</button></div>',
-      '<div class="toolbar"><div class="toolbar-filters"><select id="invBuildingFilter" style="min-width:180px;">' + invBldOpts + '</select><select id="invRoomFilter" style="min-width:180px;"><option value="ALL">Semua Ruangan</option></select><select id="invCatFilter"><option value="">Semua Kategori</option>' + catOptions + '</select><input type="text" id="invSearch" placeholder="Cari kode, nama, merk, PIC..."></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + (canEdit ? '<button class="btn-sm" id="btnToggleAddInv">+ Tambah Barang Manual</button>' : '') + '<button type="button" class="btn-sm btn-outline" id="btnSigBankDir">✍️ Atur Penanda Tangan</button><button type="button" class="btn-sm btn-outline" id="btnPrintBankQrLabels">🏷️ Cetak Label QR (Sesuai Filter)</button><button type="button" class="btn-sm btn-info" id="btnPrintBankDirCard">🖨️ Cetak Kartu DIR Ruangan (PDF)</button></div></div>',
+      '<div class="toolbar"><div class="toolbar-filters"><select id="invBuildingFilter" style="min-width:180px;">' + invBldOpts + '</select><select id="invRoomFilter" style="min-width:180px;"><option value="ALL">Semua Ruangan</option></select><select id="invCatFilter"><option value="">Semua Kategori</option>' + catOptions + '</select><input type="text" id="invSearch" placeholder="Cari kode, nama, merk, PIC..."></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        (canEdit ? '<button type="button" class="btn-sm btn-outline" id="btnBankAddRoom">+ Tambah Ruangan</button>' : '') +
+        (canEdit ? '<button type="button" class="btn-sm btn-outline" id="btnBankRenameRoom">✏️ Ganti Nama Ruangan</button>' : '') +
+        (canResetAndAutoProc() ? '<button type="button" class="btn-sm btn-danger" id="btnBankDeleteRoom">🗑️ Hapus Ruangan</button>' : '') +
+        (canEdit ? '<button class="btn-sm" id="btnToggleAddInv">+ Tambah Barang Manual</button>' : '') +
+        '<button type="button" class="btn-sm btn-outline" id="btnSigBankDir">✍️ Atur Penanda Tangan</button>' +
+        '<button type="button" class="btn-sm btn-outline" id="btnPrintBankQrLabels">🏷️ Cetak Label QR (Sesuai Filter)</button>' +
+        '<button type="button" class="btn-sm btn-info" id="btnPrintBankDirCard">🖨️ Cetak Kartu DIR Ruangan (PDF)</button>' +
+      '</div></div>',
       '<div id="bankDirBanner" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;margin-bottom:12px;"><div style="background:#14532d;color:#ffffff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:14.5px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span id="bankDirLocationBadge" style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">Semua Gedung &amp; Ruangan</span>' + (canEdit ? '<button type="button" class="btn-sm hidden" id="btnGreenBannerAddInv" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div></div>',
       '<div id="addInvBox" class="inline-form-box hidden"><h4 id="addInvBoxTitle" style="color:#14532d;">➕ Tambah Item Inventaris Aset ke Ruangan</h4><form id="addInvForm"><div class="form-grid-3"><div class="form-field"><label>1. Gedung *</label><select id="i_bld" required><option value="">-- Pilih Gedung --</option>' + Object.keys(invBldSet).map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('') + '</select></div><div class="form-field"><label>2. Ruangan (Kode Otomatis dari Ruangan) *</label><select id="i_room_sel" style="margin-bottom:4px;"><option value="">-- Pilih Ruangan --</option></select><input type="text" id="i_room" list="roomOptionsList" placeholder="Atau ketik ruangan baru..."><datalist id="roomOptionsList">' + roomDatalist + '</datalist></div><div class="form-field"><label>Kode Barang (Otomatis Sesuai Ruangan) *</label><div style="display:flex;gap:6px;"><input type="text" id="i_code" required style="font-weight:800;font-family:\'JetBrains Mono\',monospace;" value="' + generateRoomBasedAssetCode('', '', '', '', items) + '"><button type="button" class="btn-xs btn-info" id="btnGenAutoId">Auto Kode</button></div></div><div class="form-field"><label>Nama Barang *</label><input type="text" id="i_name" required placeholder="Contoh: AC / CCTV / Meja Siswa"></div><div class="form-field"><label>Kategori *</label><select id="i_cat" required>' + catOptions + '</select></div><div class="form-field"><label>Merk</label><input type="text" id="i_brand" placeholder="Contoh: Daikin / Hikvision"></div><div class="form-field"><label>Stok Awal *</label><input type="number" id="i_qty" min="0" value="1" required></div><div class="form-field"><label>Satuan *</label><input type="text" id="i_unit" value="Unit" required></div><div class="form-field"><label>Kondisi</label><select id="i_cond"><option value="Baik">Baik</option><option value="Rusak Ringan">Rusak Ringan</option><option value="Rusak Berat">Rusak Berat</option></select></div><div class="form-field"><label>Stok Minimum *</label><input type="number" id="i_min" min="0" value="2" required></div><div class="form-field"><label>PIC</label><input type="text" id="i_pic"></div><div class="form-field"><label>Spesifikasi</label><input type="text" id="i_desc"></div></div><div class="form-actions"><button type="submit" class="btn-sm">💾 Simpan Barang ke Ruangan</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelAddInv">Batal</button></div></form></div>',
       '<div id="invTableInfo" style="font-size:11px;color:#64748b;margin-bottom:6px;"></div>',
@@ -2976,6 +3136,76 @@
       openAssetQrLabelPopup(list, 'Label QR Aset (' + (activeInvRoomFilter !== 'ALL' ? activeInvRoomFilter : activeInvBuildingFilter) + ')');
     });
     const bSigBank = document.getElementById('btnSigBankDir'); if (bSigBank) bSigBank.addEventListener('click', function() { openSignatoryEditorModal(); });
+    const bBankAddRm = document.getElementById('btnBankAddRoom');
+    if (bBankAddRm) bBankAddRm.addEventListener('click', async function() {
+      const defBld = activeInvBuildingFilter !== 'ALL' ? activeInvBuildingFilter : 'GEDUNG SEKOLAH PUTRA';
+      const bldVal = prompt('Gedung / Area ruangan baru:', defBld);
+      if (bldVal === null || !bldVal.trim()) return;
+      const nameVal = prompt('Nama Ruangan baru (contoh: 201 - RUANG KELAS UNAIR):', '');
+      if (nameVal === null || !nameVal.trim()) return;
+      const floorVal = prompt('Lantai (opsional):', '');
+      if (floorVal === null) return;
+      try {
+        await runGas('createDirRoomServer', sessionToken, {
+          building: bldVal.trim().toUpperCase(),
+          name: nameVal.trim(),
+          floor: floorVal.trim()
+        });
+        activeInvBuildingFilter = bldVal.trim().toUpperCase();
+        activeInvRoomFilter = nameVal.trim();
+        alert('✅ Ruangan "' + nameVal.trim() + '" berhasil ditambahkan & otomatis tersedia di DIR dan SEJATI!');
+        await reloadAllDataAndRender(2);
+      } catch (err) { alert(err.message); }
+    });
+
+    const bBankRenRm = document.getElementById('btnBankRenameRoom');
+    if (bBankRenRm) bBankRenRm.addEventListener('click', async function() {
+      if (activeInvRoomFilter === 'ALL') return alert('Pilih ruangan tertentu pada filter dropdown Ruangan terlebih dahulu.');
+      const oldName = activeInvRoomFilter;
+      const matchedRm = rooms.find(function(r) {
+        return String(r.name || '').trim() === oldName &&
+          (activeInvBuildingFilter === 'ALL' || String(r.building || '').trim().toUpperCase() === activeInvBuildingFilter);
+      });
+      const oldBld = matchedRm ? String(matchedRm.building || 'UMUM').trim().toUpperCase() : (activeInvBuildingFilter !== 'ALL' ? activeInvBuildingFilter : 'UMUM');
+      const newName = prompt('Ganti nama ruangan "' + oldName + '" (' + oldBld + ') menjadi:', oldName);
+      if (newName === null || !newName.trim() || newName.trim() === oldName) return;
+      try {
+        const res = await runGas('renameDirRoomServer', sessionToken, {
+          room_id: matchedRm ? (matchedRm.id || '') : '',
+          old_building: oldBld,
+          old_name: oldName,
+          new_building: oldBld,
+          new_name: newName.trim(),
+          new_floor: matchedRm ? (matchedRm.floor || '') : ''
+        });
+        activeInvRoomFilter = newName.trim();
+        alert('✅ Nama ruangan diubah menjadi "' + newName.trim() + '" (' + (res.updatedItemsCount || 0) + ' barang & data SEJATI ikut diperbarui).');
+        await reloadAllDataAndRender(2);
+      } catch (err) { alert(err.message); }
+    });
+
+    const bBankDelRm = document.getElementById('btnBankDeleteRoom');
+    if (bBankDelRm) bBankDelRm.addEventListener('click', async function() {
+      if (activeInvRoomFilter === 'ALL') return alert('Pilih ruangan tertentu pada filter dropdown Ruangan terlebih dahulu.');
+      const rmName = activeInvRoomFilter;
+      const matchedRm = rooms.find(function(r) {
+        return String(r.name || '').trim() === rmName &&
+          (activeInvBuildingFilter === 'ALL' || String(r.building || '').trim().toUpperCase() === activeInvBuildingFilter);
+      });
+      const rmBld = matchedRm ? String(matchedRm.building || 'UMUM').trim().toUpperCase() : (activeInvBuildingFilter !== 'ALL' ? activeInvBuildingFilter : 'UMUM');
+      if (!confirm('Hapus ruangan "' + rmName + '" (' + rmBld + ') dari Databank DIR, Inventaris & SEJATI?')) return;
+      try {
+        await runGas('deleteDirRoomServer', sessionToken, {
+          room_id: matchedRm ? (matchedRm.id || '') : '',
+          building: rmBld,
+          name: rmName,
+          item_action: 'unassign'
+        });
+        activeInvRoomFilter = 'ALL';
+        alert('✅ Ruangan "' + rmName + '" berhasil dihapus dari Databank DIR & SEJATI.');
+        await reloadAllDataAndRender(2);
+      } catch (err) { alert(err.message); }
+    });
     document.getElementById('btnPrintBankDirCard').addEventListener('click', function() {
       const filteredList = getBankFilteredItems();
       if (!filteredList.length) return alert('Tidak ada data aset sesuai filter untuk dicetak Kartu DIR.');
@@ -4231,19 +4461,29 @@
 
     if (activeDevTab === 'rooms') {
       const rooms = sysData.rooms || []; let pendingRooms = [];
+      const bldAreaOpts = SIX_OFFICIAL_AREAS.map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('');
       body.innerHTML = [
-        '<div class="import-bar"><span>1. Upload Excel / CSV Daftar Ruangan:</span><button class="btn-sm btn-outline" id="btnDlTplRooms">Template (.xlsx)</button><label for="fileImpRooms" class="btn-sm btn-info" style="cursor:pointer;margin:0;color:white;">Upload Excel/CSV</label><input type="file" id="fileImpRooms" accept=".xlsx,.xls,.csv" class="hidden"></div>',
+        '<div class="clue-banner">Data ruangan di bawah ini merupakan sumber tunggal <strong>Databank DIR, Inventaris, &amp; Agenda SEJATI</strong> (otomatis bebas ganda). Penambahan, pengubahan nama, atau penghapusan ruangan langsung menyinkronkan seluruh modul.</div>',
+        '<div class="import-bar"><span>1. Upload Excel / CSV Daftar Ruangan:</span><button class="btn-sm btn-outline" id="btnDlTplRooms">Template (.xlsx)</button><button type="button" class="btn-sm btn-warning" id="btnMasterDedupRooms">🧹 Hapus Ruangan Ganda &amp; Sinkron DIR</button><label for="fileImpRooms" class="btn-sm btn-info" style="cursor:pointer;margin:0;color:white;">Upload Excel/CSV</label><input type="file" id="fileImpRooms" accept=".xlsx,.xls,.csv" class="hidden"></div>',
         '<div class="link-gen-bar"><strong style="font-size:12px;color:#1e3a8a;">2. 🔗 Tarik Ruangan dari Google Sheets:</strong><input type="text" id="roomSheetUrlInp" placeholder="Tempel URL Google Sheets..."><input type="text" id="roomSheetTabInp" placeholder="Nama Tab" style="max-width:150px;"><button type="button" class="btn-sm btn-info" id="btnFetchRoomLink">Tarik Data</button></div>',
         '<div id="roomPrevBox" class="inline-form-box hidden"><h4>Preview Ruangan</h4><p id="roomPrevSum" style="font-size:12px;"></p><div class="table-wrap" style="max-height:200px;overflow-y:auto;margin-bottom:10px;"><table class="data-table"><thead><tr><th>Gedung</th><th>Ruangan</th><th>Lantai</th><th>PJ</th></tr></thead><tbody id="roomPrevBody"></tbody></table></div><button type="button" class="btn-sm" id="btnSaveImpRooms">Simpan Ruangan</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelImpRooms">Batal</button></div>',
-        '<div class="table-wrap"><table class="data-table"><thead><tr><th>Gedung / Area</th><th>Nama Ruangan</th><th>Lantai</th><th>PJ</th><th>Aksi</th></tr></thead><tbody>' +
-        (rooms.map(function(rm) { return '<tr><td><strong>' + escapeHTML(rm.building) + '</strong></td><td><strong>' + escapeHTML(rm.name) + '</strong></td><td>' + escapeHTML(rm.floor || '-') + '</td><td>' + escapeHTML(rm.pic_room || '-') + '</td><td><button class="btn-sm btn-danger btn-del-rm" data-id="' + rm.id + '">Hapus</button></td></tr>'; }).join('') || '<tr><td colspan="5" style="text-align:center;">Belum ada ruangan.</td></tr>') + '</tbody></table></div>'
+        '<div class="inline-form-box"><h4>➕ Tambah 1 Ruangan Baru Manual</h4><form id="addMasterRoomForm"><div class="form-grid-3"><div class="form-field"><label>Gedung / Area *</label><select id="mr_bld" required>' + bldAreaOpts + '</select></div><div class="form-field"><label>Nama Ruangan *</label><input type="text" id="mr_name" required placeholder="Contoh: 201 - RUANG KELAS (UNAIR)"></div><div class="form-field"><label>Lantai</label><input type="text" id="mr_floor" placeholder="1 / 2 / 3"></div></div><button type="submit" class="btn-sm">+ Simpan Ruangan ke DIR &amp; SEJATI</button></form></div>',
+        '<div class="table-wrap"><table class="data-table"><thead><tr><th>No</th><th>Gedung / Area</th><th>Nama Ruangan</th><th>Lantai</th><th>PJ Ruangan</th><th>Aksi</th></tr></thead><tbody>' +
+        (rooms.map(function(rm, idx) {
+          return '<tr><td>' + (idx + 1) + '</td><td><strong>' + escapeHTML(rm.building) + '</strong></td><td><strong>' + escapeHTML(rm.name) + '</strong></td><td>' + escapeHTML(rm.floor || '-') + '</td><td>' + escapeHTML(rm.pic_room || '-') + '</td><td style="white-space:nowrap;">' +
+            '<button type="button" class="btn-xs btn-info btn-edit-rm" data-id="' + escapeHTML(rm.id || '') + '" data-bld="' + escapeHTML(rm.building) + '" data-name="' + escapeHTML(rm.name) + '" data-floor="' + escapeHTML(rm.floor || '') + '">✏️ Ganti Nama</button> ' +
+            '<button type="button" class="btn-xs btn-danger btn-del-rm" data-id="' + escapeHTML(rm.id || '') + '" data-bld="' + escapeHTML(rm.building) + '" data-name="' + escapeHTML(rm.name) + '">Hapus</button>' +
+          '</td></tr>';
+        }).join('') || '<tr><td colspan="6" style="text-align:center;">Belum ada ruangan.</td></tr>') + '</tbody></table></div>'
       ].join('');
       function mapR(raw) {
         const seen = {};
         return raw.map(function(r) {
           const n = {}; Object.keys(r || {}).forEach(function(k) { n[String(k).toLowerCase().replace(/[^a-z0-9]/g, '')] = r[k]; });
-          const b = String(n.gedung || n.building || n.area || '').trim(); const kr = String(n.koderuangan || '').trim(); const nr = String(n.namaruangan || n.ruangan || n.room || n.nama || '').trim();
-          const nm = kr && nr ? (kr + ' - ' + nr) : (nr || kr); if (!b || !nm) return null; const key = b.toUpperCase() + '||' + nm.toUpperCase(); if (seen[key]) return null; seen[key] = true;
+          const b = String(n.gedung || n.building || n.area || '').trim().replace(/\s+/g, ' ').toUpperCase();
+          const kr = String(n.koderuangan || '').trim();
+          const nr = String(n.namaruangan || n.ruangan || n.room || n.nama || '').trim().replace(/\s+/g, ' ');
+          const nm = kr && nr ? (kr + ' - ' + nr) : (nr || kr); if (!b || !nm) return null; const key = b + '||' + nm.toUpperCase(); if (seen[key]) return null; seen[key] = true;
           return { building: b, name: nm, floor: String(n.lantai || n.floor || '').trim(), capacity: Number(n.kapasitas || 0), pic_room: String(n.pjruangan || n.pic || '').trim(), description: '' };
         }).filter(Boolean);
       }
@@ -4253,12 +4493,70 @@
         document.getElementById('roomPrevBody').innerHTML = pendingRooms.slice(0, 40).map(function(rm) { return '<tr><td>' + escapeHTML(rm.building) + '</td><td>' + escapeHTML(rm.name) + '</td><td>' + escapeHTML(rm.floor || '-') + '</td><td>' + escapeHTML(rm.pic_room || '-') + '</td></tr>'; }).join('');
         document.getElementById('roomPrevBox').classList.remove('hidden');
       }
-      document.getElementById('btnDlTplRooms').addEventListener('click', function() { downloadExcelWorkbook('Template_Ruangan.xlsx', 'Ruangan', [{ Gedung: 'GEDUNG SEKOLAH PUTRA', 'Nama Ruangan': 'Kelas X-1', Lantai: '1', 'PJ Ruangan': 'Wali Kelas' }]); });
+      document.getElementById('btnDlTplRooms').addEventListener('click', function() { downloadExcelWorkbook('Template_Ruangan.xlsx', 'Ruangan', [{ Gedung: 'GEDUNG SEKOLAH PUTRA', 'Nama Ruangan': '201 - RUANG KELAS (UNAIR)', Lantai: '1', 'PJ Ruangan': 'Wali Kelas' }]); });
+      document.getElementById('btnMasterDedupRooms').addEventListener('click', async function() {
+        const b = this; b.disabled = true; b.textContent = '⏳ Menyinkronkan...';
+        try {
+          const r = await runGas('deduplicateRoomsServer', sessionToken);
+          alert('✅ Selesai! ' + (r.removedDuplicates || 0) + ' ruangan ganda dihapus, ' + (r.syncedFromItems || 0) + ' ruangan dari inventaris disinkronkan. Total ruangan unik: ' + (r.totalUniqueRooms || 0) + '.');
+          await reloadAllDataAndRender(7);
+        } catch (err) { alert(err.message); b.disabled = false; b.textContent = '🧹 Hapus Ruangan Ganda & Sinkron DIR'; }
+      });
       document.getElementById('fileImpRooms').addEventListener('change', function(e) { const f = e.target.files[0]; if (!f) return; parseSpreadsheetFile(f, function(err, rows) { e.target.value = ''; if (err) return alert(err.message); showRP(rows, f.name); }); });
       document.getElementById('btnFetchRoomLink').addEventListener('click', async function() { const u = document.getElementById('roomSheetUrlInp').value.trim(); if (!u) return alert('Masukkan URL.'); try { const r = await runGas('fetchRowsFromGoogleSheetLinkServer', sessionToken, u, document.getElementById('roomSheetTabInp').value.trim()); showRP(r.rows || [], r.spreadsheetTitle); } catch (e) { alert(e.message); } });
       document.getElementById('btnCancelImpRooms').addEventListener('click', function() { pendingRooms = []; document.getElementById('roomPrevBox').classList.add('hidden'); });
       document.getElementById('btnSaveImpRooms').addEventListener('click', async function() { try { const r = await runGas('importRoomsBatchServer', sessionToken, pendingRooms, getContextLabel()); alert(r.count + ' ruangan tersimpan!'); await reloadAllDataAndRender(7); } catch (e) { alert(e.message); } });
-      body.querySelectorAll('.btn-del-rm').forEach(function(b) { b.addEventListener('click', async function() { if (!confirm('Hapus?')) return; await runGas('deleteRoomServer', sessionToken, b.dataset.id); await reloadAllDataAndRender(7); }); });
+      document.getElementById('addMasterRoomForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        try {
+          await runGas('createDirRoomServer', sessionToken, {
+            building: document.getElementById('mr_bld').value,
+            name: document.getElementById('mr_name').value.trim(),
+            floor: document.getElementById('mr_floor').value.trim()
+          });
+          alert('✅ Ruangan baru berhasil ditambahkan & otomatis tersedia di DIR dan SEJATI!');
+          await reloadAllDataAndRender(7);
+        } catch (err) { alert(err.message); }
+      });
+      body.querySelectorAll('.btn-edit-rm').forEach(function(b) {
+        b.addEventListener('click', async function() {
+          const oldName = b.dataset.name;
+          const oldBld = b.dataset.bld;
+          const newName = prompt('Ubah Nama Ruangan (' + oldBld + '):', oldName);
+          if (newName === null || !newName.trim()) return;
+          const newFloor = prompt('Lantai (opsional):', b.dataset.floor || '');
+          if (newFloor === null) return;
+          try {
+            const res = await runGas('renameDirRoomServer', sessionToken, {
+              room_id: b.dataset.id || '',
+              old_building: oldBld,
+              old_name: oldName,
+              new_building: oldBld,
+              new_name: newName.trim(),
+              new_floor: newFloor.trim()
+            });
+            alert('✅ Nama ruangan diubah menjadi "' + newName.trim() + '" (' + (res.updatedItemsCount || 0) + ' barang inventaris & data SEJATI ikut diperbarui).');
+            await reloadAllDataAndRender(7);
+          } catch (err) { alert(err.message); }
+        });
+      });
+      body.querySelectorAll('.btn-del-rm').forEach(function(b) {
+        b.addEventListener('click', async function() {
+          const rmName = b.dataset.name;
+          const rmBld = b.dataset.bld;
+          if (!confirm('Hapus ruangan "' + rmName + '" (' + rmBld + ') dari Databank DIR, Master Ruangan & SEJATI?')) return;
+          try {
+            await runGas('deleteDirRoomServer', sessionToken, {
+              room_id: b.dataset.id || '',
+              building: rmBld,
+              name: rmName,
+              item_action: 'unassign'
+            });
+            alert('✅ Ruangan "' + rmName + '" berhasil dihapus.');
+            await reloadAllDataAndRender(7);
+          } catch (err) { alert(err.message); }
+        });
+      });
     } else if (activeDevTab === 'teachers') {
       const teachers = sysData.teacherContacts || []; let rawTeacherRows = []; let pendingTeachers = [];
       body.innerHTML = [

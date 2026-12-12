@@ -170,18 +170,90 @@ async function ensureAssetDisposalTable() {
   try { await getDb().execute("ALTER TABLE asset_disposals ADD COLUMN batch_code TEXT DEFAULT ''"); } catch (e) {}
 }
 
+function buildUnifiedDirRooms(roomsRows, itemsRows) {
+  const normStr = (v) => String(v ?? '').trim().replace(/\s+/g, ' ');
+  const map = new Map();
+
+  for (const rm of (roomsRows || [])) {
+    const bld = normStr(rm.building || 'UMUM').toUpperCase();
+    const nm = normStr(rm.name);
+    if (!nm) continue;
+    const key = `${bld}||${nm.toUpperCase()}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        id: String(rm.id || ''),
+        name: nm,
+        building: bld,
+        floor: normStr(rm.floor || ''),
+        capacity: Number(rm.capacity || 0),
+        pic_room: normStr(rm.pic_room || ''),
+        pic_photo_url: String(rm.pic_photo_url || '').trim(),
+        description: normStr(rm.description || ''),
+        created_at: rm.created_at || ''
+      });
+    } else {
+      const cur = map.get(key);
+      if (!cur.id && rm.id) cur.id = String(rm.id);
+      if (!cur.pic_room && rm.pic_room) cur.pic_room = normStr(rm.pic_room);
+      if (!cur.pic_photo_url && rm.pic_photo_url) cur.pic_photo_url = String(rm.pic_photo_url).trim();
+      if (!cur.floor && rm.floor) cur.floor = normStr(rm.floor);
+    }
+  }
+
+  const nameOnlyLookup = new Map();
+  for (const [k, v] of map.entries()) {
+    const upName = v.name.toUpperCase();
+    if (!nameOnlyLookup.has(upName)) nameOnlyLookup.set(upName, k);
+  }
+
+  for (const it of (itemsRows || [])) {
+    const nm = normStr(it.room_id);
+    if (!nm) continue;
+    const bld = normStr(it.building || 'UMUM').toUpperCase();
+    let key = `${bld}||${nm.toUpperCase()}`;
+    if (!map.has(key) && bld === 'UMUM' && nameOnlyLookup.has(nm.toUpperCase())) {
+      key = nameOnlyLookup.get(nm.toUpperCase());
+    }
+    if (!map.has(key)) {
+      const entry = {
+        id: '',
+        name: nm,
+        building: bld,
+        floor: '',
+        capacity: 0,
+        pic_room: normStr(it.pic_name || ''),
+        pic_photo_url: '',
+        description: '',
+        created_at: it.created_at || ''
+      };
+      map.set(key, entry);
+      if (!nameOnlyLookup.has(nm.toUpperCase())) nameOnlyLookup.set(nm.toUpperCase(), key);
+    } else {
+      const cur = map.get(key);
+      if (!cur.pic_room && it.pic_name) cur.pic_room = normStr(it.pic_name);
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    const cb = a.building.localeCompare(b.building);
+    return cb !== 0 ? cb : a.name.localeCompare(b.name);
+  });
+}
+
 const handlers = {
   async getPublicPortalDataServer() {
-    const [reports, tasks, wos, borrowings, rooms, teachers, design, botUsername] = await Promise.all([
+    const [reports, tasks, wos, borrowings, rawRooms, items, teachers, design, botUsername] = await Promise.all([
       readTable('damage_reports'),
       readTable('operational_tasks'),
       readTable('work_orders'),
       readTable('borrowings'),
       readTable('rooms'),
+      readTable('items'),
       readTable('teacher_contacts'),
       getPublishedDesign(),
       getTelegramBotUsername()
     ]);
+    const rooms = buildUnifiedDirRooms(rawRooms, items);
     const woByReport = {};
     wos.forEach((w) => { woByReport[String(w.report_id)] = w; });
     const uiCfgsPub = await readTable('ui_configs');
@@ -468,7 +540,7 @@ const handlers = {
       bhpRequisitions: bhpRequisitions.reverse(),
       maintenance: maintenance.reverse(),
       categories,
-      rooms,
+      rooms: buildUnifiedDirRooms(rooms, items),
       activityLogs: rawLogs.reverse().map((l) => {
         let details = {}; try { details = JSON.parse(l.details_json || '{}'); } catch (e) {}
         return { id: l.id, user_id: l.user_id, action: l.action, table_name: l.table_name, record_id: l.record_id, details, created_at: l.created_at };
@@ -692,9 +764,33 @@ const handlers = {
 
   async saveItemServer(token, editId, payload) {
     const user = await requireAuth(token);
-    if (!isAdminOrDev(user)) throw new Error('Akses ditolak.');
+    if (!isAdminOrDev(user) && !isSarprasField(user)) throw new Error('Akses ditolak.');
+    const now = new Date().toISOString();
     if (editId) await updateRowById('items', editId, payload);
-    else await insertRow('items', { id: uuid(), ...payload, created_at: new Date().toISOString() });
+    else await insertRow('items', { id: uuid(), ...payload, created_at: now });
+
+    const rName = String(payload.room_id || '').trim().replace(/\s+/g, ' ');
+    const rBld = String(payload.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase();
+    if (rName) {
+      const existingRooms = await readTable('rooms');
+      const found = existingRooms.find((rm) =>
+        String(rm.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase() === rBld &&
+        String(rm.name || '').trim().replace(/\s+/g, ' ').toUpperCase() === rName.toUpperCase()
+      );
+      if (!found) {
+        await insertRow('rooms', {
+          id: uuid(),
+          name: rName,
+          building: rBld,
+          floor: '',
+          capacity: 0,
+          pic_room: String(payload.pic_name || '').trim(),
+          pic_photo_url: '',
+          description: '',
+          created_at: now
+        });
+      }
+    }
     return { success: true };
   },
 
@@ -731,6 +827,37 @@ const handlers = {
       }
       count++;
     }
+    // Auto-sync unique rooms from imported items into rooms table (zero duplicates)
+    const existingRooms = await readTable('rooms');
+    const seenRoomKeys = new Set(
+      existingRooms.map((rm) => `${String(rm.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase()}||${String(rm.name || '').trim().replace(/\s+/g, ' ').toUpperCase()}`)
+    );
+    const roomCols = TABLE_COLUMNS.rooms;
+    const roomPh = roomCols.map(() => '?').join(', ');
+    for (const it of (itemsArray || [])) {
+      const rName = String(it.room_id || '').trim().replace(/\s+/g, ' ');
+      if (!rName) continue;
+      const rBld = String(it.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase();
+      const rKey = `${rBld}||${rName.toUpperCase()}`;
+      if (seenRoomKeys.has(rKey)) continue;
+      seenRoomKeys.add(rKey);
+      const rRow = {
+        id: uuid(),
+        name: rName,
+        building: rBld,
+        floor: '',
+        capacity: 0,
+        pic_room: String(it.pic_name || '').trim(),
+        pic_photo_url: '',
+        description: '',
+        created_at: now
+      };
+      stmts.push({
+        sql: `INSERT INTO rooms (${roomCols.join(', ')}) VALUES (${roomPh})`,
+        args: roomCols.map((c) => rRow[c] ?? '')
+      });
+    }
+
     for (let i = 0; i < stmts.length; i += 100) {
       await db.batch(stmts.slice(i, i + 100), 'write');
     }
@@ -878,6 +1005,240 @@ const handlers = {
     if (!isAdminOrDev(user)) throw new Error('Akses ditolak.');
     await deleteRowById('rooms', roomId);
     return { success: true };
+  },
+
+  async createDirRoomServer(token, payload) {
+    const user = await requireAuth(token);
+    if (!canOperateSarprasServer(user)) throw new Error('Akses ditolak.');
+    const building = String(payload.building || '').trim().replace(/\s+/g, ' ').toUpperCase();
+    const name = String(payload.name || '').trim().replace(/\s+/g, ' ');
+    const floor = String(payload.floor || '').trim();
+    const picRoom = String(payload.pic_room || '').trim();
+    if (!building || !name) throw new Error('Gedung / Area dan Nama Ruangan wajib diisi.');
+
+    const [rooms, items] = await Promise.all([readTable('rooms'), readTable('items')]);
+    const unified = buildUnifiedDirRooms(rooms, items);
+    const exists = unified.find((r) => r.building === building && r.name.toUpperCase() === name.toUpperCase());
+    if (exists) {
+      throw new Error(`Ruangan "${name}" di ${building} sudah ada di Databank DIR & Inventaris (tidak boleh ganda).`);
+    }
+
+    const row = {
+      id: uuid(),
+      name,
+      building,
+      floor,
+      capacity: 0,
+      pic_room: picRoom,
+      pic_photo_url: '',
+      description: '',
+      created_at: new Date().toISOString()
+    };
+    await insertRow('rooms', row);
+    await appendAuditLog(user.id, 'create_dir_room', 'rooms', row.id, { building, name, floor });
+    return { success: true, room: row };
+  },
+
+  async renameDirRoomServer(token, payload) {
+    const user = await requireAuth(token);
+    if (!canOperateSarprasServer(user)) throw new Error('Akses ditolak.');
+    const oldBuilding = String(payload.old_building || '').trim().replace(/\s+/g, ' ').toUpperCase();
+    const oldName = String(payload.old_name || '').trim().replace(/\s+/g, ' ');
+    const newBuilding = String(payload.new_building || oldBuilding).trim().replace(/\s+/g, ' ').toUpperCase();
+    const newName = String(payload.new_name || '').trim().replace(/\s+/g, ' ');
+    const newFloor = String(payload.new_floor ?? '').trim();
+    if (!oldName || !newName || !newBuilding) throw new Error('Nama ruangan lama, nama baru, dan gedung wajib diisi.');
+
+    const db = getDb();
+    const [rooms, items] = await Promise.all([readTable('rooms'), readTable('items')]);
+
+    const isSameKey = oldBuilding === newBuilding && oldName.toUpperCase() === newName.toUpperCase();
+    if (!isSameKey) {
+      const unified = buildUnifiedDirRooms(rooms, items);
+      const conflict = unified.find((r) => r.building === newBuilding && r.name.toUpperCase() === newName.toUpperCase());
+      if (conflict) {
+        throw new Error(`Nama ruangan "${newName}" di ${newBuilding} sudah terdaftar. Gunakan nama lain agar tidak ganda.`);
+      }
+    }
+
+    const matchingRooms = rooms.filter((r) =>
+      (payload.room_id && String(r.id) === String(payload.room_id)) ||
+      (String(r.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase() === oldBuilding &&
+       String(r.name || '').trim().replace(/\s+/g, ' ').toUpperCase() === oldName.toUpperCase())
+    );
+
+    let savedId = '';
+    if (matchingRooms.length > 0) {
+      const primary = matchingRooms[0];
+      savedId = String(primary.id);
+      await updateRowById('rooms', primary.id, {
+        name: newName,
+        building: newBuilding,
+        floor: newFloor
+      });
+      for (let i = 1; i < matchingRooms.length; i++) {
+        await deleteRowById('rooms', matchingRooms[i].id);
+      }
+    } else {
+      savedId = uuid();
+      await insertRow('rooms', {
+        id: savedId,
+        name: newName,
+        building: newBuilding,
+        floor: newFloor,
+        capacity: 0,
+        pic_room: '',
+        pic_photo_url: '',
+        description: '',
+        created_at: new Date().toISOString()
+      });
+    }
+
+    let updatedItemsCount = 0;
+    for (const it of items) {
+      const itBld = String(it.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase();
+      const itRm = String(it.room_id || '').trim().replace(/\s+/g, ' ').toUpperCase();
+      if (itRm === oldName.toUpperCase() && (!oldBuilding || oldBuilding === 'UMUM' || itBld === oldBuilding)) {
+        await updateRowById('items', it.id, { room_id: newName, building: newBuilding });
+        updatedItemsCount++;
+      }
+    }
+
+    try {
+      await db.execute({
+        sql: `UPDATE sejati_room_checklists SET room_name = ?, building = ? WHERE UPPER(TRIM(room_name)) = ? AND UPPER(TRIM(building)) = ?`,
+        args: [newName, newBuilding, oldName.toUpperCase(), oldBuilding]
+      });
+    } catch (e) {}
+
+    await appendAuditLog(user.id, 'rename_dir_room', 'rooms', savedId, {
+      from: `${oldBuilding} - ${oldName}`,
+      to: `${newBuilding} - ${newName}`,
+      updated_items: updatedItemsCount
+    });
+
+    return { success: true, updatedItemsCount, building: newBuilding, name: newName };
+  },
+
+  async deleteDirRoomServer(token, payload) {
+    const user = await requireAuth(token);
+    if (!isAdminOrDev(user)) throw new Error('Hanya Admin Sarpras atau Developer yang dapat menghapus ruangan.');
+    const building = String(payload.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase();
+    const name = String(payload.name || '').trim().replace(/\s+/g, ' ');
+    const itemAction = String(payload.item_action || 'unassign');
+    if (!name) throw new Error('Nama ruangan wajib diisi.');
+
+    const db = getDb();
+    const [rooms, items] = await Promise.all([readTable('rooms'), readTable('items')]);
+
+    for (const rm of rooms) {
+      const rBld = String(rm.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase();
+      const rNm = String(rm.name || '').trim().replace(/\s+/g, ' ').toUpperCase();
+      if ((payload.room_id && String(rm.id) === String(payload.room_id)) || (rBld === building && rNm === name.toUpperCase())) {
+        await deleteRowById('rooms', rm.id);
+      }
+    }
+
+    let affectedItems = 0;
+    for (const it of items) {
+      const itBld = String(it.building || 'UMUM').trim().replace(/\s+/g, ' ').toUpperCase();
+      const itRm = String(it.room_id || '').trim().replace(/\s+/g, ' ').toUpperCase();
+      if (itRm === name.toUpperCase() && (!building || building === 'UMUM' || itBld === building)) {
+        if (itemAction === 'delete_items') {
+          await deleteRowById('items', it.id);
+        } else {
+          await updateRowById('items', it.id, { room_id: '' });
+        }
+        affectedItems++;
+      }
+    }
+
+    try {
+      await db.execute({
+        sql: `DELETE FROM sejati_room_checklists WHERE UPPER(TRIM(room_name)) = ? AND UPPER(TRIM(building)) = ? AND status_ruangan = 'Belum Dicek'`,
+        args: [name.toUpperCase(), building]
+      });
+    } catch (e) {}
+
+    await appendAuditLog(user.id, 'delete_dir_room', 'rooms', name, { building, name, itemAction, affectedItems });
+    return { success: true, affectedItems };
+  },
+
+  async deduplicateRoomsServer(token) {
+    const user = await requireAuth(token);
+    if (!isAdminOrDev(user)) throw new Error('Akses ditolak.');
+    const db = getDb();
+    const [rooms, items] = await Promise.all([readTable('rooms'), readTable('items')]);
+    const normStr = (v) => String(v ?? '').trim().replace(/\s+/g, ' ');
+
+    const seen = new Map();
+    const toDelete = [];
+    let updatedCount = 0;
+
+    for (const rm of rooms) {
+      const bld = normStr(rm.building || 'UMUM').toUpperCase();
+      const nm = normStr(rm.name);
+      if (!nm) {
+        toDelete.push(String(rm.id));
+        continue;
+      }
+      const key = `${bld}||${nm.toUpperCase()}`;
+      if (!seen.has(key)) {
+        seen.set(key, { ...rm, building: bld, name: nm });
+        if (rm.building !== bld || rm.name !== nm) {
+          await updateRowById('rooms', rm.id, { building: bld, name: nm });
+          updatedCount++;
+        }
+      } else {
+        const keep = seen.get(key);
+        const patch = {};
+        if (!keep.pic_room && rm.pic_room) { patch.pic_room = normStr(rm.pic_room); keep.pic_room = patch.pic_room; }
+        if (!keep.pic_photo_url && rm.pic_photo_url) { patch.pic_photo_url = String(rm.pic_photo_url).trim(); keep.pic_photo_url = patch.pic_photo_url; }
+        if (!keep.floor && rm.floor) { patch.floor = normStr(rm.floor); keep.floor = patch.floor; }
+        if (Object.keys(patch).length) {
+          await updateRowById('rooms', keep.id, patch);
+          updatedCount++;
+        }
+        toDelete.push(String(rm.id));
+      }
+    }
+
+    for (let i = 0; i < toDelete.length; i += 100) {
+      const chunk = toDelete.slice(i, i + 100);
+      await db.batch(chunk.map((id) => ({ sql: 'DELETE FROM rooms WHERE id = ?', args: [id] })), 'write');
+    }
+
+    let syncedFromItems = 0;
+    const now = new Date().toISOString();
+    for (const it of items) {
+      const nm = normStr(it.room_id);
+      if (!nm) continue;
+      const bld = normStr(it.building || 'UMUM').toUpperCase();
+      const key = `${bld}||${nm.toUpperCase()}`;
+      if (!seen.has(key)) {
+        const newRow = {
+          id: uuid(),
+          name: nm,
+          building: bld,
+          floor: '',
+          capacity: 0,
+          pic_room: normStr(it.pic_name || ''),
+          pic_photo_url: '',
+          description: '',
+          created_at: now
+        };
+        await insertRow('rooms', newRow);
+        seen.set(key, newRow);
+        syncedFromItems++;
+      }
+    }
+
+    return {
+      success: true,
+      removedDuplicates: toDelete.length,
+      syncedFromItems,
+      totalUniqueRooms: seen.size
+    };
   },
 
   async saveRoomPicAndPhotoServer(token, payload, originUrl) {
