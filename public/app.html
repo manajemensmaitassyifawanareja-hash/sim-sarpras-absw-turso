@@ -2110,7 +2110,7 @@
 
       body.innerHTML = [
         '<div class="area-chips" id="dirUnitQuickChips" style="margin-bottom:10px;"><button type="button" class="area-chip active" data-uq="">Semua Unit DIR</button><button type="button" class="area-chip" data-uq="LABKOM">💻 Labkom A/B/C</button><button type="button" class="area-chip" data-uq="PERPUS">📚 Perpustakaan</button><button type="button" class="area-chip" data-uq="LAB ">🔬 Lab IPA (Fis/Kim/Bio)</button><button type="button" class="area-chip" data-uq="RAPAT">🤝 Humas &amp; Ruang Tamu</button></div>' +
-        '<div class="toolbar"><div class="toolbar-filters"><select id="dirBuildingSelect" style="min-width:210px;">' + dirBldOpts + '</select><select id="dirRoomSelect" style="min-width:260px;"></select></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + (canEdit ? '<button type="button" class="btn-sm btn-info" id="btnToggleAddDirItem">+ Tambah Inventaris di Ruang Ini</button>' : '') + '<button type="button" class="btn-sm btn-outline" id="btnPrintDirQrLabels">🏷️ Cetak Semua Label QR Ruangan</button><button type="button" class="btn-sm" id="btnPrintDirCard">🖨️ Cetak Kartu Inventaris Ruangan (PDF)</button></div></div>',
+        '<div class="toolbar"><div class="toolbar-filters"><select id="dirBuildingSelect" style="min-width:210px;">' + dirBldOpts + '</select><select id="dirRoomSelect" style="min-width:260px;"></select></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + (canEdit ? '<button type="button" class="btn-sm btn-info" id="btnToggleAddDirItem">+ Tambah Inventaris di Ruang Ini</button>' : '') + '<button type="button" class="btn-sm btn-outline" id="btnSigDirRoom">✍️ Atur Penanda Tangan</button><button type="button" class="btn-sm btn-outline" id="btnPrintDirQrLabels">🏷️ Cetak Semua Label QR Ruangan</button><button type="button" class="btn-sm" id="btnPrintDirCard">🖨️ Cetak Kartu Inventaris Ruangan (PDF)</button></div></div>',
         canEdit ? '<div id="addDirItemBox" class="inline-form-box hidden"><h4 id="addDirItemTitle" style="color:#14532d;">📦 KEDATANGAN BARANG (Otomatis Masuk ke DIR Ruangan Ini)</h4><form id="addDirItemForm"><div class="form-grid-3"><div class="form-field"><label>Nama Barang *</label><input type="text" id="dir_i_name" required placeholder="Contoh: AC Split / Meja Siswa"></div><div class="form-field"><label>Merk *</label><input type="text" id="dir_i_brand" required placeholder="Contoh: Daikin / Olympic"></div><div class="form-field"><label>Tanggal Datang *</label><input type="date" id="dir_i_date" required value="' + new Date().toISOString().slice(0, 10) + '"></div><div class="form-field"><label>Jumlah *</label><input type="number" id="dir_i_qty" min="1" value="1" required></div><div class="form-field"><label>Sumber Dana *</label><select id="dir_i_fund" required><option value="BOS">BOS</option><option value="Yayasan">Yayasan</option><option value="Komite / Orang Tua">Komite / Orang Tua</option><option value="Hibah">Hibah</option><option value="Mandiri / Operasional">Mandiri / Operasional</option></select></div><div class="form-field"><label>Kode Barang (Otomatis) *</label><input type="text" id="dir_i_code" readonly style="background:#f1f5f9;font-weight:800;color:#0f172a;font-family:\'JetBrains Mono\',monospace;" required></div><div class="form-field"><label>Satuan</label><input type="text" id="dir_i_unit" value="Unit" required></div><div class="form-field"><label>Kondisi</label><select id="dir_i_cond"><option value="Baik">Baik</option><option value="Rusak Ringan">Rusak Ringan</option><option value="Rusak Berat">Rusak Berat</option></select></div><div class="form-field"><label>Kategori</label><select id="dir_i_cat" required>' + catOptions + '</select></div></div><div class="form-actions"><button type="submit" class="btn-sm">💾 Simpan Kedatangan Barang ke DIR</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelAddDirItem">Batal</button></div></form></div>' : '',
         '<div id="dirCardContainer"></div>'
       ].join('');
@@ -2268,6 +2268,7 @@
           await reloadAllDataAndRender(2);
         } catch (err) { alert(err.message); }
       });
+      const bSigDir1 = document.getElementById('btnSigDirRoom'); if (bSigDir1) bSigDir1.addEventListener('click', function() { openSignatoryEditorModal(); });
       document.getElementById('btnPrintDirCard').addEventListener('click', function() {
         const rm = uniqueRooms[activeDirRoomKey];
         if (!rm) return alert('Pilih ruangan terlebih dahulu.');
@@ -2324,8 +2325,7 @@
           '    <div class="dir-qr-box"><div id="dirQrCode" data-url="' + escapeHTML(scanUrl) + '"></div><div class="dir-qr-hint">📱 Scan QR untuk melihat isi &amp; kondisi barang ruangan ini</div></div>',
           '  </div>',
           '  <div class="dir-foot">',
-          '    <div class="sig-box">Mengetahui,<br>WKS HUMSAR<div class="sig-line">ANIS FAHRUROZI</div></div>',
-          '    <div class="sig-box">Penanggung Jawab Ruangan,<br>&nbsp;<div class="sig-line">' + escapeHTML(rm.pic || '............................') + '</div></div>',
+          renderDynamicSignatoriesHtml({ roomPic: rm.pic || '............................', requesterName: currentProfile ? currentProfile.full_name : '' }, { fontSize: '11px' }),
           '  </div>',
           '</div>',
           '<script>window.onload=function(){var el=document.getElementById("dirQrCode");if(el&&typeof QRCode!=="undefined")new QRCode(el,{text:el.dataset.url,width:155,height:155});setTimeout(function(){window.print();},450);};<\/script>',
@@ -2435,9 +2435,8 @@
           '  <p class="lead">Berdasarkan hasil pendataan dan pemeriksaan sarana prasarana yang terintegrasi dengan Daftar Inventaris Ruangan (DIR), diajukan perucatan / penghapusan afkir atas barang-barang berikut dengan rincian sebagaimana tercantum di bawah ini:</p>',
           '  <table class="af-tbl"><thead><tr><th style="width:34px;">No</th><th style="width:95px;">Kode Aset</th><th>Nama Barang</th><th style="width:155px;">Gedung &amp; Ruangan (DIR)</th><th style="width:72px;">Jumlah</th><th>Alasan &amp; Keterangan</th><th style="width:95px;">Status</th></tr></thead><tbody>' + bodyRows + '</tbody></table>',
           '  <p class="lead">Demikian berita acara pengajuan perucatan / afkir sarana ini dibuat untuk ditinjau dan disetujui sesuai ketentuan pengelolaan sarana prasarana sekolah.</p>',
-          '  <div class="ttd-wrap">',
-          '    <div class="ttd-col"><div>Mengetahui / Menyetujui,<br>WKS HUMAS &amp; SARPRAS</div><div class="ttd-line">ANIS FAHRUROZI, S.Pd.I., Gr</div></div>',
-          '    <div class="ttd-col"><div>Subang, ' + escapeHTML(tglSurat) + '<br>Petugas / Pengaju Afkir</div><div class="ttd-line">' + escapeHTML(firstRec.requested_by || (currentProfile ? currentProfile.full_name : 'Petugas Sarpras')) + '</div></div>',
+          '  <div style="margin-top:22px;page-break-inside:avoid;">',
+          renderDynamicSignatoriesHtml({ requesterName: firstRec.requested_by || (currentProfile ? currentProfile.full_name : 'Petugas Sarpras') }, { dateStr: tglSurat, fontSize: '10.5pt' }),
           '  </div>',
           '</div></body></html>'
         ].join('');
@@ -2464,7 +2463,7 @@
         ].join('') : '',
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 8px;">',
         '  <h4 style="margin:0;">📋 Riwayat Pengajuan Perucatan / Afkir Sarana (' + afkirList.length + ')</h4>',
-        afkirList.length ? '<button type="button" class="btn-sm btn-info" id="btnPrintAllAfkirSurat">🖨️ Cetak Surat Semua Riwayat Afkir</button>' : '',
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-sm btn-outline" id="btnSigAfkirSurat">✍️ Atur Penanda Tangan</button>' + (afkirList.length ? '<button type="button" class="btn-sm btn-info" id="btnPrintAllAfkirSurat">🖨️ Cetak Surat Semua Riwayat Afkir</button>' : '') + '</div>',
         '</div>',
         '<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode &amp; Tanggal</th><th>Aset &amp; Lokasi DIR</th><th>Jumlah</th><th>Alasan &amp; Keterangan</th><th>Pengaju</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
           (afkirList.length ? afkirList.map(function(ad) {
@@ -2642,6 +2641,7 @@
         });
       }
 
+      const bSigAfkir = document.getElementById('btnSigAfkirSurat'); if (bSigAfkir) bSigAfkir.addEventListener('click', function() { openSignatoryEditorModal(); });
       const bPrintAllAfkir = document.getElementById('btnPrintAllAfkirSurat');
       if (bPrintAllAfkir) bPrintAllAfkir.addEventListener('click', function() {
         openAfkirLetterPopup(afkirList, 'REKAP-AFKIR-SARANA');
@@ -2683,7 +2683,7 @@
       '<div class="import-bar"><span>1. Upload File Excel / CSV Bank Data Aset:</span><button class="btn-sm btn-outline" id="btnDlTplInv">Download Template (.xlsx)</button><button class="btn-sm btn-outline" id="btnExpInvXlsx">Export (.xlsx)</button>' + (canResetAndAutoProc() ? '<button type="button" class="btn-sm btn-danger" id="btnResetZeroInv">⚠️ Reset Jadi Nol</button><button type="button" class="btn-sm btn-warning" id="btnDedupInv">🧹 Hapus Data Ganda</button><button type="button" class="btn-sm btn-danger" id="btnClearAllInv">🗑️ Kosongkan Semua Barang</button>' : '') + (canEdit ? '<label for="fileImpInv" class="btn-sm btn-info" style="cursor:pointer;margin:0;color:white;">Upload Excel/CSV</label><input type="file" id="fileImpInv" accept=".xlsx,.xls,.csv" class="hidden">' : '') + '</div>',
       canEdit ? '<div class="link-gen-bar"><strong style="font-size:12px;color:#1e3a8a;">2. 🔗 Generate Inventaris dari Link Google Sheets:</strong><input type="text" id="invSheetUrlInp" placeholder="Tempel URL Google Sheets..."><input type="text" id="invSheetTabInp" placeholder="Nama Tab (opsional)" style="max-width:150px;"><button type="button" class="btn-sm btn-info" id="btnFetchInvLink">Tarik &amp; Generate</button></div>' : '',
       '<div id="invPrevBox" class="inline-form-box hidden"><h4>Preview Import Inventaris</h4><p id="invPrevSum" style="font-size:12px;"></p><div class="table-wrap" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"><table class="data-table"><thead><tr><th>Kode</th><th>Nama Barang</th><th>Gedung &amp; Ruang</th><th>Total</th><th>Kondisi</th></tr></thead><tbody id="invPrevBody"></tbody></table></div><button type="button" class="btn-sm" id="btnSaveImpInv">Simpan Semua</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelImpInv">Batal</button></div>',
-      '<div class="toolbar"><div class="toolbar-filters"><select id="invBuildingFilter" style="min-width:180px;">' + invBldOpts + '</select><select id="invRoomFilter" style="min-width:180px;"><option value="ALL">Semua Ruangan</option></select><select id="invCatFilter"><option value="">Semua Kategori</option>' + catOptions + '</select><input type="text" id="invSearch" placeholder="Cari kode, nama, merk, PIC..."></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + (canEdit ? '<button class="btn-sm" id="btnToggleAddInv">+ Tambah Barang Manual</button>' : '') + '<button type="button" class="btn-sm btn-outline" id="btnPrintBankQrLabels">🏷️ Cetak Label QR (Sesuai Filter)</button><button type="button" class="btn-sm btn-info" id="btnPrintBankDirCard">🖨️ Cetak Kartu DIR Ruangan (PDF)</button></div></div>',
+      '<div class="toolbar"><div class="toolbar-filters"><select id="invBuildingFilter" style="min-width:180px;">' + invBldOpts + '</select><select id="invRoomFilter" style="min-width:180px;"><option value="ALL">Semua Ruangan</option></select><select id="invCatFilter"><option value="">Semua Kategori</option>' + catOptions + '</select><input type="text" id="invSearch" placeholder="Cari kode, nama, merk, PIC..."></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + (canEdit ? '<button class="btn-sm" id="btnToggleAddInv">+ Tambah Barang Manual</button>' : '') + '<button type="button" class="btn-sm btn-outline" id="btnSigBankDir">✍️ Atur Penanda Tangan</button><button type="button" class="btn-sm btn-outline" id="btnPrintBankQrLabels">🏷️ Cetak Label QR (Sesuai Filter)</button><button type="button" class="btn-sm btn-info" id="btnPrintBankDirCard">🖨️ Cetak Kartu DIR Ruangan (PDF)</button></div></div>',
       '<div id="bankDirBanner" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;margin-bottom:12px;"><div style="background:#14532d;color:#ffffff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:14.5px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span id="bankDirLocationBadge" style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">Semua Gedung &amp; Ruangan</span>' + (canEdit ? '<button type="button" class="btn-sm hidden" id="btnGreenBannerAddInv" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div></div>',
       '<div id="addInvBox" class="inline-form-box hidden"><h4 id="addInvBoxTitle" style="color:#14532d;">➕ Tambah Item Inventaris Aset ke Ruangan</h4><form id="addInvForm"><div class="form-grid-3"><div class="form-field"><label>1. Gedung *</label><select id="i_bld" required><option value="">-- Pilih Gedung --</option>' + Object.keys(invBldSet).map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('') + '</select></div><div class="form-field"><label>2. Ruangan (Kode Otomatis dari Ruangan) *</label><select id="i_room_sel" style="margin-bottom:4px;"><option value="">-- Pilih Ruangan --</option></select><input type="text" id="i_room" list="roomOptionsList" placeholder="Atau ketik ruangan baru..."><datalist id="roomOptionsList">' + roomDatalist + '</datalist></div><div class="form-field"><label>Kode Barang (Otomatis Sesuai Ruangan) *</label><div style="display:flex;gap:6px;"><input type="text" id="i_code" required style="font-weight:800;font-family:\'JetBrains Mono\',monospace;" value="' + generateRoomBasedAssetCode('', '', '', '', items) + '"><button type="button" class="btn-xs btn-info" id="btnGenAutoId">Auto Kode</button></div></div><div class="form-field"><label>Nama Barang *</label><input type="text" id="i_name" required placeholder="Contoh: AC / CCTV / Meja Siswa"></div><div class="form-field"><label>Kategori *</label><select id="i_cat" required>' + catOptions + '</select></div><div class="form-field"><label>Merk</label><input type="text" id="i_brand" placeholder="Contoh: Daikin / Hikvision"></div><div class="form-field"><label>Stok Awal *</label><input type="number" id="i_qty" min="0" value="1" required></div><div class="form-field"><label>Satuan *</label><input type="text" id="i_unit" value="Unit" required></div><div class="form-field"><label>Kondisi</label><select id="i_cond"><option value="Baik">Baik</option><option value="Rusak Ringan">Rusak Ringan</option><option value="Rusak Berat">Rusak Berat</option></select></div><div class="form-field"><label>Stok Minimum *</label><input type="number" id="i_min" min="0" value="2" required></div><div class="form-field"><label>PIC</label><input type="text" id="i_pic"></div><div class="form-field"><label>Spesifikasi</label><input type="text" id="i_desc"></div></div><div class="form-actions"><button type="submit" class="btn-sm">💾 Simpan Barang ke Ruangan</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelAddInv">Batal</button></div></form></div>',
       '<div id="invTableInfo" style="font-size:11px;color:#64748b;margin-bottom:6px;"></div>',
@@ -2773,6 +2773,7 @@
       if (!list.length) return alert('Tidak ada data aset sesuai filter untuk dicetak label QR.');
       openAssetQrLabelPopup(list, 'Label QR Aset (' + (activeInvRoomFilter !== 'ALL' ? activeInvRoomFilter : activeInvBuildingFilter) + ')');
     });
+    const bSigBank = document.getElementById('btnSigBankDir'); if (bSigBank) bSigBank.addEventListener('click', function() { openSignatoryEditorModal(); });
     document.getElementById('btnPrintBankDirCard').addEventListener('click', function() {
       const filteredList = getBankFilteredItems();
       if (!filteredList.length) return alert('Tidak ada data aset sesuai filter untuk dicetak Kartu DIR.');
@@ -2845,8 +2846,7 @@
         '  </div>',
         '  <table class="dir-tbl"><thead><tr><th style="width:32px;text-align:center;">No</th><th>Kode ID</th><th>Nama Barang</th><th>Merk</th><th style="text-align:center;">Jumlah</th><th>Kondisi</th></tr></thead><tbody>' + rowsTableHtml + '</tbody></table>',
         '  <div class="dir-foot">',
-        '    <div class="sig-box">Mengetahui,<br>WKS HUMSAR<div class="sig-line">ANIS FAHRUROZI</div></div>',
-        '    <div class="sig-box">Penanggung Jawab Ruangan,<br>&nbsp;<div class="sig-line">' + escapeHTML(picName || '............................') + '</div></div>',
+        renderDynamicSignatoriesHtml({ roomPic: picName || '............................', requesterName: currentProfile ? currentProfile.full_name : '' }, { fontSize: '11px' }),
         '  </div>',
         '</div>',
         '<script>window.onload=function(){var el=document.getElementById("dirQrCode");if(el&&typeof QRCode!=="undefined")new QRCode(el,{text:el.dataset.url,width:140,height:140});setTimeout(function(){window.print();},450);};<\/script>',
@@ -3286,6 +3286,7 @@
           '  <label for="fileImpAjuan" class="btn-sm btn-outline" style="cursor:pointer;margin:0;">📥 Import Excel</label>',
           '  <input type="file" id="fileImpAjuan" accept=".xlsx,.xls,.csv" class="hidden">',
           '  <button type="button" class="btn-sm btn-outline" id="btnAddAjuanRow">+ Tambah Baris</button>',
+          '  <button type="button" class="btn-sm btn-outline" id="btnSigAjuanPdf">✍️ Atur Penanda Tangan PDF</button>',
           '  <button type="button" class="btn-sm btn-outline" id="btnExpAjuanXlsx">⬇ Export Excel (.xlsx)</button>',
           '  <button type="button" class="btn-sm" id="btnSendAjuanPdfTg">📤 Ajukan &amp; Kirim File PDF ke Telegram (WKS)</button>',
           '</div>',
@@ -3368,6 +3369,7 @@
           out.push({ 'No.': '', 'Nama Barang': 'TOTAL PENGAJUAN', QTY: '', Satuan: '', 'Harga Satuan': '', 'Jumlah Harga': totalPengajuan, 'Metode Beli': '', 'Link Barang (Online)': '', 'Nama Toko (Offline)': '' });
           downloadExcelWorkbook('Pengajuan_Pengadaan_' + mode + '.xlsx', 'Pengajuan_' + mode, out);
         });
+        const bSigAj = document.getElementById('btnSigAjuanPdf'); if (bSigAj) bSigAj.addEventListener('click', function() { openSignatoryEditorModal(); });
         document.getElementById('btnSendAjuanPdfTg').addEventListener('click', async function() {
           const validRows = bhpDraftRows[mode].filter(function(r) { return String(r.ket || '').trim() !== '' && Number(r.qty || 0) > 0; });
           if (!validRows.length) return alert('Isi minimal 1 barang dengan jumlah > 0 terlebih dahulu.');
@@ -3378,7 +3380,8 @@
             const res = await runGas('submitPurchaseRequisitionPdfServer', sessionToken, {
               module_type: mode,
               notes: (document.getElementById('ajNotesInp') || {}).value || '',
-              items: validRows
+              items: validRows,
+              signatories: getStoredSignatoriesList()
             });
             msgEl.className = 'report-message success';
             msgEl.style.display = 'block';
@@ -3958,7 +3961,7 @@
     const content = document.getElementById('dashboardContent');
     if (!canManageRoomsAndMaster()) { content.innerHTML = '<section class="module-panel"><div class="empty-state data-error">Akses ditolak.</div></section>'; return; }
     const isMaster = isMasterDeveloper(); const isDev = isAnyDeveloper();
-    if (!isDev && ['rooms', 'teachers', 'tg_cs'].indexOf(activeDevTab) === -1) activeDevTab = 'rooms';
+    if (!isDev && ['rooms', 'teachers', 'tg_cs', 'signatories'].indexOf(activeDevTab) === -1) activeDevTab = 'rooms';
 
     content.innerHTML = [
       '<section class="module-panel">',
@@ -3982,7 +3985,7 @@
         '  </div>',
         '</div>'
       ].join('') : '',
-      '  <div class="sub-tabs"><button class="sub-tab ' + (activeDevTab === 'rooms' ? 'active' : '') + '" data-dt="rooms">1. Gedung &amp; Ruangan</button><button class="sub-tab ' + (activeDevTab === 'teachers' ? 'active' : '') + '" data-dt="teachers">2. Direktori Guru &amp; Kontak</button>' + (isDev ? '<button class="sub-tab ' + (activeDevTab === 'design' ? 'active' : '') + '" data-dt="design">3. Tema &amp; Identitas Visual</button><button class="sub-tab ' + (activeDevTab === 'history' ? 'active' : '') + '" data-dt="history">4. Riwayat Versi</button>' : '') + (isMaster ? '<button class="sub-tab ' + (activeDevTab === 'users' ? 'active' : '') + '" data-dt="users">5. Manajemen Akun &amp; Akses</button>' : '') + '<button class="sub-tab ' + (activeDevTab === 'tg_cs' ? 'active' : '') + '" data-dt="tg_cs">6. Topik Telegram CS</button></div>',
+      '  <div class="sub-tabs"><button class="sub-tab ' + (activeDevTab === 'rooms' ? 'active' : '') + '" data-dt="rooms">1. Gedung &amp; Ruangan</button><button class="sub-tab ' + (activeDevTab === 'teachers' ? 'active' : '') + '" data-dt="teachers">2. Direktori Guru &amp; Kontak</button>' + (isDev ? '<button class="sub-tab ' + (activeDevTab === 'design' ? 'active' : '') + '" data-dt="design">3. Tema &amp; Identitas Visual</button><button class="sub-tab ' + (activeDevTab === 'history' ? 'active' : '') + '" data-dt="history">4. Riwayat Versi</button>' : '') + (isMaster ? '<button class="sub-tab ' + (activeDevTab === 'users' ? 'active' : '') + '" data-dt="users">5. Manajemen Akun &amp; Akses</button>' : '') + '<button class="sub-tab ' + (activeDevTab === 'tg_cs' ? 'active' : '') + '" data-dt="tg_cs">6. Topik Telegram CS</button><button class="sub-tab ' + (activeDevTab === 'signatories' ? 'active' : '') + '" data-dt="signatories">7. Penanda Tangan Berkas</button></div>',
       '  <div id="devBody"></div>',
       '</section>'
     ].join('');
@@ -4479,6 +4482,10 @@
         .catch(function(err) {
           body.innerHTML = '<div class="empty-state data-error">' + escapeHTML(err.message) + '</div>';
         });
+    } else if (activeDevTab === 'signatories') {
+      mountSignatoryManager(body, function() {
+        renderMasterDeveloperModule('signatories');
+      });
     }
   }
 
@@ -6395,6 +6402,9 @@
       sopUnsavedChanges = false;
       saveStoredSopList(publishedSopsCache);
     }
+    if (Array.isArray(res.publishedSignatories) && res.publishedSignatories.length) {
+      saveStoredSignatoriesList(res.publishedSignatories);
+    }
     if (res.designState && res.designState.published) applyDesignTokens(res.designState.published);
     try { localStorage.setItem(SYS_CACHE_KEY, JSON.stringify(res)); } catch (e) {}
     if (typeof targetMod === 'number') activeModuleIndex = targetMod;
@@ -6409,6 +6419,9 @@
       if (Array.isArray(res.publishedSops)) {
         publishedSopsCache = res.publishedSops.slice();
         saveStoredSopList(publishedSopsCache);
+      }
+      if (Array.isArray(res.publishedSignatories) && res.publishedSignatories.length) {
+        saveStoredSignatoriesList(res.publishedSignatories);
       }
       publicReportsCache = res.reports || [];
       publicTasksCache = res.operationalTasks || [];

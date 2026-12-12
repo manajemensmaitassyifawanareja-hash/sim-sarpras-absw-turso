@@ -210,11 +210,23 @@ export async function GET(request) {
       teachers = [];
     }
 
+    let publishedSignatories = null;
+    try {
+      const sigRes = await db.execute({
+        sql: "SELECT config_json FROM ui_configs WHERE key = 'published_signatories_v1' LIMIT 1",
+        args: [],
+      });
+      if (sigRes.rows.length && sigRes.rows[0].config_json) {
+        publishedSignatories = JSON.parse(sigRes.rows[0].config_json);
+      }
+    } catch {}
+
     return NextResponse.json({
       rooms,
       agendas: agendasRes.rows,
       subscribers: subsRes.rows,
       teachers,
+      signatories: Array.isArray(publishedSignatories) && publishedSignatories.length ? publishedSignatories : null,
     });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

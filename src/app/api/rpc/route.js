@@ -19,7 +19,7 @@ import {
   DEFAULT_UI_CONFIG
 } from '@/lib/db';
 import { getTelegramBotUsername, sendTelegramRaw, sendToGroupTopic, sendTelegramDocument, sendDocumentToGroupTopic, getTgLinkedChatsByFilter } from '@/lib/telegram';
-import { buildPurchaseRequisitionPdf, buildPickupListPdf } from '@/lib/pdfGenerator';
+import { buildPurchaseRequisitionPdf, buildPickupListPdf, DEFAULT_SIGNATORIES } from '@/lib/pdfGenerator';
 
 function sanitizeProfile(p) {
   return {
@@ -191,9 +191,13 @@ const handlers = {
     const sopRowPub = uiCfgsPub.find((x) => x.key === 'published_sops_v1');
     let publishedSopsPub = null;
     if (sopRowPub?.config_json) { try { publishedSopsPub = JSON.parse(sopRowPub.config_json); } catch (e) {} }
+    const sigRowPub = uiCfgsPub.find((x) => x.key === 'published_signatories_v1');
+    let publishedSigsPub = null;
+    if (sigRowPub?.config_json) { try { publishedSigsPub = JSON.parse(sigRowPub.config_json); } catch (e) {} }
     return {
       design,
       publishedSops: Array.isArray(publishedSopsPub) ? publishedSopsPub : null,
+      publishedSignatories: Array.isArray(publishedSigsPub) && publishedSigsPub.length ? publishedSigsPub : null,
       rolePermissions: rolePermissionsPub,
       botUsername,
       areas: SIX_OFFICIAL_AREAS,
@@ -458,6 +462,7 @@ const handlers = {
       auditSarana: getCfg('audit_sarana_data', {}),
       rolePermissions: getCfg('role_permissions_v1', {}),
       publishedSops: getCfg('published_sops_v1', null),
+      publishedSignatories: getCfg('published_signatories_v1', null),
       designState
     };
   },
@@ -904,6 +909,15 @@ const handlers = {
     let pdfUrl = '';
     let pdfData = null;
     if (isSparepart) {
+      const uiCfgsNow = await readTable('ui_configs');
+      const sigCfgRow = uiCfgsNow.find((x) => x.key === 'published_signatories_v1');
+      let activeSigs = DEFAULT_SIGNATORIES;
+      if (sigCfgRow?.config_json) {
+        try {
+          const parsedSigs = JSON.parse(sigCfgRow.config_json);
+          if (Array.isArray(parsedSigs) && parsedSigs.length) activeSigs = parsedSigs;
+        } catch (e) {}
+      }
       pdfData = buildPickupListPdf({
         reqCode,
         moduleType: 'sparepart',
@@ -912,7 +926,8 @@ const handlers = {
         area,
         notes,
         items: savedList,
-        statusLabel: initialApprovalStatus
+        statusLabel: initialApprovalStatus,
+        signatories: Array.isArray(payload.signatories) && payload.signatories.length ? payload.signatories : activeSigs
       });
       const savedMedia = await saveMediaFile({
         name: pdfData.filename,
@@ -1023,6 +1038,20 @@ const handlers = {
     const now = new Date().toISOString();
     const statusLabel = 'Menunggu Persetujuan WKS';
 
+    let activeSigs = DEFAULT_SIGNATORIES;
+    if (Array.isArray(payload.signatories) && payload.signatories.length) {
+      activeSigs = payload.signatories;
+    } else {
+      const uiCfgsNow = await readTable('ui_configs');
+      const sigCfgRow = uiCfgsNow.find((x) => x.key === 'published_signatories_v1');
+      if (sigCfgRow?.config_json) {
+        try {
+          const parsedSigs = JSON.parse(sigCfgRow.config_json);
+          if (Array.isArray(parsedSigs) && parsedSigs.length) activeSigs = parsedSigs;
+        } catch (e) {}
+      }
+    }
+
     const pdfData = buildPurchaseRequisitionPdf({
       reqCode,
       moduleType: modType,
@@ -1030,7 +1059,8 @@ const handlers = {
       requesterName: user.full_name,
       notes,
       items: cleanItems,
-      statusLabel
+      statusLabel,
+      signatories: activeSigs
     });
 
     const savedMedia = await saveMediaFile({
@@ -1551,6 +1581,22 @@ const handlers = {
     await upsertUiConfigRow('published_sops_v1', cleanList, user.full_name);
     await appendAuditLog(user.id, 'publish_sops', 'ui_configs', 'published_sops_v1', { count: cleanList.length, published_by: user.full_name });
     return { success: true, count: cleanList.length, sops: cleanList };
+  },
+
+  async savePublishedSignatoriesServer(token, sigsArray) {
+    const user = await requireAuth(token);
+    if (!isAdminOrDev(user)) throw new Error('Hanya Admin atau Developer yang dapat menyimpan & mempublikasikan pengaturan penanda tangan berkas.');
+    const cleanSigs = (Array.isArray(sigsArray) ? sigsArray : []).map((s, idx) => ({
+      id: String(s.id || `sig-${Date.now()}-${idx}`),
+      headerLabel: String(s.headerLabel || 'Mengetahui,').trim(),
+      roleTitle: String(s.roleTitle || '').trim(),
+      fullNameWithTitle: String(s.fullNameWithTitle || '').trim(),
+      showLocationDate: Boolean(s.showLocationDate)
+    }));
+    if (!cleanSigs.length) throw new Error('Minimal harus ada 1 kolom penanda tangan.');
+    await upsertUiConfigRow('published_signatories_v1', cleanSigs, user.full_name);
+    await appendAuditLog(user.id, 'publish_signatories', 'ui_configs', 'published_signatories_v1', { count: cleanSigs.length, published_by: user.full_name });
+    return { success: true, count: cleanSigs.length, signatories: cleanSigs };
   },
 
   async saveUiDraftServer(token, draftObj) {

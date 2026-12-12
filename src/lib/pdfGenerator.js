@@ -40,16 +40,42 @@ function formatRp(num) {
   return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
+export const DEFAULT_SIGNATORIES = [
+  {
+    id: 'sig-1',
+    headerLabel: 'Diajukan oleh,',
+    roleTitle: 'Petugas / Admin SARPRAS ABSW',
+    fullNameWithTitle: '{PENGAJU}',
+    showLocationDate: false
+  },
+  {
+    id: 'sig-2',
+    headerLabel: 'Mengetahui & Menyetujui,',
+    roleTitle: 'WKS HUMSAR',
+    fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr',
+    showLocationDate: true
+  }
+];
+
+function resolveSignatoryTokens(rawText, ctx = {}) {
+  let s = String(rawText ?? '').trim();
+  if (!s) return '........................................';
+  s = s.replace(/\{PENGAJU\}/gi, ctx.requesterName || '........................................');
+  s = s.replace(/\{PJ_RUANGAN\}/gi, ctx.roomPic || ctx.requesterName || '........................................');
+  s = s.replace(/\{KOORDINATOR\}/gi, ctx.coordinator || ctx.requesterName || '........................................');
+  return s;
+}
+
 function buildMultiPageLandscapePdf(pagesOps) {
   // A4 Landscape: 842 x 595 pt
   const objects = [];
   const addObj = (content) => {
     objects.push(content);
-    return objects.length; // 1-based object id
+    return objects.length;
   };
 
-  const catalogId = addObj(''); // placeholder 1
-  const pagesId = addObj('');   // placeholder 2
+  const catalogId = addObj('');
+  const pagesId = addObj('');
   const fontRegId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
   const fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
 
@@ -92,7 +118,8 @@ export function buildPurchaseRequisitionPdf({
   requesterName,
   notes,
   items,
-  statusLabel
+  statusLabel,
+  signatories
 }) {
   const isChem = String(moduleType || '').toLowerCase() === 'chemical';
   const docTitle = isChem
@@ -101,7 +128,6 @@ export function buildPurchaseRequisitionPdf({
 
   const marginX = 36;
   const tableW = 842 - marginX * 2; // 770 pt
-  // Columns: No(30), Nama Barang(225), Qty(42), Satuan(55), Harga Satuan(95), Jumlah Harga(103), Link Online / Nama Toko(220)
   const colWidths = [30, 225, 42, 55, 95, 103, 220];
   const colHeaders = ['No', 'Nama Barang / Uraian', 'Qty', 'Satuan', 'Harga Satuan', 'Jumlah Harga', 'Metode & Link Online / Nama Toko'];
 
@@ -128,7 +154,6 @@ export function buildPurchaseRequisitionPdf({
   };
 
   const drawHeaderAndMeta = (isFirstPage) => {
-    // Top official dark green banner
     drawRect(marginX, 515, tableW, 46, [0.078, 0.325, 0.176], null);
     drawText(marginX + 14, 543, 'YAYASAN AS-SYIFA AL-KHOERIYYAH - SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA', 11, true, [1, 1, 1]);
     drawText(marginX + 14, 527, 'UNIT SARANA & PRASARANA (SARPRAS ABSW) - SUBANG, JAWA BARAT', 8.5, false, [0.85, 0.96, 0.88]);
@@ -183,7 +208,7 @@ export function buildPurchaseRequisitionPdf({
     const maxLines = Math.max(nameLines.length, infoLines.length, 1);
     const rowH = Math.max(22, maxLines * 11 + 8);
 
-    if (curY - rowH < 95) {
+    if (curY - rowH < 110) {
       pages.push(ops.join('\n'));
       ops = [];
       curY = drawHeaderAndMeta(false);
@@ -228,7 +253,12 @@ export function buildPurchaseRequisitionPdf({
 
   // Total Row
   const totH = 26;
-  if (curY - totH - 95 < 24) {
+  const sigList = (Array.isArray(signatories) && signatories.length > 0) ? signatories : DEFAULT_SIGNATORIES;
+  const colsPerRow = sigList.length <= 4 ? sigList.length : 4;
+  const numSigRows = Math.ceil(sigList.length / colsPerRow);
+  const sigBlockHeight = numSigRows * 88;
+
+  if (curY - totH - sigBlockHeight < 24) {
     pages.push(ops.join('\n'));
     ops = [];
     curY = drawHeaderAndMeta(false);
@@ -241,15 +271,30 @@ export function buildPurchaseRequisitionPdf({
   drawRect(marginX + leftSpanW, totBottom, colWidths[5] + colWidths[6], totH, [0.996, 0.976, 0.76], [0.25, 0.32, 0.4], 0.8);
   drawText(marginX + leftSpanW + 8, totBottom + 9, formatRp(grandTotal), 10, true, [0.078, 0.325, 0.176]);
 
-  // Signature block
-  const sigTop = totBottom - 18;
-  drawText(marginX + 40, sigTop, 'Diajukan oleh,', 9, false);
-  drawText(marginX + 40, sigTop - 12, 'Petugas / Admin SARPRAS ABSW', 9, false);
-  drawText(marginX + 40, sigTop - 54, `( ${requesterName || '....................................'} )`, 9, true);
+  // Dynamic Indonesian Administrative Signature Block (blank wet signature space + Jabatan + Nama & Gelar)
+  const colW = tableW / colsPerRow;
+  for (let idx = 0; idx < sigList.length; idx++) {
+    const sig = sigList[idx] || {};
+    const rIdx = Math.floor(idx / colsPerRow);
+    const cIdx = idx % colsPerRow;
+    const baseX = marginX + cIdx * colW + 14;
+    const baseY = totBottom - 16 - rIdx * 88;
 
-  drawText(marginX + 480, sigTop, `Subang, ${dateStr}`, 9, false);
-  drawText(marginX + 480, sigTop - 12, 'Mengetahui & Menyetujui, WKS HUMSAR', 9, false);
-  drawText(marginX + 480, sigTop - 54, '( ANIS FAHRUROZI, S.Pd.I., Gr )', 9, true);
+    const topNote = sig.showLocationDate
+      ? `Subang, ${dateStr}`
+      : String(sig.headerLabel || 'Mengetahui,').trim();
+    const subNote = sig.showLocationDate
+      ? `${String(sig.headerLabel || 'Mengetahui,').trim()} ${String(sig.roleTitle || '').trim()}`.trim()
+      : String(sig.roleTitle || '').trim();
+    const resolvedName = resolveSignatoryTokens(sig.fullNameWithTitle, { requesterName });
+
+    drawText(baseX, baseY, topNote, 8.5, false);
+    if (subNote) {
+      drawText(baseX, baseY - 11, subNote, 8.5, false);
+    }
+    // 46pt vertical blank space for wet signature & stamp
+    drawText(baseX, baseY - 58, `( ${resolvedName} )`, 8.8, true);
+  }
 
   pages.push(ops.join('\n'));
   const buffer = buildMultiPageLandscapePdf(pages);
@@ -269,7 +314,8 @@ export function buildPickupListPdf({
   area,
   notes,
   items,
-  statusLabel
+  statusLabel,
+  signatories
 }) {
   const mappedItems = (Array.isArray(items) ? items : []).map((x) => ({
     ket: x.name || x.ket || '-',
@@ -286,6 +332,7 @@ export function buildPickupListPdf({
     requesterName,
     notes: `Pengambilan Stok Gudang - Area: ${area || '-'}${notes ? ' (' + notes + ')' : ''}`,
     items: mappedItems,
-    statusLabel
+    statusLabel,
+    signatories
   });
 }
