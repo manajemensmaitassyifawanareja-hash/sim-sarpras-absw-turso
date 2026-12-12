@@ -10,6 +10,8 @@
     :root {
       --primary: #15579d;
       --primary-dark: #651a4a;
+      --emerald: #059669;
+      --emerald-dark: #065f46;
       --bg: #f1f5f9;
       --card: #ffffff;
       --border: #cbd5e1;
@@ -20,6 +22,7 @@
     }
 
     * { box-sizing: border-box; }
+    html, body { width: 100%; max-width: 100vw; overflow-x: clip; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -45,8 +48,8 @@
 
     .btn {
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
+      border-radius: 999px;
+      padding: 9px 15px;
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
@@ -65,9 +68,9 @@
     .btn-dark { background: #1e293b; color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { background: #f8fafc; }
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
 
-    .container { max-width: 1320px; margin: 18px auto; padding: 0 16px; }
+    .container { max-width: 1360px; margin: 18px auto; padding: 0 16px; }
 
     /* MODE SWITCHER */
     .mode-bar {
@@ -77,16 +80,16 @@
       margin-bottom: 16px;
       background: #fff;
       padding: 10px;
-      border-radius: 12px;
+      border-radius: 18px;
       border: 1px solid var(--border);
     }
     .mode-btn {
       padding: 9px 15px;
-      border-radius: 8px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: #f8fafc;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
     .mode-btn.active {
@@ -98,10 +101,10 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 20px;
       padding: 18px;
       margin-bottom: 18px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.055);
     }
     .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--primary-dark); }
 
@@ -112,16 +115,18 @@
       margin-bottom: 14px;
     }
     label.field-label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-    input[type="text"], input[type="date"], input[type="number"], select, textarea {
+    input[type="text"], input[type="date"], input[type="number"], input[type="file"], select, textarea {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      padding: 8px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
       font-size: 0.86rem;
       font-family: inherit;
+      max-width: 100%;
+      min-width: 0;
     }
 
-    /* KOP SURAT RESMI DARI TEMPLATE KOP A4 NEW.DOCX */
+    /* KOP SURAT RESMI */
     .kop-surat-img-wrap {
       width: 100%;
       margin-bottom: 12px;
@@ -135,100 +140,181 @@
       margin: 0 auto;
     }
 
-    /* TELEGRAM BANNER */
-    .tg-banner {
-      background: linear-gradient(90deg, #e0f2fe, #f0f9ff);
-      border: 1px solid #38bdf8;
-      border-radius: 10px;
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .badge-warn {
-      display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #f59e0b;
-      padding: 1px 6px;
-      border-radius: 5px;
-      font-size: 0.73rem;
-      font-weight: 700;
-    }
-    .badge-transit {
-      display: inline-block;
-      background: #e0f2fe;
-      color: #075985;
-      border: 1px solid #38bdf8;
-      padding: 1px 6px;
-      border-radius: 5px;
-      font-size: 0.73rem;
-      font-weight: 700;
-    }
     .badge-ok {
       display: inline-block;
       background: #dcfce7;
       color: #166534;
-      padding: 2px 8px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
     }
 
-    /* BUILDING & ROOM SELECTOR */
+    /* 10 SLOT KEGIATAN PERSIAPAN LIBURAN */
+    .slots-10-box {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .slots-10-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 8px 12px;
+      margin-top: 8px;
+    }
+    .slot-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 5px 8px;
+    }
+    .slot-num-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #059669;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .slot-item-row input {
+      border: none !important;
+      padding: 4px 6px !important;
+      font-size: 0.81rem !important;
+      background: transparent !important;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .slot-item-row input:focus {
+      outline: none;
+      background: #f8fafc !important;
+      border-radius: 8px !important;
+    }
+
+    /* BUILDING & ROOM + PER-ROOM TASK CHECKBOXES */
     .building-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 14px;
     }
     .building-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
       overflow: hidden;
       background: #fff;
     }
     .building-header {
       background: #e2e8f0;
-      padding: 9px 12px;
+      padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.85rem;
     }
     .room-list {
-      max-height: 220px;
+      max-height: 360px;
       overflow-y: auto;
-      padding: 8px 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 8px;
     }
-    .room-item {
+    .room-item-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      transition: 0.15s;
+    }
+    .room-item-box.checked {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+    .room-item-head {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      font-size: 0.83rem;
-      padding: 4px 6px;
-      border-radius: 6px;
       cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
     }
-    .room-item:hover { background: #f1f5f9; }
+    .room-tasks-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed #a7f3d0;
+    }
+    .task-pill-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+    .task-pill-chk.active {
+      background: #059669;
+      border-color: #047857;
+      color: #ffffff;
+    }
 
-    .table-wrap { overflow-x: auto; }
+    /* PUBLIC CHECKLIST CARD */
+    .pub-task-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .pub-task-card:hover {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+    .pub-task-card.done {
+      border-color: #059669;
+      background: #ecfdf5;
+    }
+    .pub-task-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #059669;
+      flex-shrink: 0;
+    }
+
+    .table-wrap { overflow-x: auto; border-radius: 14px; }
     table.checklist-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       background: #fff;
     }
     table.checklist-table th, table.checklist-table td {
       border: 1px solid #334155;
-      padding: 6px 7px;
+      padding: 5px 6px;
       vertical-align: middle;
     }
     table.checklist-table th {
@@ -238,7 +324,9 @@
       color: #0f172a;
     }
     .center { text-align: center; }
-    .na-cell { background: #f1f5f9; color: #64748b; text-align: center; font-style: italic; font-size: 0.73rem; }
+    .na-cell { background: #f1f5f9; color: #94a3b8; text-align: center; font-weight: 700; font-size: 0.75rem; }
+    .task-toggle-cell { cursor: pointer; user-select: none; font-size: 0.92rem; }
+    .task-toggle-cell:hover { background: #ecfdf5; }
     .print-only { display: none; }
 
     @media print {
@@ -246,12 +334,12 @@
         size: A4 landscape;
         margin: 9mm;
       }
-      body { background: #fff; color: #000; font-size: 9.5pt; }
+      body { background: #fff; color: #000; font-size: 9.2pt; }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
-      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
-      table.checklist-table { font-size: 8.2pt; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
+      table.checklist-table { font-size: 8pt; }
       table.checklist-table tr { page-break-inside: avoid; }
       table.checklist-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .na-cell { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -265,17 +353,6 @@
         page-break-inside: avoid;
       }
     }
-  /* SEJATI_MOBILE_OPT — SMOOTH ROUNDED & 16:9 / 9:16 RESPONSIVE */
-    html, body { width: 100%; max-width: 100vw; overflow-x: clip; }
-    .card { border-radius: 20px; box-shadow: 0 6px 22px rgba(15, 23, 42, 0.055); }
-    .mode-bar, .building-card { border-radius: 18px; }
-    input[type="text"], input[type="date"], input[type="number"], input[type="file"], select, textarea {
-      border-radius: 14px;
-      border-width: 1.5px;
-      max-width: 100%;
-      min-width: 0;
-    }
-    .btn, .mode-btn { border-radius: 999px; }
 
     @media (max-width: 768px) {
       .topbar { padding: 12px 14px; }
@@ -284,19 +361,18 @@
       .card { padding: 14px 13px; border-radius: 20px; width: 100%; max-width: 100%; overflow-x: clip; }
       .mode-bar { flex-direction: column; border-radius: 18px; }
       .mode-btn { width: 100%; text-align: center; border-radius: 14px; }
-      .grid-form, .building-grid { grid-template-columns: 1fr; }
-      .grid-form > *, .building-grid > * { min-width: 0; max-width: 100%; }
+      .grid-form, .building-grid, .slots-10-grid { grid-template-columns: 1fr; }
+      .grid-form > *, .building-grid > *, .slots-10-grid > * { min-width: 0; max-width: 100%; }
       .btn { width: 100%; justify-content: center; border-radius: 999px; padding: 10px 16px; }
     }
-    
-</style>
+  </style>
 </head>
 <body>
 
   <!-- TOPBAR -->
   <div class="topbar no-print">
     <div>
-      <h1>AGENDA SEJATI & NOTIFIKASI BOT TELEGRAM</h1>
+      <h1>AGENDA SEJATI &amp; NOTIFIKASI BOT TELEGRAM</h1>
       <p>SIM SARPRAS DIGITAL — SMAIT As-Syifa Boarding School Wanareja</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -308,16 +384,16 @@
   </div>
 
   <div class="container">
-    <!-- NAVIGASI MODE (Tab Internal & Web Developer HANYA muncul setelah login di Portal Internal) -->
+    <!-- NAVIGASI MODE -->
     <div class="mode-bar no-print" id="modeBarWrap" style="display:none;">
       <button class="mode-btn active" id="mode-public" onclick="switchMode('public')">
-        1. Portal Petugas Lapangan (Update Per Ruangan & Upload Bukti)
+        1. Portal Petugas Lapangan (Update Per Ruangan &amp; Upload Bukti)
       </button>
       <button class="mode-btn" id="mode-internal" onclick="switchMode('internal')">
-        2. Internal Sarpras (Atur PJ Ruangan, Download Form Print & Export/Upload Rekap)
+        2. Internal Sarpras (Pilih Ruangan &amp; 10 Tugas Liburan, PJ, Print &amp; Rekap)
       </button>
       <button class="mode-btn" id="mode-developer" onclick="switchMode('developer')">
-        3. Management Web Developer (Akun Telegram Tertaut & Broadcast Pengumuman)
+        3. Management Web Developer (Akun Telegram Tertaut &amp; Broadcast Pengumuman)
       </button>
     </div>
 
@@ -325,22 +401,6 @@
     <!-- MODE 1: PORTAL PUBLIK PETUGAS LAPANGAN (PER RUANGAN)      -->
     <!-- ========================================================= -->
     <div id="panel-public">
-      <div class="tg-banner no-print" style="display:none;">
-        <div>
-          <strong>📲 Aktifkan Notifikasi Penugasan & Pengumuman via Telegram</strong>
-          <div style="font-size:0.82rem; color:var(--muted);">
-            Klik tombol Start Bot di samping lalu tekan <strong>START</strong> di Telegram agar akun Anda tertaut otomatis untuk menerima jadwal & pengumuman Sarpras.
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a id="bannerStartBotBtn" href="https://t.me/SarprasABSW_Bot?start=sarpras" target="_blank" class="btn btn-telegram">
-            ✈️ Start Bot Telegram Sekarang
-          </a>
-          <button class="btn btn-outline btn-sm" onclick="toggleQuickLinkForm()">+ Tautkan Chat ID Manual</button>
-        </div>
-      </div>
-
-      <!-- FORM TAUTKAN CHAT ID MANUAL JIKA DIPERLUKAN -->
       <div id="quickLinkBox" class="card no-print" style="display:none; border-color:#38bdf8;">
         <h2>Tautkan Akun Telegram Anda</h2>
         <div class="grid-form">
@@ -365,7 +425,7 @@
       </div>
 
       <div class="card">
-        <h2 class="no-print">Update Hasil Pengecekan Lapangan Berdasarkan Ruangan</h2>
+        <h2 class="no-print">Update Hasil Bebersih &amp; Persiapan Sebelum Liburan (Per Ruangan)</h2>
 
         <div class="grid-form no-print">
           <div>
@@ -387,22 +447,22 @@
         </div>
 
         <div id="publicRoomDetailArea">
-          <p style="color:var(--muted);">Pilih Agenda dan Ruangan di atas untuk melihat nama PJ, rincian tugas, dan mengisi hasil pengecekan.</p>
+          <p style="color:var(--muted);">Pilih Agenda dan Ruangan di atas untuk melihat nama PJ, daftar kegiatan yang ditugaskan di ruangan tersebut, dan mengisi hasil pengecekan.</p>
         </div>
       </div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODE 2: INTERNAL SARPRAS (ATUR PJ, DOWNLOAD, UPLOAD, PRINT)-->
+    <!-- MODE 2: INTERNAL SARPRAS (10 SLOT KEGIATAN + RUANGAN)     -->
     <!-- ========================================================= -->
     <div id="panel-internal" style="display:none;">
-      <!-- LANGKAH A: BUAT AGENDA & PILIH RUANGAN -->
+      <!-- LANGKAH A: ATUR 10 SLOT KEGIATAN + CENTANG RUANGAN & TUGASNYA -->
       <div class="card no-print">
-        <h2>A. Buat Agenda SEJATI & Pilih Gedung / Ruangan</h2>
+        <h2>A. Buat Agenda SEJATI, Atur 10 Slot Kegiatan &amp; Centang Ruangan Beserta Tugasnya</h2>
         <div class="grid-form">
           <div>
             <label class="field-label">Nama Agenda</label>
-            <input type="text" id="intAgendaTitle" value="Kerja Bakti Agenda SEJATI" />
+            <input type="text" id="intAgendaTitle" value="Kerja Bakti Agenda SEJATI (Persiapan Sebelum Liburan)" />
           </div>
           <div>
             <label class="field-label">Tanggal Pelaksanaan</label>
@@ -415,17 +475,36 @@
           <div style="display:flex; align-items:flex-end;">
             <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:600; cursor:pointer;">
               <input type="checkbox" id="intNotifyTg" checked />
-              Kirim Notifikasi Telegram ke Grup & PJ
+              Kirim Notifikasi Telegram ke Grup &amp; PJ
             </label>
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <span id="intSelectedCount" style="font-weight:700; color:var(--primary);">0 ruangan dipilih</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="toggleAllIntRooms(true)">Centang Semua</button>
-            <button class="btn btn-outline btn-sm" onclick="toggleAllIntRooms(false)">Reset</button>
-            <button class="btn btn-primary" onclick="createAgendaFromInternal()">💾 Buat Agenda & Atur PJ Ruangan</button>
+        <!-- SLOT 10 PILIHAN KEGIATAN BEBERSIH & PERSIAPAN SEBELUM LIBURAN -->
+        <div class="slots-10-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="font-size:0.9rem; color:#065f46;">🧹 Slot 10 Pilihan Kegiatan (Bebersih &amp; Persiapan Sebelum Meninggalkan Area Sebelum Liburan)</strong>
+              <div style="font-size:0.78rem; color:#166534;">Anda dapat mengubah isi teks ke-10 slot kegiatan di bawah ini, lalu langsung centang ruangan beserta nomor kegiatan (1–10) yang wajib dikerjakan di tiap ruangan.</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetDefaultTenSlots()">↺ Reset 10 Kegiatan Standar</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="applySlotsToActiveAgenda()">💾 Terapkan Teks 10 Kegiatan ke Agenda Aktif</button>
+            </div>
+          </div>
+          <div class="slots-10-grid" id="tenSlotsEditorGrid"></div>
+        </div>
+
+        <!-- TOOLBAR PILIH RUANGAN & PRESET TUGAS -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:10px 12px; background:#f8fafc; border:1px solid var(--border); border-radius:14px;">
+          <span id="intSelectedCount" style="font-weight:800; color:var(--primary);">0 ruangan dipilih</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllIntRooms(true)">☑️ Centang Semua Ruangan</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="applyTaskPresetToSelected('ALL')">✨ Semua 10 Tugas (Ruangan Terpilih)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="applyTaskPresetToSelected('SEKOLAH')">🏫 Preset Kelas/Sekolah (1–8, 10)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="applyTaskPresetToSelected('ASRAMA')">🛏️ Preset Asrama (1–10)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllIntRooms(false)">Reset Pilihan</button>
+            <button type="button" class="btn btn-primary" onclick="createAgendaFromInternal()">💾 Buat Agenda &amp; Atur PJ Ruangan</button>
           </div>
         </div>
 
@@ -436,13 +515,13 @@
       <div class="card">
         <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <div>
-            <h2 style="margin:0;">B. Lembar Kerja & Penugasan PJ Ruangan (Siap Print / Export / Upload)</h2>
-            <div style="font-size:0.82rem; color:var(--muted);">Tentukan Petugas/PJ & tugas setiap ruangan, unduh form print dengan kop surat resmi, atau upload/export CSV rekap.</div>
+            <h2 style="margin:0;">B. Lembar Kerja &amp; Penugasan PJ Ruangan (10 Kegiatan Persiapan Liburan)</h2>
+            <div style="font-size:0.82rem; color:var(--muted);">Tentukan PJ Gedung &amp; Petugas Ruangan, klik angka kolom <strong>1–10</strong> pada tabel jika ingin menambah/mengurangi tugas ruangan, lalu cetak form berkop surat atau export/upload CSV.</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <select id="intAgendaSelector" style="width:auto; min-width:230px;" onchange="loadInternalAgenda(this.value)"></select>
-            <button class="btn btn-success btn-sm" onclick="saveAllPjAssignments()">💾 Simpan PJ & Tugas</button>
-            <button class="btn btn-sm" style="background:#d97706; color:#fff;" onclick="resetCurrentAgenda()">🔄 Reset Acara / Atur Ulang PJ</button>
+            <button class="btn btn-success btn-sm" onclick="saveAllPjAssignments()">💾 Simpan PJ &amp; Tugas Ruangan</button>
+            <button class="btn btn-sm" style="background:#d97706; color:#fff;" onclick="resetCurrentAgenda()">🔄 Reset Acara</button>
             <button class="btn btn-sm" style="background:#dc2626; color:#fff;" onclick="cancelCurrentAgenda()">🚫 Batalkan Acara</button>
             <button class="btn btn-outline btn-sm" onclick="downloadSejatiCsv()">⬇️ Export CSV</button>
             <label class="btn btn-outline btn-sm" style="margin:0;">
@@ -456,32 +535,23 @@
 
         <!-- LEMBAR RESMI DENGAN KOP SURAT -->
         <div id="officialPrintableSheet">
-          <!-- KOP SURAT RESMI ASLI (KOP A4 NEW.DOCX) -->
           <div class="kop-surat-img-wrap">
             <img src="/kop-header.jpg" alt="Kop Surat Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:130px; object-fit:contain;" />
           </div>
 
           <div style="text-align:center; margin-bottom:10px;">
-            <div style="font-size:1.05rem; font-weight:800; text-decoration:underline;">FORM CHECKLIST KERJA BAKTI AGENDA "SEJATI"</div>
+            <div style="font-size:1.05rem; font-weight:800; text-decoration:underline;">FORM CHECKLIST KERJA BAKTI AGENDA "SEJATI" (PERSIAPAN SEBELUM LIBURAN)</div>
             <div style="font-size:0.84rem;" id="sheetSubHeader">Nomor Agenda: - | Tanggal Pelaksanaan: -</div>
           </div>
 
-          <div style="font-size:0.76rem; background:#f8fafc; border:1px solid #64748b; padding:6px 10px; border-radius:6px; margin-bottom:10px;">
-            <strong>Prioritas Pengecekan Wajib:</strong>
-            (1) Kunci pintu & jendela |
-            (2) Cabut colokan TV, AC & terminal <u>KECUALI CCTV & Internet di Kelas IPB Putra</u> |
-            (3) Kelas bersih, kursi & meja disusun di tengah seperti KBM |
-            (4) Asrama: kipas, dispenser & kabel terminal non-aktif; jika ada santri tidak pulang ditempatkan di <strong>Kantor Musyrif (Putra)</strong> / <strong>UKS (Putri)</strong> |
-            (5) Koridor setiap ruangan bersih |
-            (6) Lampu-lampu dimatikan |
-            (7) List kerusakan / kemungkinan rusak dimasukkan ke dalam form.
-          </div>
+          <!-- KETERANGAN 10 SLOT KEGIATAN PADA LEMBAR CETAK -->
+          <div id="sheetTenActivitiesLegend" style="font-size:0.75rem; background:#f8fafc; border:1px solid #64748b; padding:7px 10px; border-radius:8px; margin-bottom:10px;"></div>
 
           <div class="table-wrap" id="internalTableContainer">
             <p style="color:var(--muted);">Belum ada agenda SEJATI yang dipilih.</p>
           </div>
 
-          <!-- TANDA TANGAN RESMI DINAMIS (RUANG KOSONG TTD BASAH + JABATAN + NAMA & GELAR) -->
+          <!-- TANDA TANGAN RESMI DINAMIS -->
           <div class="print-only ttd-grid" id="sejatiDynamicTtdGrid" style="display:none;grid-template-columns:repeat(3,1fr);"></div>
 
           <!-- MODAL ATUR PENANDA TANGAN SEJATI -->
@@ -532,7 +602,7 @@
           </div>
         </div>
 
-        <div class="grid-form" style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border);">
+        <div class="grid-form" style="background:#f8fafc; padding:12px; border-radius:14px; border:1px solid var(--border);">
           <div>
             <label class="field-label">Tambah Manual Chat ID Telegram</label>
             <input type="text" id="devChatId" placeholder="Contoh: 1665766828" />
@@ -559,7 +629,6 @@
         </div>
       </div>
 
-      <!-- BROADCAST PENGUMUMAN -->
       <div class="card">
         <h2>Kirim Pesan Pengumuman Bot Telegram ke Akun Tertaut</h2>
         <div class="grid-form">
@@ -586,6 +655,19 @@
   </div>
 
   <script>
+    const DEFAULT_TEN_SLOTS = [
+      'Sapu & pel lantai ruangan serta bersihkan debu meja/kursi',
+      'Rapikan susunan meja, kursi, lemari & perabot ruangan',
+      'Kosongkan tempat sampah & bawa kantong sampah ke TPS',
+      'Matikan & cabut steker elektronik (TV, kipas, dispenser, terminal)',
+      'Matikan unit AC & pastikan remote AC tersimpan aman',
+      'Matikan seluruh saklar lampu ruangan & area terkait',
+      'Tutup & kunci rapat seluruh pintu serta jendela ruangan',
+      'Bersihkan area koridor, teras & selasar depan ruangan',
+      'Pastikan keran air / tempat wudu / sanitasi tertutup rapat & kering',
+      'Cek keamanan inventaris & catat temuan kerusakan sebelum liburan'
+    ];
+
     const FALLBACK_ROOMS = [
       { id: 'sp-1', building: 'GEDUNG SEKOLAH PUTRA', name: '10 ABU – UNAIR' },
       { id: 'sp-2', building: 'GEDUNG SEKOLAH PUTRA', name: '10 UMAR – UGM' },
@@ -604,20 +686,22 @@
       { id: 'ap-1', building: 'GEDUNG ASRAMA PUTRA', name: 'ASRAMA PUTRA - LANTAI 1' },
       { id: 'ap-2', building: 'GEDUNG ASRAMA PUTRA', name: 'ASRAMA PUTRA - LANTAI 2' },
       { id: 'ap-3', building: 'GEDUNG ASRAMA PUTRA', name: 'ASRAMA PUTRA - LANTAI 3' },
-      { id: 'ap-4', building: 'GEDUNG ASRAMA PUTRA', name: 'KANTOR MUSYRIF PUTRA (TRANSIT)' },
+      { id: 'ap-4', building: 'GEDUNG ASRAMA PUTRA', name: 'KANTOR MUSYRIF PUTRA' },
       { id: 'api-1', building: 'GEDUNG ASRAMA PUTRI', name: 'ASRAMA PUTRI - LANTAI 1' },
       { id: 'api-2', building: 'GEDUNG ASRAMA PUTRI', name: 'ASRAMA PUTRI - LANTAI 2' },
       { id: 'api-3', building: 'GEDUNG ASRAMA PUTRI', name: 'ASRAMA PUTRI - LANTAI 3' },
-      { id: 'api-4', building: 'GEDUNG ASRAMA PUTRI', name: 'RUANG UKS PUTRI (TRANSIT)' },
+      { id: 'api-4', building: 'GEDUNG ASRAMA PUTRI', name: 'RUANG UKS PUTRI' },
       { id: 'um-1', building: 'MASJID & AREA UMUM', name: 'MASJID ANNAJAH (SMA PUTRA)' },
       { id: 'um-2', building: 'MASJID & AREA UMUM', name: 'MASJID FATIMAH (SMA PUTRI)' }
     ];
 
+    let draftTenSlots = DEFAULT_TEN_SLOTS.slice();
     let allRooms = [];
     let agendasList = [];
     let subscribersList = [];
     let teachersList = [];
     let selectedIntRoomIds = new Set();
+    let roomTasksDraftMap = {}; // roomId -> [1,1,1,1,1,1,1,1,0,1]
 
     let internalAgenda = null;
     let internalRows = [];
@@ -627,12 +711,63 @@
 
     document.getElementById('intExecutionDate').value = new Date().toISOString().slice(0, 10);
 
-    // Cek parameter URL ?mode=internal atau ?mode=developer & ?embed=1
     const urlParams = new URLSearchParams(window.location.search);
     const initialMode = urlParams.get('mode') || 'public';
     if (urlParams.get('embed') === '1') {
       const tb = document.querySelector('.topbar');
       if (tb) tb.style.display = 'none';
+    }
+
+    function getDefaultTasksForRoom(roomObj) {
+      const bUp = String(roomObj?.building || '').toUpperCase();
+      if (bUp.includes('ASRAMA') || bUp.includes('MASJID')) {
+        return [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+      }
+      return [1, 1, 1, 1, 1, 1, 1, 1, 0, 1];
+    }
+
+    function renderTenSlotsEditor() {
+      const grid = document.getElementById('tenSlotsEditorGrid');
+      if (!grid) return;
+      grid.innerHTML = draftTenSlots.map((txt, idx) => `
+        <div class="slot-item-row">
+          <span class="slot-num-badge">${idx + 1}</span>
+          <input type="text" value="${String(txt || '').replace(/"/g, '&quot;')}" oninput="onEditTenSlot(${idx}, this.value)" placeholder="Kegiatan slot #${idx + 1}..." />
+        </div>
+      `).join('');
+    }
+
+    function onEditTenSlot(idx, val) {
+      draftTenSlots[idx] = val;
+    }
+
+    function resetDefaultTenSlots() {
+      draftTenSlots = DEFAULT_TEN_SLOTS.slice();
+      renderTenSlotsEditor();
+      renderInternalBuildingGrid();
+    }
+
+    async function applySlotsToActiveAgenda() {
+      if (!internalAgenda || !internalAgenda.id) {
+        alert('Label 10 slot kegiatan sudah diterapkan untuk pembuatan agenda baru.');
+        return;
+      }
+      const res = await fetch('/api/sejati', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_slots',
+          agenda_id: internalAgenda.id,
+          activity_slots: draftTenSlots
+        })
+      });
+      if (res.ok) {
+        alert('✅ Teks 10 slot kegiatan berhasil disimpan & diterapkan ke agenda aktif!');
+        await loadInternalAgenda(internalAgenda.id);
+        await onPublicAgendaChange();
+      } else {
+        alert('Gagal menyimpan 10 slot kegiatan.');
+      }
     }
 
     function switchMode(mode) {
@@ -663,6 +798,7 @@
 
       const safeMode = isLoggedIn ? initialMode : 'public';
       switchMode(safeMode);
+      renderTenSlotsEditor();
       try {
         const [sejatiRes, tgRes] = await Promise.all([
           fetch('/api/sejati'),
@@ -684,7 +820,8 @@
         if (tgData.bot_username) {
           const botUrl = `https://t.me/${tgData.bot_username}?start=sarpras`;
           document.getElementById('topStartBotBtn').href = botUrl;
-          document.getElementById('bannerStartBotBtn').href = botUrl;
+          const bStart = document.getElementById('bannerStartBotBtn');
+          if (bStart) bStart.href = botUrl;
           document.getElementById('devStartBotBtn').href = botUrl;
         }
 
@@ -719,7 +856,7 @@
       loadInternalAgenda(agendasList[0].id);
     }
 
-    /* ================= PORTAL PUBLIK (PER RUANGAN) ================= */
+    /* ================= PORTAL PUBLIK (PER RUANGAN — 10 SLOT KEGIATAN) ================= */
     async function onPublicAgendaChange() {
       const id = document.getElementById('pubAgendaSelect').value;
       if (!id) return;
@@ -766,105 +903,104 @@
       }
 
       const r = publicRows[idx];
-      const isAsrama = r.room_category === 'ASRAMA';
-      const isIpbPutra = r.building.toUpperCase().includes('PUTRA') && r.room_name.toUpperCase().includes('IPB');
+      const slots = (publicAgenda && Array.isArray(publicAgenda.activity_slots) && publicAgenda.activity_slots.length === 10)
+        ? publicAgenda.activity_slots
+        : DEFAULT_TEN_SLOTS;
+      const assignedArr = Array.isArray(r.assigned_tasks) && r.assigned_tasks.length === 10
+        ? r.assigned_tasks
+        : [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+      const checkedArr = Array.isArray(r.checked_tasks) && r.checked_tasks.length === 10
+        ? r.checked_tasks
+        : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+      const assignedItemsHtml = [];
+      for (let i = 0; i < 10; i++) {
+        if (!assignedArr[i]) continue;
+        const isDone = Boolean(checkedArr[i]);
+        assignedItemsHtml.push(`
+          <label class="pub-task-card ${isDone ? 'done' : ''}" id="pubTaskCard_${i}">
+            <input type="checkbox" class="pub-slot-chk" data-slot="${i}" ${isDone ? 'checked' : ''} onchange="onTogglePubSlotCard(${i}, this.checked)" />
+            <span><strong style="color:#065f46;">#${i + 1}.</strong> ${slots[i]}</span>
+          </label>
+        `);
+      }
 
       area.innerHTML = `
-        <div style="border:1.5px solid var(--primary); border-radius:10px; padding:16px; background:#f8fafc;">
+        <div style="border:1.5px solid var(--emerald); border-radius:18px; padding:16px; background:#f8fafc;">
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <div>
               <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">${r.building}</div>
-              <div style="font-size:1.1rem; font-weight:800; color:var(--primary-dark);">${r.room_name}</div>
+              <div style="font-size:1.12rem; font-weight:800; color:var(--primary-dark);">${r.room_name}</div>
             </div>
-            <div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="checkAllPublicRoomTasks()">☑️ Centang Semua Tugas Selesai</button>
               <span class="badge-ok">${r.status_ruangan || 'Belum Dicek'}</span>
             </div>
           </div>
 
-          <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:14px; font-size:0.86rem;">
+          <div style="background:#fff; border:1px solid var(--border); border-radius:14px; padding:10px 14px; margin-bottom:14px; font-size:0.86rem;">
             <div><strong>Penanggung Jawab &amp; Petugas Ruangan:</strong> ${r.assigned_pj_name || 'Belum ditentukan'}</div>
-            <div><strong>Instruksi / Tugas Khusus:</strong> ${r.assigned_task_note || 'Kerjakan pengecekan 7 prioritas standar SEJATI'}</div>
+            <div><strong>Catatan / Instruksi Tambahan:</strong> ${r.assigned_task_note || 'Kerjakan seluruh poin bebersih & persiapan sebelum meninggalkan ruangan sebelum liburan di bawah ini.'}</div>
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:10px; font-size:0.88rem;">
-            <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
-              <input type="checkbox" id="pub_chk1" ${r.chk_1_kunci_pintu_jendela ? 'checked' : ''} />
-              <span><strong>1. Kunci Pintu dan Jendela:</strong> Pintu dan jendela sudah dikunci rapat.</span>
-            </label>
+          <div style="font-size:0.84rem; font-weight:800; color:#065f46; margin-bottom:8px;">
+            📋 Daftar Kegiatan Bebersih &amp; Persiapan Sebelum Liburan untuk Ruangan Ini (${assignedItemsHtml.length} Kegiatan):
+          </div>
 
-            <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
-              <input type="checkbox" id="pub_chk2" ${r.chk_2_colokan_elektronik ? 'checked' : ''} />
-              <span>
-                <strong>2. Colokan Elektronik:</strong> Semua colokan TV, AC, dan terminal sudah dicabut
-                ${isIpbPutra ? '<span class="badge-warn">KECUALI jalur CCTV & Internet di Kelas IPB Putra TETAP NYALA</span>' : '(kecuali CCTV & Internet di Kelas IPB Putra)'}.
-              </span>
-            </label>
+          <div style="display:flex; flex-direction:column; gap:8px; font-size:0.88rem; margin-bottom:14px;">
+            ${assignedItemsHtml.length ? assignedItemsHtml.join('') : '<div style="padding:12px;background:#fff;border-radius:12px;color:#64748b;">Tidak ada item kegiatan yang dicentang untuk ruangan ini.</div>'}
+          </div>
 
-            ${
-              !isAsrama
-                ? `<label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
-                    <input type="checkbox" id="pub_chk3" ${r.chk_3_kelas_bersih_kursi_tengah ? 'checked' : ''} />
-                    <span><strong>3. Kelas Bersih & Tata Kursi:</strong> Kelas bersih, kursi dan meja disusun di tengah seperti posisi KBM biasa.</span>
-                   </label>`
-                : `<div style="background:#e0f2fe; padding:10px; border-radius:8px;">
-                    <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin-bottom:8px;">
-                      <input type="checkbox" id="pub_chk4" ${r.chk_4_asrama_nonaktif_santri_stay ? 'checked' : ''} />
-                      <span><strong>4. Elektronik Asrama Non-Aktif:</strong> Kipas, dispenser, dan kabel terminal sudah dimatikan/dicabut.</span>
-                    </label>
-                    <div class="grid-form" style="margin-bottom:0;">
-                      <div>
-                        <label class="field-label">Jumlah Santri Tidak Pulang (orang)</label>
-                        <input type="number" min="0" id="pub_santri_count" value="${r.santri_tidak_pulang_count || 0}" />
-                      </div>
-                      <div>
-                        <label class="field-label">Kamar / Ruang Transit Resmi</label>
-                        <input type="text" value="${r.ruang_transit_penempatan}" readonly style="background:#f1f5f9; font-weight:700;" />
-                      </div>
-                    </div>
-                   </div>`
-            }
+          <div style="margin-bottom:12px;">
+            <label class="field-label"><strong>Catatan / Temuan Kerusakan Sebelum Liburan (Jika Ditemukan):</strong></label>
+            <textarea id="pub_chk7" rows="2" placeholder="Kosongkan jika seluruh sarana ruangan aman, atau tuliskan detail kerusakan / hal yang perlu ditindaklanjuti...">${r.chk_7_temuan_kerusakan || ''}</textarea>
+          </div>
 
-            <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
-              <input type="checkbox" id="pub_chk5" ${r.chk_5_koridor_bersih ? 'checked' : ''} />
-              <span><strong>5. Koridor Ruangan Bersih:</strong> Area koridor di depan ruangan sudah bersih.</span>
-            </label>
-
-            <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
-              <input type="checkbox" id="pub_chk6" ${r.chk_6_lampu_mati ? 'checked' : ''} />
-              <span><strong>6. Lampu Dimatikan:</strong> Semua lampu ruangan & koridor sudah dimatikan.</span>
-            </label>
-
+          <div class="grid-form">
             <div>
-              <label class="field-label"><strong>7. List Kerusakan / Kemungkinan Rusak (Jika Ditemukan):</strong></label>
-              <textarea id="pub_chk7" rows="2" placeholder="Kosongkan jika aman, atau tulis detail kerusakan / potensi rusak...">${r.chk_7_temuan_kerusakan || ''}</textarea>
+              <label class="field-label">Nama Petugas yang Mengisi</label>
+              <input type="text" id="pub_checked_by" value="${r.checked_by || r.assigned_pj_name || ''}" placeholder="Nama Anda" />
             </div>
+            <div>
+              <label class="field-label">Upload Foto Bukti / Scan Form Fisik Lapangan</label>
+              <input type="file" id="pub_evidence_file" accept="image/*,.pdf" />
+              ${r.evidence_file_name ? `<div style="font-size:0.75rem; color:var(--success); margin-top:3px;">File tersimpan: ${r.evidence_file_name}</div>` : ''}
+            </div>
+          </div>
 
-            <div class="grid-form">
-              <div>
-                <label class="field-label">Nama Petugas yang Mengisi</label>
-                <input type="text" id="pub_checked_by" value="${r.checked_by || r.assigned_pj_name || ''}" placeholder="Nama Anda" />
-              </div>
-              <div>
-                <label class="field-label">Upload Foto Bukti / Scan Form Fisik Lapangan</label>
-                <input type="file" id="pub_evidence_file" accept="image/*,.pdf" />
-                ${r.evidence_file_name ? `<div style="font-size:0.75rem; color:var(--success); margin-top:3px;">File tersimpan: ${r.evidence_file_name}</div>` : ''}
-              </div>
-            </div>
-
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
-              <button class="btn btn-primary" onclick="submitPublicRoomUpdate('${r.id}')">
-                ✅ Simpan & Upload Hasil Pengecekan Ruangan Ini
-              </button>
-            </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-success" onclick="submitPublicRoomUpdate('${r.id}')">
+              ✅ Simpan &amp; Upload Hasil Pengecekan Ruangan Ini
+            </button>
           </div>
         </div>
       `;
+    }
+
+    function onTogglePubSlotCard(slotIdx, isChecked) {
+      const card = document.getElementById('pubTaskCard_' + slotIdx);
+      if (card) card.classList.toggle('done', isChecked);
+    }
+
+    function checkAllPublicRoomTasks() {
+      document.querySelectorAll('.pub-slot-chk').forEach((chk) => {
+        chk.checked = true;
+        onTogglePubSlotCard(chk.dataset.slot, true);
+      });
     }
 
     async function submitPublicRoomUpdate(rowId) {
       const idx = publicRows.findIndex((r) => r.id === rowId);
       if (idx === -1) return;
       const r = publicRows[idx];
+
+      const checkedArr = Array.isArray(r.checked_tasks) && r.checked_tasks.length === 10
+        ? r.checked_tasks.slice()
+        : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      document.querySelectorAll('.pub-slot-chk').forEach((chk) => {
+        const sIdx = Number(chk.dataset.slot);
+        if (sIdx >= 0 && sIdx < 10) checkedArr[sIdx] = chk.checked ? 1 : 0;
+      });
 
       const fileInput = document.getElementById('pub_evidence_file');
       let evidenceFileName = '';
@@ -882,13 +1018,7 @@
 
       const payload = {
         ...r,
-        chk_1_kunci_pintu_jendela: document.getElementById('pub_chk1')?.checked ? 1 : 0,
-        chk_2_colokan_elektronik: document.getElementById('pub_chk2')?.checked ? 1 : 0,
-        chk_3_kelas_bersih_kursi_tengah: document.getElementById('pub_chk3')?.checked ? 1 : 0,
-        chk_4_asrama_nonaktif_santri_stay: document.getElementById('pub_chk4')?.checked ? 1 : 0,
-        santri_tidak_pulang_count: Number(document.getElementById('pub_santri_count')?.value || 0),
-        chk_5_koridor_bersih: document.getElementById('pub_chk5')?.checked ? 1 : 0,
-        chk_6_lampu_mati: document.getElementById('pub_chk6')?.checked ? 1 : 0,
+        checked_tasks: checkedArr,
         chk_7_temuan_kerusakan: document.getElementById('pub_chk7')?.value || '',
         checked_by: document.getElementById('pub_checked_by')?.value || r.assigned_pj_name,
         evidence_file_name: evidenceFileName,
@@ -903,14 +1033,14 @@
       });
       const data = await res.json();
       if (res.ok) {
-        alert('Hasil pengecekan ruangan berhasil diupload dan notifikasi terkirim!');
+        alert('✅ Hasil bebersih & persiapan sebelum liburan berhasil diupload dan notifikasi terkirim!');
         await onPublicAgendaChange();
       } else {
         alert('Gagal menyimpan: ' + data.error);
       }
     }
 
-    /* ================= PANEL INTERNAL SARPRAS ================= */
+    /* ================= PANEL INTERNAL SARPRAS (BAGIAN A & B) ================= */
     function renderInternalBuildingGrid() {
       const grid = document.getElementById('intBuildingGrid');
       const grouped = {};
@@ -933,13 +1063,36 @@
         `;
         const list = card.querySelector('.room-list');
         rooms.forEach((r) => {
-          const lbl = document.createElement('label');
-          lbl.className = 'room-item';
-          lbl.innerHTML = `
-            <input type="checkbox" ${selectedIntRoomIds.has(r.id) ? 'checked' : ''} onchange="toggleIntRoom('${r.id}', this.checked)" />
-            <span>${r.name}</span>
+          const isChecked = selectedIntRoomIds.has(r.id);
+          if (isChecked && !roomTasksDraftMap[r.id]) {
+            roomTasksDraftMap[r.id] = getDefaultTasksForRoom(r);
+          }
+          const tArr = roomTasksDraftMap[r.id] || getDefaultTasksForRoom(r);
+          const pillsHtml = isChecked
+            ? `<div class="room-tasks-pills">
+                <span style="font-size:0.71rem;font-weight:700;color:#065f46;margin-right:3px;">Tugas:</span>
+                ${tArr.map((on, tIdx) => `
+                  <span class="task-pill-chk ${on ? 'active' : ''}" title="${tIdx + 1}. ${String(draftTenSlots[tIdx] || '').replace(/"/g, '&quot;')}" onclick="toggleSingleRoomTaskDraft('${r.id}', ${tIdx})">
+                    ${on ? '✓' : '+'} ${tIdx + 1}
+                  </span>
+                `).join('')}
+                <span class="task-pill-chk" style="background:#e0f2fe;border-color:#7dd3fc;color:#0369a1;" title="Centang / Kosongkan semua 10 kegiatan untuk ruangan ini" onclick="toggleAllTenTasksForRoom('${r.id}')">Semua</span>
+              </div>`
+            : '';
+
+          const boxDiv = document.createElement('div');
+          boxDiv.className = 'room-item-box' + (isChecked ? ' checked' : '');
+          boxDiv.innerHTML = `
+            <label class="room-item-head">
+              <span style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleIntRoom('${r.id}', this.checked)" />
+                <span>${r.name}</span>
+              </span>
+              ${isChecked ? `<span style="font-size:0.71rem;color:#059669;font-weight:800;">${tArr.filter(Boolean).length}/10 tugas</span>` : ''}
+            </label>
+            ${pillsHtml}
           `;
-          list.appendChild(lbl);
+          list.appendChild(boxDiv);
         });
         grid.appendChild(card);
       });
@@ -947,29 +1100,83 @@
     }
 
     function toggleIntRoom(id, checked) {
-      if (checked) selectedIntRoomIds.add(id);
-      else selectedIntRoomIds.delete(id);
-      document.getElementById('intSelectedCount').textContent = `${selectedIntRoomIds.size} ruangan dipilih`;
+      if (checked) {
+        selectedIntRoomIds.add(id);
+        if (!roomTasksDraftMap[id]) {
+          const rmObj = allRooms.find((x) => x.id === id);
+          roomTasksDraftMap[id] = getDefaultTasksForRoom(rmObj);
+        }
+      } else {
+        selectedIntRoomIds.delete(id);
+      }
+      renderInternalBuildingGrid();
+    }
+
+    function toggleSingleRoomTaskDraft(roomId, taskIdx) {
+      if (!roomTasksDraftMap[roomId]) {
+        const rmObj = allRooms.find((x) => x.id === roomId);
+        roomTasksDraftMap[roomId] = getDefaultTasksForRoom(rmObj);
+      }
+      roomTasksDraftMap[roomId][taskIdx] = roomTasksDraftMap[roomId][taskIdx] ? 0 : 1;
+      renderInternalBuildingGrid();
+    }
+
+    function toggleAllTenTasksForRoom(roomId) {
+      const cur = roomTasksDraftMap[roomId] || [0,0,0,0,0,0,0,0,0,0];
+      const allOn = cur.every((v) => v === 1);
+      roomTasksDraftMap[roomId] = allOn ? [0,0,0,0,0,0,0,0,0,0] : [1,1,1,1,1,1,1,1,1,1];
+      renderInternalBuildingGrid();
+    }
+
+    function applyTaskPresetToSelected(presetType) {
+      if (!selectedIntRoomIds.size) {
+        alert('Centang minimal 1 ruangan terlebih dahulu.');
+        return;
+      }
+      selectedIntRoomIds.forEach((rId) => {
+        if (presetType === 'ALL' || presetType === 'ASRAMA') {
+          roomTasksDraftMap[rId] = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+        } else if (presetType === 'SEKOLAH') {
+          roomTasksDraftMap[rId] = [1, 1, 1, 1, 1, 1, 1, 1, 0, 1];
+        }
+      });
+      renderInternalBuildingGrid();
     }
 
     function toggleBuildingInt(building) {
       const rooms = allRooms.filter((r) => r.building === building);
       const allChecked = rooms.every((r) => selectedIntRoomIds.has(r.id));
       rooms.forEach((r) => {
-        if (allChecked) selectedIntRoomIds.delete(r.id);
-        else selectedIntRoomIds.add(r.id);
+        if (allChecked) {
+          selectedIntRoomIds.delete(r.id);
+        } else {
+          selectedIntRoomIds.add(r.id);
+          if (!roomTasksDraftMap[r.id]) roomTasksDraftMap[r.id] = getDefaultTasksForRoom(r);
+        }
       });
       renderInternalBuildingGrid();
     }
 
     function toggleAllIntRooms(state) {
-      if (state) allRooms.forEach((r) => selectedIntRoomIds.add(r.id));
-      else selectedIntRoomIds.clear();
+      if (state) {
+        allRooms.forEach((r) => {
+          selectedIntRoomIds.add(r.id);
+          if (!roomTasksDraftMap[r.id]) roomTasksDraftMap[r.id] = getDefaultTasksForRoom(r);
+        });
+      } else {
+        selectedIntRoomIds.clear();
+      }
       renderInternalBuildingGrid();
     }
 
     async function createAgendaFromInternal() {
-      const selected = allRooms.filter((r) => selectedIntRoomIds.has(r.id));
+      const selected = allRooms
+        .filter((r) => selectedIntRoomIds.has(r.id))
+        .map((r) => ({
+          ...r,
+          assigned_tasks: roomTasksDraftMap[r.id] || getDefaultTasksForRoom(r),
+        }));
+
       if (!selected.length) {
         alert('Pilih minimal 1 ruangan.');
         return;
@@ -983,12 +1190,13 @@
           execution_date: document.getElementById('intExecutionDate').value,
           pic_coordinator: document.getElementById('intPicCoordinator').value,
           notify_telegram: document.getElementById('intNotifyTg').checked,
+          activity_slots: draftTenSlots,
           selected_rooms: selected,
         }),
       });
       const data = await res.json();
       if (res.ok) {
-        alert(`Agenda ${data.agenda_code} berhasil dibuat! Silakan tetapkan PJ & tugas per ruangan di tabel bawah.`);
+        alert(`Agenda ${data.agenda_code} berhasil dibuat dengan 10 slot kegiatan per ruangan! Silakan tetapkan PJ ruangan di tabel bawah.`);
         await initApp();
         await loadInternalAgenda(data.id);
       } else {
@@ -1006,12 +1214,22 @@
       if (!res.ok) return;
 
       internalAgenda = data.agenda;
+      if (Array.isArray(internalAgenda.activity_slots) && internalAgenda.activity_slots.length === 10) {
+        draftTenSlots = internalAgenda.activity_slots.slice();
+        renderTenSlotsEditor();
+      }
       internalRows = data.checklists || [];
       buildingPjMap = {};
       roomWorkersMap = {};
 
-      // Also map default room pic from allRooms (DIR) if assigned_pj_name is empty
       internalRows.forEach((r, idx) => {
+        if (!Array.isArray(r.assigned_tasks) || r.assigned_tasks.length !== 10) {
+          r.assigned_tasks = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+        }
+        if (!Array.isArray(r.checked_tasks) || r.checked_tasks.length !== 10) {
+          r.checked_tasks = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        }
+
         let raw = String(r.assigned_pj_name || '').trim();
         if (!raw && r.room_id) {
           const matchedRoom = allRooms.find((rm) => String(rm.id) === String(r.room_id) || String(rm.name || '').trim().toLowerCase() === String(r.room_name || '').trim().toLowerCase());
@@ -1038,7 +1256,6 @@
         ];
       });
 
-      // Ensure every building has an entry in buildingPjMap
       const buildings = [...new Set(internalRows.map((r) => r.building))];
       buildings.forEach((b) => {
         if (!buildingPjMap[b]) {
@@ -1049,7 +1266,6 @@
       document.getElementById('sheetSubHeader').textContent =
         `Nomor Agenda: ${internalAgenda.agenda_code} | Nama Agenda: ${internalAgenda.agenda_title} | Tanggal: ${internalAgenda.execution_date}`;
       renderSejatiTtdGrid();
-
       renderInternalTable();
     }
 
@@ -1076,14 +1292,35 @@
       return set;
     }
 
+    function toggleInternalRowAssignedTask(rowIdx, slotIdx) {
+      const r = internalRows[rowIdx];
+      if (!r) return;
+      r.assigned_tasks[slotIdx] = r.assigned_tasks[slotIdx] ? 0 : 1;
+      renderInternalTable();
+    }
+
     function renderInternalTable() {
       const container = document.getElementById('internalTableContainer');
+      const legendBox = document.getElementById('sheetTenActivitiesLegend');
+      const slots = (internalAgenda && Array.isArray(internalAgenda.activity_slots) && internalAgenda.activity_slots.length === 10)
+        ? internalAgenda.activity_slots
+        : draftTenSlots;
+
+      if (legendBox) {
+        legendBox.innerHTML = `
+          <strong>10 Slot Kegiatan Bebersih &amp; Persiapan Sebelum Meninggalkan Area Sebelum Liburan:</strong>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;margin-top:4px;">
+            ${slots.map((s, idx) => `<div><strong>(${idx + 1})</strong> ${s}</div>`).join('')}
+          </div>
+          <div style="margin-top:4px;color:#475569;font-size:0.71rem;">Keterangan kolom tabel: <strong>☐</strong> = Wajib dikerjakan di ruangan ini | <strong>☑</strong> = Selesai dicek | <strong>-</strong> = Tidak ditugaskan di ruangan ini.</div>
+        `;
+      }
+
       if (!internalRows.length) {
         container.innerHTML = '<p>Tidak ada daftar ruangan.</p>';
         return;
       }
 
-      // Build candidate list from uploaded Master Guru (teachersList)
       const teacherCandidates = [];
       const seenTeacher = new Set();
       teachersList.forEach((t) => {
@@ -1102,12 +1339,10 @@
       const buildings = [...new Set(internalRows.map((r) => r.building))];
       const allBuildingPjs = getAllBuildingPjNamesSet();
 
-      // Top section: PJ Gedung cards (1 PJ per Gedung from Master Guru)
       const bldCardsHtml = buildings.map((b, bIdx) => {
         const info = buildingPjMap[b] || { pjName: '', pjChatId: '', taskNote: '' };
         const curPjLower = String(info.pjName || '').trim().toLowerCase();
 
-        // Exclude PJ already assigned to OTHER buildings so PJ Gedung is also clean & unique
         const otherBuildingPjs = new Set();
         buildings.forEach((ob, obIdx) => {
           if (obIdx !== bIdx) {
@@ -1125,11 +1360,11 @@
             }).join('');
 
         return `
-          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;">
             <div style="font-size:0.78rem;font-weight:800;color:#14532d;margin-bottom:6px;">🏢 PJ GEDUNG: ${b}</div>
             <div style="display:grid;gap:6px;">
               <select onchange="onSelectBuildingPj(${bIdx}, this)" style="padding:5px 7px;font-size:0.8rem;">${tSelectOpts}</select>
-              <input type="text" placeholder="Catatan umum gedung (opsional)..." value="${String(info.taskNote || '').replace(/"/g, '&quot;')}" oninput="buildingPjMap['${b.replace(/'/g, "\'")}'].taskNote = this.value" style="padding:5px 7px;font-size:0.78rem;" />
+              <input type="text" placeholder="Catatan umum gedung (opsional)..." value="${String(info.taskNote || '').replace(/"/g, '&quot;')}" oninput="buildingPjMap['${b.replace(/'/g, "\\'")}'].taskNote = this.value" style="padding:5px 7px;font-size:0.78rem;" />
             </div>
           </div>
         `;
@@ -1141,51 +1376,44 @@
       }).join('');
 
       const doneCount = internalRows.filter((x) => x.status_ruangan === 'Selesai Dicek').length;
+      const tenThs = slots.map((s, idx) => `<th style="width:28px;" title="${idx + 1}. ${String(s).replace(/"/g, '&quot;')}">${idx + 1}</th>`).join('');
 
       let html = `
-        <div class="no-print" style="margin-bottom:12px;padding:12px;background:#ecfdf5;border:1px solid #86efac;border-radius:10px;">
+        <div class="no-print" style="margin-bottom:12px;padding:12px;background:#ecfdf5;border:1px solid #86efac;border-radius:14px;">
           <div style="font-weight:800;font-size:0.86rem;color:#065f46;margin-bottom:4px;">👥 1. Penetapan PJ Gedung (Dari Data Guru Master)</div>
-          <div style="font-size:0.78rem;color:#166534;margin-bottom:8px;">Guru yang sudah dipilih sebagai <strong>PJ Gedung</strong> otomatis tidak akan muncul lagi pada pilihan dropdown <strong>Petugas Ruangan</strong> di bawah.</div>
+          <div style="font-size:0.78rem;color:#166534;margin-bottom:8px;">Guru yang dipilih sebagai <strong>PJ Gedung</strong> otomatis tidak muncul lagi di pilihan dropdown <strong>Petugas Ruangan</strong>.</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">${bldCardsHtml}</div>
         </div>
         <div class="print-only" style="display:none;margin-bottom:8px;padding:6px 10px;border:1px solid #334155;border-radius:6px;font-size:0.78rem;">
           <strong>Penanggung Jawab (PJ) Per Gedung:</strong>
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:3px 14px;margin-top:3px;">${printBldSummary}</div>
         </div>
-        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; font-size:0.82rem;">
-          <span><strong>2. Pembagian Petugas per Ruangan:</strong> Pilih <strong>2 s.d. 3 Guru</strong> dari dropdown pada tiap ruangan (nama PJ Gedung &amp; petugas yang sudah dipilih otomatis terkunci).</span>
+        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; font-size:0.82rem;">
+          <span><strong>2. Pembagian Petugas &amp; Slot Tugas 1–10:</strong> Pilih <strong>2 s.d. 3 Guru</strong> tiap ruangan. Klik sel kolom angka <strong>1–10</strong> jika ingin mengubah tugas aktif ruangan lalu klik <strong>Simpan PJ &amp; Tugas Ruangan</strong>.</span>
           <span style="color:#1e40af; font-weight:700;">Progres: ${doneCount}/${internalRows.length} ruangan selesai</span>
         </div>
-        <table class="checklist-table" style="min-width:1160px;">
+        <table class="checklist-table" style="min-width:1180px;">
           <thead>
             <tr>
-              <th style="width:32px;">No</th>
+              <th style="width:30px;">No</th>
               <th style="width:165px;">Gedung &amp; Ruangan</th>
-              <th style="width:130px;">PJ Gedung</th>
-              <th style="width:165px;">Petugas 1 (Wajib)</th>
-              <th style="width:165px;">Petugas 2 (Wajib)</th>
-              <th style="width:165px;">Petugas 3 (Opsional)</th>
-              <th style="width:52px;">1. Kunci</th>
-              <th style="width:86px;">2. Colokan OFF<br><small style="font-weight:400;">(Kecuali CCTV/Net IPB Putra)</small></th>
-              <th style="width:76px;">3. Kelas Bersih &amp; Kursi</th>
-              <th style="width:120px;">4. Asrama OFF &amp; Transit</th>
-              <th style="width:52px;">5. Koridor</th>
-              <th style="width:52px;">6. Lampu Mati</th>
-              <th style="min-width:145px;">7. Temuan Kerusakan &amp; Bukti</th>
+              <th style="width:125px;">PJ Gedung</th>
+              <th style="width:155px;">Petugas 1 (Wajib)</th>
+              <th style="width:155px;">Petugas 2 (Wajib)</th>
+              <th style="width:155px;">Petugas 3 (Opsional)</th>
+              ${tenThs}
+              <th style="min-width:140px;">Catatan / Temuan &amp; Bukti</th>
             </tr>
           </thead>
           <tbody>
       `;
 
       internalRows.forEach((r, idx) => {
-        const isAsrama = r.room_category === 'ASRAMA';
-        const isIpbPutra = r.building.toUpperCase().includes('PUTRA') && r.room_name.toUpperCase().includes('IPB');
         const pjGedungName = (buildingPjMap[r.building]?.pjName) || '-';
-        const slots = roomWorkersMap[idx] || ['', '', ''];
+        const slotsWorkers = roomWorkersMap[idx] || ['', '', ''];
 
-        // Build 3 separate dropdown columns (Petugas 1, Petugas 2, Petugas 3)
         const dropdownCellsHtml = [0, 1, 2].map((slotIdx) => {
-          const curVal = String(slots[slotIdx] || '').trim();
+          const curVal = String(slotsWorkers[slotIdx] || '').trim();
           const curValLower = curVal.toLowerCase();
           const usedElsewhere = getAllSelectedWorkersExcept(idx, slotIdx);
 
@@ -1206,49 +1434,37 @@
           return `
             <td>
               <div class="screen-input">
-                <select onchange="onSelectRoomWorker(${idx}, ${slotIdx}, this.value)" style="padding:4px 5px;font-size:0.75rem;width:100%;">
+                <select onchange="onSelectRoomWorker(${idx}, ${slotIdx}, this.value)" style="padding:4px 5px;font-size:0.74rem;width:100%;border-radius:8px;">
                   ${opts}
                 </select>
               </div>
-              <div class="print-only" style="display:none;font-size:0.75rem;">
+              <div class="print-only" style="display:none;font-size:0.74rem;">
                 ${curVal || '-'}
               </div>
             </td>
           `;
         }).join('');
 
+        const tenCellsHtml = [0,1,2,3,4,5,6,7,8,9].map((sIdx) => {
+          const isAssigned = Boolean(r.assigned_tasks[sIdx]);
+          const isChecked = Boolean(r.checked_tasks[sIdx]);
+          const tip = `${sIdx + 1}. ${String(slots[sIdx] || '').replace(/"/g, '&quot;')} (Klik untuk aktif/nonaktifkan tugas ini)`;
+          if (!isAssigned) {
+            return `<td class="na-cell task-toggle-cell" title="${tip}" onclick="toggleInternalRowAssignedTask(${idx}, ${sIdx})">-</td>`;
+          }
+          return `<td class="center task-toggle-cell" title="${tip}" onclick="toggleInternalRowAssignedTask(${idx}, ${sIdx})">${isChecked ? '☑' : '☐'}</td>`;
+        }).join('');
+
         html += `
           <tr>
             <td class="center">${idx + 1}</td>
             <td>
-              <div style="font-size:0.7rem; font-weight:700; color:#475569;">${r.building}</div>
+              <div style="font-size:0.68rem; font-weight:700; color:#475569;">${r.building}</div>
               <div style="font-weight:700;">${r.room_name}</div>
             </td>
-            <td style="font-size:0.76rem;">
-              <strong>${pjGedungName}</strong>
-            </td>
+            <td style="font-size:0.75rem;"><strong>${pjGedungName}</strong></td>
             ${dropdownCellsHtml}
-            <td class="center">${r.chk_1_kunci_pintu_jendela ? '☑' : '☐'}</td>
-            <td class="center">
-              ${r.chk_2_colokan_elektronik ? '☑' : '☐'}
-              ${isIpbPutra ? '<div style="font-size:0.65rem; font-weight:700;">*CCTV/Net ON</div>' : ''}
-            </td>
-            ${
-              isAsrama
-                ? '<td class="na-cell">N/A</td>'
-                : `<td class="center">${r.chk_3_kelas_bersih_kursi_tengah ? '☑' : '☐'}</td>`
-            }
-            ${
-              isAsrama
-                ? `<td style="font-size:0.72rem;">
-                    ${r.chk_4_asrama_nonaktif_santri_stay ? '☑' : '☐'} Kipas/Disp OFF<br/>
-                    Sisa: <strong>${r.santri_tidak_pulang_count || 0}</strong> org<br/>
-                    Transit: <strong>${r.ruang_transit_penempatan}</strong>
-                   </td>`
-                : '<td class="na-cell">N/A</td>'
-            }
-            <td class="center">${r.chk_5_koridor_bersih ? '☑' : '☐'}</td>
-            <td class="center">${r.chk_6_lampu_mati ? '☑' : '☐'}</td>
+            ${tenCellsHtml}
             <td>
               <div>${r.chk_7_temuan_kerusakan || '-'}</div>
               ${
@@ -1281,7 +1497,6 @@
       buildingPjMap[b].pjName = nameVal;
       buildingPjMap[b].pjChatId = chatVal;
 
-      // If this teacher was previously selected as a room worker, automatically clear them from roomWorkersMap
       if (nameVal) {
         const lowerPj = nameVal.toLowerCase();
         Object.keys(roomWorkersMap).forEach((rKey) => {
@@ -1301,7 +1516,6 @@
     }
 
     async function saveAllPjAssignments() {
-      // Validate each room that has at least 1 worker selected must have 2 to 3 workers
       const invalidRooms = [];
       internalRows.forEach((r, idx) => {
         const chosen = (roomWorkersMap[idx] || []).map((x) => String(x || '').trim()).filter(Boolean);
@@ -1323,12 +1537,10 @@
         const bInfo = buildingPjMap[item.building] || { pjName: '', pjChatId: '', taskNote: '' };
         const chosenWorkers = (roomWorkersMap[idx] || []).map((x) => String(x || '').trim()).filter(Boolean);
 
-        // Combine PJ Gedung + Room Workers clearly so both Public Portal & Print/CSV retain complete info
         const combinedDisplay = bInfo.pjName
           ? `[PJ Gedung: ${bInfo.pjName}] ${chosenWorkers.join(', ')}`.trim()
           : chosenWorkers.join(', ');
 
-        // Collect all Telegram Chat IDs (PJ Gedung + Room Workers)
         const chatIdsSet = new Set();
         if (bInfo.pjChatId) chatIdsSet.add(String(bInfo.pjChatId));
         if (bInfo.pjName) {
@@ -1354,7 +1566,8 @@
       }
 
       await loadInternalAgenda(internalAgenda.id);
-      alert('Penetapan PJ Gedung & 2–3 Petugas Ruangan berhasil disimpan!');
+      await onPublicAgendaChange();
+      alert('✅ Penetapan PJ Gedung, Petugas Ruangan & Slot Tugas 1–10 berhasil disimpan!');
     }
 
     function downloadSejatiCsv() {
@@ -1375,17 +1588,15 @@
         const roomName = cols[2];
         const match = internalRows.find((r) => r.room_name === roomName);
         if (match) {
+          const checkedArr = [];
+          for (let s = 0; s < 10; s++) {
+            checkedArr.push(cols[6 + s] === 'YA' ? 1 : 0);
+          }
           updatedRows.push({
             id: match.id,
-            chk_1_kunci_pintu_jendela: cols[6] === 'YA' ? 1 : 0,
-            chk_2_colokan_elektronik: cols[7] === 'YA' ? 1 : 0,
-            chk_3_kelas_bersih_kursi_tengah: cols[8] === 'YA' ? 1 : 0,
-            chk_4_asrama_nonaktif_santri_stay: cols[9] === 'YA' ? 1 : 0,
-            santri_tidak_pulang_count: Number(cols[10] || 0),
-            chk_5_koridor_bersih: cols[12] === 'YA' ? 1 : 0,
-            chk_6_lampu_mati: cols[13] === 'YA' ? 1 : 0,
-            chk_7_temuan_kerusakan: cols[14] || '',
-            checked_by: cols[15] || 'Upload CSV Internal',
+            checked_tasks: checkedArr,
+            chk_7_temuan_kerusakan: cols[16] || '',
+            checked_by: cols[17] || 'Upload CSV Internal',
           });
         }
       }
@@ -1402,7 +1613,6 @@
       }
     }
 
-
     async function resetCurrentAgenda() {
       if (!internalAgenda) {
         alert('Pilih agenda terlebih dahulu.');
@@ -1411,7 +1621,7 @@
       const modeChoice = prompt(
         `RESET ACARA "${internalAgenda.agenda_title}" (${internalAgenda.agenda_code})\n\n` +
         `Ketik angka pilihan Anda:\n` +
-        `1 = Reset hasil checklist saja (nama PJ ruangan tetap dipertahankan)\n` +
+        `1 = Reset hasil checklist saja (nama PJ & pembagian 10 tugas ruangan tetap dipertahankan)\n` +
         `2 = Reset total (hapus semua pembagian PJ ruangan + hasil checklist agar diatur dari awal)`,
         '2'
       );
@@ -1432,7 +1642,7 @@
         alert(
           clearPj
             ? 'Acara berhasil direset total! Silakan atur ulang PJ & tugas masing-masing ruangan.'
-            : 'Hasil pengecekan berhasil direset ke status Belum Dicek (pembagian PJ tetap tersimpan).'
+            : 'Hasil pengecekan berhasil direset ke status Belum Dicek.'
         );
         await loadInternalAgenda(internalAgenda.id);
         await onPublicAgendaChange();
@@ -1601,7 +1811,6 @@
         alert('Gagal mengirim broadcast: ' + data.error);
       }
     }
-
 
     let sejatiSignatories = (() => {
       try {

@@ -2,6 +2,19 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@libsql/client';
 import crypto from 'crypto';
 
+const DEFAULT_SEJATI_10_SLOTS = [
+  'Sapu & pel lantai ruangan serta bersihkan debu meja/kursi',
+  'Rapikan susunan meja, kursi, lemari & perabot ruangan',
+  'Kosongkan tempat sampah & bawa kantong sampah ke TPS',
+  'Matikan & cabut steker elektronik (TV, kipas, dispenser, terminal)',
+  'Matikan unit AC & pastikan remote AC tersimpan aman',
+  'Matikan seluruh saklar lampu ruangan & area terkait',
+  'Tutup & kunci rapat seluruh pintu serta jendela ruangan',
+  'Bersihkan area koridor, teras & selasar depan ruangan',
+  'Pastikan keran air / tempat wudu / sanitasi tertutup rapat & kering',
+  'Cek keamanan inventaris & catat temuan kerusakan sebelum liburan'
+];
+
 function getDb() {
   return createClient({
     url: process.env.TURSO_DATABASE_URL,
@@ -27,6 +40,42 @@ async function sendTelegramMessage(chatId, text) {
   }
 }
 
+function normalizeTenBoolArray(raw, fallbackVal = 1) {
+  let arr = [];
+  if (Array.isArray(raw)) {
+    arr = raw;
+  } else if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) arr = parsed;
+    } catch {}
+  }
+  const out = [];
+  for (let i = 0; i < 10; i++) {
+    if (i < arr.length) out.push(arr[i] ? 1 : 0);
+    else out.push(fallbackVal ? 1 : 0);
+  }
+  return out;
+}
+
+function normalizeTenSlots(raw) {
+  let arr = [];
+  if (Array.isArray(raw)) {
+    arr = raw;
+  } else if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) arr = parsed;
+    } catch {}
+  }
+  const out = [];
+  for (let i = 0; i < 10; i++) {
+    const val = String(arr[i] ?? '').trim();
+    out.push(val || DEFAULT_SEJATI_10_SLOTS[i]);
+  }
+  return out;
+}
+
 async function ensureTables(db) {
   await db.execute(`
     CREATE TABLE IF NOT EXISTS sejati_agendas (
@@ -36,6 +85,7 @@ async function ensureTables(db) {
       execution_date TEXT NOT NULL,
       pic_coordinator TEXT,
       selected_buildings_json TEXT,
+      activity_slots_json TEXT DEFAULT '',
       status TEXT DEFAULT 'Berjalan',
       created_by TEXT,
       created_at TEXT NOT NULL
@@ -53,6 +103,8 @@ async function ensureTables(db) {
       assigned_pj_name TEXT DEFAULT '',
       assigned_pj_chat_id TEXT DEFAULT '',
       assigned_task_note TEXT DEFAULT '',
+      assigned_tasks_json TEXT DEFAULT '',
+      checked_tasks_json TEXT DEFAULT '',
       chk_1_kunci_pintu_jendela INTEGER DEFAULT 0,
       chk_2_colokan_elektronik INTEGER DEFAULT 0,
       chk_3_kelas_bersih_kursi_tengah INTEGER DEFAULT 0,
@@ -71,11 +123,13 @@ async function ensureTables(db) {
     )
   `);
 
-  // Tambahkan kolom baru secara aman jika tabel versi lama sudah terlanjur dibuat
   const alterCols = [
+    "ALTER TABLE sejati_agendas ADD COLUMN activity_slots_json TEXT DEFAULT ''",
     "ALTER TABLE sejati_room_checklists ADD COLUMN assigned_pj_name TEXT DEFAULT ''",
     "ALTER TABLE sejati_room_checklists ADD COLUMN assigned_pj_chat_id TEXT DEFAULT ''",
     "ALTER TABLE sejati_room_checklists ADD COLUMN assigned_task_note TEXT DEFAULT ''",
+    "ALTER TABLE sejati_room_checklists ADD COLUMN assigned_tasks_json TEXT DEFAULT ''",
+    "ALTER TABLE sejati_room_checklists ADD COLUMN checked_tasks_json TEXT DEFAULT ''",
     "ALTER TABLE sejati_room_checklists ADD COLUMN evidence_file_name TEXT DEFAULT ''",
     "ALTER TABLE sejati_room_checklists ADD COLUMN evidence_data_url TEXT DEFAULT ''",
     "ALTER TABLE sejati_room_checklists ADD COLUMN status_ruangan TEXT DEFAULT 'Belum Dicek'"
@@ -84,7 +138,6 @@ async function ensureTables(db) {
     try { await db.execute(sql); } catch {}
   }
 
-  // Tabel penampung akun Telegram yang tertaut via tombol Start Bot
   await db.execute(`
     CREATE TABLE IF NOT EXISTS telegram_subscribers (
       chat_id TEXT PRIMARY KEY,
@@ -114,13 +167,21 @@ export async function GET(request) {
       if (!agendaRes.rows.length) {
         return NextResponse.json({ error: 'Agenda tidak ditemukan' }, { status: 404 });
       }
+      const rawAgenda = agendaRes.rows[0];
+      const activitySlots = normalizeTenSlots(rawAgenda.activity_slots_json);
+
       const itemsRes = await db.execute({
         sql: 'SELECT * FROM sejati_room_checklists WHERE agenda_id = ? ORDER BY building ASC, room_name ASC',
         args: [agendaId],
       });
 
+      const checklists = itemsRes.rows.map((r) => ({
+        ...r,
+        assigned_tasks: normalizeTenBoolArray(r.assigned_tasks_json, 1),
+        checked_tasks: normalizeTenBoolArray(r.checked_tasks_json, 0),
+      }));
+
       if (exportCsv === 'csv') {
-        const rows = itemsRes.rows;
         const headers = [
           'Kode Agenda',
           'Gedung',
@@ -128,38 +189,29 @@ export async function GET(request) {
           'PJ / Petugas Ditunjuk',
           'Tugas Khusus',
           'Status Pengecekan',
-          '1. Kunci Pintu & Jendela',
-          '2. Cabut Colokan (Kecuali CCTV/Net IPB Putra)',
-          '3. Kelas Bersih & Kursi Tengah',
-          '4. Asrama Elektronik OFF',
-          'Sisa Santri Tidak Pulang',
-          'Lokasi Transit',
-          '5. Koridor Bersih',
-          '6. Lampu Mati',
-          '7. Temuan Kerusakan',
+          ...activitySlots.map((lbl, idx) => `${idx + 1}. ${lbl}`),
+          'Catatan / Temuan Kerusakan',
           'Diupdate Oleh',
           'Waktu Update',
         ];
 
         const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
         const csvLines = [headers.join(',')];
-        for (const r of rows) {
+        for (const r of checklists) {
+          const slotCols = [];
+          for (let i = 0; i < 10; i++) {
+            if (!r.assigned_tasks[i]) slotCols.push('-');
+            else slotCols.push(r.checked_tasks[i] ? 'YA' : 'BELUM');
+          }
           csvLines.push(
             [
-              agendaRes.rows[0].agenda_code,
+              rawAgenda.agenda_code,
               r.building,
               r.room_name,
               r.assigned_pj_name,
               r.assigned_task_note,
               r.status_ruangan,
-              r.chk_1_kunci_pintu_jendela ? 'YA' : 'BELUM',
-              r.chk_2_colokan_elektronik ? 'YA' : 'BELUM',
-              r.room_category === 'ASRAMA' ? 'N/A' : r.chk_3_kelas_bersih_kursi_tengah ? 'YA' : 'BELUM',
-              r.room_category === 'ASRAMA' ? (r.chk_4_asrama_nonaktif_santri_stay ? 'YA' : 'BELUM') : 'N/A',
-              r.room_category === 'ASRAMA' ? r.santri_tidak_pulang_count : 0,
-              r.ruang_transit_penempatan,
-              r.chk_5_koridor_bersih ? 'YA' : 'BELUM',
-              r.chk_6_lampu_mati ? 'YA' : 'BELUM',
+              ...slotCols,
               r.chk_7_temuan_kerusakan,
               r.checked_by,
               r.checked_at || '',
@@ -172,14 +224,17 @@ export async function GET(request) {
         return new NextResponse(csvLines.join('\n'), {
           headers: {
             'Content-Type': 'text/csv; charset=utf-8',
-            'Content-Disposition': `attachment; filename="Rekap_SEJATI_${agendaRes.rows[0].agenda_code}.csv"`,
+            'Content-Disposition': `attachment; filename="Rekap_SEJATI_${rawAgenda.agenda_code}.csv"`,
           },
         });
       }
 
       return NextResponse.json({
-        agenda: agendaRes.rows[0],
-        checklists: itemsRes.rows,
+        agenda: {
+          ...rawAgenda,
+          activity_slots: activitySlots,
+        },
+        checklists,
       });
     }
 
@@ -226,6 +281,7 @@ export async function GET(request) {
       agendas: agendasRes.rows,
       subscribers: subsRes.rows,
       teachers,
+      default_slots: DEFAULT_SEJATI_10_SLOTS,
       signatories: Array.isArray(publishedSignatories) && publishedSignatories.length ? publishedSignatories : null,
     });
   } catch (error) {
@@ -244,6 +300,7 @@ export async function POST(request) {
       execution_date,
       pic_coordinator,
       selected_rooms,
+      activity_slots,
       created_by,
       notify_telegram,
     } = body;
@@ -261,20 +318,22 @@ export async function POST(request) {
     const randPart = Math.floor(100 + Math.random() * 900);
     const agendaCode = `SJT-${datePart}-${randPart}`;
     const now = new Date().toISOString();
+    const slotsArr = normalizeTenSlots(activity_slots);
 
     const buildings = [...new Set(selected_rooms.map((r) => r.building))];
 
     await db.execute({
       sql: `INSERT INTO sejati_agendas 
-            (id, agenda_code, agenda_title, execution_date, pic_coordinator, selected_buildings_json, status, created_by, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, 'Berjalan', ?, ?)`,
+            (id, agenda_code, agenda_title, execution_date, pic_coordinator, selected_buildings_json, activity_slots_json, status, created_by, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'Berjalan', ?, ?)`,
       args: [
         agendaId,
         agendaCode,
-        agenda_title || 'Kerja Bakti Agenda SEJATI',
+        agenda_title || 'Kerja Bakti Agenda SEJATI (Persiapan Liburan)',
         execution_date || new Date().toISOString().slice(0, 10),
         pic_coordinator || 'Tim Sarpras ABSW',
         JSON.stringify(buildings),
+        JSON.stringify(slotsArr),
         created_by || 'Admin Sarpras',
         now,
       ],
@@ -285,19 +344,15 @@ export async function POST(request) {
     for (const room of selected_rooms) {
       const upperBuilding = (room.building || '').toUpperCase();
       const isAsrama = upperBuilding.includes('ASRAMA');
-      const isPutra = upperBuilding.includes('PUTRA');
       const category = isAsrama ? 'ASRAMA' : 'KELAS_SEKOLAH';
-      const transitLocation = isAsrama
-        ? isPutra
-          ? 'Kantor Musyrif'
-          : 'Ruang UKS'
-        : '-';
+      const assignedTasks = normalizeTenBoolArray(room.assigned_tasks, 1);
+      const checkedTasks = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
       const defaultPj = room.pic_room || room.assigned_pj_name || '';
       await db.execute({
         sql: `INSERT INTO sejati_room_checklists 
-              (id, agenda_id, room_id, building, room_name, room_category, assigned_pj_name, assigned_pj_chat_id, assigned_task_note, ruang_transit_penempatan)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              (id, agenda_id, room_id, building, room_name, room_category, assigned_pj_name, assigned_pj_chat_id, assigned_task_note, assigned_tasks_json, checked_tasks_json, ruang_transit_penempatan)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '-')`,
         args: [
           crypto.randomUUID(),
           agendaId,
@@ -308,7 +363,8 @@ export async function POST(request) {
           defaultPj,
           room.assigned_pj_chat_id || '',
           room.assigned_task_note || '',
-          transitLocation,
+          JSON.stringify(assignedTasks),
+          JSON.stringify(checkedTasks),
         ],
       });
 
@@ -328,13 +384,13 @@ export async function POST(request) {
       if (groupId) {
         await sendTelegramMessage(
           groupId,
-          `📋 <b>AGENDA KERJA BAKTI SEJATI DIBUKA</b>\nKode: <code>${agendaCode}</code>\nAgenda: <b>${agenda_title}</b>\nTanggal: ${execution_date}\nTotal Ruangan: ${selected_rooms.length} ruangan\n\nSilakan PJ masing-masing ruangan melakukan pengecekan & upload hasil pada portal SEJATI.`
+          `📋 <b>AGENDA KERJA BAKTI SEJATI DIBUKA</b>\nKode: <code>${agendaCode}</code>\nAgenda: <b>${agenda_title}</b>\nTanggal: ${execution_date}\nTotal Ruangan: ${selected_rooms.length} ruangan\n\nSilakan PJ masing-masing ruangan melakukan bebersih & persiapan sebelum meninggalkan area sebelum liburan pada portal SEJATI.`
         );
       }
       for (const n of pjNotifications) {
         await sendTelegramMessage(
           n.chatId,
-          `🔔 <b>PENUGASAN AGENDA SEJATI (${agendaCode})</b>\nHalo <b>${n.pjName || 'Petugas'}</b>, Anda ditunjuk sebagai PJ ruangan:\n🏢 Gedung: <b>${n.building}</b>\n🚪 Ruangan: <b>${n.roomName}</b>\n📝 Tugas Khusus: ${n.taskNote || 'Cek 7 prioritas standar SEJATI'}\n\nSilakan update hasil pengecekan setelah selesai di lapangan.`
+          `🔔 <b>PENUGASAN AGENDA SEJATI (${agendaCode})</b>\nHalo <b>${n.pjName || 'Petugas'}</b>, Anda ditunjuk sebagai PJ ruangan:\n🏢 Gedung: <b>${n.building}</b>\n🚪 Ruangan: <b>${n.roomName}</b>\n📝 Tugas Khusus: ${n.taskNote || 'Kerjakan slot kegiatan persiapan sebelum liburan'}\n\nSilakan update hasil pengecekan setelah selesai di lapangan.`
         );
       }
     }
@@ -357,50 +413,46 @@ export async function PUT(request) {
     const body = await request.json();
     const { action, item, rows } = body;
 
+    if (action === 'update_slots' && body.agenda_id && Array.isArray(body.activity_slots)) {
+      const slotsArr = normalizeTenSlots(body.activity_slots);
+      await db.execute({
+        sql: 'UPDATE sejati_agendas SET activity_slots_json = ? WHERE id = ?',
+        args: [JSON.stringify(slotsArr), body.agenda_id],
+      });
+      return NextResponse.json({ success: true, activity_slots: slotsArr });
+    }
 
-    // Reset seluruh hasil pengecekan, status ruangan, bukti & (opsional) PJ pada agenda tertentu
     if (action === 'reset_agenda' && body.agenda_id) {
       const clearPj = Boolean(body.clear_pj);
+      const zeroChecked = JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
       if (clearPj) {
         await db.execute({
           sql: `UPDATE sejati_room_checklists SET
                   assigned_pj_name = '',
                   assigned_pj_chat_id = '',
                   assigned_task_note = '',
-                  chk_1_kunci_pintu_jendela = 0,
-                  chk_2_colokan_elektronik = 0,
-                  chk_3_kelas_bersih_kursi_tengah = 0,
-                  chk_4_asrama_nonaktif_santri_stay = 0,
-                  chk_5_koridor_bersih = 0,
-                  chk_6_lampu_mati = 0,
+                  checked_tasks_json = ?,
                   chk_7_temuan_kerusakan = '',
-                  santri_tidak_pulang_count = 0,
                   evidence_file_name = '',
                   evidence_data_url = '',
                   status_ruangan = 'Belum Dicek',
                   checked_by = '',
                   checked_at = NULL
                 WHERE agenda_id = ?`,
-          args: [body.agenda_id],
+          args: [zeroChecked, body.agenda_id],
         });
       } else {
         await db.execute({
           sql: `UPDATE sejati_room_checklists SET
-                  chk_1_kunci_pintu_jendela = 0,
-                  chk_2_colokan_elektronik = 0,
-                  chk_3_kelas_bersih_kursi_tengah = 0,
-                  chk_4_asrama_nonaktif_santri_stay = 0,
-                  chk_5_koridor_bersih = 0,
-                  chk_6_lampu_mati = 0,
+                  checked_tasks_json = ?,
                   chk_7_temuan_kerusakan = '',
-                  santri_tidak_pulang_count = 0,
                   evidence_file_name = '',
                   evidence_data_url = '',
                   status_ruangan = 'Belum Dicek',
                   checked_by = '',
                   checked_at = NULL
                 WHERE agenda_id = ?`,
-          args: [body.agenda_id],
+          args: [zeroChecked, body.agenda_id],
         });
       }
       await db.execute({
@@ -410,34 +462,22 @@ export async function PUT(request) {
       return NextResponse.json({ success: true });
     }
 
-    // Import batch hasil pengecekan dari CSV (Internal)
     if (action === 'import_batch' && Array.isArray(rows)) {
       let updated = 0;
       for (const r of rows) {
         if (!r.id) continue;
+        const checkedArr = normalizeTenBoolArray(r.checked_tasks, 0);
         await db.execute({
           sql: `UPDATE sejati_room_checklists SET
-                  chk_1_kunci_pintu_jendela = ?,
-                  chk_2_colokan_elektronik = ?,
-                  chk_3_kelas_bersih_kursi_tengah = ?,
-                  chk_4_asrama_nonaktif_santri_stay = ?,
-                  chk_5_koridor_bersih = ?,
-                  chk_6_lampu_mati = ?,
+                  checked_tasks_json = ?,
                   chk_7_temuan_kerusakan = ?,
-                  santri_tidak_pulang_count = ?,
                   status_ruangan = 'Selesai Dicek',
                   checked_by = ?,
                   checked_at = ?
                 WHERE id = ?`,
           args: [
-            r.chk_1_kunci_pintu_jendela ? 1 : 0,
-            r.chk_2_colokan_elektronik ? 1 : 0,
-            r.chk_3_kelas_bersih_kursi_tengah ? 1 : 0,
-            r.chk_4_asrama_nonaktif_santri_stay ? 1 : 0,
-            r.chk_5_koridor_bersih ? 1 : 0,
-            r.chk_6_lampu_mati ? 1 : 0,
+            JSON.stringify(checkedArr),
             r.chk_7_temuan_kerusakan || '',
-            Number(r.santri_tidak_pulang_count || 0),
             r.checked_by || 'Upload CSV Internal',
             new Date().toISOString(),
             r.id,
@@ -448,44 +488,26 @@ export async function PUT(request) {
       return NextResponse.json({ success: true, updated });
     }
 
-    // Update pembagian PJ Gedung (berlaku untuk seluruh ruangan pada gedung tersebut)
-    if (action === 'assign_building_pj' && body.agenda_id && body.building) {
-      await db.execute({
-        sql: `UPDATE sejati_room_checklists SET
-                assigned_pj_name = ?,
-                assigned_pj_chat_id = ?,
-                assigned_task_note = ?
-              WHERE agenda_id = ? AND building = ?`,
-        args: [
-          body.assigned_pj_name || '',
-          body.assigned_pj_chat_id || '',
-          body.assigned_task_note || '',
-          body.agenda_id,
-          body.building,
-        ],
-      });
-      return NextResponse.json({ success: true });
-    }
-
-    // Update pembagian PJ & tugas per ruangan dari Internal
     if (action === 'assign_pj' && item && item.id) {
+      const assignedArr = normalizeTenBoolArray(item.assigned_tasks, 1);
       await db.execute({
         sql: `UPDATE sejati_room_checklists SET
                 assigned_pj_name = ?,
                 assigned_pj_chat_id = ?,
-                assigned_task_note = ?
+                assigned_task_note = ?,
+                assigned_tasks_json = ?
               WHERE id = ?`,
         args: [
           item.assigned_pj_name || '',
           item.assigned_pj_chat_id || '',
           item.assigned_task_note || '',
+          JSON.stringify(assignedArr),
           item.id,
         ],
       });
       return NextResponse.json({ success: true });
     }
 
-    // Kirim temuan kerusakan (Poin 7) ke tabel damage_reports SIM SARPRAS
     if (action === 'sync_damage' && item) {
       const trackingCode = `SRP-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto
         .randomUUID()
@@ -511,18 +533,12 @@ export async function PUT(request) {
       return NextResponse.json({ success: true, tracking_code: trackingCode });
     }
 
-    // Update hasil pengecekan lapangan per ruangan (dari Portal Publik maupun Internal)
     if (item && item.id) {
+      const checkedArr = normalizeTenBoolArray(item.checked_tasks, 0);
       await db.execute({
         sql: `UPDATE sejati_room_checklists SET
-                chk_1_kunci_pintu_jendela = ?,
-                chk_2_colokan_elektronik = ?,
-                chk_3_kelas_bersih_kursi_tengah = ?,
-                chk_4_asrama_nonaktif_santri_stay = ?,
-                chk_5_koridor_bersih = ?,
-                chk_6_lampu_mati = ?,
+                checked_tasks_json = ?,
                 chk_7_temuan_kerusakan = ?,
-                santri_tidak_pulang_count = ?,
                 evidence_file_name = COALESCE(NULLIF(?, ''), evidence_file_name),
                 evidence_data_url = COALESCE(NULLIF(?, ''), evidence_data_url),
                 status_ruangan = 'Selesai Dicek',
@@ -530,14 +546,8 @@ export async function PUT(request) {
                 checked_at = ?
               WHERE id = ?`,
         args: [
-          item.chk_1_kunci_pintu_jendela ? 1 : 0,
-          item.chk_2_colokan_elektronik ? 1 : 0,
-          item.chk_3_kelas_bersih_kursi_tengah ? 1 : 0,
-          item.chk_4_asrama_nonaktif_santri_stay ? 1 : 0,
-          item.chk_5_koridor_bersih ? 1 : 0,
-          item.chk_6_lampu_mati ? 1 : 0,
+          JSON.stringify(checkedArr),
           item.chk_7_temuan_kerusakan || '',
-          Number(item.santri_tidak_pulang_count || 0),
           item.evidence_file_name || '',
           item.evidence_data_url || '',
           item.checked_by || item.assigned_pj_name || 'Petugas Ruangan',
@@ -548,9 +558,12 @@ export async function PUT(request) {
 
       const groupId = process.env.TELEGRAM_GROUP_CHAT_ID;
       if (groupId && item.notify_group) {
+        const assignedArr = normalizeTenBoolArray(item.assigned_tasks, 1);
+        const totalAssigned = assignedArr.filter(Boolean).length;
+        const totalDone = assignedArr.reduce((acc, on, idx) => acc + (on && checkedArr[idx] ? 1 : 0), 0);
         await sendTelegramMessage(
           groupId,
-          `✅ <b>UPDATE SEJATI RUANGAN SELESAI</b>\n🏢 Gedung: <b>${item.building}</b>\n🚪 Ruangan: <b>${item.room_name}</b>\n👤 PJ / Pelapor: ${item.checked_by || item.assigned_pj_name || '-'}${
+          `✅ <b>UPDATE SEJATI RUANGAN SELESAI</b>\n🏢 Gedung: <b>${item.building}</b>\n🚪 Ruangan: <b>${item.room_name}</b>\n📋 Kegiatan Selesai: <b>${totalDone}/${totalAssigned} tugas</b>\n👤 PJ / Pelapor: ${item.checked_by || item.assigned_pj_name || '-'}${
             item.chk_7_temuan_kerusakan
               ? `\n⚠️ Temuan Kerusakan: <i>${item.chk_7_temuan_kerusakan}</i>`
               : '\n✨ Kondisi aman tanpa temuan kerusakan.'
