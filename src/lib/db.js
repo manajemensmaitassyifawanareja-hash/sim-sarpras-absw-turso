@@ -76,7 +76,7 @@ export const TABLE_COLUMNS = {
   bhp_requisitions: ['id', 'req_code', 'category', 'month_label', 'cash_in', 'total_expense', 'items_json', 'status', 'requester_chat_id', 'created_by', 'created_at'],
   maintenance: ['id', 'item_id', 'unit_name', 'location_name', 'maint_type', 'report_title', 'description', 'status', 'cost', 'next_schedule', 'photo_url', 'reported_by', 'created_at', 'completed_at'],
   categories: ['id', 'name', 'created_at'],
-  rooms: ['id', 'name', 'building', 'floor', 'capacity', 'pic_room', 'description', 'created_at'],
+  rooms: ['id', 'name', 'building', 'floor', 'capacity', 'pic_room', 'pic_photo_url', 'description', 'created_at'],
   activity_logs: ['id', 'user_id', 'action', 'table_name', 'record_id', 'details_json', 'created_at'],
   ui_configs: ['key', 'config_json', 'updated_at', 'updated_by']
 };
@@ -128,6 +128,7 @@ export async function ensureDatabaseReady() {
   );
 
   await db.batch(stmts, 'write');
+  try { await db.execute("ALTER TABLE rooms ADD COLUMN pic_photo_url TEXT DEFAULT ''"); } catch (e) {}
 
   const profRes = await db.execute('SELECT COUNT(*) as cnt FROM profiles');
   if (Number(profRes.rows[0]?.cnt || 0) === 0) {

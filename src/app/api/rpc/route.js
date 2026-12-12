@@ -201,7 +201,7 @@ const handlers = {
       rolePermissions: rolePermissionsPub,
       botUsername,
       areas: SIX_OFFICIAL_AREAS,
-      rooms: rooms.map((rm) => ({ id: rm.id, name: rm.name, building: rm.building, floor: rm.floor || '' })),
+      rooms: rooms.map((rm) => ({ id: rm.id, name: rm.name, building: rm.building, floor: rm.floor || '', pic_room: rm.pic_room || '', pic_photo_url: rm.pic_photo_url || '' })),
       teacherContacts: teachers.map((t) => ({ id: t.id, full_name: t.full_name, unit: t.unit, telegram_username: t.telegram_username })),
       reports: reports.slice(-30).reverse().map((r) => {
         const w = woByReport[String(r.id)] || {};
@@ -270,14 +270,30 @@ const handlers = {
       const rmQ = String(parts[2] || '').trim().toUpperCase();
       const roomObj = rooms.find((r) => String(r.name || '').trim().toUpperCase() === rmQ && (!bldQ || bldQ === 'UMUM' || String(r.building || '').trim().toUpperCase() === bldQ));
       const roomItems = items.filter((it) => String(it.room_id || '').trim().toUpperCase() === rmQ && (!bldQ || bldQ === 'UMUM' || String(it.building || '').trim().toUpperCase() === bldQ));
+      const totalUnits = roomItems.reduce((s, x) => s + Number(x.quantity || 0), 0);
+      const baikUnits = roomItems.filter((x) => String(x.condition || 'Baik').toLowerCase() === 'baik').reduce((s, x) => s + Number(x.quantity || 0), 0);
+      const rusakUnits = Math.max(0, totalUnits - baikUnits);
+      const finalName = roomObj ? roomObj.name : (parts[2] || '-');
+      const finalBld = (roomObj && roomObj.building) || parts[1] || (roomItems[0] && roomItems[0].building) || '-';
+      const finalPic = (roomObj && roomObj.pic_room) || (roomItems[0] && roomItems[0].pic_name) || '-';
+      const finalPhoto = (roomObj && roomObj.pic_photo_url) || '';
       return {
         found: true,
         type: 'RUANGAN',
-        code: roomObj ? roomObj.name : (parts[2] || '-'),
-        title: `Inventaris Ruangan: ${roomObj ? roomObj.name : (parts[2] || '-')}`,
-        location: (roomObj && roomObj.building) || parts[1] || '-',
-        reporter: `PJ Ruangan: ${(roomObj && roomObj.pic_room) || '-'}`,
-        assigned_to: `${roomItems.length} Jenis Barang`,
+        code: finalName,
+        room_name: finalName,
+        building: finalBld,
+        floor: (roomObj && roomObj.floor) || '',
+        pic_room: finalPic,
+        pic_photo_url: finalPhoto,
+        total_items: roomItems.length,
+        total_units: totalUnits,
+        baik_units: baikUnits,
+        rusak_units: rusakUnits,
+        title: `Inventaris Ruangan: ${finalName}`,
+        location: finalBld,
+        reporter: `PJ Ruangan: ${finalPic}`,
+        assigned_to: `${roomItems.length} Jenis Barang (${totalUnits} Unit)`,
         status: 'Data Inventaris Aktif',
         created_at: new Date().toISOString(),
         roomItems: roomItems.map((it) => ({
@@ -862,6 +878,74 @@ const handlers = {
     if (!isAdminOrDev(user)) throw new Error('Akses ditolak.');
     await deleteRowById('rooms', roomId);
     return { success: true };
+  },
+
+  async saveRoomPicAndPhotoServer(token, payload, originUrl) {
+    const user = await requireAuth(token);
+    if (!canOperateSarprasServer(user)) throw new Error('Akses ditolak.');
+    const roomName = String(payload.name || '').trim();
+    const building = String(payload.building || 'UMUM').trim().toUpperCase();
+    if (!roomName) throw new Error('Nama ruangan wajib diisi.');
+
+    let picPhotoUrl = String(payload.pic_photo_url || '').trim();
+    if (payload.photo_file?.base64) {
+      const savedPath = await saveMediaFile(payload.photo_file, 'PJ_RUANGAN');
+      if (savedPath) picPhotoUrl = `${originUrl}${savedPath}`;
+    }
+    const picRoom = String(payload.pic_room || '').trim();
+
+    const [rooms, items] = await Promise.all([readTable('rooms'), readTable('items')]);
+    const existing = rooms.find((r) =>
+      (payload.room_id && String(r.id) === String(payload.room_id)) ||
+      (String(r.name || '').trim().toUpperCase() === roomName.toUpperCase() &&
+       String(r.building || '').trim().toUpperCase() === building)
+    );
+
+    let savedRoom = null;
+    if (existing) {
+      savedRoom = await updateRowById('rooms', existing.id, {
+        pic_room: picRoom,
+        pic_photo_url: picPhotoUrl
+      });
+    } else {
+      savedRoom = await insertRow('rooms', {
+        id: uuid(),
+        name: roomName,
+        building,
+        floor: String(payload.floor || '').trim(),
+        capacity: 0,
+        pic_room: picRoom,
+        pic_photo_url: picPhotoUrl,
+        description: '',
+        created_at: new Date().toISOString()
+      });
+    }
+
+    // Sinkronkan juga pic_name pada item-item di ruangan ini jika pic_room diisi
+    if (picRoom) {
+      for (const it of items) {
+        if (
+          String(it.room_id || '').trim().toUpperCase() === roomName.toUpperCase() &&
+          (!building || building === 'UMUM' || String(it.building || '').trim().toUpperCase() === building)
+        ) {
+          await updateRowById('items', it.id, { pic_name: picRoom });
+        }
+      }
+    }
+
+    await appendAuditLog(user.id, 'update_room_pic', 'rooms', savedRoom.id, {
+      room: roomName,
+      building,
+      pic_room: picRoom,
+      has_photo: Boolean(picPhotoUrl)
+    });
+
+    return {
+      success: true,
+      room: savedRoom,
+      pic_room: picRoom,
+      pic_photo_url: picPhotoUrl
+    };
   },
 
   async submitCsMultiPickupServer(token, payload, originUrl) {

@@ -2103,8 +2103,59 @@
 
     if (activeInvTab === 'dir_room') {
       const uniqueRooms = {}; const dirBldSet = {}; SIX_OFFICIAL_AREAS.forEach(function(a) { dirBldSet[a] = true; });
-      rooms.forEach(function(rm) { const bld = String(rm.building || 'UMUM').trim().toUpperCase(); dirBldSet[bld] = true; const key = bld + '||' + String(rm.name || '').trim(); uniqueRooms[key] = { key: key, building: bld, name: String(rm.name || '').trim(), floor: rm.floor || '', pic: rm.pic_room || '' }; });
-      items.forEach(function(it) { if (it.room_id) { const bld = String(it.building || 'UMUM').trim().toUpperCase(); dirBldSet[bld] = true; const key = bld + '||' + String(it.room_id).trim(); if (!uniqueRooms[key]) uniqueRooms[key] = { key: key, building: bld, name: String(it.room_id).trim(), floor: '', pic: it.pic_name || '' }; } });
+      rooms.forEach(function(rm) {
+        const bld = String(rm.building || 'UMUM').trim().toUpperCase();
+        dirBldSet[bld] = true;
+        const key = bld + '||' + String(rm.name || '').trim();
+        uniqueRooms[key] = {
+          id: rm.id || '',
+          key: key,
+          building: bld,
+          name: String(rm.name || '').trim(),
+          floor: rm.floor || '',
+          pic: rm.pic_room || '',
+          picPhotoUrl: rm.pic_photo_url || ''
+        };
+      });
+      items.forEach(function(it) {
+        if (it.room_id) {
+          const bld = String(it.building || 'UMUM').trim().toUpperCase();
+          dirBldSet[bld] = true;
+          const key = bld + '||' + String(it.room_id).trim();
+          if (!uniqueRooms[key]) {
+            uniqueRooms[key] = {
+              id: '',
+              key: key,
+              building: bld,
+              name: String(it.room_id).trim(),
+              floor: '',
+              pic: it.pic_name || '',
+              picPhotoUrl: ''
+            };
+          } else if (!uniqueRooms[key].pic && it.pic_name) {
+            uniqueRooms[key].pic = it.pic_name;
+          }
+        }
+      });
+
+      const picCandidates = [];
+      const seenPicLower = {};
+      (sysData.teacherContacts || []).forEach(function(t) {
+        const nm = String(t.full_name || '').trim();
+        if (nm && !seenPicLower[nm.toLowerCase()]) {
+          seenPicLower[nm.toLowerCase()] = true;
+          picCandidates.push({ name: nm, sub: t.unit || 'Guru / Staf' });
+        }
+      });
+      (sysData.profiles || []).forEach(function(p) {
+        const nm = String(p.full_name || '').trim();
+        if (nm && !seenPicLower[nm.toLowerCase()]) {
+          seenPicLower[nm.toLowerCase()] = true;
+          picCandidates.push({ name: nm, sub: getRoleLabel(p) });
+        }
+      });
+      picCandidates.sort(function(a, b) { return a.name.localeCompare(b.name); });
+
       const allRoomList = Object.values(uniqueRooms);
       const dirBldOpts = '<option value="ALL">Semua Gedung (' + allRoomList.length + ' Ruangan)</option>' + Object.keys(dirBldSet).map(function(b) { return '<option value="' + escapeHTML(b) + '" ' + (activeDirBuildingFilter === b ? 'selected' : '') + '>' + escapeHTML(b) + '</option>'; }).join('');
 
@@ -2137,7 +2188,52 @@
         if (addTitle) addTitle.textContent = '📦 KEDATANGAN BARANG → DIR: ' + rm.building + ' — ' + rm.name + ' (Kode Ruangan: ' + roomPrefix + ')';
         if (typeof refreshDirArrivalCode === 'function') refreshDirArrivalCode();
         const roomItems = getSelectedRoomItems();
-        box.innerHTML = '<div id="printableDirCard" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;"><div style="background:#14532d;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:15px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">' + escapeHTML(rm.building) + ' — ' + escapeHTML(rm.name) + ' (' + roomItems.length + ' Item)</span>' + (canEdit ? '<button type="button" class="btn-sm btn-green-bar-add-dir" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div><div style="padding:12px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;"><div><strong>Nama Ruangan:</strong> ' + escapeHTML(rm.name) + ' <span class="badge badge-green">Kode: ' + escapeHTML(roomPrefix) + '</span></div><div><strong>Penanggung Jawab:</strong> ' + escapeHTML(rm.pic || '-') + '</div><div><strong>Total Jenis Barang:</strong> ' + roomItems.length + ' Item</div></div><div class="table-wrap" style="border:0;border-radius:0;"><table class="data-table"><thead><tr><th>No</th><th>Kode ID (Klik QR)</th><th>Nama Barang</th><th>Merk</th><th>Jumlah</th><th>Rincian Kondisi</th><th>Status</th>' + (canEdit || canManageDir ? '<th>Tambah / Kurangi / Pindah</th>' : '') + '</tr></thead><tbody>' +
+        const totalUnits = roomItems.reduce(function(s, it) { return s + Number(it.quantity || 0); }, 0);
+
+        const curPic = String(rm.pic || '').trim();
+        const isPresetPic = !curPic || picCandidates.some(function(c) { return c.name.toLowerCase() === curPic.toLowerCase(); });
+        const picSelectOpts = '<option value="">-- Pilih PJ Ruangan (Guru / Staf) --</option>' +
+          picCandidates.map(function(c) {
+            const sel = curPic && c.name.toLowerCase() === curPic.toLowerCase() ? 'selected' : '';
+            return '<option value="' + escapeHTML(c.name) + '" ' + sel + '>' + escapeHTML(c.name) + (c.sub ? ' — ' + escapeHTML(c.sub) : '') + '</option>';
+          }).join('') +
+          '<option value="__MANUAL__" ' + (!isPresetPic ? 'selected' : '') + '>+ Ketik Nama PJ Manual...</option>';
+
+        const pjPhotoPreviewHtml = rm.picPhotoUrl
+          ? '<img id="dirPjPhotoPreview" src="' + escapeHTML(rm.picPhotoUrl) + '" alt="Foto PJ Ruangan" style="width:100%;height:100%;object-fit:cover;display:block;">'
+          : '<div id="dirPjPhotoFallback" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#065f46;font-weight:800;font-size:11px;text-align:center;padding:4px;"><span style="font-size:24px;line-height:1.1;">👤</span><span>Foto PJ</span></div>';
+
+        const pjProfileBarHtml = [
+          '<div style="padding:14px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">',
+          '  <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:260px;">',
+          '    <div style="width:82px;height:82px;border-radius:16px;overflow:hidden;border:2.5px solid #15803d;background:#ffffff;box-shadow:0 4px 12px rgba(15,23,42,0.08);flex-shrink:0;">' + pjPhotoPreviewHtml + '</div>',
+          '    <div style="flex:1;min-width:0;">',
+          '      <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;">Identitas Ruangan &amp; Penanggung Jawab</div>',
+          '      <div style="font-size:14px;font-weight:800;color:#0f172a;margin:2px 0;">' + escapeHTML(rm.name) + ' <span class="badge badge-green">Kode: ' + escapeHTML(roomPrefix) + '</span></div>',
+          '      <div style="font-size:12px;color:#334155;"><strong>PJ Ruangan:</strong> <span id="dirPjCurrentLabel">' + escapeHTML(rm.pic || 'Belum ditentukan') + '</span> · <strong>Rekap:</strong> ' + roomItems.length + ' Jenis (' + totalUnits + ' Unit)</div>',
+          '    </div>',
+          '  </div>',
+          canEdit ? [
+            '<div style="display:flex;flex-wrap:wrap;align-items:end;gap:8px;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;padding:10px 12px;flex:1.2;min-width:290px;">',
+            '  <div style="flex:1;min-width:190px;">',
+            '    <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;">👤 Tentukan PJ Ruangan (Dropdown Smooth)</label>',
+            '    <select id="dirRoomPicSelect" style="width:100%;">' + picSelectOpts + '</select>',
+            '    <input type="text" id="dirRoomPicManual" class="' + (isPresetPic ? 'hidden' : '') + '" value="' + escapeHTML(!isPresetPic ? curPic : '') + '" placeholder="Ketik nama lengkap &amp; gelar PJ..." style="width:100%;margin-top:6px;padding:8px 11px;border:1.5px solid #cbd5e1;border-radius:11px;font-size:12.5px;">',
+            '  </div>',
+            '  <div style="min-width:170px;">',
+            '    <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;">📷 Spot Upload Foto PJ</label>',
+            '    <input type="file" id="dirRoomPicPhotoInp" accept="image/jpeg,image/png,image/webp" style="font-size:11px;padding:6px 8px;">',
+            '  </div>',
+            '  <div style="display:flex;gap:5px;align-items:center;">',
+            '    <button type="button" class="btn-sm" id="btnSaveDirRoomPj">💾 Simpan PJ &amp; Foto</button>',
+            rm.picPhotoUrl ? '    <button type="button" class="btn-xs btn-danger" id="btnRemoveDirRoomPhoto" title="Hapus Foto PJ">🗑️</button>' : '',
+            '  </div>',
+            '</div>'
+          ].join('') : '',
+          '</div>'
+        ].join('');
+
+        box.innerHTML = '<div id="printableDirCard" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;"><div style="background:#14532d;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:15px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">' + escapeHTML(rm.building) + ' — ' + escapeHTML(rm.name) + ' (' + roomItems.length + ' Item)</span>' + (canEdit ? '<button type="button" class="btn-sm btn-green-bar-add-dir" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div>' + pjProfileBarHtml + '<div class="table-wrap" style="border:0;border-radius:0;"><table class="data-table"><thead><tr><th>No</th><th>Kode ID (Klik QR)</th><th>Nama Barang</th><th>Merk</th><th>Jumlah</th><th>Rincian Kondisi</th><th>Status</th>' + (canEdit || canManageDir ? '<th>Tambah / Kurangi / Pindah</th>' : '') + '</tr></thead><tbody>' +
           (roomItems.length ? roomItems.map(function(it, i) {
             return '<tr><td>' + (i + 1) + '</td><td><button type="button" class="btn-xs btn-outline btn-qr-it" data-id="' + it.id + '">' + escapeHTML(it.code) + '</button></td><td><strong>' + escapeHTML(it.name) + '</strong></td><td>' + escapeHTML(it.brand || '-') + '</td><td><strong>' + Number(it.quantity) + ' ' + escapeHTML(it.unit) + '</strong></td><td><small>' + escapeHTML(it.specification || '-') + '</small></td><td>' + statusBadge(it.condition || 'Baik') + '</td>' +
               (canEdit || canManageDir ? '<td style="white-space:nowrap;"><button type="button" class="btn-xs btn-warning btn-dir-step" data-id="' + it.id + '" data-delta="-1">-1</button> <button type="button" class="btn-xs btn-dir-step" data-id="' + it.id + '" data-delta="1">+1</button> ' + (String(it.condition || '').toLowerCase().indexOf('rusak') !== -1 ? '<button type="button" class="btn-xs btn-warning btn-fix-it" data-id="' + it.id + '" title="Perbaiki / Ganti">⚙️</button> ' : '') + '<button type="button" class="btn-xs btn-info btn-edit-dir-it" data-id="' + it.id + '">Ubah</button> <button type="button" class="btn-xs btn-outline btn-move-dir-it" data-id="' + it.id + '">Pindah</button> <button type="button" class="btn-xs btn-danger btn-del-dir-it" data-id="' + it.id + '" data-name="' + escapeHTML(it.name) + '">Hapus</button></td>' : '') + '</tr>';
@@ -2153,6 +2249,99 @@
               addBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
               const nameInp = document.getElementById('dir_i_name');
               if (nameInp) setTimeout(function() { nameInp.focus(); }, 120);
+            }
+          });
+        }
+
+        const picSelEl = document.getElementById('dirRoomPicSelect');
+        const picManEl = document.getElementById('dirRoomPicManual');
+        if (picSelEl && picManEl) {
+          picSelEl.addEventListener('change', function() {
+            if (picSelEl.value === '__MANUAL__') {
+              picManEl.classList.remove('hidden');
+              picManEl.focus();
+            } else {
+              picManEl.classList.add('hidden');
+            }
+          });
+        }
+
+        const picPhotoInp = document.getElementById('dirRoomPicPhotoInp');
+        if (picPhotoInp) {
+          picPhotoInp.addEventListener('change', function() {
+            const f = picPhotoInp.files && picPhotoInp.files[0];
+            if (!f) return;
+            if (f.size > 5 * 1024 * 1024) {
+              alert('Ukuran foto PJ Ruangan maksimal 5 MB.');
+              picPhotoInp.value = '';
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = function() {
+              const prevImg = document.getElementById('dirPjPhotoPreview');
+              const fbDiv = document.getElementById('dirPjPhotoFallback');
+              if (prevImg) {
+                prevImg.src = reader.result;
+              } else if (fbDiv) {
+                fbDiv.outerHTML = '<img id="dirPjPhotoPreview" src="' + reader.result + '" alt="Foto PJ" style="width:100%;height:100%;object-fit:cover;display:block;">';
+              }
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+
+        const btnSavePj = document.getElementById('btnSaveDirRoomPj');
+        if (btnSavePj) {
+          btnSavePj.addEventListener('click', async function() {
+            const chosenPic = picSelEl
+              ? (picSelEl.value === '__MANUAL__' ? (picManEl ? picManEl.value.trim() : '') : picSelEl.value.trim())
+              : (rm.pic || '');
+            const f = picPhotoInp && picPhotoInp.files && picPhotoInp.files[0];
+            btnSavePj.disabled = true;
+            btnSavePj.textContent = '⏳ Menyimpan...';
+            try {
+              const photoObj = f ? await fileToBase64Obj(f) : null;
+              const res = await runGas('saveRoomPicAndPhotoServer', sessionToken, {
+                room_id: rm.id || '',
+                building: rm.building,
+                name: rm.name,
+                floor: rm.floor || '',
+                pic_room: chosenPic,
+                pic_photo_url: rm.picPhotoUrl || '',
+                photo_file: photoObj
+              });
+              rm.pic = res.pic_room || chosenPic;
+              rm.picPhotoUrl = res.pic_photo_url || rm.picPhotoUrl;
+              if (res.room && res.room.id) rm.id = res.room.id;
+              alert('✅ PJ Ruangan & Foto berhasil disimpan! Kartu DIR siap dicetak lengkap dengan foto & QR Code.');
+              await reloadAllDataAndRender(2);
+            } catch (err) {
+              alert('Gagal menyimpan PJ & Foto Ruangan: ' + err.message);
+              btnSavePj.disabled = false;
+              btnSavePj.textContent = '💾 Simpan PJ & Foto';
+            }
+          });
+        }
+
+        const btnRemPhoto = document.getElementById('btnRemoveDirRoomPhoto');
+        if (btnRemPhoto) {
+          btnRemPhoto.addEventListener('click', async function() {
+            if (!confirm('Hapus foto PJ Ruangan ini?')) return;
+            btnRemPhoto.disabled = true;
+            try {
+              await runGas('saveRoomPicAndPhotoServer', sessionToken, {
+                room_id: rm.id || '',
+                building: rm.building,
+                name: rm.name,
+                floor: rm.floor || '',
+                pic_room: rm.pic || '',
+                pic_photo_url: ''
+              });
+              rm.picPhotoUrl = '';
+              await reloadAllDataAndRender(2);
+            } catch (err) {
+              alert(err.message);
+              btnRemPhoto.disabled = false;
             }
           });
         }
@@ -2280,33 +2469,44 @@
         const lGar = normalizeImgSrc(cfg.logoGarudaUrl || OFFICIAL_ASSETS.logoGarudaUrl);
         const baseUrl = window.location.href.split('?')[0].split('#')[0];
         const scanUrl = baseUrl + '?ruang=' + encodeURIComponent(rm.name) + '&gedung=' + encodeURIComponent(rm.building);
-        const w = window.open('', '_blank', 'width=860,height=680');
+        const pjPhotoHtml = rm.picPhotoUrl
+          ? '<img src="' + escapeHTML(rm.picPhotoUrl) + '" alt="Foto PJ Ruangan" style="width:100%;height:100%;object-fit:cover;display:block;">'
+          : '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ecfdf5;color:#14532d;font-weight:800;font-size:10px;text-align:center;padding:4px;"><span style="font-size:28px;line-height:1;">👤</span><span>PJ RUANGAN</span></div>';
+        const rowsTableHtml = roomItems.length ? roomItems.map(function(it, idx) {
+          return '<tr><td style="text-align:center;">' + (idx + 1) + '</td><td><code>' + escapeHTML(it.code || '-') + '</code></td><td><strong>' + escapeHTML(it.name || '-') + '</strong></td><td>' + escapeHTML(it.brand || '-') + '</td><td style="text-align:center;"><strong>' + Number(it.quantity || 0) + ' ' + escapeHTML(it.unit || 'Unit') + '</strong></td><td>' + escapeHTML(it.condition || 'Baik') + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" style="text-align:center;padding:12px;color:#64748b;">Belum ada barang inventaris tercatat di ruangan ini.</td></tr>';
+
+        const w = window.open('', '_blank', 'width=920,height=740');
         if (!w) return alert('Izinkan pop-up di browser Anda untuk mencetak Kartu DIR.');
         const docHtml = [
           '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Kartu DIR - ' + escapeHTML(rm.name) + '</title>',
           '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>',
           '<style>',
-          '  @page { size: A4 portrait; margin: 14mm; }',
+          '  @page { size: A4 portrait; margin: 12mm; }',
           '  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }',
-          '  body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 16px; background: #fff; color: #0f172a; }',
-          '  .no-print { display: flex; justify-content: flex-end; margin-bottom: 12px; }',
-          '  .no-print button { background: #14532d; color: #fff; border: 0; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }',
-          '  .dir-card { max-width: 680px; margin: 0 auto; border: 2.5px solid #14532d; border-radius: 14px; overflow: hidden; }',
-          '  .dir-head { background: linear-gradient(135deg, #0f172a 0%, #14532d 100%); color: #fff; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }',
+          '  body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 14px; background: #fff; color: #0f172a; }',
+          '  .no-print { display: flex; justify-content: flex-end; margin-bottom: 10px; }',
+          '  .no-print button { background: #14532d; color: #fff; border: 0; padding: 8px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; }',
+          '  .dir-card { max-width: 720px; margin: 0 auto; border: 2.5px solid #14532d; border-radius: 16px; overflow: hidden; }',
+          '  .dir-head { background: linear-gradient(135deg, #0f172a 0%, #14532d 100%); color: #fff; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }',
           '  .dir-logos { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.12); padding: 6px 10px; border-radius: 10px; }',
-          '  .dir-logos img { height: 42px; width: auto; object-fit: contain; mix-blend-mode: lighten; }',
-          '  .dir-head-txt h1 { margin: 0 0 3px; font-size: 18px; letter-spacing: 0.3px; }',
-          '  .dir-head-txt p { margin: 0; font-size: 11.5px; opacity: 0.9; }',
-          '  .dir-body { padding: 22px; display: flex; justify-content: space-between; align-items: center; gap: 22px; border-bottom: 1.5px dashed #cbd5e1; }',
-          '  .dir-meta { flex: 1; }',
-          '  .dir-row { margin-bottom: 11px; }',
-          '  .dir-lbl { font-size: 10.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }',
-          '  .dir-val { font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 2px; }',
-          '  .dir-qr-box { text-align: center; padding: 14px; border: 2px solid #0f172a; border-radius: 12px; background: #f8fafc; flex-shrink: 0; }',
-          '  .dir-qr-hint { font-size: 10.5px; font-weight: 700; color: #14532d; margin-top: 8px; max-width: 170px; line-height: 1.35; }',
-          '  .dir-foot { padding: 14px 22px; background: #f8fafc; display: flex; justify-content: space-between; font-size: 11.5px; color: #334155; }',
-          '  .sig-box { text-align: center; min-width: 170px; }',
-          '  .sig-line { margin-top: 42px; border-top: 1px solid #475569; padding-top: 4px; font-weight: 700; }',
+          '  .dir-logos img { height: 40px; width: auto; object-fit: contain; }',
+          '  .dir-head-txt h1 { margin: 0 0 3px; font-size: 17px; letter-spacing: 0.3px; }',
+          '  .dir-head-txt p { margin: 0; font-size: 11px; opacity: 0.92; }',
+          '  .dir-body { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1.5px dashed #cbd5e1; background: #ffffff; }',
+          '  .dir-pj-box { width: 104px; text-align: center; flex-shrink: 0; }',
+          '  .dir-pj-photo { width: 96px; height: 112px; margin: 0 auto; border: 2px solid #14532d; border-radius: 12px; overflow: hidden; background: #f8fafc; }',
+          '  .dir-pj-cap { font-size: 9px; font-weight: 800; color: #14532d; margin-top: 4px; text-transform: uppercase; }',
+          '  .dir-meta { flex: 1; min-width: 0; }',
+          '  .dir-row { margin-bottom: 8px; }',
+          '  .dir-lbl { font-size: 9.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }',
+          '  .dir-val { font-size: 14.5px; font-weight: 800; color: #0f172a; margin-top: 1px; word-break: break-word; }',
+          '  .dir-qr-box { text-align: center; padding: 10px; border: 2px solid #0f172a; border-radius: 12px; background: #f8fafc; flex-shrink: 0; }',
+          '  .dir-qr-hint { font-size: 9.5px; font-weight: 700; color: #14532d; margin-top: 6px; max-width: 145px; line-height: 1.3; }',
+          '  table.dir-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }',
+          '  table.dir-tbl th { background: #f1f5f9; color: #0f172a; font-weight: 700; padding: 6px 8px; border-bottom: 1.5px solid #cbd5e1; border-right: 1px solid #e2e8f0; text-align: left; }',
+          '  table.dir-tbl td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; }',
+          '  .dir-foot { padding: 14px 20px; background: #f8fafc; border-top: 1px solid #cbd5e1; }',
           '  @media print { body { padding: 0; } .no-print { display: none !important; } }',
           '</style></head><body>',
           '<div class="no-print"><button onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>',
@@ -2316,19 +2516,21 @@
           '    <div class="dir-logos"><img src="' + escapeHTML(lYay) + '"><img src="' + escapeHTML(lSek) + '"><img src="' + escapeHTML(lGar) + '"></div>',
           '  </div>',
           '  <div class="dir-body">',
+          '    <div class="dir-pj-box"><div class="dir-pj-photo">' + pjPhotoHtml + '</div><div class="dir-pj-cap">Foto PJ Ruangan</div></div>',
           '    <div class="dir-meta">',
           '      <div class="dir-row"><div class="dir-lbl">Gedung / Area</div><div class="dir-val">' + escapeHTML(rm.building) + '</div></div>',
           '      <div class="dir-row"><div class="dir-lbl">Nama Ruangan / Kelas</div><div class="dir-val">' + escapeHTML(rm.name) + '</div></div>',
           '      <div class="dir-row"><div class="dir-lbl">PJ Ruangan (Penanggung Jawab)</div><div class="dir-val">' + escapeHTML(rm.pic || '-') + '</div></div>',
           '      <div class="dir-row" style="margin-bottom:0;"><div class="dir-lbl">Rekap Aset Terdaftar</div><div class="dir-val">' + roomItems.length + ' Jenis Barang (' + totalUnits + ' Unit)</div></div>',
           '    </div>',
-          '    <div class="dir-qr-box"><div id="dirQrCode" data-url="' + escapeHTML(scanUrl) + '"></div><div class="dir-qr-hint">📱 Scan QR untuk melihat isi &amp; kondisi barang ruangan ini</div></div>',
+          '    <div class="dir-qr-box"><div id="dirQrCode" data-url="' + escapeHTML(scanUrl) + '"></div><div class="dir-qr-hint">📱 Scan QR untuk melihat info lengkap &amp; PDF inventaris ruangan ini</div></div>',
           '  </div>',
+          '  <table class="dir-tbl"><thead><tr><th style="width:32px;text-align:center;">No</th><th>Kode ID</th><th>Nama Barang</th><th>Merk</th><th style="text-align:center;">Jumlah</th><th>Kondisi</th></tr></thead><tbody>' + rowsTableHtml + '</tbody></table>',
           '  <div class="dir-foot">',
           renderDynamicSignatoriesHtml({ roomPic: rm.pic || '............................', requesterName: currentProfile ? currentProfile.full_name : '' }, { fontSize: '11px' }),
           '  </div>',
           '</div>',
-          '<script>window.onload=function(){var el=document.getElementById("dirQrCode");if(el&&typeof QRCode!=="undefined")new QRCode(el,{text:el.dataset.url,width:155,height:155});setTimeout(function(){window.print();},450);};<\/script>',
+          '<script>window.onload=function(){var el=document.getElementById("dirQrCode");if(el&&typeof QRCode!=="undefined")new QRCode(el,{text:el.dataset.url,width:138,height:138});setTimeout(function(){window.print();},450);};<\/script>',
           '</body></html>'
         ].join('');
         w.document.open(); w.document.write(docHtml); w.document.close();
@@ -2787,6 +2989,10 @@
         return String(rm.name || '').trim().toLowerCase() === String(chosenRoomName).trim().toLowerCase();
       });
       const picName = (matchedRoomObj && matchedRoomObj.pic_room) || filteredList[0].pic_name || '-';
+      const picPhotoUrl = (matchedRoomObj && matchedRoomObj.pic_photo_url) || '';
+      const pjPhotoHtml = picPhotoUrl
+        ? '<img src="' + escapeHTML(picPhotoUrl) + '" alt="Foto PJ Ruangan" style="width:100%;height:100%;object-fit:cover;display:block;">'
+        : '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ecfdf5;color:#14532d;font-weight:800;font-size:10px;text-align:center;padding:4px;"><span style="font-size:28px;line-height:1;">👤</span><span>PJ RUANGAN</span></div>';
       const totalUnits = filteredList.reduce(function(s, it) { return s + Number(it.quantity || 0); }, 0);
       const cfg = activeDesign;
       const lYay = normalizeImgSrc(cfg.logoYayasanUrl || OFFICIAL_ASSETS.logoYayasanUrl);
@@ -2836,6 +3042,7 @@
         '    <div class="dir-logos"><img src="' + escapeHTML(lYay) + '"><img src="' + escapeHTML(lSek) + '"><img src="' + escapeHTML(lGar) + '"></div>',
         '  </div>',
         '  <div class="dir-body">',
+        '    <div style="width:104px;text-align:center;flex-shrink:0;"><div style="width:96px;height:112px;margin:0 auto;border:2px solid #14532d;border-radius:12px;overflow:hidden;background:#f8fafc;">' + pjPhotoHtml + '</div><div style="font-size:9px;font-weight:800;color:#14532d;margin-top:4px;text-transform:uppercase;">Foto PJ Ruangan</div></div>',
         '    <div class="dir-meta">',
         '      <div class="dir-row"><div class="dir-lbl">Gedung / Area</div><div class="dir-val">' + escapeHTML(chosenBuilding) + '</div></div>',
         '      <div class="dir-row"><div class="dir-lbl">Nama Ruangan / Kelas</div><div class="dir-val">' + escapeHTML(chosenRoomName) + '</div></div>',
@@ -5030,357 +5237,7 @@
     publishedSopsCache = Array.isArray(list) ? list.slice() : [];
     try { localStorage.setItem(SOP_STORAGE_KEY, JSON.stringify(publishedSopsCache)); } catch (e) {}
   }
-const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
-  let publishedSignatoriesCache = null;
 
-  const SIGNATORY_HEADER_OPTIONS = [
-    'Mengetahui,',
-    'Menyetujui,',
-    'Mengetahui & Menyetujui,',
-    'Diperiksa oleh,',
-    'Diverifikasi oleh,',
-    'Diajukan oleh,',
-    'Dibuat oleh,',
-    'Pelaksana / Pekerja Lapangan,',
-    'Developer / Tim Sistem,',
-    'Penanggung Jawab Ruangan,',
-    'Koordinator Lapangan,'
-  ];
-
-  const SIGNATORY_ROLE_SUGGESTIONS = [
-    'WKS HUMSAR',
-    'WKS Humas & Sarpras',
-    'Admin Sarpras',
-    'Petugas / Pekerja Lapangan',
-    'Master Developer SIM',
-    'Developer / Tim IT',
-    'Kepala Unit SMAIT',
-    'Kepala Asrama Putra',
-    'Kepala Asrama Putri',
-    'Penanggung Jawab Ruangan',
-    'Koordinator Lapangan',
-    'Tim Cleaning Service (K3)'
-  ];
-
-  const DEFAULT_SIGNATORY_SLOTS = [
-    {
-      id: 'sig-1',
-      headerLabel: 'Diajukan oleh,',
-      roleTitle: 'Petugas / Admin SARPRAS ABSW',
-      fullNameWithTitle: '{PENGAJU}',
-      showLocationDate: false
-    },
-    {
-      id: 'sig-2',
-      headerLabel: 'Mengetahui & Menyetujui,',
-      roleTitle: 'WKS HUMSAR',
-      fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr',
-      showLocationDate: true
-    }
-  ];
-
-  const SIGNATORY_PRESETS = {
-    '2_col_std': [
-      { id: 'sig-p1', headerLabel: 'Diajukan oleh,', roleTitle: 'Petugas / Admin SARPRAS ABSW', fullNameWithTitle: '{PENGAJU}', showLocationDate: false },
-      { id: 'sig-p2', headerLabel: 'Mengetahui & Menyetujui,', roleTitle: 'WKS HUMSAR', fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr', showLocationDate: true }
-    ],
-    '3_col_admin': [
-      { id: 'sig-p1', headerLabel: 'Pelaksana / Pekerja Lapangan,', roleTitle: 'Teknisi / Pekerja Lapangan', fullNameWithTitle: 'BIMO ADI PRADANA', showLocationDate: false },
-      { id: 'sig-p2', headerLabel: 'Diperiksa oleh,', roleTitle: 'Admin SARPRAS ABSW', fullNameWithTitle: 'VINA CHANDRA GUSTINA', showLocationDate: false },
-      { id: 'sig-p3', headerLabel: 'Mengetahui & Menyetujui,', roleTitle: 'WKS HUMSAR', fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr', showLocationDate: true }
-    ],
-    '4_col_full': [
-      { id: 'sig-p1', headerLabel: 'Pelaksana / Pekerja Lapangan,', roleTitle: 'Petugas Lapangan', fullNameWithTitle: 'YUDI RAHMAN', showLocationDate: false },
-      { id: 'sig-p2', headerLabel: 'Diverifikasi oleh,', roleTitle: 'Master Developer SIM', fullNameWithTitle: 'BIMO ADI PRADANA', showLocationDate: false },
-      { id: 'sig-p3', headerLabel: 'Mengetahui,', roleTitle: 'WKS HUMSAR', fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr', showLocationDate: false },
-      { id: 'sig-p4', headerLabel: 'Menyetujui,', roleTitle: 'Kepala Unit SMAIT ABSW', fullNameWithTitle: '........................................', showLocationDate: true }
-    ]
-  };
-
-  function getStoredSignatoriesList() {
-    if (Array.isArray(publishedSignatoriesCache) && publishedSignatoriesCache.length) {
-      return publishedSignatoriesCache.map(function(x) { return Object.assign({}, x); });
-    }
-    if (sysData && Array.isArray(sysData.publishedSignatories) && sysData.publishedSignatories.length) {
-      publishedSignatoriesCache = sysData.publishedSignatories.map(function(x) { return Object.assign({}, x); });
-      return publishedSignatoriesCache.map(function(x) { return Object.assign({}, x); });
-    }
-    try {
-      const raw = localStorage.getItem(SIGNATORIES_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) {
-          publishedSignatoriesCache = parsed;
-          return parsed.map(function(x) { return Object.assign({}, x); });
-        }
-      }
-    } catch (e) {}
-    return DEFAULT_SIGNATORY_SLOTS.map(function(x) { return Object.assign({}, x); });
-  }
-
-  function saveStoredSignatoriesList(list) {
-    publishedSignatoriesCache = (Array.isArray(list) ? list : []).map(function(x) { return Object.assign({}, x); });
-    try { localStorage.setItem(SIGNATORIES_STORAGE_KEY, JSON.stringify(publishedSignatoriesCache)); } catch (e) {}
-  }
-
-  function resolveSignatoryTokens(rawText, ctx) {
-    const c = ctx || {};
-    let s = String(rawText || '').trim();
-    if (!s) return '........................................';
-    s = s.replace(/\{PENGAJU\}/gi, c.requesterName || (currentProfile ? currentProfile.full_name : '........................................'));
-    s = s.replace(/\{PJ_RUANGAN\}/gi, c.roomPic || '........................................');
-    s = s.replace(/\{KOORDINATOR\}/gi, c.coordinator || (currentProfile ? currentProfile.full_name : '........................................'));
-    return s;
-  }
-
-  function renderDynamicSignatoriesHtml(ctx, opts) {
-    const o = opts || {};
-    const sigs = (Array.isArray(o.customList) && o.customList.length) ? o.customList : getStoredSignatoriesList();
-    const dateStr = o.dateStr || new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
-    const cols = Math.min(4, Math.max(1, sigs.length));
-    const gridStyle = 'display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:18px 14px;width:100%;text-align:center;font-size:' + (o.fontSize || '11px') + ';color:#0f172a;page-break-inside:avoid;';
-    const cells = sigs.map(function(sig) {
-      const locLine = sig.showLocationDate ? ('Subang, ' + escapeHTML(dateStr) + '<br>') : '';
-      const hdrLine = escapeHTML(sig.headerLabel || 'Mengetahui,');
-      const roleLine = sig.roleTitle ? ('<div style="font-weight:600;color:#334155;margin-top:2px;">' + escapeHTML(sig.roleTitle) + '</div>') : '';
-      const nameResolved = resolveSignatoryTokens(sig.fullNameWithTitle, ctx);
-      return '<div style="padding:4px 6px;">' +
-        '<div style="line-height:1.35;">' + locLine + hdrLine + '</div>' +
-        roleLine +
-        '<div style="height:56px;"></div>' +
-        '<div style="font-weight:700;text-decoration:underline;">' + escapeHTML(nameResolved) + '</div>' +
-      '</div>';
-    }).join('');
-    return '<div style="' + gridStyle + '">' + cells + '</div>';
-  }
-
-  function buildSignatoryManagerHtml(draftList, showPublishBtn) {
-    const roleDatalist = '<datalist id="sigRoleSuggestions">' +
-      SIGNATORY_ROLE_SUGGESTIONS.map(function(r) { return '<option value="' + escapeHTML(r) + '">'; }).join('') +
-      '</datalist>';
-
-    const rowsHtml = draftList.map(function(sig, idx) {
-      const isKnownHdr = SIGNATORY_HEADER_OPTIONS.indexOf(sig.headerLabel) !== -1;
-      const hdrSelectOpts = SIGNATORY_HEADER_OPTIONS.map(function(opt) {
-        return '<option value="' + escapeHTML(opt) + '" ' + (sig.headerLabel === opt ? 'selected' : '') + '>' + escapeHTML(opt) + '</option>';
-      }).join('') + '<option value="__CUSTOM__" ' + (!isKnownHdr ? 'selected' : '') + '>+ Ketik Keterangan Bebas...</option>';
-
-      return '<div class="wo-card sig-slot-card" data-idx="' + idx + '" style="padding:12px 14px;margin-bottom:10px;border-left:4px solid #059669;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
-          '<strong style="font-size:12.5px;color:#0f172a;">Kolom Tanda Tangan #' + (idx + 1) + '</strong>' +
-          '<div style="display:flex;gap:5px;align-items:center;">' +
-            '<label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#334155;margin-right:6px;cursor:pointer;"><input type="checkbox" class="sig-loc-chk" data-idx="' + idx + '" ' + (sig.showLocationDate ? 'checked' : '') + ' style="width:auto;"> Tempat &amp; Tanggal (Subang, ...)</label>' +
-            '<button type="button" class="btn-xs btn-outline btn-sig-move" data-idx="' + idx + '" data-dir="-1" ' + (idx === 0 ? 'disabled' : '') + ' title="Geser Kiri/Atas">⬆️</button>' +
-            '<button type="button" class="btn-xs btn-outline btn-sig-move" data-idx="' + idx + '" data-dir="1" ' + (idx === draftList.length - 1 ? 'disabled' : '') + ' title="Geser Kanan/Bawah">⬇️</button>' +
-            '<button type="button" class="btn-xs btn-danger btn-sig-del" data-idx="' + idx + '" ' + (draftList.length <= 1 ? 'disabled' : '') + ' title="Hapus Kolom">🗑️</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="form-grid-3">' +
-          '<div class="form-field" style="margin-bottom:6px;">' +
-            '<label>Opsi Keterangan / Peran TTD *</label>' +
-            '<select class="sig-hdr-sel" data-idx="' + idx + '">' + hdrSelectOpts + '</select>' +
-            '<input type="text" class="sig-hdr-custom ' + (isKnownHdr ? 'hidden' : '') + '" data-idx="' + idx + '" value="' + escapeHTML(sig.headerLabel || '') + '" placeholder="Ketik keterangan TTD..." style="margin-top:5px;">' +
-          '</div>' +
-          '<div class="form-field" style="margin-bottom:6px;">' +
-            '<label>Jabatan *</label>' +
-            '<input type="text" class="sig-role-inp" data-idx="' + idx + '" list="sigRoleSuggestions" value="' + escapeHTML(sig.roleTitle || '') + '" placeholder="Contoh: WKS HUMSAR / Pekerja Lapangan / Developer">' +
-          '</div>' +
-          '<div class="form-field" style="margin-bottom:6px;">' +
-            '<label>Nama Lengkap &amp; Gelar *</label>' +
-            '<input type="text" class="sig-name-inp" data-idx="' + idx + '" value="' + escapeHTML(sig.fullNameWithTitle || '') + '" placeholder="Contoh: ANIS FAHRUROZI, S.Pd.I., Gr">' +
-            '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">' +
-              '<button type="button" class="btn-xs btn-outline btn-sig-tok" data-idx="' + idx + '" data-tok="{PENGAJU}">+ {PENGAJU}</button>' +
-              '<button type="button" class="btn-xs btn-outline btn-sig-tok" data-idx="' + idx + '" data-tok="{PJ_RUANGAN}">+ {PJ_RUANGAN}</button>' +
-              '<button type="button" class="btn-xs btn-outline btn-sig-tok" data-idx="' + idx + '" data-tok="........................................">+ Garis Kosong</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-
-    return [
-      roleDatalist,
-      '<div class="clue-banner">Atur siapa saja yang menandatangani berkas sesuai standar administrasi Indonesia (<strong>Mengetahui</strong>, <strong>Menyetujui</strong>, <strong>Diperiksa</strong>, <strong>Pekerja Lapangan</strong>, <strong>Developer</strong>, dll.). Cetakan hanya menyediakan <strong>ruang kosong tanda tangan basah</strong> disertai Jabatan serta Nama Lengkap &amp; Gelar.</div>',
-      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">',
-      '  <div style="display:flex;gap:6px;flex-wrap:wrap;">',
-      '    <button type="button" class="btn-xs btn-outline btn-sig-preset" data-preset="2_col_std">📋 Preset 2 Kolom (Pengaju &amp; WKS)</button>',
-      '    <button type="button" class="btn-xs btn-outline btn-sig-preset" data-preset="3_col_admin">📋 Preset 3 Kolom (Lapangan, Admin &amp; WKS)</button>',
-      '    <button type="button" class="btn-xs btn-outline btn-sig-preset" data-preset="4_col_full">📋 Preset 4 Kolom (+ Developer &amp; Kepsek)</button>',
-      '  </div>',
-      '  <button type="button" class="btn-sm btn-info" id="btnAddSigSlot">+ Tambah Orang Tanda Tangan</button>',
-      '</div>',
-      '<div id="sigSlotsContainer">' + rowsHtml + '</div>',
-      '<div style="background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:12px;padding:14px;margin-top:12px;">',
-      '  <div style="font-size:11px;font-weight:800;color:#475569;margin-bottom:8px;text-transform:uppercase;">👁️ Pratinjau Lembar Tanda Tangan (Ruang Kosong TTD Basah + Jabatan + Nama &amp; Gelar)</div>',
-      '  <div id="sigLivePreviewBox" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:14px;">' +
-           renderDynamicSignatoriesHtml({ requesterName: currentProfile ? currentProfile.full_name : 'Nama Pengaju', roomPic: 'Nama PJ Ruangan' }, { customList: draftList }) +
-      '  </div>',
-      '</div>',
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">',
-      '  <button type="button" class="btn-sm btn-outline" id="btnSaveSigLocalOnly">💾 Terapkan Lokal</button>',
-      showPublishBtn ? '  <button type="button" class="btn-sm" id="btnPublishSigServer">☁️ Simpan &amp; Publish Permanen ke Server</button>' : '',
-      '</div>'
-    ].join('');
-  }
-
-  function mountSignatoryManager(containerEl, onSavedCb) {
-    let draftList = getStoredSignatoriesList();
-
-    function rerender() {
-      containerEl.innerHTML = buildSignatoryManagerHtml(draftList, Boolean(sessionToken && canManageRoomsAndMaster()));
-
-      function refreshPreviewOnly() {
-        const prev = containerEl.querySelector('#sigLivePreviewBox');
-        if (prev) {
-          prev.innerHTML = renderDynamicSignatoriesHtml(
-            { requesterName: currentProfile ? currentProfile.full_name : 'Nama Pengaju', roomPic: 'Nama PJ Ruangan' },
-            { customList: draftList }
-          );
-        }
-      }
-
-      containerEl.querySelectorAll('.sig-hdr-sel').forEach(function(sel) {
-        sel.addEventListener('change', function() {
-          const idx = Number(sel.dataset.idx);
-          const customInp = containerEl.querySelector('.sig-hdr-custom[data-idx="' + idx + '"]');
-          if (sel.value === '__CUSTOM__') {
-            if (customInp) { customInp.classList.remove('hidden'); customInp.focus(); }
-          } else {
-            if (customInp) customInp.classList.add('hidden');
-            draftList[idx].headerLabel = sel.value;
-            refreshPreviewOnly();
-          }
-        });
-      });
-
-      containerEl.querySelectorAll('.sig-hdr-custom').forEach(function(inp) {
-        inp.addEventListener('input', function() {
-          draftList[Number(inp.dataset.idx)].headerLabel = inp.value;
-          refreshPreviewOnly();
-        });
-      });
-
-      containerEl.querySelectorAll('.sig-role-inp').forEach(function(inp) {
-        inp.addEventListener('input', function() {
-          draftList[Number(inp.dataset.idx)].roleTitle = inp.value;
-          refreshPreviewOnly();
-        });
-      });
-
-      containerEl.querySelectorAll('.sig-name-inp').forEach(function(inp) {
-        inp.addEventListener('input', function() {
-          draftList[Number(inp.dataset.idx)].fullNameWithTitle = inp.value;
-          refreshPreviewOnly();
-        });
-      });
-
-      containerEl.querySelectorAll('.sig-loc-chk').forEach(function(chk) {
-        chk.addEventListener('change', function() {
-          draftList[Number(chk.dataset.idx)].showLocationDate = chk.checked;
-          refreshPreviewOnly();
-        });
-      });
-
-      containerEl.querySelectorAll('.btn-sig-tok').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          const idx = Number(btn.dataset.idx);
-          draftList[idx].fullNameWithTitle = btn.dataset.tok;
-          rerender();
-        });
-      });
-
-      containerEl.querySelectorAll('.btn-sig-move').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          const idx = Number(btn.dataset.idx);
-          const target = idx + Number(btn.dataset.dir);
-          if (target < 0 || target >= draftList.length) return;
-          const tmp = draftList[idx];
-          draftList[idx] = draftList[target];
-          draftList[target] = tmp;
-          rerender();
-        });
-      });
-
-      containerEl.querySelectorAll('.btn-sig-del').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          if (draftList.length <= 1) return;
-          draftList.splice(Number(btn.dataset.idx), 1);
-          rerender();
-        });
-      });
-
-      containerEl.querySelectorAll('.btn-sig-preset').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          const p = SIGNATORY_PRESETS[btn.dataset.preset];
-          if (!p) return;
-          draftList = p.map(function(x, i) { return Object.assign({}, x, { id: 'sig-' + Date.now() + '-' + i }); });
-          rerender();
-        });
-      });
-
-      const addBtn = containerEl.querySelector('#btnAddSigSlot');
-      if (addBtn) {
-        addBtn.addEventListener('click', function() {
-          draftList.push({
-            id: 'sig-' + Date.now(),
-            headerLabel: 'Mengetahui,',
-            roleTitle: 'Pejabat / Petugas Terkait',
-            fullNameWithTitle: '',
-            showLocationDate: false
-          });
-          rerender();
-        });
-      }
-
-      const saveLocalBtn = containerEl.querySelector('#btnSaveSigLocalOnly');
-      if (saveLocalBtn) {
-        saveLocalBtn.addEventListener('click', function() {
-          saveStoredSignatoriesList(draftList);
-          alert('✅ Susunan penanda tangan berhasil diterapkan untuk cetakan berkas.');
-          if (typeof onSavedCb === 'function') onSavedCb(draftList);
-        });
-      }
-
-      const pubBtn = containerEl.querySelector('#btnPublishSigServer');
-      if (pubBtn) {
-        pubBtn.addEventListener('click', async function() {
-          const orig = pubBtn.textContent;
-          pubBtn.disabled = true; pubBtn.textContent = '⏳ Menyimpan & Mempublikasikan...';
-          try {
-            const res = await runGas('savePublishedSignatoriesServer', sessionToken, draftList);
-            const saved = (res && Array.isArray(res.signatories)) ? res.signatories : draftList;
-            saveStoredSignatoriesList(saved);
-            if (sysData) sysData.publishedSignatories = saved;
-            alert('✅ Pengaturan penanda tangan berkas berhasil disimpan & dipublikasikan permanen ke server Turso!');
-            if (typeof onSavedCb === 'function') onSavedCb(saved);
-          } catch (err) {
-            alert('Gagal menyimpan penanda tangan: ' + err.message);
-          } finally {
-            pubBtn.disabled = false; pubBtn.textContent = orig;
-          }
-        });
-      }
-    }
-
-    rerender();
-  }
-
-  function openSignatoryEditorModal(onSavedCb) {
-    openModal([
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">',
-      '  <h3 style="margin:0;">✍️ Pengaturan Penanda Tangan Berkas (Administrasi Standar Indonesia)</h3>',
-      '  <button type="button" class="btn-sm btn-secondary" onclick="closeModal()">Tutup</button>',
-      '</div>',
-      '<div id="modalSignatoryEditorWrap"></div>'
-    ].join(''));
-    const wrap = document.getElementById('modalSignatoryEditorWrap');
-    if (wrap) {
-      mountSignatoryManager(wrap, function(saved) {
-        closeModal();
-        if (typeof onSavedCb === 'function') onSavedCb(saved);
-      });
-    }
-  }
   function normalizeDrivePdfPreviewUrl(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
@@ -5747,6 +5604,7 @@ const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
     vp.classList.add('page-enter');
 
     if (activePublicPage === 'dashboard') renderPublicDashboardPage(vp);
+    else if (activePublicPage === 'ruang_detail') renderPublicRoomDetailPage(vp);
     else if (activePublicPage === 'pengajuan') renderPublicPengajuanPage(vp);
     else if (activePublicPage === 'peminjaman') renderPublicPeminjamanPage(vp);
     else if (activePublicPage === 'k3_pub') renderPublicK3Page(vp);
@@ -5791,6 +5649,15 @@ const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
           : '<div class="empty-state">Belum ada data kerusakan.</div>') +
       '  </div>',
       '</div>',
+      '<section class="public-panel" id="pubDashDirLookupPanel">',
+      '  <div class="public-panel-header"><h2>🔍 Cek Inventaris Ruangan (DIR) — Mode Lihat Saja</h2><span class="badge badge-blue">Read-Only · Terintegrasi QR Ruangan</span></div>',
+      '  <div class="clue-banner">Pilih <strong>Gedung / Area</strong> dan <strong>Ruangan</strong> di bawah ini untuk melihat daftar sarana &amp; inventaris yang ada di dalamnya, atau pindai langsung <strong>QR Code pada Kartu DIR</strong> di ruangan.</div>',
+      '  <div class="form-grid" style="margin-bottom:10px;">',
+      '    <div class="form-field" style="margin-bottom:8px;"><label>1. Pilih Gedung / Area</label><select id="pubDashDirBld"><option value="ALL">Semua Gedung (' + (publicRoomsCache || []).length + ' Ruangan)</option>' + SIX_OFFICIAL_AREAS.map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('') + '</select></div>',
+      '    <div class="form-field" style="margin-bottom:8px;"><label>2. Pilih Ruangan</label><select id="pubDashDirRoom"><option value="">-- Pilih Ruangan --</option></select></div>',
+      '  </div>',
+      '  <div id="pubDashDirResultBox"></div>',
+      '</section>',
       '<section class="public-panel">',
       '  <div class="public-panel-header"><h2>Progres Perbaikan &amp; Layanan Terkini</h2><span class="badge badge-green" id="activeAreaLabel">' + areaTitle + '</span></div>',
       '  <div class="table-wrap"><table class="data-table"><thead><tr><th>No. Tiket</th><th>Gedung</th><th>Ruangan</th><th>Uraian Layanan</th><th>Petugas</th><th>Status</th><th>Waktu</th></tr></thead><tbody id="publicStatusTableBody"></tbody></table></div>',
@@ -5805,6 +5672,54 @@ const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
         renderPublicSummaryTable();
       });
     });
+
+    const pubBldSel = document.getElementById('pubDashDirBld');
+    const pubRoomSel = document.getElementById('pubDashDirRoom');
+    const pubRoomBox = document.getElementById('pubDashDirResultBox');
+    function populatePubDashRooms() {
+      if (!pubBldSel || !pubRoomSel) return;
+      const bFilter = pubBldSel.value;
+      const matched = (publicRoomsCache || []).filter(function(r) {
+        return bFilter === 'ALL' || String(r.building || '').trim().toUpperCase() === bFilter;
+      });
+      pubRoomSel.innerHTML = '<option value="">-- Pilih Ruangan (' + matched.length + ' tersedia) --</option>' +
+        matched.map(function(r) {
+          const val = encodeURIComponent(r.building || 'UMUM') + '||' + encodeURIComponent(r.name || '');
+          return '<option value="' + val + '">' + escapeHTML(r.name) + (bFilter === 'ALL' ? ' (' + escapeHTML(r.building || '-') + ')' : '') + '</option>';
+        }).join('');
+    }
+    async function loadPubDashSelectedRoom() {
+      if (!pubRoomSel || !pubRoomBox) return;
+      const raw = pubRoomSel.value;
+      if (!raw) {
+        pubRoomBox.innerHTML = '';
+        return;
+      }
+      const parts = raw.split('||');
+      const bld = decodeURIComponent(parts[0] || '');
+      const rmName = decodeURIComponent(parts[1] || '');
+      pubRoomBox.innerHTML = '<div class="empty-state">Memuat data inventaris ruangan...</div>';
+      try {
+        const res = await runGas('trackPublicTicketServer', 'ROOM::' + bld + '::' + rmName);
+        if (!res || !res.found) {
+          pubRoomBox.innerHTML = '<div class="empty-state">Data ruangan tidak ditemukan.</div>';
+          return;
+        }
+        pubRoomBox.innerHTML = buildPublicRoomDirCardHtml(res, true);
+        bindPublicRoomCardActions(pubRoomBox, res);
+      } catch (err) {
+        pubRoomBox.innerHTML = '<div class="report-message error" style="display:block;">' + escapeHTML(err.message) + '</div>';
+      }
+    }
+    if (pubBldSel && pubRoomSel) {
+      populatePubDashRooms();
+      pubBldSel.addEventListener('change', function() {
+        populatePubDashRooms();
+        pubRoomBox.innerHTML = '';
+      });
+      pubRoomSel.addEventListener('change', loadPubDashSelectedRoom);
+    }
+
     renderPublicSummaryTable();
     renderPublicPolarCharts(st);
   }
@@ -6290,6 +6205,239 @@ const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
   }
 
   let pendingTrackCode = '';
+  function buildPublicRoomDirCardHtml(res, isCompactDashboard) {
+    const roomName = res.room_name || res.code || '-';
+    const bldName = res.building || res.location || '-';
+    const picName = res.pic_room || '-';
+    const picPhoto = res.pic_photo_url || '';
+    const floorTxt = res.floor ? (' · Lantai ' + escapeHTML(res.floor)) : '';
+    const itemsArr = Array.isArray(res.roomItems) ? res.roomItems : [];
+    const totalUnits = typeof res.total_units === 'number' ? res.total_units : itemsArr.reduce(function(s, x) { return s + Number(x.quantity || 0); }, 0);
+    const baikUnits = typeof res.baik_units === 'number' ? res.baik_units : itemsArr.filter(function(x) { return String(x.condition || 'Baik').toLowerCase() === 'baik'; }).reduce(function(s, x) { return s + Number(x.quantity || 0); }, 0);
+    const rusakUnits = Math.max(0, totalUnits - baikUnits);
+    const roomPrefix = extractRoomPrefixCode(roomName);
+    const pdfApiUrl = '/api/room-pdf?ruang=' + encodeURIComponent(roomName) + '&gedung=' + encodeURIComponent(bldName);
+    const dedicatedUrl = window.location.href.split('?')[0].split('#')[0] + '?ruang=' + encodeURIComponent(roomName) + '&gedung=' + encodeURIComponent(bldName);
+
+    const avatarHtml = picPhoto
+      ? '<img src="' + escapeHTML(picPhoto) + '" alt="Foto PJ Ruangan" style="width:100%;height:100%;object-fit:cover;display:block;">'
+      : '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#065f46;font-weight:800;font-size:11px;text-align:center;"><span style="font-size:26px;line-height:1.1;">👤</span><span>PJ Ruang</span></div>';
+
+    const rowsHtml = itemsArr.length ? itemsArr.map(function(ri, idx) {
+      return '<tr class="pub-room-item-row" data-search="' + escapeHTML((ri.code + ' ' + ri.name + ' ' + (ri.brand || '') + ' ' + (ri.condition || '')).toLowerCase()) + '">' +
+        '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+        '<td><code style="font-weight:700;">' + escapeHTML(ri.code) + '</code></td>' +
+        '<td><strong>' + escapeHTML(ri.name) + '</strong></td>' +
+        '<td>' + escapeHTML(ri.brand || '-') + '</td>' +
+        '<td><strong>' + ri.quantity + ' ' + escapeHTML(ri.unit || 'Unit') + '</strong></td>' +
+        '<td>' + statusBadge(ri.condition || 'Baik') + '</td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">Belum ada barang inventaris yang tercatat pada ruangan ini.</td></tr>';
+
+    return [
+      '<div style="border:2px solid #14532d;border-radius:18px;overflow:hidden;background:#ffffff;box-shadow:0 8px 24px rgba(15,23,42,0.06);">',
+      '  <div style="background:linear-gradient(135deg,#0f172a 0%,#14532d 100%);color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">',
+      '    <div>',
+      '      <div style="font-size:10.5px;font-weight:800;letter-spacing:0.06em;color:#fde047;text-transform:uppercase;">KARTU INVENTARIS RUANGAN (DIR) · MODE BACA (READ-ONLY)</div>',
+      '      <strong style="font-size:16px;display:block;margin-top:2px;">' + escapeHTML(roomName) + '</strong>',
+      '      <small style="opacity:0.9;">' + escapeHTML(bldName) + floorTxt + ' · Kode Ruang: <strong>' + escapeHTML(roomPrefix) + '</strong></small>',
+      '    </div>',
+      '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
+      '      <a href="' + escapeHTML(pdfApiUrl) + '" target="_blank" class="btn-sm" style="background:#facc15;color:#0f172a;font-weight:800;text-decoration:none;border-radius:999px;display:inline-flex;align-items:center;gap:5px;">⬇️ Unduh File PDF (.pdf)</a>',
+      '      <button type="button" class="btn-sm btn-info js-print-pub-room-sheet" style="border-radius:999px;">🖨️ Cetak / Simpan PDF Lengkap</button>',
+      isCompactDashboard ? '<a href="' + escapeHTML(dedicatedUrl) + '" class="btn-sm btn-outline" style="background:#ffffff;color:#0f172a;text-decoration:none;border-radius:999px;">🔗 Halaman Khusus Ruangan</a>' : '',
+      '    </div>',
+      '  </div>',
+
+      '  <div style="padding:14px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">',
+      '    <div style="display:flex;align-items:center;gap:12px;">',
+      '      <div style="width:74px;height:82px;border-radius:14px;overflow:hidden;border:2px solid #15803d;background:#ffffff;flex-shrink:0;">' + avatarHtml + '</div>',
+      '      <div>',
+      '        <div style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;">Penanggung Jawab (PJ) Ruangan</div>',
+      '        <div style="font-size:15px;font-weight:800;color:#0f172a;margin:2px 0;">' + escapeHTML(picName) + '</div>',
+      '        <span class="badge badge-green">🔒 Data Terkunci (Tidak Dapat Diubah Publik)</span>',
+      '      </div>',
+      '    </div>',
+      '    <div style="display:grid;grid-template-columns:repeat(3,minmax(84px,1fr));gap:8px;flex:1;max-width:360px;">',
+      '      <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:8px 10px;text-align:center;"><div style="font-size:10.5px;color:#64748b;font-weight:700;">Jenis Aset</div><strong style="font-size:18px;color:#0f172a;">' + itemsArr.length + '</strong></div>',
+      '      <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:8px 10px;text-align:center;"><div style="font-size:10.5px;color:#64748b;font-weight:700;">Total Unit</div><strong style="font-size:18px;color:#059669;">' + totalUnits + '</strong></div>',
+      '      <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:8px 10px;text-align:center;"><div style="font-size:10.5px;color:#64748b;font-weight:700;">Kondisi Baik</div><strong style="font-size:18px;color:#2563eb;">' + baikUnits + (rusakUnits > 0 ? '<small style="font-size:10px;color:#dc2626;display:block;">' + rusakUnits + ' rusak</small>' : '') + '</strong></div>',
+      '    </div>',
+      '  </div>',
+
+      '  <div style="padding:10px 16px;background:#ffffff;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">',
+      '    <input type="text" class="js-pub-room-search" placeholder="🔍 Cari nama barang / kode / merk di ruangan ini..." style="flex:1;min-width:210px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:12.5px;">',
+      '    <button type="button" class="btn-xs btn-warning js-pub-room-report-btn" style="border-radius:999px;">🔧 Laporkan Kerusakan di Ruangan Ini</button>',
+      '  </div>',
+
+      '  <div class="table-wrap" style="border:0;border-radius:0;">',
+      '    <table class="data-table"><thead><tr><th style="width:40px;text-align:center;">No</th><th>Kode Aset</th><th>Nama Barang</th><th>Merk / Tipe</th><th>Jumlah</th><th>Kondisi</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>',
+      '  </div>',
+      '</div>'
+    ].join('');
+  }
+
+  function bindPublicRoomCardActions(containerEl, res) {
+    if (!containerEl || !res) return;
+    const searchInp = containerEl.querySelector('.js-pub-room-search');
+    if (searchInp) {
+      searchInp.addEventListener('input', function() {
+        const q = searchInp.value.toLowerCase().trim();
+        containerEl.querySelectorAll('.pub-room-item-row').forEach(function(tr) {
+          const hay = tr.dataset.search || '';
+          tr.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+    }
+
+    const repBtn = containerEl.querySelector('.js-pub-room-report-btn');
+    if (repBtn) {
+      repBtn.addEventListener('click', function() {
+        activePublicPage = 'pengajuan';
+        showPublicPortal('pengajuan');
+        setTimeout(function() {
+          const bSel = document.getElementById('pw_bld');
+          if (bSel && res.building) {
+            bSel.value = res.building;
+            bSel.dispatchEvent(new Event('change'));
+          }
+          setTimeout(function() {
+            const rSel = document.getElementById('pw_room_sel');
+            const rMan = document.getElementById('pw_room_man');
+            if (rSel && !rSel.classList.contains('hidden')) {
+              const foundOpt = Array.from(rSel.options).find(function(o) { return o.value.toLowerCase() === String(res.room_name || '').toLowerCase(); });
+              if (foundOpt) {
+                rSel.value = foundOpt.value;
+                rSel.dispatchEvent(new Event('change'));
+              } else if (rMan) {
+                rSel.value = '__OTHER__';
+                rSel.dispatchEvent(new Event('change'));
+                rMan.value = res.room_name || '';
+              }
+            } else if (rMan) {
+              rMan.value = res.room_name || '';
+            }
+          }, 80);
+        }, 80);
+      });
+    }
+
+    const printBtn = containerEl.querySelector('.js-print-pub-room-sheet');
+    if (printBtn) {
+      printBtn.addEventListener('click', function() {
+        const roomName = res.room_name || res.code || '-';
+        const bldName = res.building || res.location || '-';
+        const picName = res.pic_room || '-';
+        const picPhoto = res.pic_photo_url || '';
+        const itemsArr = Array.isArray(res.roomItems) ? res.roomItems : [];
+        const totalUnits = itemsArr.reduce(function(s, x) { return s + Number(x.quantity || 0); }, 0);
+        const cfg = activeDesign;
+        const lYay = normalizeImgSrc(cfg.logoYayasanUrl || OFFICIAL_ASSETS.logoYayasanUrl);
+        const lSek = normalizeImgSrc(cfg.logoSekolahUrl || OFFICIAL_ASSETS.logoSekolahUrl);
+        const lGar = normalizeImgSrc(cfg.logoGarudaUrl || OFFICIAL_ASSETS.logoGarudaUrl);
+        const scanUrl = window.location.href.split('?')[0].split('#')[0] + '?ruang=' + encodeURIComponent(roomName) + '&gedung=' + encodeURIComponent(bldName);
+        const pjPhotoHtml = picPhoto
+          ? '<img src="' + escapeHTML(picPhoto) + '" alt="Foto PJ Ruangan" style="width:100%;height:100%;object-fit:cover;display:block;">'
+          : '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ecfdf5;color:#14532d;font-weight:800;font-size:10px;text-align:center;padding:4px;"><span style="font-size:28px;line-height:1;">👤</span><span>PJ RUANGAN</span></div>';
+        const rowsTableHtml = itemsArr.length ? itemsArr.map(function(it, idx) {
+          return '<tr><td style="text-align:center;">' + (idx + 1) + '</td><td><code>' + escapeHTML(it.code || '-') + '</code></td><td><strong>' + escapeHTML(it.name || '-') + '</strong></td><td>' + escapeHTML(it.brand || '-') + '</td><td style="text-align:center;"><strong>' + Number(it.quantity || 0) + ' ' + escapeHTML(it.unit || 'Unit') + '</strong></td><td>' + escapeHTML(it.condition || 'Baik') + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" style="text-align:center;padding:12px;">Belum ada barang inventaris tercatat.</td></tr>';
+
+        const w = window.open('', '_blank', 'width=920,height=740');
+        if (!w) return alert('Izinkan pop-up di browser Anda untuk mencetak Kartu DIR.');
+        const docHtml = [
+          '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Kartu DIR - ' + escapeHTML(roomName) + '</title>',
+          '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>',
+          '<style>',
+          '  @page { size: A4 portrait; margin: 12mm; }',
+          '  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }',
+          '  body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 14px; background: #fff; color: #0f172a; }',
+          '  .no-print { display: flex; justify-content: flex-end; margin-bottom: 10px; }',
+          '  .no-print button { background: #14532d; color: #fff; border: 0; padding: 8px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; }',
+          '  .dir-card { max-width: 720px; margin: 0 auto; border: 2.5px solid #14532d; border-radius: 16px; overflow: hidden; }',
+          '  .dir-head { background: linear-gradient(135deg, #0f172a 0%, #14532d 100%); color: #fff; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }',
+          '  .dir-logos { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.12); padding: 6px 10px; border-radius: 10px; }',
+          '  .dir-logos img { height: 40px; width: auto; object-fit: contain; }',
+          '  .dir-head-txt h1 { margin: 0 0 3px; font-size: 17px; }',
+          '  .dir-head-txt p { margin: 0; font-size: 11px; opacity: 0.92; }',
+          '  .dir-body { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1.5px dashed #cbd5e1; }',
+          '  .dir-meta { flex: 1; }',
+          '  .dir-row { margin-bottom: 8px; }',
+          '  .dir-lbl { font-size: 9.5px; font-weight: 700; color: #64748b; text-transform: uppercase; }',
+          '  .dir-val { font-size: 14.5px; font-weight: 800; color: #0f172a; margin-top: 1px; }',
+          '  .dir-qr-box { text-align: center; padding: 10px; border: 2px solid #0f172a; border-radius: 12px; background: #f8fafc; flex-shrink: 0; }',
+          '  .dir-qr-hint { font-size: 9.5px; font-weight: 700; color: #14532d; margin-top: 6px; max-width: 145px; line-height: 1.3; }',
+          '  table.dir-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }',
+          '  table.dir-tbl th { background: #f1f5f9; color: #0f172a; font-weight: 700; padding: 6px 8px; border-bottom: 1.5px solid #cbd5e1; border-right: 1px solid #e2e8f0; text-align: left; }',
+          '  table.dir-tbl td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; }',
+          '  .dir-foot { padding: 14px 20px; background: #f8fafc; border-top: 1px solid #cbd5e1; }',
+          '  @media print { body { padding: 0; } .no-print { display: none !important; } }',
+          '</style></head><body>',
+          '<div class="no-print"><button onclick="window.print()">🖨️ Cetak / Simpan PDF</button></div>',
+          '<div class="dir-card">',
+          '  <div class="dir-head">',
+          '    <div class="dir-head-txt"><h1>KARTU INVENTARIS RUANGAN (DIR)</h1><p>SMAIT As-Syifa Boarding School Wanareja – Subang</p></div>',
+          '    <div class="dir-logos"><img src="' + escapeHTML(lYay) + '"><img src="' + escapeHTML(lSek) + '"><img src="' + escapeHTML(lGar) + '"></div>',
+          '  </div>',
+          '  <div class="dir-body">',
+          '    <div style="width:104px;text-align:center;flex-shrink:0;"><div style="width:96px;height:112px;margin:0 auto;border:2px solid #14532d;border-radius:12px;overflow:hidden;background:#f8fafc;">' + pjPhotoHtml + '</div><div style="font-size:9px;font-weight:800;color:#14532d;margin-top:4px;text-transform:uppercase;">Foto PJ Ruangan</div></div>',
+          '    <div class="dir-meta">',
+          '      <div class="dir-row"><div class="dir-lbl">Gedung / Area</div><div class="dir-val">' + escapeHTML(bldName) + '</div></div>',
+          '      <div class="dir-row"><div class="dir-lbl">Nama Ruangan / Kelas</div><div class="dir-val">' + escapeHTML(roomName) + '</div></div>',
+          '      <div class="dir-row"><div class="dir-lbl">PJ Ruangan (Penanggung Jawab)</div><div class="dir-val">' + escapeHTML(picName) + '</div></div>',
+          '      <div class="dir-row" style="margin-bottom:0;"><div class="dir-lbl">Rekap Aset Terdaftar</div><div class="dir-val">' + itemsArr.length + ' Jenis Barang (' + totalUnits + ' Unit)</div></div>',
+          '    </div>',
+          '    <div class="dir-qr-box"><div id="dirQrCode" data-url="' + escapeHTML(scanUrl) + '"></div><div class="dir-qr-hint">📱 Scan QR untuk melihat info lengkap &amp; PDF inventaris ruangan ini</div></div>',
+          '  </div>',
+          '  <table class="dir-tbl"><thead><tr><th style="width:32px;text-align:center;">No</th><th>Kode ID</th><th>Nama Barang</th><th>Merk</th><th style="text-align:center;">Jumlah</th><th>Kondisi</th></tr></thead><tbody>' + rowsTableHtml + '</tbody></table>',
+          '  <div class="dir-foot">',
+          renderDynamicSignatoriesHtml({ roomPic: picName, requesterName: '' }, { fontSize: '11px' }),
+          '  </div>',
+          '</div>',
+          '<script>window.onload=function(){var el=document.getElementById("dirQrCode");if(el&&typeof QRCode!=="undefined")new QRCode(el,{text:el.dataset.url,width:138,height:138});setTimeout(function(){window.print();},450);};<\/script>',
+          '</body></html>'
+        ].join('');
+        w.document.open(); w.document.write(docHtml); w.document.close();
+      });
+    }
+  }
+
+  async function renderPublicRoomDetailPage(vp) {
+    const params = new URLSearchParams(window.location.search || '');
+    const roomParam = (params.get('ruang') || '').trim();
+    const gedungParam = (params.get('gedung') || '').trim();
+    const lookupCode = pendingTrackCode || ('ROOM::' + gedungParam + '::' + roomParam);
+    pendingTrackCode = '';
+
+    vp.innerHTML = [
+      '<section class="public-panel">',
+      '  <div class="public-panel-header">',
+      '    <div><h2>🏛️ Halaman Khusus Inventaris Ruangan (DIR Digital)</h2><p style="margin:2px 0 0;font-size:12px;color:#64748b;">Informasi lengkap sarana &amp; prasarana ruangan hasil pemindaian QR Code Kartu DIR (Mode Baca / Read-Only).</p></div>',
+      '    <button type="button" class="btn-sm btn-outline" id="btnBackToPubDashFromRoom" style="border-radius:999px;">← Beranda Layanan</button>',
+      '  </div>',
+      '  <div id="dedicatedRoomDetailBody"><div class="empty-state">Memuat informasi lengkap &amp; daftar inventaris ruangan...</div></div>',
+      '</section>'
+    ].join('');
+
+    document.getElementById('btnBackToPubDashFromRoom').addEventListener('click', function() {
+      try { window.history.replaceState({}, '', window.location.pathname); } catch (e) {}
+      showPublicPortal('dashboard');
+    });
+
+    const box = document.getElementById('dedicatedRoomDetailBody');
+    try {
+      const res = await runGas('trackPublicTicketServer', lookupCode);
+      if (!res || !res.found) {
+        box.innerHTML = '<div class="report-message error" style="display:block;">Data ruangan <strong>' + escapeHTML(roomParam || lookupCode) + '</strong> tidak ditemukan.</div>';
+        return;
+      }
+      box.innerHTML = buildPublicRoomDirCardHtml(res, false);
+      bindPublicRoomCardActions(box, res);
+    } catch (err) {
+      box.innerHTML = '<div class="report-message error" style="display:block;">' + escapeHTML(err.message) + '</div>';
+    }
+  }
+
   function renderPublicLacakPage(vp) {
     vp.innerHTML = [
       '<section class="public-panel">',
@@ -6310,6 +6458,11 @@ const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
         const res = await runGas('trackPublicTicketServer', code);
         if (!res || !res.found) {
           box.innerHTML = '<div class="report-message error" style="display:block;">Kode <strong>' + escapeHTML(code) + '</strong> tidak ditemukan di database.</div>';
+          return;
+        }
+        if (res.type === 'RUANGAN') {
+          box.innerHTML = buildPublicRoomDirCardHtml(res, true);
+          bindPublicRoomCardActions(box, res);
           return;
         }
         const stages = res.type === 'PJM' ? BORROWING_8_STAGES : (res.type === 'ASET' ? [] : REPORT_8_STAGES);
@@ -6808,7 +6961,7 @@ const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
       const ruangParam = params.get('ruang');
       if (ruangParam) {
         pendingTrackCode = 'ROOM::' + (params.get('gedung') || '') + '::' + ruangParam.trim();
-        activePublicPage = 'lacak';
+        activePublicPage = 'ruang_detail';
       } else if (trackParam) {
         pendingTrackCode = trackParam.trim();
         activePublicPage = 'lacak';
@@ -6823,6 +6976,7 @@ const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
               sysData = parsedSys;
               currentProfile = parsedSys.currentUser;
               if (Array.isArray(parsedSys.publishedSops)) publishedSopsCache = parsedSys.publishedSops.slice();
+              if (Array.isArray(parsedSys.publishedSignatories) && parsedSys.publishedSignatories.length) publishedSignatoriesCache = parsedSys.publishedSignatories.slice();
               if (parsedSys.designState && parsedSys.designState.published) applyDesignTokens(parsedSys.designState.published);
               enteredApp = true;
               clearTimeout(failsafeTimer);
@@ -6854,6 +7008,7 @@ const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
           const parsedPub = JSON.parse(cachedPub);
           if (parsedPub && parsedPub.design) {
             if (Array.isArray(parsedPub.publishedSops)) publishedSopsCache = parsedPub.publishedSops.slice();
+            if (Array.isArray(parsedPub.publishedSignatories) && parsedPub.publishedSignatories.length) publishedSignatoriesCache = parsedPub.publishedSignatories.slice();
             applyDesignTokens(parsedPub.design);
             publicStatsCache = parsedPub.publicStats || {};
             publicReportsCache = parsedPub.reports || [];
