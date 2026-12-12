@@ -5030,7 +5030,357 @@
     publishedSopsCache = Array.isArray(list) ? list.slice() : [];
     try { localStorage.setItem(SOP_STORAGE_KEY, JSON.stringify(publishedSopsCache)); } catch (e) {}
   }
+const SIGNATORIES_STORAGE_KEY = 'sim_sarpras_absw_signatories_v1';
+  let publishedSignatoriesCache = null;
 
+  const SIGNATORY_HEADER_OPTIONS = [
+    'Mengetahui,',
+    'Menyetujui,',
+    'Mengetahui & Menyetujui,',
+    'Diperiksa oleh,',
+    'Diverifikasi oleh,',
+    'Diajukan oleh,',
+    'Dibuat oleh,',
+    'Pelaksana / Pekerja Lapangan,',
+    'Developer / Tim Sistem,',
+    'Penanggung Jawab Ruangan,',
+    'Koordinator Lapangan,'
+  ];
+
+  const SIGNATORY_ROLE_SUGGESTIONS = [
+    'WKS HUMSAR',
+    'WKS Humas & Sarpras',
+    'Admin Sarpras',
+    'Petugas / Pekerja Lapangan',
+    'Master Developer SIM',
+    'Developer / Tim IT',
+    'Kepala Unit SMAIT',
+    'Kepala Asrama Putra',
+    'Kepala Asrama Putri',
+    'Penanggung Jawab Ruangan',
+    'Koordinator Lapangan',
+    'Tim Cleaning Service (K3)'
+  ];
+
+  const DEFAULT_SIGNATORY_SLOTS = [
+    {
+      id: 'sig-1',
+      headerLabel: 'Diajukan oleh,',
+      roleTitle: 'Petugas / Admin SARPRAS ABSW',
+      fullNameWithTitle: '{PENGAJU}',
+      showLocationDate: false
+    },
+    {
+      id: 'sig-2',
+      headerLabel: 'Mengetahui & Menyetujui,',
+      roleTitle: 'WKS HUMSAR',
+      fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr',
+      showLocationDate: true
+    }
+  ];
+
+  const SIGNATORY_PRESETS = {
+    '2_col_std': [
+      { id: 'sig-p1', headerLabel: 'Diajukan oleh,', roleTitle: 'Petugas / Admin SARPRAS ABSW', fullNameWithTitle: '{PENGAJU}', showLocationDate: false },
+      { id: 'sig-p2', headerLabel: 'Mengetahui & Menyetujui,', roleTitle: 'WKS HUMSAR', fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr', showLocationDate: true }
+    ],
+    '3_col_admin': [
+      { id: 'sig-p1', headerLabel: 'Pelaksana / Pekerja Lapangan,', roleTitle: 'Teknisi / Pekerja Lapangan', fullNameWithTitle: 'BIMO ADI PRADANA', showLocationDate: false },
+      { id: 'sig-p2', headerLabel: 'Diperiksa oleh,', roleTitle: 'Admin SARPRAS ABSW', fullNameWithTitle: 'VINA CHANDRA GUSTINA', showLocationDate: false },
+      { id: 'sig-p3', headerLabel: 'Mengetahui & Menyetujui,', roleTitle: 'WKS HUMSAR', fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr', showLocationDate: true }
+    ],
+    '4_col_full': [
+      { id: 'sig-p1', headerLabel: 'Pelaksana / Pekerja Lapangan,', roleTitle: 'Petugas Lapangan', fullNameWithTitle: 'YUDI RAHMAN', showLocationDate: false },
+      { id: 'sig-p2', headerLabel: 'Diverifikasi oleh,', roleTitle: 'Master Developer SIM', fullNameWithTitle: 'BIMO ADI PRADANA', showLocationDate: false },
+      { id: 'sig-p3', headerLabel: 'Mengetahui,', roleTitle: 'WKS HUMSAR', fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr', showLocationDate: false },
+      { id: 'sig-p4', headerLabel: 'Menyetujui,', roleTitle: 'Kepala Unit SMAIT ABSW', fullNameWithTitle: '........................................', showLocationDate: true }
+    ]
+  };
+
+  function getStoredSignatoriesList() {
+    if (Array.isArray(publishedSignatoriesCache) && publishedSignatoriesCache.length) {
+      return publishedSignatoriesCache.map(function(x) { return Object.assign({}, x); });
+    }
+    if (sysData && Array.isArray(sysData.publishedSignatories) && sysData.publishedSignatories.length) {
+      publishedSignatoriesCache = sysData.publishedSignatories.map(function(x) { return Object.assign({}, x); });
+      return publishedSignatoriesCache.map(function(x) { return Object.assign({}, x); });
+    }
+    try {
+      const raw = localStorage.getItem(SIGNATORIES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          publishedSignatoriesCache = parsed;
+          return parsed.map(function(x) { return Object.assign({}, x); });
+        }
+      }
+    } catch (e) {}
+    return DEFAULT_SIGNATORY_SLOTS.map(function(x) { return Object.assign({}, x); });
+  }
+
+  function saveStoredSignatoriesList(list) {
+    publishedSignatoriesCache = (Array.isArray(list) ? list : []).map(function(x) { return Object.assign({}, x); });
+    try { localStorage.setItem(SIGNATORIES_STORAGE_KEY, JSON.stringify(publishedSignatoriesCache)); } catch (e) {}
+  }
+
+  function resolveSignatoryTokens(rawText, ctx) {
+    const c = ctx || {};
+    let s = String(rawText || '').trim();
+    if (!s) return '........................................';
+    s = s.replace(/\{PENGAJU\}/gi, c.requesterName || (currentProfile ? currentProfile.full_name : '........................................'));
+    s = s.replace(/\{PJ_RUANGAN\}/gi, c.roomPic || '........................................');
+    s = s.replace(/\{KOORDINATOR\}/gi, c.coordinator || (currentProfile ? currentProfile.full_name : '........................................'));
+    return s;
+  }
+
+  function renderDynamicSignatoriesHtml(ctx, opts) {
+    const o = opts || {};
+    const sigs = (Array.isArray(o.customList) && o.customList.length) ? o.customList : getStoredSignatoriesList();
+    const dateStr = o.dateStr || new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+    const cols = Math.min(4, Math.max(1, sigs.length));
+    const gridStyle = 'display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:18px 14px;width:100%;text-align:center;font-size:' + (o.fontSize || '11px') + ';color:#0f172a;page-break-inside:avoid;';
+    const cells = sigs.map(function(sig) {
+      const locLine = sig.showLocationDate ? ('Subang, ' + escapeHTML(dateStr) + '<br>') : '';
+      const hdrLine = escapeHTML(sig.headerLabel || 'Mengetahui,');
+      const roleLine = sig.roleTitle ? ('<div style="font-weight:600;color:#334155;margin-top:2px;">' + escapeHTML(sig.roleTitle) + '</div>') : '';
+      const nameResolved = resolveSignatoryTokens(sig.fullNameWithTitle, ctx);
+      return '<div style="padding:4px 6px;">' +
+        '<div style="line-height:1.35;">' + locLine + hdrLine + '</div>' +
+        roleLine +
+        '<div style="height:56px;"></div>' +
+        '<div style="font-weight:700;text-decoration:underline;">' + escapeHTML(nameResolved) + '</div>' +
+      '</div>';
+    }).join('');
+    return '<div style="' + gridStyle + '">' + cells + '</div>';
+  }
+
+  function buildSignatoryManagerHtml(draftList, showPublishBtn) {
+    const roleDatalist = '<datalist id="sigRoleSuggestions">' +
+      SIGNATORY_ROLE_SUGGESTIONS.map(function(r) { return '<option value="' + escapeHTML(r) + '">'; }).join('') +
+      '</datalist>';
+
+    const rowsHtml = draftList.map(function(sig, idx) {
+      const isKnownHdr = SIGNATORY_HEADER_OPTIONS.indexOf(sig.headerLabel) !== -1;
+      const hdrSelectOpts = SIGNATORY_HEADER_OPTIONS.map(function(opt) {
+        return '<option value="' + escapeHTML(opt) + '" ' + (sig.headerLabel === opt ? 'selected' : '') + '>' + escapeHTML(opt) + '</option>';
+      }).join('') + '<option value="__CUSTOM__" ' + (!isKnownHdr ? 'selected' : '') + '>+ Ketik Keterangan Bebas...</option>';
+
+      return '<div class="wo-card sig-slot-card" data-idx="' + idx + '" style="padding:12px 14px;margin-bottom:10px;border-left:4px solid #059669;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+          '<strong style="font-size:12.5px;color:#0f172a;">Kolom Tanda Tangan #' + (idx + 1) + '</strong>' +
+          '<div style="display:flex;gap:5px;align-items:center;">' +
+            '<label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#334155;margin-right:6px;cursor:pointer;"><input type="checkbox" class="sig-loc-chk" data-idx="' + idx + '" ' + (sig.showLocationDate ? 'checked' : '') + ' style="width:auto;"> Tempat &amp; Tanggal (Subang, ...)</label>' +
+            '<button type="button" class="btn-xs btn-outline btn-sig-move" data-idx="' + idx + '" data-dir="-1" ' + (idx === 0 ? 'disabled' : '') + ' title="Geser Kiri/Atas">⬆️</button>' +
+            '<button type="button" class="btn-xs btn-outline btn-sig-move" data-idx="' + idx + '" data-dir="1" ' + (idx === draftList.length - 1 ? 'disabled' : '') + ' title="Geser Kanan/Bawah">⬇️</button>' +
+            '<button type="button" class="btn-xs btn-danger btn-sig-del" data-idx="' + idx + '" ' + (draftList.length <= 1 ? 'disabled' : '') + ' title="Hapus Kolom">🗑️</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="form-grid-3">' +
+          '<div class="form-field" style="margin-bottom:6px;">' +
+            '<label>Opsi Keterangan / Peran TTD *</label>' +
+            '<select class="sig-hdr-sel" data-idx="' + idx + '">' + hdrSelectOpts + '</select>' +
+            '<input type="text" class="sig-hdr-custom ' + (isKnownHdr ? 'hidden' : '') + '" data-idx="' + idx + '" value="' + escapeHTML(sig.headerLabel || '') + '" placeholder="Ketik keterangan TTD..." style="margin-top:5px;">' +
+          '</div>' +
+          '<div class="form-field" style="margin-bottom:6px;">' +
+            '<label>Jabatan *</label>' +
+            '<input type="text" class="sig-role-inp" data-idx="' + idx + '" list="sigRoleSuggestions" value="' + escapeHTML(sig.roleTitle || '') + '" placeholder="Contoh: WKS HUMSAR / Pekerja Lapangan / Developer">' +
+          '</div>' +
+          '<div class="form-field" style="margin-bottom:6px;">' +
+            '<label>Nama Lengkap &amp; Gelar *</label>' +
+            '<input type="text" class="sig-name-inp" data-idx="' + idx + '" value="' + escapeHTML(sig.fullNameWithTitle || '') + '" placeholder="Contoh: ANIS FAHRUROZI, S.Pd.I., Gr">' +
+            '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">' +
+              '<button type="button" class="btn-xs btn-outline btn-sig-tok" data-idx="' + idx + '" data-tok="{PENGAJU}">+ {PENGAJU}</button>' +
+              '<button type="button" class="btn-xs btn-outline btn-sig-tok" data-idx="' + idx + '" data-tok="{PJ_RUANGAN}">+ {PJ_RUANGAN}</button>' +
+              '<button type="button" class="btn-xs btn-outline btn-sig-tok" data-idx="' + idx + '" data-tok="........................................">+ Garis Kosong</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    return [
+      roleDatalist,
+      '<div class="clue-banner">Atur siapa saja yang menandatangani berkas sesuai standar administrasi Indonesia (<strong>Mengetahui</strong>, <strong>Menyetujui</strong>, <strong>Diperiksa</strong>, <strong>Pekerja Lapangan</strong>, <strong>Developer</strong>, dll.). Cetakan hanya menyediakan <strong>ruang kosong tanda tangan basah</strong> disertai Jabatan serta Nama Lengkap &amp; Gelar.</div>',
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">',
+      '  <div style="display:flex;gap:6px;flex-wrap:wrap;">',
+      '    <button type="button" class="btn-xs btn-outline btn-sig-preset" data-preset="2_col_std">📋 Preset 2 Kolom (Pengaju &amp; WKS)</button>',
+      '    <button type="button" class="btn-xs btn-outline btn-sig-preset" data-preset="3_col_admin">📋 Preset 3 Kolom (Lapangan, Admin &amp; WKS)</button>',
+      '    <button type="button" class="btn-xs btn-outline btn-sig-preset" data-preset="4_col_full">📋 Preset 4 Kolom (+ Developer &amp; Kepsek)</button>',
+      '  </div>',
+      '  <button type="button" class="btn-sm btn-info" id="btnAddSigSlot">+ Tambah Orang Tanda Tangan</button>',
+      '</div>',
+      '<div id="sigSlotsContainer">' + rowsHtml + '</div>',
+      '<div style="background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:12px;padding:14px;margin-top:12px;">',
+      '  <div style="font-size:11px;font-weight:800;color:#475569;margin-bottom:8px;text-transform:uppercase;">👁️ Pratinjau Lembar Tanda Tangan (Ruang Kosong TTD Basah + Jabatan + Nama &amp; Gelar)</div>',
+      '  <div id="sigLivePreviewBox" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:14px;">' +
+           renderDynamicSignatoriesHtml({ requesterName: currentProfile ? currentProfile.full_name : 'Nama Pengaju', roomPic: 'Nama PJ Ruangan' }, { customList: draftList }) +
+      '  </div>',
+      '</div>',
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">',
+      '  <button type="button" class="btn-sm btn-outline" id="btnSaveSigLocalOnly">💾 Terapkan Lokal</button>',
+      showPublishBtn ? '  <button type="button" class="btn-sm" id="btnPublishSigServer">☁️ Simpan &amp; Publish Permanen ke Server</button>' : '',
+      '</div>'
+    ].join('');
+  }
+
+  function mountSignatoryManager(containerEl, onSavedCb) {
+    let draftList = getStoredSignatoriesList();
+
+    function rerender() {
+      containerEl.innerHTML = buildSignatoryManagerHtml(draftList, Boolean(sessionToken && canManageRoomsAndMaster()));
+
+      function refreshPreviewOnly() {
+        const prev = containerEl.querySelector('#sigLivePreviewBox');
+        if (prev) {
+          prev.innerHTML = renderDynamicSignatoriesHtml(
+            { requesterName: currentProfile ? currentProfile.full_name : 'Nama Pengaju', roomPic: 'Nama PJ Ruangan' },
+            { customList: draftList }
+          );
+        }
+      }
+
+      containerEl.querySelectorAll('.sig-hdr-sel').forEach(function(sel) {
+        sel.addEventListener('change', function() {
+          const idx = Number(sel.dataset.idx);
+          const customInp = containerEl.querySelector('.sig-hdr-custom[data-idx="' + idx + '"]');
+          if (sel.value === '__CUSTOM__') {
+            if (customInp) { customInp.classList.remove('hidden'); customInp.focus(); }
+          } else {
+            if (customInp) customInp.classList.add('hidden');
+            draftList[idx].headerLabel = sel.value;
+            refreshPreviewOnly();
+          }
+        });
+      });
+
+      containerEl.querySelectorAll('.sig-hdr-custom').forEach(function(inp) {
+        inp.addEventListener('input', function() {
+          draftList[Number(inp.dataset.idx)].headerLabel = inp.value;
+          refreshPreviewOnly();
+        });
+      });
+
+      containerEl.querySelectorAll('.sig-role-inp').forEach(function(inp) {
+        inp.addEventListener('input', function() {
+          draftList[Number(inp.dataset.idx)].roleTitle = inp.value;
+          refreshPreviewOnly();
+        });
+      });
+
+      containerEl.querySelectorAll('.sig-name-inp').forEach(function(inp) {
+        inp.addEventListener('input', function() {
+          draftList[Number(inp.dataset.idx)].fullNameWithTitle = inp.value;
+          refreshPreviewOnly();
+        });
+      });
+
+      containerEl.querySelectorAll('.sig-loc-chk').forEach(function(chk) {
+        chk.addEventListener('change', function() {
+          draftList[Number(chk.dataset.idx)].showLocationDate = chk.checked;
+          refreshPreviewOnly();
+        });
+      });
+
+      containerEl.querySelectorAll('.btn-sig-tok').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const idx = Number(btn.dataset.idx);
+          draftList[idx].fullNameWithTitle = btn.dataset.tok;
+          rerender();
+        });
+      });
+
+      containerEl.querySelectorAll('.btn-sig-move').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const idx = Number(btn.dataset.idx);
+          const target = idx + Number(btn.dataset.dir);
+          if (target < 0 || target >= draftList.length) return;
+          const tmp = draftList[idx];
+          draftList[idx] = draftList[target];
+          draftList[target] = tmp;
+          rerender();
+        });
+      });
+
+      containerEl.querySelectorAll('.btn-sig-del').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          if (draftList.length <= 1) return;
+          draftList.splice(Number(btn.dataset.idx), 1);
+          rerender();
+        });
+      });
+
+      containerEl.querySelectorAll('.btn-sig-preset').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const p = SIGNATORY_PRESETS[btn.dataset.preset];
+          if (!p) return;
+          draftList = p.map(function(x, i) { return Object.assign({}, x, { id: 'sig-' + Date.now() + '-' + i }); });
+          rerender();
+        });
+      });
+
+      const addBtn = containerEl.querySelector('#btnAddSigSlot');
+      if (addBtn) {
+        addBtn.addEventListener('click', function() {
+          draftList.push({
+            id: 'sig-' + Date.now(),
+            headerLabel: 'Mengetahui,',
+            roleTitle: 'Pejabat / Petugas Terkait',
+            fullNameWithTitle: '',
+            showLocationDate: false
+          });
+          rerender();
+        });
+      }
+
+      const saveLocalBtn = containerEl.querySelector('#btnSaveSigLocalOnly');
+      if (saveLocalBtn) {
+        saveLocalBtn.addEventListener('click', function() {
+          saveStoredSignatoriesList(draftList);
+          alert('✅ Susunan penanda tangan berhasil diterapkan untuk cetakan berkas.');
+          if (typeof onSavedCb === 'function') onSavedCb(draftList);
+        });
+      }
+
+      const pubBtn = containerEl.querySelector('#btnPublishSigServer');
+      if (pubBtn) {
+        pubBtn.addEventListener('click', async function() {
+          const orig = pubBtn.textContent;
+          pubBtn.disabled = true; pubBtn.textContent = '⏳ Menyimpan & Mempublikasikan...';
+          try {
+            const res = await runGas('savePublishedSignatoriesServer', sessionToken, draftList);
+            const saved = (res && Array.isArray(res.signatories)) ? res.signatories : draftList;
+            saveStoredSignatoriesList(saved);
+            if (sysData) sysData.publishedSignatories = saved;
+            alert('✅ Pengaturan penanda tangan berkas berhasil disimpan & dipublikasikan permanen ke server Turso!');
+            if (typeof onSavedCb === 'function') onSavedCb(saved);
+          } catch (err) {
+            alert('Gagal menyimpan penanda tangan: ' + err.message);
+          } finally {
+            pubBtn.disabled = false; pubBtn.textContent = orig;
+          }
+        });
+      }
+    }
+
+    rerender();
+  }
+
+  function openSignatoryEditorModal(onSavedCb) {
+    openModal([
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">',
+      '  <h3 style="margin:0;">✍️ Pengaturan Penanda Tangan Berkas (Administrasi Standar Indonesia)</h3>',
+      '  <button type="button" class="btn-sm btn-secondary" onclick="closeModal()">Tutup</button>',
+      '</div>',
+      '<div id="modalSignatoryEditorWrap"></div>'
+    ].join(''));
+    const wrap = document.getElementById('modalSignatoryEditorWrap');
+    if (wrap) {
+      mountSignatoryManager(wrap, function(saved) {
+        closeModal();
+        if (typeof onSavedCb === 'function') onSavedCb(saved);
+      });
+    }
+  }
   function normalizeDrivePdfPreviewUrl(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
