@@ -170,16 +170,34 @@ export async function GET(request) {
       const rawAgenda = agendaRes.rows[0];
       const activitySlots = normalizeTenSlots(rawAgenda.activity_slots_json);
 
-      const itemsRes = await db.execute({
-        sql: 'SELECT * FROM sejati_room_checklists WHERE agenda_id = ? ORDER BY building ASC, room_name ASC',
-        args: [agendaId],
-      });
+      const [itemsRes, dirRoomsRes] = await Promise.all([
+        db.execute({
+          sql: 'SELECT * FROM sejati_room_checklists WHERE agenda_id = ? ORDER BY building ASC, room_name ASC',
+          args: [agendaId],
+        }),
+        db.execute('SELECT id, name, building, pic_room FROM rooms').catch(() => ({ rows: [] }))
+      ]);
 
-      const checklists = itemsRes.rows.map((r) => ({
-        ...r,
-        assigned_tasks: normalizeTenBoolArray(r.assigned_tasks_json, 1),
-        checked_tasks: normalizeTenBoolArray(r.checked_tasks_json, 0),
-      }));
+      const dirPicById = new Map();
+      const dirPicByKey = new Map();
+      for (const dr of (dirRoomsRes.rows || [])) {
+        const pic = String(dr.pic_room || '').trim();
+        if (!pic) continue;
+        if (dr.id) dirPicById.set(String(dr.id), pic);
+        const k = `${String(dr.building || '').trim().toUpperCase()}||${String(dr.name || '').trim().toUpperCase()}`;
+        if (!dirPicByKey.has(k)) dirPicByKey.set(k, pic);
+      }
+
+      const checklists = itemsRes.rows.map((r) => {
+        const k = `${String(r.building || '').trim().toUpperCase()}||${String(r.room_name || '').trim().toUpperCase()}`;
+        const dirPic = (r.room_id && dirPicById.get(String(r.room_id))) || dirPicByKey.get(k) || '';
+        return {
+          ...r,
+          dir_pic_room: dirPic,
+          assigned_tasks: normalizeTenBoolArray(r.assigned_tasks_json, 1),
+          checked_tasks: normalizeTenBoolArray(r.checked_tasks_json, 0),
+        };
+      });
 
       if (exportCsv === 'csv') {
         const headers = [
@@ -361,6 +379,7 @@ export async function POST(request) {
       execution_date,
       pic_coordinator,
       selected_rooms,
+      building_pjs,
       activity_slots,
       created_by,
       notify_telegram,
@@ -409,7 +428,14 @@ export async function POST(request) {
       const assignedTasks = normalizeTenBoolArray(room.assigned_tasks, 1);
       const checkedTasks = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
-      const defaultPj = room.pic_room || room.assigned_pj_name || '';
+      const bInfo = (building_pjs && typeof building_pjs === 'object') ? (building_pjs[room.building] || {}) : {};
+      const bPjName = String(bInfo.pjName || '').trim();
+      const roomWaliPj = String(room.pic_room || room.assigned_pj_name || '').trim();
+      const combinedInitialPj = bPjName
+        ? (roomWaliPj ? `[PJ Gedung: ${bPjName}] ${roomWaliPj}` : `[PJ Gedung: ${bPjName}]`)
+        : roomWaliPj;
+      const combinedNote = String(room.assigned_task_note || bInfo.taskNote || '').trim();
+
       await db.execute({
         sql: `INSERT INTO sejati_room_checklists 
               (id, agenda_id, room_id, building, room_name, room_category, assigned_pj_name, assigned_pj_chat_id, assigned_task_note, assigned_tasks_json, checked_tasks_json, ruang_transit_penempatan)
@@ -421,9 +447,9 @@ export async function POST(request) {
           room.building,
           room.name,
           category,
-          defaultPj,
+          combinedInitialPj,
           room.assigned_pj_chat_id || '',
-          room.assigned_task_note || '',
+          combinedNote,
           JSON.stringify(assignedTasks),
           JSON.stringify(checkedTasks),
         ],
@@ -629,10 +655,14 @@ export async function PUT(request) {
           const newId = crypto.randomUUID();
           keepChecklistIds.add(newId);
           const isAsrama = bld.includes('ASRAMA');
+          const bInfo = (body.building_pjs && typeof body.building_pjs === 'object') ? (body.building_pjs[bld] || {}) : {};
+          const bPjName = String(bInfo.pjName || '').trim();
+          const waliPj = String(rm.pic_room || '').trim();
+          const initAssigned = bPjName ? (waliPj ? `[PJ Gedung: ${bPjName}] ${waliPj}` : `[PJ Gedung: ${bPjName}]`) : waliPj;
           await db.execute({
             sql: `INSERT INTO sejati_room_checklists
                   (id, agenda_id, room_id, building, room_name, room_category, assigned_pj_name, assigned_pj_chat_id, assigned_task_note, assigned_tasks_json, checked_tasks_json, ruang_transit_penempatan)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, '', '', ?, ?, '-')`,
+                  VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, '-')`,
             args: [
               newId,
               body.agenda_id,
@@ -640,7 +670,8 @@ export async function PUT(request) {
               bld,
               nm,
               isAsrama ? 'ASRAMA' : 'KELAS_SEKOLAH',
-              rm.pic_room || '',
+              initAssigned,
+              String(bInfo.taskNote || '').trim(),
               JSON.stringify(assignedTasks),
               JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
             ],

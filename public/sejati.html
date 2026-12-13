@@ -723,7 +723,7 @@
           </button>
           <button type="button" class="wizard-step-btn" id="wizBtn_3" onclick="goSejatiInternalPage(3)">
             <span class="wizard-step-num">Halaman 3</span>
-            <span class="wizard-step-title">👥 Tentukan PJ Ruangan</span>
+            <span class="wizard-step-title">👥 PJ Ruangan (Wali) &amp; Tambahan</span>
           </button>
           <button type="button" class="wizard-step-btn" id="wizBtn_4" onclick="goSejatiInternalPage(4)">
             <span class="wizard-step-num">Halaman 4</span>
@@ -793,7 +793,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <div>
             <h2 style="margin:0;">Halaman 2 — Pilih Ruangan di Masing-Masing Gedung</h2>
-            <div style="font-size:0.8rem;color:var(--muted);">Centang ruangan yang mengikuti pemeriksaan SEJATI (posisi scroll tetap stabil saat memilih ruangan). Ruangan yang tidak dicentang tidak akan muncul di Halaman 3 &amp; 4.</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Centang ruangan yang mengikuti pemeriksaan SEJATI. Penanggung jawab tiap ruangan otomatis mengambil data <strong>Wali Kelas / Wali Asrama</strong> dari Databank DIR.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <span id="intSelectedCount" class="badge-ok">0 ruangan dipilih</span>
@@ -815,10 +815,13 @@
       <div id="sejatiPage_3" class="card no-print" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <div>
-            <h2 style="margin:0;">Halaman 3 — Penentuan Petugas / PJ Ruangan</h2>
-            <div style="font-size:0.8rem;color:var(--muted);">Hanya menampilkan <strong>ruangan yang sudah dipilih di Halaman 2</strong>. Wajib memilih <strong>1 PJ / Petugas Utama</strong> tiap ruangan; kolom <strong>Petugas 2 &amp; 3 bersifat tambahan/opsional</strong> jika diperlukan (misalnya saat tidak ada santri/anak).</div>
+            <h2 style="margin:0;">Halaman 3 — Penanggung Jawab Ruangan (Otomatis Wali Kelas / Wali Asrama) &amp; Petugas Tambahan</h2>
+            <div style="font-size:0.8rem;color:var(--muted);">Kolom <strong>PJ Ruangan</strong> otomatis terisi <strong>Wali Kelas / Wali Asrama</strong> dari Databank DIR (dapat diubah jika berhalangan). Kolom <strong>Petugas Tambahan 1 &amp; 2</strong> bersifat opsional.</div>
           </div>
-          <span id="page3RoomCountBadge" class="badge-ok">0 ruangan aktif</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="syncWaliKelasFromDirToPage3()">🔄 Tarik Ulang Wali Kelas / Wali Asrama dari DIR</button>
+            <span id="page3RoomCountBadge" class="badge-ok">0 ruangan aktif</span>
+          </div>
         </div>
 
         <div id="page3WorkersContainer" style="margin-bottom:16px;"></div>
@@ -864,7 +867,9 @@
 
           <div id="page4PjSummaryContainer"></div>
 
-          <div class="print-only" style="margin-top:16px;">
+          <div class="print-only" id="page4SignatoriesPrintBox" style="margin-top:14px;"></div>
+
+          <div class="print-only" style="margin-top:14px;">
             <img src="/kop-footer.jpg" alt="Footer Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:75px; object-fit:contain;" />
           </div>
         </div>
@@ -1700,6 +1705,10 @@
 
           const boxDiv = document.createElement('div');
           boxDiv.className = 'room-item-box' + (isChecked ? ' checked' : '');
+          const waliLabel = r.pic_room
+            ? `<div style="font-size:0.72rem;color:#065f46;font-weight:600;margin-left:30px;margin-top:2px;">👤 Wali Kelas / PJ DIR: <strong>${r.pic_room}</strong></div>`
+            : `<div style="font-size:0.71rem;color:#94a3b8;margin-left:30px;margin-top:2px;">👤 Wali Kelas / PJ DIR: <em>Belum diatur di DIR</em></div>`;
+
           boxDiv.innerHTML = `
             <label class="room-item-head">
               <span style="display:flex;align-items:center;gap:8px;">
@@ -1708,6 +1717,7 @@
               </span>
               ${isChecked ? `<span style="font-size:0.71rem;color:#059669;font-weight:800;">${tArr.filter(Boolean).length}/10 tugas</span>` : ''}
             </label>
+            ${waliLabel}
             ${pillsHtml}
           `;
           list.appendChild(boxDiv);
@@ -1803,6 +1813,7 @@
               execution_date: document.getElementById('intExecutionDate').value,
               pic_coordinator: document.getElementById('intPicCoordinator').value,
               activity_slots: draftTenSlots,
+              building_pjs: buildingPjMap,
               selected_rooms: selected,
             }),
           });
@@ -1821,6 +1832,7 @@
               pic_coordinator: document.getElementById('intPicCoordinator').value,
               notify_telegram: document.getElementById('intNotifyTg').checked,
               activity_slots: draftTenSlots,
+              building_pjs: buildingPjMap,
               selected_rooms: selected,
             }),
           });
@@ -1909,9 +1921,11 @@
         if (parsedPj && !buildingPjMap[r.building]) {
           buildingPjMap[r.building] = { pjName: parsedPj, pjChatId: '', taskNote: '' };
         }
+        const dirWaliName = String(r.dir_pic_room || (matchedRoom && matchedRoom.pic_room) || '').trim();
+        r._dirWaliName = dirWaliName;
         const workers = workerStr ? workerStr.split(/\s*[;,|]\s*/).map((s) => s.trim()).filter(Boolean) : [];
         roomWorkersMap[idx] = [
-          workers[0] || '',
+          workers[0] || dirWaliName || '',
           workers[1] || '',
           workers[2] || ''
         ];
@@ -1960,12 +1974,12 @@
             <thead>
               <tr>
                 <th style="width:34px;">No</th>
-                <th style="width:200px;">Gedung &amp; Ruangan Terpilih</th>
+                <th style="width:205px;">Gedung &amp; Ruangan Terpilih</th>
                 <th style="width:150px;">PJ Gedung</th>
-                <th style="width:185px;">PJ / Petugas 1 (Wajib)</th>
-                <th style="width:185px;">Petugas 2 (Tambahan / Opsional)</th>
-                <th style="width:185px;">Petugas 3 (Tambahan / Opsional)</th>
-                <th style="width:110px;">Tugas Aktif</th>
+                <th style="width:215px;">PJ Ruangan (Otomatis Wali Kelas / Asrama)</th>
+                <th style="width:180px;">Petugas Tambahan 1 (Opsional)</th>
+                <th style="width:180px;">Petugas Tambahan 2 (Opsional)</th>
+                <th style="width:100px;">Tugas Aktif</th>
               </tr>
             </thead>
             <tbody>
@@ -1974,6 +1988,7 @@
       internalRows.forEach((r, idx) => {
         const pjGedungName = (buildingPjMap[r.building]?.pjName) || '-';
         const slotsWorkers = roomWorkersMap[idx] || ['', '', ''];
+        const waliDir = String(r._dirWaliName || r.dir_pic_room || '').trim();
         const activeNums = [];
         for (let s = 0; s < 10; s++) {
           if (r.assigned_tasks[s]) activeNums.push(s + 1);
@@ -1992,18 +2007,30 @@
             return true;
           });
 
-          const placeholderTxt = slotIdx === 0 ? '-- Pilih PJ Utama (Wajib) --' : `-- Tambahan Guru ${slotIdx + 1} (Opsional) --`;
+          const hasCurInList = !curVal || availTeachers.some((t) => t.name.toLowerCase() === curValLower);
+          const extraCurOpt = (!hasCurInList && curVal)
+            ? `<option value="${curVal.replace(/"/g, '&quot;')}" selected>${curVal} (Wali Kelas / PJ DIR)</option>`
+            : '';
+
+          const placeholderTxt = slotIdx === 0 ? '-- Pilih PJ Ruangan --' : `-- Tambahan ${slotIdx} (Opsional) --`;
           const opts = `<option value="">${placeholderTxt}</option>` +
+            extraCurOpt +
             availTeachers.map((t) => {
               const sel = t.name.toLowerCase() === curValLower ? 'selected' : '';
-              return `<option value="${t.name.replace(/"/g, '&quot;')}" ${sel}>${t.name}${t.unit ? ' (' + t.unit + ')' : ''}</option>`;
+              const isWaliTag = (slotIdx === 0 && waliDir && t.name.toLowerCase() === waliDir.toLowerCase()) ? ' [Wali]' : '';
+              return `<option value="${t.name.replace(/"/g, '&quot;')}" ${sel}>${t.name}${isWaliTag}${t.unit ? ' (' + t.unit + ')' : ''}</option>`;
             }).join('');
+
+          const waliBadge = (slotIdx === 0 && waliDir)
+            ? `<div style="font-size:0.68rem;color:#059669;font-weight:700;margin-top:3px;">✓ Default Wali DIR: ${waliDir}</div>`
+            : '';
 
           return `
             <td>
               <select onchange="onSelectRoomWorker(${idx}, ${slotIdx}, this.value)" style="padding:5px 7px;font-size:0.78rem;width:100%;border-radius:10px;">
                 ${opts}
               </select>
+              ${waliBadge}
             </td>
           `;
         }).join('');
@@ -2033,6 +2060,26 @@
       if (!roomWorkersMap[rowIdx]) roomWorkersMap[rowIdx] = ['', '', ''];
       roomWorkersMap[rowIdx][slotIdx] = String(val || '').trim();
       renderPage3WorkersTable();
+    }
+
+    function syncWaliKelasFromDirToPage3() {
+      let updated = 0;
+      internalRows.forEach((r, idx) => {
+        const matchedRoom = allRooms.find((rm) =>
+          (r.room_id && String(rm.id) === String(r.room_id)) ||
+          (String(rm.building || '').toUpperCase() === String(r.building || '').toUpperCase() &&
+           String(rm.name || '').trim().toLowerCase() === String(r.room_name || '').trim().toLowerCase())
+        );
+        const waliName = String((matchedRoom && matchedRoom.pic_room) || r.dir_pic_room || '').trim();
+        if (waliName) {
+          r._dirWaliName = waliName;
+          if (!roomWorkersMap[idx]) roomWorkersMap[idx] = ['', '', ''];
+          roomWorkersMap[idx][0] = waliName;
+          updated++;
+        }
+      });
+      renderPage3WorkersTable();
+      alert(`✅ Berhasil menarik ${updated} nama Wali Kelas / Wali Asrama dari Databank DIR ke kolom PJ Ruangan.`);
     }
 
     async function saveAllPjAssignments(goNextToPage4 = false) {
@@ -2142,13 +2189,14 @@
           <table class="checklist-table">
             <thead>
               <tr>
-                <th style="width:34px;">No</th>
-                <th style="width:185px;">Gedung / Area</th>
-                <th style="width:205px;">Nama Ruangan</th>
-                <th style="width:155px;">PJ Gedung</th>
-                <th>PJ Ruangan (1 Wajib) &amp; Petugas Tambahan (Opsional)</th>
-                <th style="width:125px;">Nomor Tugas Wajib</th>
-                <th style="width:95px;">Status</th>
+                <th style="width:32px;">No</th>
+                <th style="width:165px;">Gedung / Area</th>
+                <th style="width:190px;">Nama Ruangan</th>
+                <th style="width:145px;">PJ Gedung</th>
+                <th style="width:185px;">PJ Ruangan (Wali Kelas / Asrama)</th>
+                <th style="width:170px;">Petugas Tambahan (Opsional)</th>
+                <th style="width:105px;">Tugas Wajib</th>
+                <th style="width:85px;">Status / Paraf</th>
               </tr>
             </thead>
             <tbody>
@@ -2156,10 +2204,10 @@
 
       internalRows.forEach((r, idx) => {
         const pjGedung = buildingPjMap[r.building]?.pjName || '-';
-        const workers = (roomWorkersMap[idx] || []).map((x) => String(x || '').trim()).filter(Boolean);
-        const workersTxt = workers.length
-          ? workers.map((w, wi) => `${wi + 1}. ${w}`).join('<br/>')
-          : '-';
+        const slotsArr = roomWorkersMap[idx] || ['', '', ''];
+        const pjRuangan = String(slotsArr[0] || r._dirWaliName || r.dir_pic_room || '').trim() || '-';
+        const extras = [slotsArr[1], slotsArr[2]].map((x) => String(x || '').trim()).filter(Boolean);
+        const extrasTxt = extras.length ? extras.map((w, wi) => `${wi + 1}. ${w}`).join('<br/>') : '-';
         const activeNums = [];
         for (let s = 0; s < 10; s++) {
           if (r.assigned_tasks[s]) activeNums.push(s + 1);
@@ -2169,13 +2217,14 @@
         html += `
           <tr>
             <td class="center">${idx + 1}</td>
-            <td style="font-size:0.74rem;font-weight:700;">${r.building}</td>
+            <td style="font-size:0.73rem;font-weight:700;">${r.building}</td>
             <td style="font-weight:700;">${r.room_name}</td>
-            <td style="font-size:0.76rem;">${pjGedung}</td>
-            <td style="font-size:0.76rem;">${workersTxt}</td>
-            <td class="center" style="font-weight:700;font-size:0.75rem;">${activeNums.join(', ') || '-'}</td>
-            <td class="center" style="font-size:0.74rem;font-weight:700;color:${isDone ? '#15803d' : '#64748b'};">
-              ${isDone ? '✅ Selesai' : '⏳ Belum'}
+            <td style="font-size:0.75rem;">${pjGedung}</td>
+            <td style="font-size:0.76rem;font-weight:700;color:#065f46;">${pjRuangan}</td>
+            <td style="font-size:0.74rem;color:#334155;">${extrasTxt}</td>
+            <td class="center" style="font-weight:700;font-size:0.74rem;">${activeNums.join(', ') || '-'}</td>
+            <td class="center" style="font-size:0.73rem;font-weight:700;color:${isDone ? '#15803d' : '#64748b'};">
+              ${isDone ? '✅ Selesai' : '☐ Belum'}
             </td>
           </tr>
         `;
@@ -2183,6 +2232,12 @@
 
       html += '</tbody></table></div>';
       container.innerHTML = html;
+
+      const p4SigBox = document.getElementById('page4SignatoriesPrintBox');
+      if (p4SigBox) {
+        const coordName = (internalAgenda && internalAgenda.pic_coordinator) || '................................................';
+        p4SigBox.innerHTML = buildPerRoomSignatoriesHtml([coordName], coordName);
+      }
     }
 
     function printPjListSheet() {
@@ -2390,7 +2445,8 @@
             <div class="per-room-meta-grid">
               <div class="per-room-meta-item"><strong>PJ Gedung:</strong> ${pjGedungName}</div>
               <div class="per-room-meta-item"><strong>Waktu Selesai:</strong> ${r.checked_at ? new Date(r.checked_at).toLocaleString('id-ID') : execDate}</div>
-              <div class="per-room-meta-item" style="grid-column:1 / -1;"><strong>Petugas Pemeriksa:</strong> ${workersDisplay}</div>
+              <div class="per-room-meta-item"><strong>PJ Ruangan (Wali):</strong> ${entry.workers[0] || r.checked_by || '-'}</div>
+              <div class="per-room-meta-item"><strong>Petugas Tambahan:</strong> ${entry.workers.slice(1).join(', ') || '-'}</div>
               <div class="per-room-meta-item" style="grid-column:1 / -1;"><strong>Keterangan Agenda:</strong> ${noteCombined}</div>
             </div>
 
