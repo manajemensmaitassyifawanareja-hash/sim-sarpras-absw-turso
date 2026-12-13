@@ -828,7 +828,10 @@
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <button type="button" class="btn btn-outline" onclick="goSejatiInternalPage(2)">← Kembali ke Halaman 2</button>
-          <button type="button" class="btn btn-success" onclick="saveAllPjAssignments(true)">💾 Simpan Penugasan PJ &amp; Lanjut ke Halaman 4 →</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-success" onclick="saveAllPjAssignments(true)">💾 Simpan &amp; Lanjut ke Halaman 4 →</button>
+            <button type="button" class="btn btn-telegram" id="btnP3SaveAndBroadcast" onclick="saveAndBroadcastPjPdfToTelegram(true)">📢 Simpan &amp; Broadcast PDF ke Grup Telegram</button>
+          </div>
         </div>
       </div>
 
@@ -842,6 +845,7 @@
             <div style="font-size:0.8rem;color:var(--muted);">Cukup print daftar pembagian PJ ini agar hemat kertas. Petugas lapangan mengisi checklist langsung di HP/Web, dan hasilnya otomatis masuk ke <strong>Halaman 5</strong>.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-telegram btn-sm" id="btnP4BroadcastPdf" onclick="saveAndBroadcastPjPdfToTelegram(false)">📢 Broadcast PDF PJ ke Grup Telegram (General)</button>
             <button type="button" class="btn btn-dark btn-sm" onclick="printPjListSheet()">🖨️ Print List Pembagian PJ</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="downloadSejatiCsv()">⬇️ Export CSV</button>
             <label class="btn btn-outline btn-sm" style="margin:0;">
@@ -2143,6 +2147,65 @@
         goSejatiInternalPage(4);
       } else {
         alert('✅ Pembagian PJ Gedung & Petugas Ruangan berhasil disimpan!');
+      }
+    }
+
+    async function saveAndBroadcastPjPdfToTelegram(moveToPage4First = true) {
+      if (!internalAgenda || !internalAgenda.id) {
+        alert('Buat atau pilih agenda SEJATI terlebih dahulu.');
+        return;
+      }
+
+      const b3 = document.getElementById('btnP3SaveAndBroadcast');
+      const b4 = document.getElementById('btnP4BroadcastPdf');
+      if (b3) { b3.disabled = true; b3.textContent = '⏳ Menyimpan & Mengirim PDF...'; }
+      if (b4) { b4.disabled = true; b4.textContent = '⏳ Mengirim PDF ke Telegram...'; }
+
+      try {
+        // 1. Simpan seluruh PJ Gedung & PJ Ruangan terlebih dahulu
+        await saveAllPjAssignments(false);
+        if (moveToPage4First) {
+          goSejatiInternalPage(4);
+        }
+
+        // 2. Generate PDF resmi List PJ & Tugas lalu broadcast ke Grup SARPRAS General
+        const res = await fetch('/api/sejati', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'broadcast_pj_pdf',
+            agenda_id: internalAgenda.id,
+            signatories: sejatiSignatories,
+            notify_personal: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal mengirim broadcast PDF ke Telegram.');
+
+        // 3. Otomatis unduh file PDF ke perangkat operator agar siap langsung diprint
+        if (data.pdf_base64) {
+          const bin = atob(data.pdf_base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = data.pdf_filename || `Pembagian_PJ_SEJATI_${internalAgenda.agenda_code}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2500);
+        }
+
+        const grpMsg = data.group_ok
+          ? '✅ File PDF Pembagian PJ & Tugas berhasil dikirim ke Grup Telegram SARPRAS (General)!'
+          : `⚠️ PDF berhasil dibuat & diunduh, namun pengiriman grup Telegram melaporkan: ${data.group_error || 'cek TELEGRAM_GROUP_CHAT_ID'}`;
+        alert(`${grpMsg}\n📩 Notifikasi personal terkirim ke ${data.personal_sent || 0} PJ ruangan tertaut.\n📄 File PDF juga otomatis terunduh untuk dicetak.`);
+      } catch (err) {
+        alert('Gagal proses broadcast PDF: ' + err.message);
+      } finally {
+        if (b3) { b3.disabled = false; b3.textContent = '📢 Simpan & Broadcast PDF ke Grup Telegram'; }
+        if (b4) { b4.disabled = false; b4.textContent = '📢 Broadcast PDF PJ ke Grup Telegram (General)'; }
       }
     }
 

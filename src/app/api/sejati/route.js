@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@libsql/client';
 import crypto from 'crypto';
+import { buildSejatiPjListPdf, DEFAULT_SIGNATORIES } from '@/lib/pdfGenerator';
+import { sendTelegramRaw, sendTelegramDocument } from '@/lib/telegram';
 
 const DEFAULT_SEJATI_10_SLOTS = [
   'Sapu & pel lantai ruangan serta bersihkan debu meja/kursi',
@@ -689,6 +691,140 @@ export async function PUT(request) {
       }
 
       return NextResponse.json({ success: true, totalRooms: keepChecklistIds.size });
+    }
+
+    if (action === 'broadcast_pj_pdf' && body.agenda_id) {
+      const agRes = await db.execute({
+        sql: 'SELECT * FROM sejati_agendas WHERE id = ? LIMIT 1',
+        args: [body.agenda_id],
+      });
+      if (!agRes.rows.length) {
+        return NextResponse.json({ error: 'Agenda SEJATI tidak ditemukan.' }, { status: 404 });
+      }
+      const ag = agRes.rows[0];
+      const slotsArr = normalizeTenSlots(ag.activity_slots_json);
+
+      const chkRes = await db.execute({
+        sql: 'SELECT * FROM sejati_room_checklists WHERE agenda_id = ? ORDER BY building ASC, room_name ASC',
+        args: [body.agenda_id],
+      });
+      const rows = chkRes.rows || [];
+      if (!rows.length) {
+        return NextResponse.json({ error: 'Belum ada ruangan terpilih pada agenda ini.' }, { status: 400 });
+      }
+
+      let activeSigs = Array.isArray(body.signatories) && body.signatories.length ? body.signatories : DEFAULT_SIGNATORIES;
+      if (!Array.isArray(body.signatories) || !body.signatories.length) {
+        try {
+          const sigCfgRes = await db.execute({
+            sql: "SELECT config_json FROM ui_configs WHERE key = 'published_signatories_v1' LIMIT 1",
+            args: [],
+          });
+          if (sigCfgRes.rows.length && sigCfgRes.rows[0].config_json) {
+            const parsed = JSON.parse(sigCfgRes.rows[0].config_json);
+            if (Array.isArray(parsed) && parsed.length) activeSigs = parsed;
+          }
+        } catch {}
+      }
+
+      const formattedRows = rows.map((r) => {
+        const assignedArr = normalizeTenBoolArray(r.assigned_tasks_json, 1);
+        const taskNums = [];
+        for (let i = 0; i < 10; i++) {
+          if (assignedArr[i]) taskNums.push(i + 1);
+        }
+        const raw = String(r.assigned_pj_name || '').trim();
+        let pjGedung = '-';
+        let workerStr = raw;
+        const mPj = raw.match(/^\[PJ Gedung:\s*([^\]]+)\]\s*(.*)$/i);
+        if (mPj) {
+          pjGedung = mPj[1].trim() || '-';
+          workerStr = mPj[2].trim();
+        }
+        const workers = workerStr ? workerStr.split(/\s*[;,|]\s*/).map((s) => s.trim()).filter(Boolean) : [];
+        const pjRuangan = workers[0] || '-';
+        const extras = workers.slice(1).join(', ') || '-';
+        return {
+          building: r.building || '-',
+          room_name: r.room_name || '-',
+          pj_gedung: pjGedung,
+          pj_ruangan: pjRuangan,
+          petugas_tambahan: extras,
+          nomor_tugas: taskNums.join(', ') || '-',
+          chat_ids: String(r.assigned_pj_chat_id || '').split(',').map((x) => x.trim()).filter(Boolean),
+        };
+      });
+
+      const pdfData = buildSejatiPjListPdf({
+        agendaCode: ag.agenda_code,
+        agendaTitle: ag.agenda_title,
+        executionDate: ag.execution_date,
+        coordinatorName: ag.pic_coordinator,
+        activitySlots: slotsArr,
+        rows: formattedRows,
+        signatories: activeSigs,
+      });
+
+      const groupId = process.env.TELEGRAM_GROUP_CHAT_ID || '-1004428846281';
+      const originUrl = new URL(request.url).origin;
+      const portalLink = `${originUrl}/sejati.html?mode=public`;
+
+      const summaryLines = formattedRows.slice(0, 25).map((fr, idx) =>
+        `${idx + 1}. <b>${fr.room_name}</b> (${fr.building})\n   👤 PJ Ruangan: <b>${fr.pj_ruangan}</b>${fr.petugas_tambahan !== '-' ? ` | Tambahan: ${fr.petugas_tambahan}` : ''} | Tugas: [${fr.nomor_tugas}]`
+      ).join('\n');
+      const moreNote = formattedRows.length > 25 ? `\n<i>...dan ${formattedRows.length - 25} ruangan lainnya tercantum lengkap pada file PDF terlampir.</i>` : '';
+
+      const captionText =
+        `📋 <b>PEMBAGIAN TUGAS &amp; PJ KERJA BAKTI SEJATI</b>\n` +
+        `Kode Agenda: <code>${ag.agenda_code}</code>\n` +
+        `Agenda: <b>${ag.agenda_title}</b>\n` +
+        `Tanggal: <b>${ag.execution_date}</b>\n` +
+        `Koordinator: ${ag.pic_coordinator || '-'}\n` +
+        `Total Ruangan: <b>${formattedRows.length} ruangan</b>\n\n` +
+        `File PDF resmi daftar pembagian PJ &amp; 10 kegiatan persiapan sebelum liburan terlampir di atas. Mohon masing-masing PJ ruangan mengisi checklist selesai melalui portal:\n👉 ${portalLink}`;
+
+      // Send PDF Document directly to SARPRAS General Group (threadId = null -> General topic)
+      const docSendRes = await sendTelegramDocument(groupId, pdfData.buffer, pdfData.filename, captionText, null);
+      // Also send detailed per-room text recap to General Group
+      await sendTelegramRaw(
+        groupId,
+        `📌 <b>RINCIAN PENUGASAN PER RUANGAN (${ag.agenda_code})</b>\n\n${summaryLines}${moreNote}`,
+        null
+      );
+
+      // Send personal Telegram notifications to each linked PJ / worker
+      let personalSent = 0;
+      if (body.notify_personal !== false) {
+        const notifiedSet = new Set();
+        for (const fr of formattedRows) {
+          for (const cid of fr.chat_ids) {
+            const dedupKey = `${cid}||${fr.building}||${fr.room_name}`;
+            if (notifiedSet.has(dedupKey)) continue;
+            notifiedSet.add(dedupKey);
+            const rPersonal = await sendTelegramRaw(
+              cid,
+              `🔔 <b>PENUGASAN AGENDA SEJATI (${ag.agenda_code})</b>\n` +
+              `Agenda: <b>${ag.agenda_title}</b> (${ag.execution_date})\n` +
+              `🏢 Gedung: <b>${fr.building}</b>\n` +
+              `🚪 Ruangan: <b>${fr.room_name}</b>\n` +
+              `👤 PJ Ruangan: <b>${fr.pj_ruangan}</b>\n` +
+              `📋 Nomor Tugas Wajib: <b>[${fr.nomor_tugas}]</b>\n\n` +
+              `Silakan laporkan hasil bebersih &amp; persiapan sebelum liburan melalui:\n👉 ${portalLink}`,
+              null
+            );
+            if (rPersonal?.ok) personalSent++;
+          }
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        group_ok: Boolean(docSendRes?.ok),
+        group_error: docSendRes?.description || docSendRes?.error || '',
+        personal_sent: personalSent,
+        pdf_base64: pdfData.base64,
+        pdf_filename: pdfData.filename,
+      });
     }
 
     if (action === 'sync_damage' && item) {

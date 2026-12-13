@@ -512,3 +512,175 @@ export function buildDirRoomPdf({
     filename: `DIR_${safeRoomSlug}.pdf`
   };
 }
+
+
+export function buildSejatiPjListPdf({
+  agendaCode,
+  agendaTitle,
+  executionDate,
+  coordinatorName,
+  activitySlots,
+  buildingPjs,
+  rows,
+  signatories
+}) {
+  const marginX = 32;
+  const tableW = 842 - marginX * 2; // 778 pt
+  // Columns: No(26), Gedung(135), Ruangan(150), PJ Gedung(125), PJ Ruangan / Wali(150), Petugas Tambahan(122), Tugas(70)
+  const colWidths = [26, 135, 150, 125, 150, 122, 70];
+  const colHeaders = ['No', 'Gedung / Area', 'Nama Ruangan', 'PJ Gedung', 'PJ Ruangan (Wali)', 'Petugas Tambahan', 'Tugas'];
+
+  const pages = [];
+  let ops = [];
+
+  const drawText = (x, y, text, size = 8.5, bold = false, rgb = [0.06, 0.09, 0.16]) => {
+    ops.push(
+      `BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb[0].toFixed(3)} ${rgb[1].toFixed(3)} ${rgb[2].toFixed(3)} rg ` +
+      `1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${pdfEscape(text)}) Tj ET`
+    );
+  };
+
+  const drawRect = (x, y, w, h, fillRgb = null, strokeRgb = [0.2, 0.25, 0.33], lineW = 0.65) => {
+    ops.push(`${lineW} w`);
+    if (fillRgb) ops.push(`${fillRgb[0].toFixed(3)} ${fillRgb[1].toFixed(3)} ${fillRgb[2].toFixed(3)} rg`);
+    if (strokeRgb) ops.push(`${strokeRgb[0].toFixed(3)} ${strokeRgb[1].toFixed(3)} ${strokeRgb[2].toFixed(3)} RG`);
+    const op = fillRgb && strokeRgb ? 'B' : (fillRgb ? 'f' : 'S');
+    ops.push(`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re ${op}`);
+  };
+
+  const slotsList = Array.isArray(activitySlots) && activitySlots.length ? activitySlots : [];
+  const rowList = Array.isArray(rows) ? rows : [];
+
+  const drawHeaderAndLegend = (isFirstPage) => {
+    drawRect(marginX, 518, tableW, 44, [0.078, 0.325, 0.176], null);
+    drawText(marginX + 14, 545, 'YAYASAN AS-SYIFA AL-KHOERIYYAH - SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA', 10.5, true, [1, 1, 1]);
+    drawText(marginX + 14, 530, 'UNIT SARANA & PRASARANA (SARPRAS ABSW) - DAFTAR PEMBAGIAN TUGAS & PJ AGENDA SEJATI', 8.5, false, [0.85, 0.96, 0.88]);
+
+    drawText(marginX, 501, `AGENDA: ${String(agendaTitle || 'KERJA BAKTI AGENDA SEJATI').toUpperCase()} (${agendaCode || '-'})`, 11, true);
+    drawText(marginX + 540, 501, `Tanggal: ${executionDate || '-'} | Koordinator: ${coordinatorName || '-'}`, 8.5, false, [0.25, 0.33, 0.42]);
+
+    if (isFirstPage && slotsList.length) {
+      const boxH = 74;
+      const boxBottom = 493 - boxH;
+      drawRect(marginX, boxBottom, tableW, boxH, [0.97, 0.985, 0.975], [0.55, 0.72, 0.62], 0.6);
+      drawText(marginX + 8, boxBottom + boxH - 12, 'DAFTAR 10 KEGIATAN BEBERSIH & PERSIAPAN SEBELUM LIBURAN:', 8, true, [0.04, 0.37, 0.25]);
+      for (let i = 0; i < Math.min(10, slotsList.length); i++) {
+        const colIdx = i < 5 ? 0 : 1;
+        const rowIdx = i % 5;
+        const lx = marginX + 8 + colIdx * (tableW / 2);
+        const ly = boxBottom + boxH - 24 - rowIdx * 11;
+        const lbl = `(${i + 1}) ${String(slotsList[i] || '').slice(0, 68)}`;
+        drawText(lx, ly, lbl, 7.5, false, [0.1, 0.16, 0.24]);
+      }
+      return boxBottom - 8;
+    }
+    return 488;
+  };
+
+  const drawTableHeader = (topY) => {
+    const h = 22;
+    const bottomY = topY - h;
+    let cx = marginX;
+    for (let c = 0; c < colWidths.length; c++) {
+      drawRect(cx, bottomY, colWidths[c], h, [0.88, 0.92, 0.96], [0.25, 0.32, 0.4], 0.7);
+      drawText(cx + 4, bottomY + 7, colHeaders[c], 8, true);
+      cx += colWidths[c];
+    }
+    return bottomY;
+  };
+
+  let curY = drawHeaderAndLegend(true);
+  curY = drawTableHeader(curY);
+
+  for (let i = 0; i < rowList.length; i++) {
+    const r = rowList[i] || {};
+    const bldLines = wrapText(r.building || '-', 22);
+    const rmLines = wrapText(r.room_name || '-', 25);
+    const pjGdgLines = wrapText(r.pj_gedung || '-', 21);
+    const pjRmLines = wrapText(r.pj_ruangan || '-', 25);
+    const extLines = wrapText(r.petugas_tambahan || '-', 20);
+    const taskLines = wrapText(r.nomor_tugas || '-', 12);
+
+    const maxL = Math.max(bldLines.length, rmLines.length, pjGdgLines.length, pjRmLines.length, extLines.length, taskLines.length, 1);
+    const rowH = Math.max(20, maxL * 10 + 7);
+
+    if (curY - rowH < 95) {
+      pages.push(ops.join('\n'));
+      ops = [];
+      curY = drawHeaderAndLegend(false);
+      curY = drawTableHeader(curY);
+    }
+
+    const rowBottom = curY - rowH;
+    const fill = i % 2 === 1 ? [0.985, 0.99, 0.995] : [1, 1, 1];
+    let cx = marginX;
+    for (let c = 0; c < colWidths.length; c++) {
+      drawRect(cx, rowBottom, colWidths[c], rowH, fill, [0.35, 0.42, 0.5], 0.55);
+      cx += colWidths[c];
+    }
+
+    let colX = marginX;
+    drawText(colX + 6, curY - 13, String(i + 1), 8, false);
+    colX += colWidths[0];
+
+    bldLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 7.5, false));
+    colX += colWidths[1];
+
+    rmLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 8, true));
+    colX += colWidths[2];
+
+    pjGdgLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 7.5, false));
+    colX += colWidths[3];
+
+    pjRmLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 8, true, [0.04, 0.37, 0.25]));
+    colX += colWidths[4];
+
+    extLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 7.5, false));
+    colX += colWidths[5];
+
+    taskLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 7.5, true));
+
+    curY = rowBottom;
+  }
+
+  const sigList = (Array.isArray(signatories) && signatories.length > 0) ? signatories : DEFAULT_SIGNATORIES;
+  const colsPerRow = sigList.length <= 4 ? sigList.length : 4;
+  const sigBlockH = Math.ceil(sigList.length / colsPerRow) * 78;
+
+  if (curY - sigBlockH < 20) {
+    pages.push(ops.join('\n'));
+    ops = [];
+    curY = drawHeaderAndLegend(false);
+  }
+
+  const colW = tableW / colsPerRow;
+  for (let idx = 0; idx < sigList.length; idx++) {
+    const sig = sigList[idx] || {};
+    const rIdx = Math.floor(idx / colsPerRow);
+    const cIdx = idx % colsPerRow;
+    const baseX = marginX + cIdx * colW + 14;
+    const baseY = curY - 16 - rIdx * 78;
+
+    const topNote = sig.showLocationDate ? `Subang, ${executionDate || '-'}` : String(sig.headerLabel || 'Mengetahui,').trim();
+    const subNote = sig.showLocationDate
+      ? `${String(sig.headerLabel || 'Mengetahui,').trim()} ${String(sig.roleTitle || '').trim()}`.trim()
+      : String(sig.roleTitle || '').trim();
+    const resolvedName = resolveSignatoryTokens(sig.fullNameWithTitle, {
+      requesterName: coordinatorName || '........................................',
+      coordinator: coordinatorName || '........................................',
+      roomPic: coordinatorName || '........................................'
+    });
+
+    drawText(baseX, baseY, topNote, 8, false);
+    if (subNote) drawText(baseX, baseY - 10, subNote, 8, false);
+    drawText(baseX, baseY - 50, `( ${resolvedName} )`, 8.5, true);
+  }
+
+  pages.push(ops.join('\n'));
+  const buffer = buildMultiPageLandscapePdf(pages);
+  return {
+    buffer,
+    base64: buffer.toString('base64'),
+    filename: `Pembagian_PJ_SEJATI_${String(agendaCode || 'AGENDA').replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`
+  };
+}
