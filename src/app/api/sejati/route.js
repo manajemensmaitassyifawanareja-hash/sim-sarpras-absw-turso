@@ -569,6 +569,19 @@ export async function PUT(request) {
       return NextResponse.json({ success: true });
     }
 
+    if (action === 'prune_rooms' && body.agenda_id && Array.isArray(body.remove_ids)) {
+      let deletedCount = 0;
+      for (const remId of body.remove_ids) {
+        if (!remId) continue;
+        await db.execute({
+          sql: 'DELETE FROM sejati_room_checklists WHERE agenda_id = ? AND id = ?',
+          args: [body.agenda_id, remId],
+        });
+        deletedCount++;
+      }
+      return NextResponse.json({ success: true, deletedCount });
+    }
+
     if (action === 'sync_damage' && item) {
       const trackingCode = `SRP-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto
         .randomUUID()
