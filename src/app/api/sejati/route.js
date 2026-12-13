@@ -582,6 +582,84 @@ export async function PUT(request) {
       return NextResponse.json({ success: true, deletedCount });
     }
 
+    if (action === 'sync_agenda_rooms' && body.agenda_id && Array.isArray(body.selected_rooms)) {
+      const slotsArr = normalizeTenSlots(body.activity_slots);
+      await db.execute({
+        sql: `UPDATE sejati_agendas SET
+                agenda_title = COALESCE(NULLIF(?, ''), agenda_title),
+                execution_date = COALESCE(NULLIF(?, ''), execution_date),
+                pic_coordinator = COALESCE(NULLIF(?, ''), pic_coordinator),
+                activity_slots_json = ?
+              WHERE id = ?`,
+        args: [
+          body.agenda_title || '',
+          body.execution_date || '',
+          body.pic_coordinator || '',
+          JSON.stringify(slotsArr),
+          body.agenda_id,
+        ],
+      });
+
+      const curRes = await db.execute({
+        sql: 'SELECT * FROM sejati_room_checklists WHERE agenda_id = ?',
+        args: [body.agenda_id],
+      });
+      const existingByKey = new Map();
+      for (const r of (curRes.rows || [])) {
+        const k = `${String(r.building || '').trim().toUpperCase()}||${String(r.room_name || '').trim().toUpperCase()}`;
+        existingByKey.set(k, r);
+      }
+
+      const keepChecklistIds = new Set();
+      for (const rm of body.selected_rooms) {
+        const bld = String(rm.building || '').trim().toUpperCase();
+        const nm = String(rm.name || '').trim();
+        if (!nm) continue;
+        const k = `${bld}||${nm.toUpperCase()}`;
+        const assignedTasks = normalizeTenBoolArray(rm.assigned_tasks, 1);
+
+        if (existingByKey.has(k)) {
+          const ex = existingByKey.get(k);
+          keepChecklistIds.add(String(ex.id));
+          await db.execute({
+            sql: 'UPDATE sejati_room_checklists SET assigned_tasks_json = ? WHERE id = ?',
+            args: [JSON.stringify(assignedTasks), ex.id],
+          });
+        } else {
+          const newId = crypto.randomUUID();
+          keepChecklistIds.add(newId);
+          const isAsrama = bld.includes('ASRAMA');
+          await db.execute({
+            sql: `INSERT INTO sejati_room_checklists
+                  (id, agenda_id, room_id, building, room_name, room_category, assigned_pj_name, assigned_pj_chat_id, assigned_task_note, assigned_tasks_json, checked_tasks_json, ruang_transit_penempatan)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, '', '', ?, ?, '-')`,
+            args: [
+              newId,
+              body.agenda_id,
+              rm.id || '',
+              bld,
+              nm,
+              isAsrama ? 'ASRAMA' : 'KELAS_SEKOLAH',
+              rm.pic_room || '',
+              JSON.stringify(assignedTasks),
+              JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+            ],
+          });
+        }
+      }
+
+      for (const r of (curRes.rows || [])) {
+        if (!keepChecklistIds.has(String(r.id))) {
+          await db.execute({
+            sql: 'DELETE FROM sejati_room_checklists WHERE id = ?',
+            args: [r.id],
+          });
+        }
+      }
+
+      return NextResponse.json({ success: true, totalRooms: keepChecklistIds.size });
+    }
+
     if (action === 'sync_damage' && item) {
       const trackingCode = `SRP-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto
         .randomUUID()
