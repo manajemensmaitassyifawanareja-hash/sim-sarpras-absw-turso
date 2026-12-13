@@ -277,32 +277,128 @@
       color: #ffffff;
     }
 
+    /* ATTRACTIVE ANIMATED ROUNDED CHECKBOXES */
+    @keyframes sejatiCheckPop {
+      0% { transform: scale(0.75); }
+      55% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      width: 22px !important;
+      height: 22px !important;
+      min-width: 22px !important;
+      min-height: 22px !important;
+      padding: 0 !important;
+      margin: 0;
+      border-radius: 8px !important;
+      border: 2px solid #cbd5e1 !important;
+      background-color: #ffffff !important;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 13px 13px;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+      transition: all .18s ease;
+    }
+    input[type="checkbox"]:hover:not(:disabled) {
+      border-color: #10b981 !important;
+      background-color: #f0fdf4 !important;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+    }
+    input[type="checkbox"]:checked {
+      border-color: #059669 !important;
+      background-color: #059669 !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"), linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.32);
+      animation: sejatiCheckPop .24s cubic-bezier(.22,1,.36,1);
+    }
+
+    /* SOFT ROUNDED DROPDOWN & DATE PICKER */
+    .soft-dd-wrap, .soft-date-wrap { position: relative; width: 100%; }
+    .soft-dd-trigger, .soft-date-trigger {
+      width: 100%; min-height: 39px; padding: 8px 34px 8px 12px;
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1; border-radius: 14px;
+      color: #0f172a; font-size: 0.85rem; font-weight: 600; text-align: left;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: all .18s ease;
+    }
+    .soft-dd-trigger {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 11px center; background-size: 15px 15px;
+    }
+    .soft-date-trigger {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='4' ry='4'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center; background-size: 16px 16px;
+    }
+    .soft-dd-trigger:hover, .soft-date-trigger:hover { border-color: #10b981; background-color: #f0fdf4; }
+    .soft-dd-panel, .soft-date-popover {
+      position: fixed; z-index: 10060; background: #ffffff;
+      border: 1.5px solid #cbd5e1; border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22); overflow: hidden;
+    }
+    .soft-dd-list { max-height: 250px; overflow-y: auto; padding: 6px; }
+    .soft-dd-opt { padding: 9px 11px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .soft-dd-opt:hover { background: #ecfdf5; color: #065f46; }
+    .soft-dd-opt.selected { background: #d1fae5; color: #064e3b; font-weight: 800; }
+    .soft-date-popover { width: 308px; max-width: calc(100vw - 16px); padding: 14px; }
+    .sdp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .sdp-nav-btn { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #e2e8f0; background: #f1f5f9; cursor: pointer; font-weight: 800; }
+    .sdp-weekdays, .sdp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+    .sdp-weekdays span { font-size: 10.5px; font-weight: 800; color: #64748b; padding: 4px 0; }
+    .sdp-day { height: 34px; border-radius: 12px; border: 0; background: #f8fafc; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .sdp-day:hover { background: #ecfdf5; color: #065f46; }
+    .sdp-day.is-selected { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+
     /* PUBLIC CHECKLIST CARD */
     .pub-task-card {
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
       border: 1.5px solid #cbd5e1;
       background: #ffffff;
       cursor: pointer;
-      transition: 0.15s;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      transition: all 0.18s ease;
     }
     .pub-task-card:hover {
       border-color: #10b981;
       background: #f0fdf4;
+      transform: translateY(-1px);
     }
     .pub-task-card.done {
       border-color: #059669;
-      background: #ecfdf5;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
     }
-    .pub-task-card input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin-top: 2px;
-      accent-color: #059669;
+    .pub-task-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex: 1;
+    }
+    .pub-task-status-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #64748b;
+      white-space: nowrap;
       flex-shrink: 0;
+    }
+    .pub-task-card.done .pub-task-status-pill {
+      background: #059669;
+      color: #ffffff;
     }
 
     .table-wrap { overflow-x: auto; border-radius: 14px; }
@@ -917,8 +1013,11 @@
         const isDone = Boolean(checkedArr[i]);
         assignedItemsHtml.push(`
           <label class="pub-task-card ${isDone ? 'done' : ''}" id="pubTaskCard_${i}">
-            <input type="checkbox" class="pub-slot-chk" data-slot="${i}" ${isDone ? 'checked' : ''} onchange="onTogglePubSlotCard(${i}, this.checked)" />
-            <span><strong style="color:#065f46;">#${i + 1}.</strong> ${slots[i]}</span>
+            <span class="pub-task-left">
+              <input type="checkbox" class="pub-slot-chk" data-slot="${i}" ${isDone ? 'checked' : ''} onchange="onTogglePubSlotCard(${i}, this.checked)" />
+              <span><strong style="color:#065f46;">#${i + 1}.</strong> ${slots[i]}</span>
+            </span>
+            <span class="pub-task-status-pill" id="pubTaskPill_${i}">${isDone ? '✓ Selesai' : 'Belum'}</span>
           </label>
         `);
       }
@@ -978,6 +1077,8 @@
     function onTogglePubSlotCard(slotIdx, isChecked) {
       const card = document.getElementById('pubTaskCard_' + slotIdx);
       if (card) card.classList.toggle('done', isChecked);
+      const pill = document.getElementById('pubTaskPill_' + slotIdx);
+      if (pill) pill.textContent = isChecked ? '✓ Selesai' : 'Belum';
     }
 
     function checkAllPublicRoomTasks() {
@@ -1939,6 +2040,185 @@
       }
       closeSejatiSignatoryModal();
     }
+
+
+    (function setupSejatiSoftWidgets() {
+      const ID_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      let openPanel = null;
+      function closeAllPopups() {
+        if (openPanel) { openPanel.remove(); openPanel = null; }
+      }
+      document.addEventListener('click', function(ev) {
+        if (openPanel && !openPanel.contains(ev.target) && !ev.target.closest('.soft-dd-trigger') && !ev.target.closest('.soft-date-trigger')) {
+          closeAllPopups();
+        }
+      });
+
+      function enhanceSelect(sel) {
+        if (!sel || sel.dataset.sejatiSoft === '1') return;
+        sel.dataset.sejatiSoft = '1';
+        const wrap = document.createElement('div');
+        wrap.className = 'soft-dd-wrap';
+        const trig = document.createElement('button');
+        trig.type = 'button';
+        trig.className = 'soft-dd-trigger';
+        function sync() {
+          const opt = sel.options[sel.selectedIndex];
+          trig.textContent = opt ? opt.textContent : '-- Pilih --';
+        }
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(trig);
+        wrap.appendChild(sel);
+        sel.style.display = 'none';
+        sync();
+        new MutationObserver(sync).observe(sel, { childList: true, subtree: true });
+        sel.addEventListener('change', sync);
+
+        trig.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const wasSame = openPanel && openPanel._src === sel;
+          closeAllPopups();
+          if (wasSame) return;
+          const rect = trig.getBoundingClientRect();
+          const panel = document.createElement('div');
+          panel.className = 'soft-dd-panel';
+          panel._src = sel;
+          const pw = Math.max(rect.width, Math.min(340, window.innerWidth - 16));
+          panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - pw - 8)) + 'px';
+          panel.style.width = pw + 'px';
+          const optsArr = Array.from(sel.options);
+          let searchInp = null;
+          if (optsArr.length >= 6) {
+            const sWrap = document.createElement('div');
+            sWrap.style.cssText = 'padding:8px;border-bottom:1px solid #f1f5f9;background:#f8fafc;';
+            searchInp = document.createElement('input');
+            searchInp.type = 'text';
+            searchInp.placeholder = '🔍 Cari pilihan...';
+            searchInp.style.cssText = 'width:100%;padding:7px 11px;border:1.5px solid #cbd5e1;border-radius:11px;font-size:0.82rem;background:#fff;';
+            sWrap.appendChild(searchInp);
+            panel.appendChild(sWrap);
+          }
+          const list = document.createElement('div');
+          list.className = 'soft-dd-list';
+          function drawOpts(qStr) {
+            list.innerHTML = '';
+            const q = String(qStr || '').toLowerCase().trim();
+            const filtered = optsArr.filter(function(o) {
+              return !q || String(o.textContent || '').toLowerCase().indexOf(q) !== -1;
+            });
+            if (!filtered.length) {
+              list.innerHTML = '<div style="padding:12px;text-align:center;font-size:0.8rem;color:#64748b;">Pilihan tidak ditemukan.</div>';
+              return;
+            }
+            filtered.forEach(function(o) {
+              const d = document.createElement('div');
+              d.className = 'soft-dd-opt' + (o.value === sel.value ? ' selected' : '');
+              d.textContent = o.textContent;
+              d.addEventListener('click', function() {
+                sel.value = o.value;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                sync();
+                closeAllPopups();
+              });
+              list.appendChild(d);
+            });
+          }
+          drawOpts('');
+          panel.appendChild(list);
+          if (searchInp) {
+            searchInp.addEventListener('input', function() { drawOpts(searchInp.value); });
+            setTimeout(function() { searchInp.focus(); }, 20);
+          }
+          document.body.appendChild(panel);
+          const ph = panel.offsetHeight || 240;
+          panel.style.top = (rect.bottom + ph + 8 > window.innerHeight && rect.top > ph + 8)
+            ? Math.max(8, rect.top - ph - 4) + 'px'
+            : Math.min(rect.bottom + 4, window.innerHeight - ph - 8) + 'px';
+          openPanel = panel;
+        });
+      }
+
+      function enhanceDate(inp) {
+        if (!inp || inp.dataset.sejatiDateSoft === '1') return;
+        inp.dataset.sejatiDateSoft = '1';
+        const wrap = document.createElement('div');
+        wrap.className = 'soft-date-wrap';
+        const trig = document.createElement('button');
+        trig.type = 'button';
+        trig.className = 'soft-date-trigger';
+        function sync() {
+          const m = String(inp.value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          trig.textContent = m ? (parseInt(m[3], 10) + ' ' + ID_MONTHS[parseInt(m[2], 10) - 1] + ' ' + m[1]) : 'Pilih Tanggal...';
+        }
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(trig);
+        wrap.appendChild(inp);
+        inp.style.display = 'none';
+        sync();
+        inp.addEventListener('change', sync);
+
+        trig.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const wasSame = openPanel && openPanel._src === inp;
+          closeAllPopups();
+          if (wasSame) return;
+          const base = /^\d{4}-\d{2}-\d{2}$/.test(inp.value) ? new Date(inp.value + 'T00:00:00') : new Date();
+          let vy = base.getFullYear(), vm = base.getMonth();
+          const pop = document.createElement('div');
+          pop.className = 'soft-date-popover';
+          pop._src = inp;
+          function draw() {
+            const firstDow = new Date(vy, vm, 1).getDay();
+            const daysCnt = new Date(vy, vm + 1, 0).getDate();
+            let dh = '';
+            for (let x = 0; x < firstDow; x++) dh += '<span></span>';
+            for (let d = 1; d <= daysCnt; d++) {
+              const ymd = vy + '-' + String(vm + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+              dh += '<button type="button" class="sdp-day' + (ymd === inp.value ? ' is-selected' : '') + '" data-ymd="' + ymd + '">' + d + '</button>';
+            }
+            pop.innerHTML = '<div class="sdp-head"><button type="button" class="sdp-nav-btn" data-n="-1">◀</button><strong style="font-size:13px;">' + ID_MONTHS[vm] + ' ' + vy + '</strong><button type="button" class="sdp-nav-btn" data-n="1">▶</button></div><div class="sdp-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div><div class="sdp-days">' + dh + '</div>';
+            pop.querySelectorAll('.sdp-nav-btn').forEach(function(b) {
+              b.addEventListener('click', function(ev) {
+                ev.stopPropagation();
+                vm += Number(b.dataset.n);
+                if (vm < 0) { vm = 11; vy--; }
+                if (vm > 11) { vm = 0; vy++; }
+                draw();
+              });
+            });
+            pop.querySelectorAll('.sdp-day[data-ymd]').forEach(function(b) {
+              b.addEventListener('click', function(ev) {
+                ev.stopPropagation();
+                inp.value = b.dataset.ymd;
+                inp.dispatchEvent(new Event('change', { bubbles: true }));
+                sync();
+                closeAllPopups();
+              });
+            });
+          }
+          draw();
+          document.body.appendChild(pop);
+          const rect = trig.getBoundingClientRect();
+          pop.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 316)) + 'px';
+          pop.style.top = Math.min(rect.bottom + 6, window.innerHeight - 310) + 'px';
+          openPanel = pop;
+        });
+      }
+
+      function scanAll(root) {
+        if (!root || !root.querySelectorAll) return;
+        root.querySelectorAll('select').forEach(enhanceSelect);
+        root.querySelectorAll('input[type="date"]').forEach(enhanceDate);
+      }
+      scanAll(document.body);
+      new MutationObserver(function(muts) {
+        muts.forEach(function(m) {
+          m.addedNodes.forEach(function(nd) {
+            if (nd.nodeType === 1) scanAll(nd);
+          });
+        });
+      }).observe(document.body, { childList: true, subtree: true });
+    })();
 
     initApp();
   </script>

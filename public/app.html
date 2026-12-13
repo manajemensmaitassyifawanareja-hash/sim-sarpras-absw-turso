@@ -475,20 +475,297 @@
   .jp-box.active { background: var(--primary); color: #ffffff; border-color: var(--primary-dark); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24); }
   .jp-box span.jp-ico { font-size: 18px; line-height: 1; }
 
-  /* ===== KALENDER BESAR JADWAL RUANGAN ===== */
-  .cal-header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-  .cal-day-head { text-align: center; font-size: 11px; font-weight: 800; color: #475569; padding: 6px 4px; background: #f1f5f9; border-radius: 6px; }
-  .cal-cell {
-    min-height: 92px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px;
-    background: #ffffff; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: border-color .15s ease;
+  /* ===== CHECKBOX MODERN ROUNDED & ANIMATED ===== */
+  @keyframes sarprasCheckPop {
+    0% { transform: scale(0.78); }
+    55% { transform: scale(1.14); }
+    100% { transform: scale(1); }
   }
-  .cal-cell:hover { border-color: #2563eb; background: #f8fafc; }
-  .cal-cell.empty { background: #f8fafc; opacity: .45; cursor: default; }
-  .cal-cell.selected { border: 2px solid #059669; background: #ecfdf5; }
-  .cal-date-num { font-size: 11.5px; font-weight: 800; color: #0f172a; }
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 21px !important;
+    height: 21px !important;
+    min-width: 21px !important;
+    min-height: 21px !important;
+    padding: 0 !important;
+    margin: 0;
+    border-radius: 8px !important;
+    border: 2px solid #cbd5e1 !important;
+    background-color: #ffffff !important;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 13px 13px;
+    display: inline-grid;
+    place-content: center;
+    cursor: pointer;
+    vertical-align: middle;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .15s ease;
+  }
+  input[type="checkbox"]:hover:not(:disabled) {
+    border-color: #10b981 !important;
+    background-color: #f0fdf4 !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+  }
+  input[type="checkbox"]:focus-visible {
+    outline: none;
+    border-color: #059669 !important;
+    box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.2);
+  }
+  input[type="checkbox"]:checked {
+    border-color: #059669 !important;
+    background-color: #059669 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"), linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.28);
+    animation: sarprasCheckPop .24s cubic-bezier(.22,1,.36,1);
+  }
+  input[type="checkbox"]:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  /* ===== SOFT DATALIST INPUT & SOFT DATE PICKER ===== */
+  .soft-dl-wrap, .soft-date-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+  .soft-dl-wrap input {
+    padding-right: 36px !important;
+  }
+  .soft-dl-btn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%) !important;
+    width: 28px;
+    height: 28px;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    background: #ecfdf5 !important;
+    color: #059669 !important;
+    border: 1px solid #a7f3d0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px !important;
+    box-shadow: none !important;
+  }
+  .soft-dl-btn:hover {
+    background: #d1fae5 !important;
+  }
+  .soft-date-trigger {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 36px 9px 13px;
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='4' ry='4'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: all .18s ease;
+  }
+  .soft-date-trigger:hover {
+    border-color: #10b981;
+    background-color: #f0fdf4;
+    transform: none;
+    opacity: 1;
+  }
+  .soft-date-trigger.is-empty {
+    color: #64748b;
+    font-weight: 500;
+  }
+  .soft-date-popover {
+    position: fixed;
+    z-index: 10060;
+    width: 312px;
+    max-width: calc(100vw - 16px);
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    animation: sarprasFadeUp .16s ease-out;
+  }
+  .sdp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .sdp-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .sdp-nav-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    font-size: 12px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sdp-nav-btn:hover {
+    background: #ecfdf5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+  }
+  .sdp-weekdays, .sdp-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    text-align: center;
+  }
+  .sdp-weekdays span {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #64748b;
+    padding: 4px 0;
+  }
+  .sdp-weekdays span:first-child {
+    color: #dc2626;
+  }
+  .sdp-day {
+    height: 35px;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border: 1px solid transparent !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sdp-day:hover:not(:disabled) {
+    background: #ecfdf5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    transform: none !important;
+  }
+  .sdp-day.is-today {
+    border-color: #38bdf8 !important;
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+  }
+  .sdp-day.is-selected {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.28);
+  }
+  .sdp-day:disabled {
+    background: transparent !important;
+    color: #cbd5e1 !important;
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .sdp-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  /* ===== KALENDER BESAR JADWAL RUANGAN (SOFT ROUNDED) ===== */
+  .cal-shell-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 14px;
+  }
+  .cal-header-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+  }
+  .cal-legend-row {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 10.5px; margin-bottom: 10px;
+  }
+  .cal-legend-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-weight: 700;
+  }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+  .cal-day-head {
+    text-align: center; font-size: 11px; font-weight: 800; color: #334155; padding: 7px 4px;
+    background: #e2e8f0; border-radius: 999px;
+  }
+  .cal-day-head.sun { background: #fee2e2; color: #b91c1c; }
+  .cal-cell {
+    min-height: 92px; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 8px;
+    background: #ffffff; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  }
+  .cal-cell:hover:not(.empty) {
+    border-color: #10b981;
+    background: #f0fdf4;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.12);
+  }
+  .cal-cell.empty {
+    background: rgba(241, 245, 249, 0.55); border-style: dashed; border-color: #cbd5e1; opacity: .55; cursor: default; box-shadow: none;
+  }
+  .cal-cell.is-past {
+    background: #f8fafc; color: #94a3b8;
+  }
+  .cal-cell.is-today {
+    border-color: #38bdf8;
+    background: #f0f9ff;
+  }
+  .cal-cell.selected {
+    border: 2px solid #059669;
+    background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.16);
+  }
+  .cal-cell-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  }
+  .cal-date-num {
+    font-size: 12px; font-weight: 800; color: #0f172a;
+    width: 24px; height: 24px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .cal-cell.selected .cal-date-num {
+    background: #059669; color: #ffffff;
+  }
+  .cal-cell.is-today:not(.selected) .cal-date-num {
+    background: #0284c7; color: #ffffff;
+  }
+  .cal-cell-tag {
+    font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+    background: #dcfce7; color: #166534;
+  }
+  .cal-cell-hint {
+    margin-top: auto; font-size: 9.5px; color: #94a3b8; font-weight: 600;
+  }
+  .cal-cell:hover:not(.empty):not(.is-past) .cal-cell-hint {
+    color: #059669;
+  }
   .cal-pill {
-    font-size: 10px; padding: 3px 5px; border-radius: 5px; font-weight: 700;
+    font-size: 10px; padding: 3px 7px; border-radius: 999px; font-weight: 700;
     line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     background: #dbeafe; color: #1e40af; border-left: 3px solid #2563eb;
   }
@@ -5760,6 +6037,41 @@
     }
   }
 
+  const QR_BASE_URL_STORAGE_KEY = 'sim_sarpras_absw_qr_base_url_v1';
+
+  function isVercelPreviewHostname(hostname) {
+    const h = String(hostname || '').toLowerCase().trim();
+    if (!h) return false;
+    if (h.indexOf('-git-') !== -1) return true;
+    // Match deployment-specific preview domains like project-9x8y7z6w5-team.vercel.app
+    if (/^[a-z0-9-]+-[a-z0-9]{7,}-[a-z0-9-]+\.vercel\.app$/.test(h)) return true;
+    return false;
+  }
+
+  function getCanonicalPublicQrBaseUrl(overrideUrl) {
+    const explicit = String(overrideUrl || '').trim();
+    if (explicit) return explicit.split('?')[0].split('#')[0];
+    try {
+      const saved = String(localStorage.getItem(QR_BASE_URL_STORAGE_KEY) || '').trim();
+      if (saved) return saved.split('?')[0].split('#')[0];
+    } catch (e) {}
+    if (activeDesign && activeDesign.publicQrBaseUrl) {
+      return String(activeDesign.publicQrBaseUrl).trim().split('?')[0].split('#')[0];
+    }
+    const loc = window.location;
+    if (loc && loc.hostname && !isVercelPreviewHostname(loc.hostname) && loc.hostname !== 'localhost' && loc.hostname !== '127.0.0.1') {
+      return loc.origin + '/';
+    }
+    // Fallback to official public shortlink / production domain (never a Vercel Preview URL that triggers Vercel SSO login)
+    return 'https://s.id/SIMSARPRASABSW';
+  }
+
+  function buildRoomQrScanUrl(roomName, buildingName, overrideBaseUrl) {
+    const base = getCanonicalPublicQrBaseUrl(overrideBaseUrl);
+    const sep = base.indexOf('?') !== -1 ? '&' : '?';
+    return base + sep + 'ruang=' + encodeURIComponent(String(roomName || '').trim()) + '&gedung=' + encodeURIComponent(String(buildingName || '').trim());
+  }
+
   function openDirCardDesignerModal(opts) {
     const o = opts || {};
     const isReadOnly = Boolean(o.readOnly);
@@ -5776,6 +6088,7 @@
     const baikUnits = roomItems.filter(function(it) { return String(it.condition || 'Baik').toLowerCase() === 'baik'; }).reduce(function(s, it) { return s + Number(it.quantity || 0); }, 0);
     let academicNote = o.academicNote || 'Tahun Ajaran 2026/2027';
     let showItemsTable = o.showItemsTable !== false;
+    let customQrBase = getCanonicalPublicQrBaseUrl(o.qrBaseUrl || '');
 
     const picCandidates = [];
     const seenPic = {};
@@ -5800,8 +6113,7 @@
       const lYay = normalizeImgSrc(cfg.logoYayasanUrl || OFFICIAL_ASSETS.logoYayasanUrl);
       const lSek = normalizeImgSrc(cfg.logoSekolahUrl || OFFICIAL_ASSETS.logoSekolahUrl);
       const lGar = normalizeImgSrc(cfg.logoGarudaUrl || OFFICIAL_ASSETS.logoGarudaUrl);
-      const baseUrl = window.location.href.split('?')[0].split('#')[0];
-      const scanUrl = baseUrl + '?ruang=' + encodeURIComponent(roomObj.name) + '&gedung=' + encodeURIComponent(roomObj.building);
+      const scanUrl = buildRoomQrScanUrl(roomObj.name, roomObj.building, customQrBase);
       const roomCodePrefix = extractRoomPrefixCode(roomObj.name);
 
       const pjPhotoHtml = roomObj.picPhotoUrl
@@ -5921,6 +6233,14 @@
         '    <div class="form-field" style="margin-bottom:8px;"><label>2. Upload / Ganti Foto PJ Ruangan</label><input type="file" id="dm_pic_photo" accept="image/jpeg,image/png,image/webp"><div class="form-help">' + (roomObj.picPhotoUrl ? '✅ Foto PJ sudah terpasang' : 'Opsional (JPG/PNG maks. 5 MB)') + '</div></div>',
         '    <div class="form-field" style="margin-bottom:8px;"><label>3. Tahun Ajaran / Keterangan Kartu</label><input type="text" id="dm_note" value="' + escapeHTML(academicNote) + '" placeholder="Tahun Ajaran 2026/2027"></div>',
         '  </div>',
+        '  <div class="form-field" style="margin-bottom:8px;">',
+        '    <label>4. Link Tujuan QR Code (Gunakan Domain Publik Produksi agar Tidak Terkunci Login Vercel)</label>',
+        '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
+        '      <input type="text" id="dm_qr_base" value="' + escapeHTML(customQrBase) + '" placeholder="https://s.id/SIMSARPRASABSW atau https://domain-utama.vercel.app/" style="flex:1;min-width:220px;">',
+        '      <button type="button" class="btn-xs btn-outline" id="dm_btn_qr_sid">Gunakan s.id/SIMSARPRASABSW</button>',
+        '      <button type="button" class="btn-xs btn-outline" id="dm_btn_qr_origin">Gunakan Origin Saat Ini</button>',
+        '    </div>',
+        '  </div>',
         '  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px;">',
         '    <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#334155;cursor:pointer;"><input type="checkbox" id="dm_show_tbl" ' + (showItemsTable ? 'checked' : '') + ' style="width:auto;"> Sertakan Tabel Daftar Barang di Bawah Kartu</label>',
         '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
@@ -5976,6 +6296,33 @@
     if (noteInp) {
       noteInp.addEventListener('input', function() {
         academicNote = noteInp.value;
+        refreshDesignerPreview();
+      });
+    }
+
+    const qrBaseInp = document.getElementById('dm_qr_base');
+    if (qrBaseInp) {
+      qrBaseInp.addEventListener('input', function() {
+        customQrBase = qrBaseInp.value.trim();
+        try { localStorage.setItem(QR_BASE_URL_STORAGE_KEY, customQrBase); } catch (e) {}
+        refreshDesignerPreview();
+      });
+    }
+    const btnQrSid = document.getElementById('dm_btn_qr_sid');
+    if (btnQrSid && qrBaseInp) {
+      btnQrSid.addEventListener('click', function() {
+        customQrBase = 'https://s.id/SIMSARPRASABSW';
+        qrBaseInp.value = customQrBase;
+        try { localStorage.setItem(QR_BASE_URL_STORAGE_KEY, customQrBase); } catch (e) {}
+        refreshDesignerPreview();
+      });
+    }
+    const btnQrOrigin = document.getElementById('dm_btn_qr_origin');
+    if (btnQrOrigin && qrBaseInp) {
+      btnQrOrigin.addEventListener('click', function() {
+        customQrBase = window.location.origin + '/';
+        qrBaseInp.value = customQrBase;
+        try { localStorage.setItem(QR_BASE_URL_STORAGE_KEY, customQrBase); } catch (e) {}
         refreshDesignerPreview();
       });
     }
@@ -6935,10 +7282,14 @@
       const monthLabel = new Date(calYear, calMonth, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
       const bors = (publicBorrowingsCache || []).filter(function(b) { return b.booking_type === 'ruangan' || b.room_name; });
 
+      const todayYmd = new Date().toISOString().slice(0, 10);
       let cellsHtml = '';
       for (let e = 0; e < firstDay; e++) cellsHtml += '<div class="cal-cell empty"></div>';
       for (let d = 1; d <= daysInMonth; d++) {
         const ymd = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const isToday = ymd === todayYmd;
+        const isPast = ymd < minDateStr;
+        const isSel = calSelectedDate === ymd;
         const dayEvents = bors.filter(function(b) {
           const s = String(b.borrowing_date || '').slice(0, 10);
           const en = String(b.return_date || s).slice(0, 10);
@@ -6948,19 +7299,44 @@
           const h = Number(String(ev.start_time || '07').slice(0, 2));
           const cls = h >= 19 ? 'latenight' : (h >= 16 ? 'malam' : (h >= 13 ? 'sore' : ''));
           return '<div class="cal-pill ' + cls + '" title="' + escapeHTML((ev.room_name || '') + ' (' + (ev.start_time || '') + '-' + (ev.end_time || '') + ') - ' + (ev.purpose || '')) + '">' + escapeHTML(ev.start_time || '') + ' ' + escapeHTML(ev.room_name || '-') + '</div>';
-        }).join('') + (dayEvents.length > 3 ? '<small style="font-size:9px;color:#64748b;">+' + (dayEvents.length - 3) + ' lainnya</small>' : '');
-        cellsHtml += '<div class="cal-cell ' + (calSelectedDate === ymd ? 'selected' : '') + '" data-ymd="' + ymd + '"><div class="cal-date-num">' + d + '</div>' + pills + '</div>';
+        }).join('') + (dayEvents.length > 3 ? '<small style="font-size:9px;color:#64748b;font-weight:700;">+' + (dayEvents.length - 3) + ' jadwal lagi</small>' : '');
+
+        const statusTag = isSel
+          ? '<span class="cal-cell-tag">✓ Dipilih</span>'
+          : (isToday ? '<span class="cal-cell-tag" style="background:#e0f2fe;color:#0369a1;">Hari Ini</span>' : '');
+        const emptyHint = !dayEvents.length
+          ? '<div class="cal-cell-hint">' + (isPast ? 'H-3' : '+ Pilih tgl') + '</div>'
+          : '';
+
+        cellsHtml += '<div class="cal-cell ' + (isSel ? 'selected ' : '') + (isToday ? 'is-today ' : '') + (isPast ? 'is-past' : '') + '" data-ymd="' + ymd + '">' +
+          '<div class="cal-cell-top"><span class="cal-date-num">' + d + '</span>' + statusTag + '</div>' +
+          pills +
+          emptyHint +
+        '</div>';
       }
 
       wrap.innerHTML = [
-        '<div class="cal-header-bar"><strong>📅 Kalender Jadwal Ruangan — ' + escapeHTML(monthLabel) + '</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-sm btn-outline" id="btnCalPrev">◀ Bulan Lalu</button><button type="button" class="btn-sm btn-outline" id="btnCalNext">Bulan Depan ▶</button></div></div>',
-        '<div class="cal-grid">',
-        '  <div class="cal-day-head">Min</div><div class="cal-day-head">Sen</div><div class="cal-day-head">Sel</div><div class="cal-day-head">Rab</div><div class="cal-day-head">Kam</div><div class="cal-day-head">Jum</div><div class="cal-day-head">Sab</div>',
+        '<div class="cal-shell-box">',
+        '  <div class="cal-header-bar">',
+        '    <div><strong style="font-size:14px;color:#0f172a;">📅 Kalender Jadwal Ruangan — ' + escapeHTML(monthLabel) + '</strong><div style="font-size:11px;color:#64748b;margin-top:2px;">Klik tanggal mulai (minimal <strong>H-3</strong>) untuk mengisi tanggal reservasi secara otomatis.</div></div>',
+        '    <div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-sm btn-outline" id="btnCalPrev" style="border-radius:999px;">◀ Bulan Lalu</button><button type="button" class="btn-sm btn-outline" id="btnCalToday" style="border-radius:999px;">Hari Ini</button><button type="button" class="btn-sm btn-outline" id="btnCalNext" style="border-radius:999px;">Bulan Depan ▶</button></div>',
+        '  </div>',
+        '  <div class="cal-legend-row">',
+        '    <span style="font-weight:700;color:#475569;">Keterangan Jam:</span>',
+        '    <span class="cal-legend-chip" style="background:#dbeafe;color:#1e40af;">🌅 Pagi / KBM</span>',
+        '    <span class="cal-legend-chip" style="background:#fef3c7;color:#92400e;">🌇 Siang / Sore</span>',
+        '    <span class="cal-legend-chip" style="background:#ede9fe;color:#5b21b6;">🌙 Malam</span>',
+        '    <span class="cal-legend-chip" style="background:#dcfce7;color:#166534;">✓ Tanggal Dipilih</span>',
+        '  </div>',
+        '  <div class="cal-grid">',
+        '    <div class="cal-day-head sun">Min</div><div class="cal-day-head">Sen</div><div class="cal-day-head">Sel</div><div class="cal-day-head">Rab</div><div class="cal-day-head">Kam</div><div class="cal-day-head">Jum</div><div class="cal-day-head">Sab</div>',
         cellsHtml,
+        '  </div>',
         '</div>'
       ].join('');
 
       document.getElementById('btnCalPrev').addEventListener('click', function() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCal(); });
+      document.getElementById('btnCalToday').addEventListener('click', function() { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); renderCal(); });
       document.getElementById('btnCalNext').addEventListener('click', function() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCal(); });
       wrap.querySelectorAll('.cal-cell[data-ymd]').forEach(function(c) {
         c.addEventListener('click', function() {
@@ -7042,7 +7418,7 @@
     const rusakUnits = Math.max(0, totalUnits - baikUnits);
     const roomPrefix = extractRoomPrefixCode(roomName);
     const pdfApiUrl = '/api/room-pdf?ruang=' + encodeURIComponent(roomName) + '&gedung=' + encodeURIComponent(bldName);
-    const dedicatedUrl = window.location.href.split('?')[0].split('#')[0] + '?ruang=' + encodeURIComponent(roomName) + '&gedung=' + encodeURIComponent(bldName);
+    const dedicatedUrl = buildRoomQrScanUrl(roomName, bldName);
 
     const avatarHtml = picPhoto
       ? '<img src="' + escapeHTML(picPhoto) + '" alt="Foto PJ Ruangan" style="width:100%;height:100%;object-fit:cover;display:block;">'
@@ -7169,6 +7545,7 @@
     const params = new URLSearchParams(window.location.search || '');
     const roomParam = (params.get('ruang') || '').trim();
     const gedungParam = (params.get('gedung') || '').trim();
+    const isFromQrScan = Boolean(roomParam || pendingTrackCode);
     const initialLookup = pendingTrackCode || (roomParam ? ('ROOM::' + gedungParam + '::' + roomParam) : '');
     pendingTrackCode = '';
 
@@ -7181,17 +7558,30 @@
     vp.innerHTML = [
       '<section class="public-panel">',
       '  <div class="public-panel-header">',
-      '    <div><h2>🏛️ Inventaris Ruangan (DIR Digital) — Mode Lihat Saja</h2><p style="margin:2px 0 0;font-size:12px;color:#64748b;">Lihat hasil pemindaian QR Code Kartu DIR atau pilih ruangan untuk melihat data sarana &amp; prasarana (Read-Only, tidak dapat diubah).</p></div>',
-      '    <span class="badge badge-green">🔒 Read-Only · Hasil Scan QR DIR</span>',
+      '    <div><h2>🏛️ Inventaris Ruangan (DIR Digital) — Mode Lihat Saja</h2><p style="margin:2px 0 0;font-size:12px;color:#64748b;">Daftar sarana &amp; prasarana resmi ruangan (Read-Only, tanpa perlu login &amp; tidak dapat diubah).</p></div>',
+      '    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">',
+      isFromQrScan ? '<button type="button" class="btn-xs btn-outline" id="btnTogglePubDirPicker" style="border-radius:999px;">🔍 Pilih Ruangan Lain</button>' : '',
+      '      <span class="badge badge-green">🔒 Read-Only · Publik</span>',
+      '    </div>',
       '  </div>',
-      '  <div class="clue-banner">Pilih <strong>Gedung / Area</strong> dan <strong>Ruangan</strong> di bawah ini, atau pindai langsung <strong>QR Code pada Kartu DIR</strong> di ruangan untuk melihat daftar inventaris, foto PJ ruangan, dan mengunduh PDF resminya.</div>',
-      '  <div class="form-grid" style="margin-bottom:14px;">',
-      '    <div class="form-field" style="margin-bottom:8px;"><label>1. Pilih Gedung / Area</label><select id="pubMenuDirBld">' + bldOptions + '</select></div>',
-      '    <div class="form-field" style="margin-bottom:8px;"><label>2. Pilih Ruangan</label><select id="pubMenuDirRoom"><option value="">-- Pilih Ruangan --</option></select></div>',
+      '  <div id="pubMenuDirPickerWrap" class="' + (isFromQrScan ? 'hidden' : '') + '">',
+      '    <div class="clue-banner">Pilih <strong>Gedung / Area</strong> dan <strong>Ruangan</strong> di bawah ini untuk melihat daftar inventaris, foto PJ ruangan, dan mengunduh PDF resminya.</div>',
+      '    <div class="form-grid" style="margin-bottom:14px;">',
+      '      <div class="form-field" style="margin-bottom:8px;"><label>1. Pilih Gedung / Area</label><select id="pubMenuDirBld">' + bldOptions + '</select></div>',
+      '      <div class="form-field" style="margin-bottom:8px;"><label>2. Pilih Ruangan</label><select id="pubMenuDirRoom"><option value="">-- Pilih Ruangan --</option></select></div>',
+      '    </div>',
       '  </div>',
-      '  <div id="dedicatedRoomDetailBody"><div class="empty-state">Silakan pilih ruangan di atas atau scan QR Code Kartu DIR untuk menampilkan data inventaris ruangan.</div></div>',
+      '  <div id="dedicatedRoomDetailBody"><div class="empty-state">Memuat daftar barang inventaris ruangan...</div></div>',
       '</section>'
     ].join('');
+
+    const togglePickerBtn = document.getElementById('btnTogglePubDirPicker');
+    const pickerWrap = document.getElementById('pubMenuDirPickerWrap');
+    if (togglePickerBtn && pickerWrap) {
+      togglePickerBtn.addEventListener('click', function() {
+        pickerWrap.classList.toggle('hidden');
+      });
+    }
 
     const bldSel = document.getElementById('pubMenuDirBld');
     const rmSel = document.getElementById('pubMenuDirRoom');
@@ -7748,7 +8138,7 @@
       publicTeachersCache = res.teacherContacts || [];
       publicBotUsername = res.botUsername || '';
       try { localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(res)); } catch (e) {}
-      if (!currentProfile) showPublicPortal(activePublicPage);
+      if (!currentProfile && activePublicPage !== 'dir_ruang_pub') showPublicPortal(activePublicPage);
     } catch (e) {}
   }
 
@@ -8377,12 +8767,273 @@
         activeSoftDdPanel = null;
       }
     }
+    let activeSoftDatePopover = null;
+    function closeSoftDatePopover() {
+      if (activeSoftDatePopover) {
+        activeSoftDatePopover.remove();
+        activeSoftDatePopover = null;
+      }
+    }
     document.addEventListener('click', function(ev) {
-      if (activeSoftDdPanel && !activeSoftDdPanel.contains(ev.target) && !ev.target.closest('.soft-dd-trigger')) {
+      if (activeSoftDdPanel && !activeSoftDdPanel.contains(ev.target) && !ev.target.closest('.soft-dd-trigger') && !ev.target.closest('.soft-dl-wrap')) {
         closeSoftDdPanel();
       }
+      if (activeSoftDatePopover && !activeSoftDatePopover.contains(ev.target) && !ev.target.closest('.soft-date-trigger')) {
+        closeSoftDatePopover();
+      }
     });
-    window.addEventListener('resize', closeSoftDdPanel);
+    window.addEventListener('resize', function() {
+      closeSoftDdPanel();
+      closeSoftDatePopover();
+    });
+
+    function enhanceDatalistInputToSoftAppDropdown(inp) {
+      if (!inp || inp.dataset.softDlEnhanced === '1') return;
+      const listId = inp.getAttribute('list');
+      if (!listId) return;
+      inp.dataset.softDlEnhanced = '1';
+      inp.dataset.softDatalistId = listId;
+      inp.removeAttribute('list');
+      inp.setAttribute('autocomplete', 'off');
+
+      const wrap = document.createElement('div');
+      wrap.className = 'soft-dl-wrap';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'soft-dl-btn';
+      btn.tabIndex = -1;
+      btn.title = 'Lihat daftar pilihan';
+      btn.textContent = '▼';
+      wrap.appendChild(btn);
+
+      function openDatalistPanel(filterQuery) {
+        const dl = document.getElementById(inp.dataset.softDatalistId);
+        if (!dl) return;
+        const opts = Array.from(dl.querySelectorAll('option')).map(function(o) {
+          return {
+            val: o.value || o.textContent || '',
+            label: o.label || o.value || o.textContent || ''
+          };
+        }).filter(function(x) { return x.val.trim() !== ''; });
+
+        closeSoftDdPanel();
+        closeSoftDatePopover();
+
+        const rect = inp.getBoundingClientRect();
+        const panel = document.createElement('div');
+        panel.className = 'soft-dd-panel';
+        panel.dataset.forId = inp.id || listId;
+        const panelW = Math.max(rect.width, Math.min(360, window.innerWidth - 16));
+        panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - panelW - 8)) + 'px';
+        panel.style.width = panelW + 'px';
+
+        const listBox = document.createElement('div');
+        listBox.className = 'soft-dd-list';
+
+        const q = String(filterQuery || '').toLowerCase().trim();
+        const filtered = opts.filter(function(o) {
+          return !q || o.val.toLowerCase().indexOf(q) !== -1 || o.label.toLowerCase().indexOf(q) !== -1;
+        });
+
+        if (!filtered.length) {
+          listBox.innerHTML = '<div class="soft-dd-empty">' + (q ? 'Tidak ada kecocokan — teks "' + escapeHTML(filterQuery) + '" tetap bisa dipakai.' : 'Belum ada daftar pilihan.') + '</div>';
+        } else {
+          filtered.slice(0, 120).forEach(function(o) {
+            const row = document.createElement('div');
+            row.className = 'soft-dd-opt' + (inp.value.trim().toLowerCase() === o.val.trim().toLowerCase() ? ' selected' : '');
+            row.innerHTML = '<div class="soft-dd-opt-main">' + escapeHTML(o.label) + '</div>';
+            row.addEventListener('mousedown', function(ev) {
+              ev.preventDefault();
+              inp.value = o.val;
+              inp.dispatchEvent(new Event('input', { bubbles: true }));
+              inp.dispatchEvent(new Event('change', { bubbles: true }));
+              closeSoftDdPanel();
+            });
+            listBox.appendChild(row);
+          });
+        }
+
+        panel.appendChild(listBox);
+        document.body.appendChild(panel);
+
+        const panelH = panel.offsetHeight || 260;
+        if (rect.bottom + panelH + 8 > window.innerHeight && rect.top > panelH + 8) {
+          panel.style.top = Math.max(8, rect.top - panelH - 4) + 'px';
+        } else {
+          panel.style.top = Math.min(rect.bottom + 4, window.innerHeight - panelH - 8) + 'px';
+        }
+        activeSoftDdPanel = panel;
+      }
+
+      inp.addEventListener('focus', function() { openDatalistPanel(inp.value); });
+      inp.addEventListener('input', function() { openDatalistPanel(inp.value); });
+      btn.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        if (activeSoftDdPanel && activeSoftDdPanel.dataset.forId === (inp.id || listId)) {
+          closeSoftDdPanel();
+        } else {
+          inp.focus();
+          openDatalistPanel('');
+        }
+      });
+    }
+
+    const ID_MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    function formatIndonesianDateDisplay(ymd) {
+      const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const dNum = parseInt(m[3], 10);
+      const mIdx = parseInt(m[2], 10) - 1;
+      return dNum + ' ' + (ID_MONTH_NAMES[mIdx] || m[2]) + ' ' + m[1];
+    }
+
+    function enhanceDateInputToSoftPicker(inp) {
+      if (!inp || inp.dataset.softDateEnhanced === '1') return;
+      if (inp.classList.contains('hidden')) return;
+      inp.dataset.softDateEnhanced = '1';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'soft-date-wrap';
+      if (inp.style.width) wrap.style.width = inp.style.width;
+      if (inp.style.marginBottom) wrap.style.marginBottom = inp.style.marginBottom;
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'soft-date-trigger';
+
+      function syncDateTrigger() {
+        if (inp.classList.contains('hidden')) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        const val = String(inp.value || '').trim();
+        const disp = formatIndonesianDateDisplay(val);
+        trigger.textContent = disp || 'Pilih Tanggal...';
+        trigger.classList.toggle('is-empty', !disp);
+        trigger.disabled = inp.disabled;
+      }
+
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(trigger);
+      wrap.appendChild(inp);
+      inp.style.display = 'none';
+      syncDateTrigger();
+
+      const attrObs = new MutationObserver(syncDateTrigger);
+      attrObs.observe(inp, { attributes: true, attributeFilter: ['class', 'disabled', 'value', 'min', 'max'] });
+      inp.addEventListener('change', syncDateTrigger);
+      inp.addEventListener('input', syncDateTrigger);
+
+      trigger.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        if (inp.disabled || inp.readOnly) return;
+        const alreadyOpen = activeSoftDatePopover && activeSoftDatePopover._sourceInput === inp;
+        closeSoftDdPanel();
+        closeSoftDatePopover();
+        if (alreadyOpen) return;
+
+        const curVal = String(inp.value || '').trim();
+        const initDate = /^\d{4}-\d{2}-\d{2}$/.test(curVal) ? new Date(curVal + 'T00:00:00') : new Date();
+        let viewYear = initDate.getFullYear();
+        let viewMonth = initDate.getMonth();
+
+        const pop = document.createElement('div');
+        pop.className = 'soft-date-popover';
+        pop._sourceInput = inp;
+
+        function renderPopover() {
+          const minStr = String(inp.getAttribute('min') || '').trim();
+          const maxStr = String(inp.getAttribute('max') || '').trim();
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const selectedStr = String(inp.value || '').trim();
+          const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+          const daysCount = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+          let daysHtml = '';
+          for (let e = 0; e < firstDow; e++) daysHtml += '<span></span>';
+          for (let d = 1; d <= daysCount; d++) {
+            const ymd = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            const isDisabled = (minStr && ymd < minStr) || (maxStr && ymd > maxStr);
+            const cls = 'sdp-day' + (ymd === todayStr ? ' is-today' : '') + (ymd === selectedStr ? ' is-selected' : '');
+            daysHtml += '<button type="button" class="' + cls + '" data-ymd="' + ymd + '" ' + (isDisabled ? 'disabled' : '') + '>' + d + '</button>';
+          }
+
+          pop.innerHTML = [
+            '<div class="sdp-head">',
+            '  <button type="button" class="sdp-nav-btn" data-nav="-1">◀</button>',
+            '  <span class="sdp-title">' + ID_MONTH_NAMES[viewMonth] + ' ' + viewYear + '</span>',
+            '  <button type="button" class="sdp-nav-btn" data-nav="1">▶</button>',
+            '</div>',
+            '<div class="sdp-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>',
+            '<div class="sdp-days">' + daysHtml + '</div>',
+            '<div class="sdp-foot">',
+            '  <button type="button" class="btn-xs btn-outline" data-act="today" style="border-radius:999px;">Hari Ini</button>',
+            '  <button type="button" class="btn-xs btn-secondary" data-act="close" style="border-radius:999px;">Tutup</button>',
+            '</div>'
+          ].join('');
+
+          pop.querySelectorAll('.sdp-nav-btn').forEach(function(nb) {
+            nb.addEventListener('click', function(e2) {
+              e2.stopPropagation();
+              viewMonth += Number(nb.dataset.nav);
+              if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+              if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+              renderPopover();
+            });
+          });
+
+          pop.querySelectorAll('.sdp-day[data-ymd]').forEach(function(db) {
+            db.addEventListener('click', function(e2) {
+              e2.stopPropagation();
+              inp.value = db.dataset.ymd;
+              inp.dispatchEvent(new Event('input', { bubbles: true }));
+              inp.dispatchEvent(new Event('change', { bubbles: true }));
+              syncDateTrigger();
+              closeSoftDatePopover();
+            });
+          });
+
+          const tBtn = pop.querySelector('[data-act="today"]');
+          if (tBtn) {
+            tBtn.addEventListener('click', function(e2) {
+              e2.stopPropagation();
+              const tYmd = new Date().toISOString().slice(0, 10);
+              if ((minStr && tYmd < minStr) || (maxStr && tYmd > maxStr)) {
+                const n = new Date(); viewYear = n.getFullYear(); viewMonth = n.getMonth();
+                renderPopover();
+                return;
+              }
+              inp.value = tYmd;
+              inp.dispatchEvent(new Event('input', { bubbles: true }));
+              inp.dispatchEvent(new Event('change', { bubbles: true }));
+              syncDateTrigger();
+              closeSoftDatePopover();
+            });
+          }
+
+          const cBtn = pop.querySelector('[data-act="close"]');
+          if (cBtn) cBtn.addEventListener('click', function(e2) { e2.stopPropagation(); closeSoftDatePopover(); });
+        }
+
+        renderPopover();
+        document.body.appendChild(pop);
+
+        const rect = trigger.getBoundingClientRect();
+        const popW = pop.offsetWidth || 312;
+        const popH = pop.offsetHeight || 310;
+        pop.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - popW - 8)) + 'px';
+        if (rect.bottom + popH + 8 > window.innerHeight && rect.top > popH + 8) {
+          pop.style.top = Math.max(8, rect.top - popH - 6) + 'px';
+        } else {
+          pop.style.top = Math.min(rect.bottom + 6, window.innerHeight - popH - 8) + 'px';
+        }
+        activeSoftDatePopover = pop;
+      });
+    }
 
     function enhanceSelectToSoftAppDropdown(sel) {
       if (!sel || sel.dataset.softEnhanced === '1' || sel.multiple) return;
@@ -8504,9 +9155,119 @@
       });
     }
 
+    function formatIndonesianMonthDisplay(ym) {
+      const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+      if (!m) return '';
+      const mIdx = parseInt(m[2], 10) - 1;
+      return (ID_MONTH_NAMES[mIdx] || m[2]) + ' ' + m[1];
+    }
+
+    function enhanceMonthInputToSoftPicker(inp) {
+      if (!inp || inp.dataset.softMonthEnhanced === '1') return;
+      if (inp.classList.contains('hidden')) return;
+      inp.dataset.softMonthEnhanced = '1';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'soft-date-wrap';
+      if (inp.style.width) wrap.style.width = inp.style.width;
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'soft-date-trigger';
+
+      function syncMonthTrigger() {
+        const disp = formatIndonesianMonthDisplay(String(inp.value || '').trim());
+        trigger.textContent = disp || 'Pilih Bulan...';
+        trigger.classList.toggle('is-empty', !disp);
+      }
+
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(trigger);
+      wrap.appendChild(inp);
+      inp.style.display = 'none';
+      syncMonthTrigger();
+      inp.addEventListener('change', syncMonthTrigger);
+
+      trigger.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        if (inp.disabled) return;
+        const alreadyOpen = activeSoftDatePopover && activeSoftDatePopover._sourceInput === inp;
+        closeSoftDdPanel();
+        closeSoftDatePopover();
+        if (alreadyOpen) return;
+
+        const mCur = String(inp.value || '').match(/^(\d{4})-(\d{2})$/);
+        let viewYear = mCur ? parseInt(mCur[1], 10) : new Date().getFullYear();
+
+        const pop = document.createElement('div');
+        pop.className = 'soft-date-popover';
+        pop._sourceInput = inp;
+
+        function renderMonthPop() {
+          const curYm = String(inp.value || '').trim();
+          const monthsHtml = ID_MONTH_NAMES.map(function(mName, idx) {
+            const ymVal = viewYear + '-' + String(idx + 1).padStart(2, '0');
+            const isSel = ymVal === curYm;
+            return '<button type="button" class="sdp-day' + (isSel ? ' is-selected' : '') + '" data-ym="' + ymVal + '" style="height:36px;font-size:11.5px;">' + mName.slice(0, 3) + '</button>';
+          }).join('');
+
+          pop.innerHTML = [
+            '<div class="sdp-head">',
+            '  <button type="button" class="sdp-nav-btn" data-ynav="-1">◀</button>',
+            '  <span class="sdp-title">Tahun ' + viewYear + '</span>',
+            '  <button type="button" class="sdp-nav-btn" data-ynav="1">▶</button>',
+            '</div>',
+            '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">' + monthsHtml + '</div>',
+            '<div class="sdp-foot">',
+            '  <button type="button" class="btn-xs btn-outline" data-mact="now" style="border-radius:999px;">Bulan Ini</button>',
+            '  <button type="button" class="btn-xs btn-secondary" data-mact="close" style="border-radius:999px;">Tutup</button>',
+            '</div>'
+          ].join('');
+
+          pop.querySelectorAll('.sdp-nav-btn').forEach(function(nb) {
+            nb.addEventListener('click', function(e2) {
+              e2.stopPropagation();
+              viewYear += Number(nb.dataset.ynav);
+              renderMonthPop();
+            });
+          });
+          pop.querySelectorAll('[data-ym]').forEach(function(mb) {
+            mb.addEventListener('click', function(e2) {
+              e2.stopPropagation();
+              inp.value = mb.dataset.ym;
+              inp.dispatchEvent(new Event('input', { bubbles: true }));
+              inp.dispatchEvent(new Event('change', { bubbles: true }));
+              syncMonthTrigger();
+              closeSoftDatePopover();
+            });
+          });
+          const nowB = pop.querySelector('[data-mact="now"]');
+          if (nowB) nowB.addEventListener('click', function(e2) {
+            e2.stopPropagation();
+            inp.value = new Date().toISOString().slice(0, 7);
+            inp.dispatchEvent(new Event('change', { bubbles: true }));
+            syncMonthTrigger();
+            closeSoftDatePopover();
+          });
+          const clB = pop.querySelector('[data-mact="close"]');
+          if (clB) clB.addEventListener('click', function(e2) { e2.stopPropagation(); closeSoftDatePopover(); });
+        }
+
+        renderMonthPop();
+        document.body.appendChild(pop);
+        const rect = trigger.getBoundingClientRect();
+        pop.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 320)) + 'px';
+        pop.style.top = Math.min(rect.bottom + 6, window.innerHeight - 260) + 'px';
+        activeSoftDatePopover = pop;
+      });
+    }
+
     function scanAndEnhanceSelects(rootNode) {
       if (!rootNode || !rootNode.querySelectorAll) return;
       rootNode.querySelectorAll('select').forEach(enhanceSelectToSoftAppDropdown);
+      rootNode.querySelectorAll('input[list]').forEach(enhanceDatalistInputToSoftAppDropdown);
+      rootNode.querySelectorAll('input[type="date"]').forEach(enhanceDateInputToSoftPicker);
+      rootNode.querySelectorAll('input[type="month"]').forEach(enhanceMonthInputToSoftPicker);
     }
 
     scanAndEnhanceSelects(document.body);
@@ -8515,6 +9276,8 @@
         m.addedNodes.forEach(function(node) {
           if (node.nodeType === 1) {
             if (node.tagName === 'SELECT') enhanceSelectToSoftAppDropdown(node);
+            else if (node.tagName === 'INPUT' && node.hasAttribute('list')) enhanceDatalistInputToSoftAppDropdown(node);
+            else if (node.tagName === 'INPUT' && node.type === 'date') enhanceDateInputToSoftPicker(node);
             else scanAndEnhanceSelects(node);
           }
         });
