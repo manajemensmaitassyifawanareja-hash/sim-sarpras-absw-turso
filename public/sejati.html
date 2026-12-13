@@ -1872,6 +1872,19 @@
       }
     }
 
+    function splitAssignedWorkersSafe(workerStr) {
+      const s = String(workerStr || '').trim();
+      if (!s) return [];
+      if (s.indexOf('||') !== -1) {
+        return s.split(/\s*\|\|\s*/).map((x) => x.trim()).filter(Boolean);
+      }
+      if (s.indexOf(';') !== -1) {
+        return s.split(/\s*;\s*/).map((x) => x.trim()).filter(Boolean);
+      }
+      // Hanya pecah pada koma jika diikuti nama orang baru (minimal 2 kata tanpa titik gelar, bukan gelar seperti ", S.Pd." atau ", M.T.")
+      return s.split(/,\s*(?=[A-Z][a-z]{2,}\s+[A-Z])/).map((x) => x.trim()).filter(Boolean);
+    }
+
     async function loadInternalAgenda(id, autoKeepPage = true) {
       if (!id) return;
       const prevBuildingPjMap = Object.assign({}, buildingPjMap);
@@ -1927,7 +1940,7 @@
         }
         const dirWaliName = String(r.dir_pic_room || (matchedRoom && matchedRoom.pic_room) || '').trim();
         r._dirWaliName = dirWaliName;
-        const workers = workerStr ? workerStr.split(/\s*[;,|]\s*/).map((s) => s.trim()).filter(Boolean) : [];
+        const workers = splitAssignedWorkersSafe(workerStr);
         roomWorkersMap[idx] = [
           workers[0] || dirWaliName || '',
           workers[1] || '',
@@ -2114,8 +2127,8 @@
         const chosenWorkers = (roomWorkersMap[idx] || []).map((x) => String(x || '').trim()).filter(Boolean);
 
         const combinedDisplay = bInfo.pjName
-          ? `[PJ Gedung: ${bInfo.pjName}] ${chosenWorkers.join(', ')}`.trim()
-          : chosenWorkers.join(', ');
+          ? `[PJ Gedung: ${bInfo.pjName}] ${chosenWorkers.join(' || ')}`.trim()
+          : chosenWorkers.join(' || ');
 
         const chatIdsSet = new Set();
         if (bInfo.pjChatId) chatIdsSet.add(String(bInfo.pjChatId));

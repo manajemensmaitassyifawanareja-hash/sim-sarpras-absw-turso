@@ -741,7 +741,13 @@ export async function PUT(request) {
           pjGedung = mPj[1].trim() || '-';
           workerStr = mPj[2].trim();
         }
-        const workers = workerStr ? workerStr.split(/\s*[;,|]\s*/).map((s) => s.trim()).filter(Boolean) : [];
+        const workers = !workerStr
+          ? []
+          : workerStr.includes('||')
+            ? workerStr.split(/\s*\|\|\s*/).map((s) => s.trim()).filter(Boolean)
+            : workerStr.includes(';')
+              ? workerStr.split(/\s*;\s*/).map((s) => s.trim()).filter(Boolean)
+              : workerStr.split(/,\s*(?=[A-Z][a-z]{2,}\s+[A-Z])/).map((s) => s.trim()).filter(Boolean);
         const pjRuangan = workers[0] || '-';
         const extras = workers.slice(1).join(', ') || '-';
         return {
