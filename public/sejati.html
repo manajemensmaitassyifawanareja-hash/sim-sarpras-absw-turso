@@ -816,7 +816,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <div>
             <h2 style="margin:0;">Halaman 3 — Penentuan Petugas / PJ Ruangan</h2>
-            <div style="font-size:0.8rem;color:var(--muted);">Hanya menampilkan <strong>ruangan yang sudah dipilih di Halaman 2</strong>. Pilih 2 s.d. 3 guru sebagai petugas pemeriksa tiap ruangan.</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Hanya menampilkan <strong>ruangan yang sudah dipilih di Halaman 2</strong>. Wajib memilih <strong>1 PJ / Petugas Utama</strong> tiap ruangan; kolom <strong>Petugas 2 &amp; 3 bersifat tambahan/opsional</strong> jika diperlukan (misalnya saat tidak ada santri/anak).</div>
           </div>
           <span id="page3RoomCountBadge" class="badge-ok">0 ruangan aktif</span>
         </div>
@@ -1962,9 +1962,9 @@
                 <th style="width:34px;">No</th>
                 <th style="width:200px;">Gedung &amp; Ruangan Terpilih</th>
                 <th style="width:150px;">PJ Gedung</th>
-                <th style="width:185px;">Petugas 1 (Wajib)</th>
-                <th style="width:185px;">Petugas 2 (Wajib)</th>
-                <th style="width:185px;">Petugas 3 (Opsional)</th>
+                <th style="width:185px;">PJ / Petugas 1 (Wajib)</th>
+                <th style="width:185px;">Petugas 2 (Tambahan / Opsional)</th>
+                <th style="width:185px;">Petugas 3 (Tambahan / Opsional)</th>
                 <th style="width:110px;">Tugas Aktif</th>
               </tr>
             </thead>
@@ -1992,7 +1992,8 @@
             return true;
           });
 
-          const opts = `<option value="">-- Pilih Guru ${slotIdx + 1} --</option>` +
+          const placeholderTxt = slotIdx === 0 ? '-- Pilih PJ Utama (Wajib) --' : `-- Tambahan Guru ${slotIdx + 1} (Opsional) --`;
+          const opts = `<option value="">${placeholderTxt}</option>` +
             availTeachers.map((t) => {
               const sel = t.name.toLowerCase() === curValLower ? 'selected' : '';
               return `<option value="${t.name.replace(/"/g, '&quot;')}" ${sel}>${t.name}${t.unit ? ' (' + t.unit + ')' : ''}</option>`;
@@ -2039,18 +2040,19 @@
         alert('Buat atau pilih agenda terlebih dahulu.');
         return;
       }
-      const invalidRooms = [];
+      // Aturan baru: minimal 1 PJ/Petugas Wajib per ruangan; Petugas 2 & 3 bersifat tambahan/opsional
+      const overLimitRooms = [];
       internalRows.forEach((r, idx) => {
         const chosen = (roomWorkersMap[idx] || []).map((x) => String(x || '').trim()).filter(Boolean);
-        if (chosen.length > 0 && (chosen.length < 2 || chosen.length > 3)) {
-          invalidRooms.push(`${r.building} - ${r.room_name} (${chosen.length} orang)`);
+        if (chosen.length > 3) {
+          overLimitRooms.push(`${r.building} - ${r.room_name} (${chosen.length} orang)`);
         }
       });
 
-      if (invalidRooms.length > 0) {
+      if (overLimitRooms.length > 0) {
         alert(
-          'Setiap ruangan yang diisi petugas wajib memilih 2 s.d. 3 guru.\nPeriksa ruangan berikut:\n• ' +
-          invalidRooms.join('\n• ')
+          'Maksimal 1 PJ Utama + 2 Petugas Tambahan (total 3 guru) per ruangan.\nPeriksa ruangan berikut:\n• ' +
+          overLimitRooms.join('\n• ')
         );
         return;
       }
@@ -2144,7 +2146,7 @@
                 <th style="width:185px;">Gedung / Area</th>
                 <th style="width:205px;">Nama Ruangan</th>
                 <th style="width:155px;">PJ Gedung</th>
-                <th>Petugas Pemeriksa Ruangan (2–3 Guru)</th>
+                <th>PJ Ruangan (1 Wajib) &amp; Petugas Tambahan (Opsional)</th>
                 <th style="width:125px;">Nomor Tugas Wajib</th>
                 <th style="width:95px;">Status</th>
               </tr>
