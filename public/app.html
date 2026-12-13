@@ -6037,33 +6037,42 @@
     }
   }
 
-  const QR_BASE_URL_STORAGE_KEY = 'sim_sarpras_absw_qr_base_url_v1';
+  const QR_BASE_URL_STORAGE_KEY = 'sim_sarpras_absw_qr_base_url_v2';
+  let publicProductionOrigin = '';
+
+  function isLegacyAppsScriptOrShortlink(url) {
+    const u = String(url || '').toLowerCase();
+    return u.indexOf('s.id/simsarprasabsw') !== -1 || u.indexOf('script.google.') !== -1;
+  }
 
   function isVercelPreviewHostname(hostname) {
     const h = String(hostname || '').toLowerCase().trim();
     if (!h) return false;
     if (h.indexOf('-git-') !== -1) return true;
-    // Match deployment-specific preview domains like project-9x8y7z6w5-team.vercel.app
     if (/^[a-z0-9-]+-[a-z0-9]{7,}-[a-z0-9-]+\.vercel\.app$/.test(h)) return true;
     return false;
   }
 
   function getCanonicalPublicQrBaseUrl(overrideUrl) {
     const explicit = String(overrideUrl || '').trim();
-    if (explicit) return explicit.split('?')[0].split('#')[0];
+    if (explicit && !isLegacyAppsScriptOrShortlink(explicit)) {
+      return explicit.split('?')[0].split('#')[0];
+    }
     try {
+      localStorage.removeItem('sim_sarpras_absw_qr_base_url_v1');
       const saved = String(localStorage.getItem(QR_BASE_URL_STORAGE_KEY) || '').trim();
-      if (saved) return saved.split('?')[0].split('#')[0];
+      if (saved && !isLegacyAppsScriptOrShortlink(saved)) {
+        return saved.split('?')[0].split('#')[0];
+      }
     } catch (e) {}
-    if (activeDesign && activeDesign.publicQrBaseUrl) {
-      return String(activeDesign.publicQrBaseUrl).trim().split('?')[0].split('#')[0];
+    if (publicProductionOrigin && !isLegacyAppsScriptOrShortlink(publicProductionOrigin)) {
+      return publicProductionOrigin.replace(/\/+$/, '') + '/';
     }
     const loc = window.location;
     if (loc && loc.hostname && !isVercelPreviewHostname(loc.hostname) && loc.hostname !== 'localhost' && loc.hostname !== '127.0.0.1') {
       return loc.origin + '/';
     }
-    // Fallback to official public shortlink / production domain (never a Vercel Preview URL that triggers Vercel SSO login)
-    return 'https://s.id/SIMSARPRASABSW';
+    return 'https://sim-sarpras-absw-turso.vercel.app/';
   }
 
   function buildRoomQrScanUrl(roomName, buildingName, overrideBaseUrl) {
@@ -6234,11 +6243,11 @@
         '    <div class="form-field" style="margin-bottom:8px;"><label>3. Tahun Ajaran / Keterangan Kartu</label><input type="text" id="dm_note" value="' + escapeHTML(academicNote) + '" placeholder="Tahun Ajaran 2026/2027"></div>',
         '  </div>',
         '  <div class="form-field" style="margin-bottom:8px;">',
-        '    <label>4. Link Tujuan QR Code (Gunakan Domain Publik Produksi agar Tidak Terkunci Login Vercel)</label>',
+        '    <label>4. Link Tujuan QR Code (Domain Produksi Vercel — Langsung Buka Data Barang Tanpa Login)</label>',
         '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
-        '      <input type="text" id="dm_qr_base" value="' + escapeHTML(customQrBase) + '" placeholder="https://s.id/SIMSARPRASABSW atau https://domain-utama.vercel.app/" style="flex:1;min-width:220px;">',
-        '      <button type="button" class="btn-xs btn-outline" id="dm_btn_qr_sid">Gunakan s.id/SIMSARPRASABSW</button>',
-        '      <button type="button" class="btn-xs btn-outline" id="dm_btn_qr_origin">Gunakan Origin Saat Ini</button>',
+        '      <input type="text" id="dm_qr_base" value="' + escapeHTML(customQrBase) + '" placeholder="https://sim-sarpras-absw-turso.vercel.app/" style="flex:1;min-width:220px;">',
+        '      <button type="button" class="btn-xs btn-outline" id="dm_btn_qr_sid">Domain Produksi Vercel</button>',
+        '      <button type="button" class="btn-xs btn-outline" id="dm_btn_qr_origin">Gunakan URL Saat Ini</button>',
         '    </div>',
         '  </div>',
         '  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px;">',
@@ -6311,7 +6320,7 @@
     const btnQrSid = document.getElementById('dm_btn_qr_sid');
     if (btnQrSid && qrBaseInp) {
       btnQrSid.addEventListener('click', function() {
-        customQrBase = 'https://s.id/SIMSARPRASABSW';
+        customQrBase = (publicProductionOrigin ? publicProductionOrigin.replace(/\/+$/, '') + '/' : 'https://sim-sarpras-absw-turso.vercel.app/');
         qrBaseInp.value = customQrBase;
         try { localStorage.setItem(QR_BASE_URL_STORAGE_KEY, customQrBase); } catch (e) {}
         refreshDesignerPreview();
@@ -7031,7 +7040,9 @@
   }
 
   function buildTicketTrackUrl(code) {
-    return 'https://s.id/SIMSARPRASABSW?lacak=' + encodeURIComponent(String(code || '').trim());
+    const base = getCanonicalPublicQrBaseUrl();
+    const sep = base.indexOf('?') !== -1 ? '&' : '?';
+    return base + sep + 'lacak=' + encodeURIComponent(String(code || '').trim());
   }
 
   function renderPublicPengajuanPage(vp) {
@@ -8104,6 +8115,7 @@
     const res = await runGas('getAllSystemDataServer', sessionToken);
     sysData = res;
     currentProfile = res.currentUser;
+    if (res.productionOrigin) publicProductionOrigin = String(res.productionOrigin).trim();
     if (Array.isArray(res.publishedSops)) {
       publishedSopsCache = res.publishedSops.slice();
       sopUnsavedChanges = false;
@@ -8122,6 +8134,7 @@
   async function refreshPublicPortalData() {
     try {
       const res = await runGas('getPublicPortalDataServer');
+      if (res.productionOrigin) publicProductionOrigin = String(res.productionOrigin).trim();
       if (res.design) applyDesignTokens(res.design);
       if (Array.isArray(res.publishedSops)) {
         publishedSopsCache = res.publishedSops.slice();
@@ -8179,6 +8192,7 @@
             if (parsedSys && parsedSys.currentUser) {
               sysData = parsedSys;
               currentProfile = parsedSys.currentUser;
+              if (parsedSys.productionOrigin) publicProductionOrigin = String(parsedSys.productionOrigin).trim();
               if (Array.isArray(parsedSys.publishedSops)) publishedSopsCache = parsedSys.publishedSops.slice();
               if (Array.isArray(parsedSys.publishedSignatories) && parsedSys.publishedSignatories.length) publishedSignatoriesCache = parsedSys.publishedSignatories.slice();
               if (parsedSys.designState && parsedSys.designState.published) applyDesignTokens(parsedSys.designState.published);
@@ -8211,6 +8225,7 @@
         if (cachedPub) {
           const parsedPub = JSON.parse(cachedPub);
           if (parsedPub && parsedPub.design) {
+            if (parsedPub.productionOrigin) publicProductionOrigin = String(parsedPub.productionOrigin).trim();
             if (Array.isArray(parsedPub.publishedSops)) publishedSopsCache = parsedPub.publishedSops.slice();
             if (Array.isArray(parsedPub.publishedSignatories) && parsedPub.publishedSignatories.length) publishedSignatoriesCache = parsedPub.publishedSignatories.slice();
             applyDesignTokens(parsedPub.design);

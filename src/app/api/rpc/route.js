@@ -240,8 +240,18 @@ function buildUnifiedDirRooms(roomsRows, itemsRows) {
   });
 }
 
+function getCanonicalVercelOrigin(fallbackOrigin = '') {
+  const prodHost = String(process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
+  if (prodHost) return `https://${prodHost}`;
+  const cleanFallback = String(fallbackOrigin || '').trim().replace(/\/+$/, '');
+  if (cleanFallback && !cleanFallback.includes('s.id') && !cleanFallback.includes('script.google')) {
+    return cleanFallback;
+  }
+  return 'https://sim-sarpras-absw-turso.vercel.app';
+}
+
 const handlers = {
-  async getPublicPortalDataServer() {
+  async getPublicPortalDataServer(originUrl) {
     const [reports, tasks, wos, borrowings, rawRooms, items, teachers, design, botUsername] = await Promise.all([
       readTable('damage_reports'),
       readTable('operational_tasks'),
@@ -267,6 +277,7 @@ const handlers = {
     let publishedSigsPub = null;
     if (sigRowPub?.config_json) { try { publishedSigsPub = JSON.parse(sigRowPub.config_json); } catch (e) {} }
     return {
+      productionOrigin: getCanonicalVercelOrigin(originUrl),
       design,
       publishedSops: Array.isArray(publishedSopsPub) ? publishedSopsPub : null,
       publishedSignatories: Array.isArray(publishedSigsPub) && publishedSigsPub.length ? publishedSigsPub : null,
@@ -510,7 +521,7 @@ const handlers = {
     return { success: true };
   },
 
-  async getAllSystemDataServer(token) {
+  async getAllSystemDataServer(token, originUrl) {
     const user = await requireAuth(token);
     const [botUsername, profiles, teacherContacts, damageReports, operationalTasks, workOrders, workOrderNotes, workOrderPhotos, workOrderApprovals, borrowings, items, stockTransactions, stockOpnames, bhpRequisitions, maintenance, categories, rooms, rawLogs, designState, uiConfigs] = await Promise.all([
       getTelegramBotUsername(), readTable('profiles'), readTable('teacher_contacts'), readTable('damage_reports'), readTable('operational_tasks'), readTable('work_orders'), readTable('work_order_notes'), readTable('work_order_photos'), readTable('work_order_approvals'), readTable('borrowings'), readTable('items'), readTable('stock_transactions'), readTable('stock_opname'), readTable('bhp_requisitions'), readTable('maintenance'), readTable('categories'), readTable('rooms'), readTable('activity_logs', 40), getDesignState(), readTable('ui_configs')
@@ -521,6 +532,7 @@ const handlers = {
       try { return JSON.parse(r.config_json); } catch (e) { return defVal; }
     };
     return {
+      productionOrigin: getCanonicalVercelOrigin(originUrl),
       currentUser: user,
       botUsername,
       areas: SIX_OFFICIAL_AREAS,
