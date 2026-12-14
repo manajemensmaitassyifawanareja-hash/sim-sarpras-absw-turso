@@ -988,18 +988,37 @@ const handlers = {
     if (!isAdminOrDev(user)) throw new Error('Akses ditolak.');
     const db = getDb();
     const existing = await readTable('rooms');
-    const keys = new Set(existing.map((r) => `${String(r.building).toUpperCase()}||${String(r.name).toUpperCase()}`));
+    const existingByKey = new Map();
+    for (const r of existing) {
+      const k = `${String(r.building || '').trim().toUpperCase()}||${String(r.name || '').trim().toUpperCase()}`;
+      if (!existingByKey.has(k)) existingByKey.set(k, r);
+    }
     const roomCols = TABLE_COLUMNS.rooms;
     const roomPh = roomCols.map(() => '?').join(', ');
     const stmts = [];
     let count = 0;
+    let updatedPic = 0;
     const now = new Date().toISOString();
     for (const rm of (roomsArray || [])) {
       if (!rm.building || !rm.name) continue;
-      const key = `${String(rm.building).toUpperCase()}||${String(rm.name).toUpperCase()}`;
-      if (keys.has(key)) continue;
-      keys.add(key);
-      const row = { id: uuid(), name: String(rm.name).trim(), building: String(rm.building).trim(), floor: String(rm.floor || '').trim(), capacity: Number(rm.capacity || 0), pic_room: String(rm.pic_room || '').trim(), description: '', created_at: now };
+      const bldClean = String(rm.building || '').trim().replace(/\s+/g, ' ').toUpperCase();
+      const nmClean = String(rm.name || '').trim().replace(/\s+/g, ' ');
+      const picClean = String(rm.pic_room || '').trim();
+      const key = `${bldClean}||${nmClean.toUpperCase()}`;
+      if (existingByKey.has(key)) {
+        const ex = existingByKey.get(key);
+        if (picClean && String(ex.pic_room || '').trim() !== picClean) {
+          stmts.push({
+            sql: 'UPDATE rooms SET pic_room = ? WHERE id = ?',
+            args: [picClean, ex.id]
+          });
+          ex.pic_room = picClean;
+          updatedPic++;
+        }
+        continue;
+      }
+      existingByKey.set(key, { id: uuid(), building: bldClean, name: nmClean, pic_room: picClean });
+      const row = { id: uuid(), name: nmClean, building: bldClean, floor: String(rm.floor || '').trim(), capacity: Number(rm.capacity || 0), pic_room: picClean, description: '', created_at: now };
       stmts.push({
         sql: `INSERT INTO rooms (${roomCols.join(', ')}) VALUES (${roomPh})`,
         args: roomCols.map((c) => row[c] ?? '')
@@ -1009,7 +1028,56 @@ const handlers = {
     for (let i = 0; i < stmts.length; i += 100) {
       await db.batch(stmts.slice(i, i + 100), 'write');
     }
-    return { success: true, count };
+    return { success: true, count, updatedPic };
+  },
+
+  async batchAssignRoomPicServer(token, assignments, maxPerPerson = 4) {
+    const user = await requireAuth(token);
+    if (!canOperateSarprasServer(user)) throw new Error('Akses ditolak.');
+    const cap = Math.max(1, Math.min(10, Number(maxPerPerson || 4)));
+    const list = Array.isArray(assignments) ? assignments : [];
+    const counts = new Map();
+    for (const a of list) {
+      const pic = String(a?.pic_room || '').trim();
+      if (!pic) continue;
+      const k = pic.toLowerCase();
+      const next = (counts.get(k) || 0) + 1;
+      counts.set(k, next);
+      if (next > cap) {
+        throw new Error(`Batas maksimal ${cap} ruangan/kamar per musyrif/wali terlampaui untuk "${pic}" (terpilih ${next} ruangan).`);
+      }
+    }
+
+    const db = getDb();
+    const rooms = await readTable('rooms');
+    const byId = new Map(rooms.map((r) => [String(r.id), r]));
+    const byKey = new Map(rooms.map((r) => [`${String(r.building || '').trim().toUpperCase()}||${String(r.name || '').trim().toUpperCase()}`, r]));
+    const stmts = [];
+    const now = new Date().toISOString();
+
+    for (const a of list) {
+      const pic = String(a?.pic_room || '').trim();
+      const bld = String(a?.building || '').trim().replace(/\s+/g, ' ').toUpperCase();
+      const nm = String(a?.name || '').trim().replace(/\s+/g, ' ');
+      const target = (a?.id && byId.get(String(a.id))) || (bld && nm ? byKey.get(`${bld}||${nm.toUpperCase()}`) : null);
+      if (target) {
+        stmts.push({
+          sql: 'UPDATE rooms SET pic_room = ? WHERE id = ?',
+          args: [pic, target.id]
+        });
+      } else if (bld && nm) {
+        const newId = uuid();
+        stmts.push({
+          sql: `INSERT INTO rooms (id, name, building, floor, capacity, pic_room, pic_photo_url, description, created_at) VALUES (?, ?, ?, ?, 0, ?, '', '', ?)`,
+          args: [newId, nm, bld, String(a?.floor || '').trim(), pic, now]
+        });
+      }
+    }
+
+    for (let i = 0; i < stmts.length; i += 100) {
+      await db.batch(stmts.slice(i, i + 100), 'write');
+    }
+    return { success: true, updated: stmts.length, maxPerPerson: cap };
   },
 
   async deleteRoomServer(token, roomId) {

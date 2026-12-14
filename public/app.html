@@ -2439,6 +2439,8 @@
       body.innerHTML = [
         '<div class="area-chips" id="dirUnitQuickChips" style="margin-bottom:10px;"><button type="button" class="area-chip active" data-uq="">Semua Unit DIR</button><button type="button" class="area-chip" data-uq="LABKOM">💻 Labkom A/B/C</button><button type="button" class="area-chip" data-uq="PERPUS">📚 Perpustakaan</button><button type="button" class="area-chip" data-uq="LAB ">🔬 Lab IPA (Fis/Kim/Bio)</button><button type="button" class="area-chip" data-uq="RAPAT">🤝 Humas &amp; Ruang Tamu</button></div>' +
         '<div class="toolbar"><div class="toolbar-filters"><select id="dirBuildingSelect" style="min-width:210px;">' + dirBldOpts + '</select><select id="dirRoomSelect" style="min-width:260px;"></select></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          (canEdit ? '<button type="button" class="btn-sm btn-info" id="btnOpenBatchMusyrifModal">🛏️ Atur Musyrif / Wali (Maks. 4 Kamar)</button>' : '') +
+          (canEdit ? '<button type="button" class="btn-sm btn-outline" id="btnSetManualFloor">🏢 Atur Lantai Manual</button>' : '') +
           (canEdit ? '<button type="button" class="btn-sm btn-outline" id="btnOpenAddDirRoom">+ Tambah Ruangan</button>' : '') +
           (canEdit ? '<button type="button" class="btn-sm btn-outline" id="btnOpenRenameDirRoom">✏️ Ganti Nama Ruangan</button>' : '') +
           (canResetAndAutoProc() ? '<button type="button" class="btn-sm btn-danger" id="btnDeleteCurrentDirRoom">🗑️ Hapus Ruangan</button>' : '') +
@@ -4642,7 +4644,20 @@
         document.getElementById('roomPrevBody').innerHTML = pendingRooms.slice(0, 40).map(function(rm) { return '<tr><td>' + escapeHTML(rm.building) + '</td><td>' + escapeHTML(rm.name) + '</td><td>' + escapeHTML(rm.floor || '-') + '</td><td>' + escapeHTML(rm.pic_room || '-') + '</td></tr>'; }).join('');
         document.getElementById('roomPrevBox').classList.remove('hidden');
       }
-      document.getElementById('btnDlTplRooms').addEventListener('click', function() { downloadExcelWorkbook('Template_Ruangan.xlsx', 'Ruangan', [{ Gedung: 'GEDUNG SEKOLAH PUTRA', 'Nama Ruangan': '201 - RUANG KELAS (UNAIR)', Lantai: '1', 'PJ Ruangan': 'Wali Kelas' }]); });
+      document.getElementById('btnDlTplRooms').addEventListener('click', function() {
+        const rows36 = [];
+        ['10', '11', '12'].forEach(function(tg) {
+          for (let n = 1; n <= 12; n++) {
+            rows36.push({ Gedung: 'GEDUNG ASRAMA PUTRA', 'Nama Ruangan': 'KAMAR ' + tg + '.' + n, Lantai: '', 'PJ Ruangan': '' });
+          }
+        });
+        ['10', '11', '12'].forEach(function(tg) {
+          for (let n = 1; n <= 12; n++) {
+            rows36.push({ Gedung: 'GEDUNG ASRAMA PUTRI', 'Nama Ruangan': 'KAMAR ' + tg + '.' + n, Lantai: '', 'PJ Ruangan': '' });
+          }
+        });
+        downloadExcelWorkbook('Template_36_Kamar_Putra_Putri_PJ.xlsx', '36_Kamar_Putra_Putri', rows36);
+      });
       document.getElementById('btnMasterDedupRooms').addEventListener('click', async function() {
         const b = this; b.disabled = true; b.textContent = '⏳ Menyinkronkan...';
         try {
@@ -4654,7 +4669,7 @@
       document.getElementById('fileImpRooms').addEventListener('change', function(e) { const f = e.target.files[0]; if (!f) return; parseSpreadsheetFile(f, function(err, rows) { e.target.value = ''; if (err) return alert(err.message); showRP(rows, f.name); }); });
       document.getElementById('btnFetchRoomLink').addEventListener('click', async function() { const u = document.getElementById('roomSheetUrlInp').value.trim(); if (!u) return alert('Masukkan URL.'); try { const r = await runGas('fetchRowsFromGoogleSheetLinkServer', sessionToken, u, document.getElementById('roomSheetTabInp').value.trim()); showRP(r.rows || [], r.spreadsheetTitle); } catch (e) { alert(e.message); } });
       document.getElementById('btnCancelImpRooms').addEventListener('click', function() { pendingRooms = []; document.getElementById('roomPrevBox').classList.add('hidden'); });
-      document.getElementById('btnSaveImpRooms').addEventListener('click', async function() { try { const r = await runGas('importRoomsBatchServer', sessionToken, pendingRooms, getContextLabel()); alert(r.count + ' ruangan tersimpan!'); await reloadAllDataAndRender(7); } catch (e) { alert(e.message); } });
+      document.getElementById('btnSaveImpRooms').addEventListener('click', async function() { try { const r = await runGas('importRoomsBatchServer', sessionToken, pendingRooms, getContextLabel()); alert(r.count + ' ruangan baru tersimpan' + (r.updatedPic ? (' & ' + r.updatedPic + ' PJ ruangan diperbarui') : '') + '!'); await reloadAllDataAndRender(7); } catch (e) { alert(e.message); } });
       document.getElementById('addMasterRoomForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         try {
@@ -6080,6 +6095,215 @@
     const sep = base.indexOf('?') !== -1 ? '&' : '?';
     return base + sep + 'ruang=' + encodeURIComponent(String(roomName || '').trim()) + '&gedung=' + encodeURIComponent(String(buildingName || '').trim());
   }
+
+      const btnBatchMusyrif = document.getElementById('btnOpenBatchMusyrifModal');
+      if (btnBatchMusyrif) {
+        btnBatchMusyrif.addEventListener('click', function() {
+          const MAX_ROOMS_PER_PIC = 4;
+          const existingModal = document.getElementById('batchMusyrifModal');
+          if (existingModal) existingModal.remove();
+
+          const picOptsHtml = '<option value="">-- Pilih Musyrif / Wali Kelas / PJ --</option>' +
+            picCandidates.map(function(c) {
+              return '<option value="' + escapeHTML(c.name) + '">' + escapeHTML(c.name + ' (' + c.sub + ')') + '</option>';
+            }).join('');
+
+          const currentLoadMap = {};
+          allRoomList.forEach(function(rm) {
+            const p = String(rm.pic || '').trim();
+            if (p) currentLoadMap[p.toLowerCase()] = (currentLoadMap[p.toLowerCase()] || 0) + 1;
+          });
+
+          const selectedRoomKeys = new Set();
+          const modal = document.createElement('div');
+          modal.id = 'batchMusyrifModal';
+          modal.className = 'modal-backdrop';
+          modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.62);display:flex;align-items:center;justify-content:center;padding:16px;';
+          modal.innerHTML = [
+            '<div class="modal-card" style="background:#fff;border-radius:18px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.25);">',
+            '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">',
+            '    <h3 style="margin:0;color:#065f46;">🛏️ Penugasan Musyrif / Wali Ruangan (Maks. 4 Kamar / Ruangan)</h3>',
+            '    <button type="button" class="btn-xs btn-outline" id="bm_close_top">✕</button>',
+            '  </div>',
+            '  <div class="clue-banner" style="margin-bottom:12px;">Format baru: <strong>1 Musyrif / Wali Asrama / Wali Kelas</strong> dapat memegang <strong>maksimal 4 kamar/ruangan</strong> (sebelumnya terbatas 2 kamar di DIR). Pilih nama musyrif/wali lalu centang maksimal 4 kamar di bawah.</div>',
+            '  <div class="form-grid" style="margin-bottom:12px;">',
+            '    <div class="form-field"><label>Pilih Musyrif / Wali (Dari Daftar Guru &amp; Akun)</label><select id="bm_pic_sel">' + picOptsHtml + '</select></div>',
+            '    <div class="form-field"><label>Atau Ketik Nama Musyrif / Wali Manual</label><input type="text" id="bm_pic_man" placeholder="Ketik nama &amp; gelar jika belum ada..."></div>',
+            '  </div>',
+            '  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">',
+            '    <input type="text" id="bm_filter_txt" placeholder="🔍 Cari nama kamar / gedung (misal: Asrama, Kamar 1, Kelas)..." style="flex:1;min-width:220px;">',
+            '    <span id="bm_counter_badge" class="badge badge-green">Terpilih: 0 / 4 kamar</span>',
+            '  </div>',
+            '  <div id="bm_rooms_list" style="max-height:300px;overflow-y:auto;border:1.5px solid #cbd5e1;border-radius:14px;padding:10px;display:grid;gap:6px;background:#f8fafc;margin-bottom:14px;"></div>',
+            '  <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">',
+            '    <button type="button" class="btn-sm btn-outline" id="bm_cancel">Batal</button>',
+            '    <button type="button" class="btn-sm btn-success" id="bm_save">💾 Simpan Penugasan (Maks. 4 Kamar)</button>',
+            '  </div>',
+            '</div>'
+          ].join('');
+
+          document.body.appendChild(modal);
+
+          function getActivePicName() {
+            const man = String(document.getElementById('bm_pic_man').value || '').trim();
+            const sel = String(document.getElementById('bm_pic_sel').value || '').trim();
+            return man || sel;
+          }
+
+          function updateBadge() {
+            const badge = document.getElementById('bm_counter_badge');
+            if (!badge) return;
+            const cnt = selectedRoomKeys.size;
+            badge.textContent = 'Terpilih: ' + cnt + ' / ' + MAX_ROOMS_PER_PIC + ' kamar';
+            badge.className = 'badge ' + (cnt > MAX_ROOMS_PER_PIC ? 'badge-red' : 'badge-green');
+          }
+
+          function drawRoomCheckboxes() {
+            const box = document.getElementById('bm_rooms_list');
+            if (!box) return;
+            const q = String(document.getElementById('bm_filter_txt').value || '').toLowerCase().trim();
+            const picName = getActivePicName();
+
+            const filtered = allRoomList.filter(function(rm) {
+              if (!q) return true;
+              return (rm.name + ' ' + rm.building + ' ' + (rm.pic || '')).toLowerCase().indexOf(q) !== -1;
+            });
+
+            box.innerHTML = filtered.map(function(rm) {
+              const isChk = selectedRoomKeys.has(rm.key);
+              const curPic = String(rm.pic || '').trim();
+              const curLoad = curPic ? (currentLoadMap[curPic.toLowerCase()] || 0) : 0;
+              return [
+                '<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid ' + (isChk ? '#10b981' : '#e2e8f0') + ';border-radius:10px;padding:7px 10px;cursor:pointer;font-size:12.5px;">',
+                '  <span style="display:flex;align-items:center;gap:8px;">',
+                '    <input type="checkbox" class="bm-rm-chk" data-key="' + escapeHTML(rm.key) + '" ' + (isChk ? 'checked' : '') + ' style="width:auto;">',
+                '    <span><strong>' + escapeHTML(rm.name) + '</strong> <small style="color:#64748b;">(' + escapeHTML(rm.building) + ')</small></span>',
+                '  </span>',
+                '  <span style="font-size:11px;color:#065f46;font-weight:700;">' + (curPic ? ('PJ saat ini: ' + escapeHTML(curPic) + ' [' + curLoad + '/' + MAX_ROOMS_PER_PIC + ']') : 'Belum ada PJ') + '</span>',
+                '</label>'
+              ].join('');
+            }).join('') || '<div style="padding:12px;text-align:center;color:#64748b;font-size:12px;">Tidak ada ruangan yang cocok.</div>';
+
+            box.querySelectorAll('.bm-rm-chk').forEach(function(chk) {
+              chk.addEventListener('change', function() {
+                const k = chk.dataset.key;
+                if (chk.checked) {
+                  if (selectedRoomKeys.size >= MAX_ROOMS_PER_PIC) {
+                    chk.checked = false;
+                    alert('1 Musyrif / Wali maksimal hanya dapat memegang ' + MAX_ROOMS_PER_PIC + ' kamar/ruangan.');
+                    return;
+                  }
+                  selectedRoomKeys.add(k);
+                } else {
+                  selectedRoomKeys.delete(k);
+                }
+                updateBadge();
+                drawRoomCheckboxes();
+              });
+            });
+          }
+
+          function prefillFromPic() {
+            const pName = getActivePicName().toLowerCase();
+            selectedRoomKeys.clear();
+            if (pName) {
+              allRoomList.forEach(function(rm) {
+                if (String(rm.pic || '').trim().toLowerCase() === pName && selectedRoomKeys.size < MAX_ROOMS_PER_PIC) {
+                  selectedRoomKeys.add(rm.key);
+                }
+              });
+            }
+            updateBadge();
+            drawRoomCheckboxes();
+          }
+
+          document.getElementById('bm_pic_sel').addEventListener('change', prefillFromPic);
+          document.getElementById('bm_pic_man').addEventListener('input', prefillFromPic);
+          document.getElementById('bm_filter_txt').addEventListener('input', drawRoomCheckboxes);
+          drawRoomCheckboxes();
+
+          function closeBatchModal() { modal.remove(); }
+          document.getElementById('bm_close_top').addEventListener('click', closeBatchModal);
+          document.getElementById('bm_cancel').addEventListener('click', closeBatchModal);
+
+          document.getElementById('bm_save').addEventListener('click', async function() {
+            const picFinal = getActivePicName();
+            if (!picFinal) {
+              alert('Pilih atau ketik nama Musyrif / Wali terlebih dahulu.');
+              return;
+            }
+            if (selectedRoomKeys.size === 0) {
+              alert('Centang minimal 1 kamar/ruangan (maksimal 4 kamar).');
+              return;
+            }
+            if (selectedRoomKeys.size > MAX_ROOMS_PER_PIC) {
+              alert('Maksimal 4 kamar/ruangan per Musyrif / Wali.');
+              return;
+            }
+            const btnSave = document.getElementById('bm_save');
+            btnSave.disabled = true;
+            btnSave.textContent = '⏳ Menyimpan...';
+            try {
+              const payload = [];
+              selectedRoomKeys.forEach(function(k) {
+                const rm = uniqueRooms[k];
+                if (rm) {
+                  payload.push({
+                    id: rm.id || '',
+                    building: rm.building,
+                    name: rm.name,
+                    floor: rm.floor || '',
+                    pic_room: picFinal
+                  });
+                }
+              });
+              const res = await runGas('batchAssignRoomPicServer', sessionToken, payload, MAX_ROOMS_PER_PIC);
+              alert('✅ Berhasil! "' + picFinal + '" ditetapkan sebagai PJ untuk ' + payload.length + ' ruangan/kamar (batas maks. ' + MAX_ROOMS_PER_PIC + ' kamar).');
+              closeBatchModal();
+              await reloadAllDataAndRender(activePageIndex);
+            } catch (err) {
+              alert(err.message);
+              btnSave.disabled = false;
+              btnSave.textContent = '💾 Simpan Penugasan (Maks. 4 Kamar)';
+            }
+          });
+        });
+      }
+
+      const btnManualFloor = document.getElementById('btnSetManualFloor');
+      if (btnManualFloor) {
+        btnManualFloor.addEventListener('click', async function() {
+          const curRm = uniqueRooms[activeDirRoomKey];
+          const defaultFloor = (curRm && curRm.floor) ? curRm.floor : '';
+          const targetLabel = curRm ? (curRm.name + ' (' + curRm.building + ')') : 'ruangan terpilih';
+          const inputFloor = prompt(
+            'Tentukan Lantai secara manual untuk:\n' + targetLabel + '\n\nContoh: Lantai 1, Lantai 2, Lantai 3, atau kosongkan bila belum ditentukan:',
+            defaultFloor
+          );
+          if (inputFloor === null) return;
+          const cleanFloor = String(inputFloor).trim();
+
+          if (!curRm || !curRm.id) {
+            alert('Pilih ruangan terlebih dahulu pada dropdown ruangan di atas.');
+            return;
+          }
+
+          try {
+            await runGas('updateRoomServer', sessionToken, curRm.id, {
+              building: curRm.building,
+              name: curRm.name,
+              floor: cleanFloor,
+              capacity: curRm.capacity || 0,
+              pic_room: curRm.pic || '',
+              description: ''
+            });
+            alert('✅ Lantai ruangan "' + curRm.name + '" berhasil diperbarui menjadi: ' + (cleanFloor || '(Kosong)') + '.');
+            await reloadAllDataAndRender(activePageIndex);
+          } catch (err) {
+            alert('Gagal menyimpan lantai: ' + err.message);
+          }
+        });
+      }
 
   function openDirCardDesignerModal(opts) {
     const o = opts || {};
