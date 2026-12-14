@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="/api/favicon" />
   <link rel="shortcut icon" type="image/png" href="/api/favicon" />
-  <title>Agenda SEJATI & Notifikasi Telegram — SIM SARPRAS ABSW</title>
+  <title>Agenda SEJATI & Notifikasi Telegram — SIM SIM SARPRAS</title>
   <style>
     :root {
       --primary: #15579d;
@@ -609,6 +609,95 @@
       .btn { width: 100%; justify-content: center; border-radius: 999px; padding: 10px 16px; }
     }
   </style>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --font-display: 'Chakra Petch', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+body, button, input, select, textarea, table, .card, .btn, .badge {
+  font-family: var(--font-body);
+}
+h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+.card, .panel, .box, .modal-content, .login-card, .table-wrap, .stat-card {
+  border-radius: 20px !important;
+}
+button, .btn, input, select, textarea {
+  border-radius: 12px !important;
+}
+.badge, .pill, .tag, .chip {
+  border-radius: 999px !important;
+}
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+.theme-toggle-btn:hover {
+  transform: translateY(-1px);
+  border-color: #10b981;
+}
+html.dark-mode body,
+body.dark-mode {
+  background-color: #0b1120 !important;
+  color: #e2e8f0 !important;
+}
+html.dark-mode .card,
+html.dark-mode .panel,
+html.dark-mode .login-card,
+html.dark-mode .modal-content,
+html.dark-mode .inline-form-box,
+body.dark-mode .card,
+body.dark-mode .panel,
+body.dark-mode .login-card,
+body.dark-mode .modal-content,
+body.dark-mode .inline-form-box {
+  background-color: #111827 !important;
+  color: #e2e8f0 !important;
+  border-color: #1e293b !important;
+}
+html.dark-mode .data-table th,
+body.dark-mode .data-table th {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+html.dark-mode .data-table td,
+body.dark-mode .data-table td {
+  background-color: #111827 !important;
+  color: #e2e8f0 !important;
+  border-color: #1e293b !important;
+}
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea,
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+html.dark-mode .theme-toggle-btn,
+body.dark-mode .theme-toggle-btn {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+</style>
 </head>
 <body>
 
@@ -1001,7 +1090,7 @@
           <div style="display:flex; align-items:flex-end;">
             <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:600; cursor:pointer;">
               <input type="checkbox" id="bcIncludeGroup" checked />
-              Sertakan juga Grup Utama SARPRAS ABSW
+              Sertakan juga Grup Utama SIM SARPRAS
             </label>
           </div>
         </div>
@@ -3117,5 +3206,43 @@
 
     initApp();
   </script>
+<script>
+(function() {
+  var THEME_KEY = 'sim_sarpras_theme_mode_v1';
+  function applySarprasTheme(mode) {
+    var isDark = mode === 'dark';
+    document.documentElement.classList.toggle('dark-mode', isDark);
+    if (document.body) {
+      document.body.classList.toggle('dark-mode', isDark);
+      document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    }
+    try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+    document.querySelectorAll('[data-theme-toggle-btn]').forEach(function(btn) {
+      btn.innerHTML = isDark ? '☀️ Mode Terang' : '🌙 Mode Gelap';
+      btn.setAttribute('aria-label', isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap');
+    });
+  }
+  window.toggleSarprasTheme = function() {
+    var cur = 'light';
+    try { cur = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) {}
+    applySarprasTheme(cur === 'dark' ? 'light' : 'dark');
+  };
+  window.getSarprasTheme = function() {
+    try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; }
+  };
+  window.renderSarprasThemeToggle = function(extraStyle) {
+    var isDark = window.getSarprasTheme() === 'dark';
+    var st = extraStyle ? (' style="' + extraStyle + '"') : '';
+    return '<button type="button" class="theme-toggle-btn" data-theme-toggle-btn="1" onclick="toggleSarprasTheme()"' + st + '>' +
+      (isDark ? '☀️ Mode Terang' : '🌙 Mode Gelap') + '</button>';
+  };
+  var saved = 'light';
+  try { saved = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) {}
+  applySarprasTheme(saved);
+  document.addEventListener('DOMContentLoaded', function() {
+    applySarprasTheme(window.getSarprasTheme());
+  });
+})();
+</script>
 </body>
 </html>
