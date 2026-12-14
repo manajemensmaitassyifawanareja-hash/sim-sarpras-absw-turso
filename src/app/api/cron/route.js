@@ -26,23 +26,16 @@ export async function GET() {
     const combinedItems = [...overdueYesterday, ...dueToday];
     for (const item of combinedItems) {
       const isOverdue = String(item.next_date || '') < today;
+      const overdueLine = isOverdue ? '⚠️ <i>Carry-over dari jadwal sebelumnya yang belum selesai</i>\n' : '';
       const text =
-        `⏰ <b>PENGINGAT HARIAN (05:00 WIB) — TUGAS &amp; WO HARI INI</b>
-` +
-        `${isOverdue ? '⚠️ <i>Carry-over dari jadwal sebelumnya yang belum selesai</i>
-' : ''}` +
-        `Gedung: <b>${escapeHtml(item.building || '-')}</b>
-` +
-        `Zona / Ruang: ${escapeHtml(item.zone || 'Semua Ruangan')}
-` +
-        `Kategori / WO: <b>${escapeHtml(item.category || '-')}</b>
-` +
-        `Jadwal: <code>${escapeHtml(item.next_date || today)}</code>
-` +
-        `PJ / Petugas Lapangan: <b>${escapeHtml(item.pic_name || 'Pak Yudi / Pak Bimo')}</b>
-
-` +
-        `📋 <i>Checklist CS: Apakah seluruh kegiatan hari ini sudah selesai? Mohon pastikan setiap penyelesaian disertai unggahan foto bukti di topik yang sesuai.</i>`;
+        '⏰ <b>PENGINGAT HARIAN (05:00 WIB) — TUGAS &amp; WO HARI INI</b>\n' +
+        overdueLine +
+        'Gedung: <b>' + escapeHtml(item.building || '-') + '</b>\n' +
+        'Zona / Ruang: ' + escapeHtml(item.zone || 'Semua Ruangan') + '\n' +
+        'Kategori / WO: <b>' + escapeHtml(item.category || '-') + '</b>\n' +
+        'Jadwal: <code>' + escapeHtml(item.next_date || today) + '</code>\n' +
+        'PJ / Petugas Lapangan: <b>' + escapeHtml(item.pic_name || 'Pak Yudi / Pak Bimo') + '</b>\n\n' +
+        '📋 <i>Checklist CS: Apakah seluruh kegiatan hari ini sudah selesai? Mohon pastikan setiap penyelesaian disertai unggahan foto bukti di topik yang sesuai.</i>';
       const kb = [[
         { text: '✅ Sudah Selesai (+Foto)', callback_data: `INSP_DONE:${item.id}` },
         { text: '🔧 Ada Temuan / WO', callback_data: `INSP_SRP:${item.id}` }
