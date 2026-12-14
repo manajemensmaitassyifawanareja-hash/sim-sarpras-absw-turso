@@ -772,88 +772,65 @@ export async function PUT(request) {
       });
 
       const groupId = process.env.TELEGRAM_GROUP_CHAT_ID || '-1004428846281';
-      const dashboardUmumUrl = 'https://verceltursoapp.vercel.app/';
-      const sejatiPortalUrl = `${dashboardUmumUrl}sejati.html?mode=public`;
+      const portalLink = 'https://verceltursoapp.vercel.app/sejati.html?mode=public';
 
-      const summaryLines = formattedRows.slice(0, 20).map((fr, idx) =>
+      const summaryLines = formattedRows.slice(0, 25).map((fr, idx) =>
         `${idx + 1}. <b>${fr.room_name}</b> (${fr.building})\n   👤 PJ Ruangan: <b>${fr.pj_ruangan}</b>${fr.petugas_tambahan !== '-' ? ` | Tambahan: ${fr.petugas_tambahan}` : ''} | Tugas: [${fr.nomor_tugas}]`
       ).join('\n');
-      const moreNote = formattedRows.length > 20 ? `\n<i>...dan ${formattedRows.length - 20} ruangan lainnya tercantum lengkap pada lampiran PDF.</i>` : '';
+      const moreNote = formattedRows.length > 25 ? `\n<i>...dan ${formattedRows.length - 25} ruangan lainnya tercantum lengkap pada file PDF terlampir.</i>` : '';
 
       const captionText =
         `Assalamu'alaikum Wr. Wb.\n` +
-        `Bapak/Ibu Asatidz &amp; Tim SARPRAS ABSW yang dirahmati Allah,\n\n` +
-        `Mohon izin menyampaikan <b>Daftar Pembagian Tugas &amp; PJ Kerja Bakti Agenda SEJATI</b> (Persiapan Sebelum Liburan) — <b>SMAIT As-Syifa Boarding School Wanareja</b>:\n` +
-        `• Kode Agenda: <code>${ag.agenda_code}</code>\n` +
-        `• Nama Agenda: <b>${ag.agenda_title}</b>\n` +
-        `• Tanggal Pelaksanaan: <b>${ag.execution_date}</b>\n` +
-        `• Koordinator Lapangan: ${ag.pic_coordinator || '-'}\n` +
-        `• Cakupan: <b>${formattedRows.length} ruangan terpilih</b>\n\n` +
-        `Berkas PDF resmi daftar pembagian PJ &amp; 10 kegiatan persiapan liburan telah kami lampirkan. Mohon ta'awun-nya kepada para PJ ruangan untuk mengisi checklist setelah selesai bertugas melalui portal SEJATI atau mengakses SIM Dashboard Umum:\n` +
-        `• 🌐 SIM Dashboard Umum: ${dashboardUmumUrl}\n` +
-        `• 🧹 Portal Update SEJATI: ${sejatiPortalUrl}\n\n` +
-        `Jazakumullahu khairan katsiran atas perhatian dan kerja samanya.\nWassalamu'alaikum Wr. Wb.`;
+        `Ustadz/Ustadzah yang kami hormati,\n\n` +
+        `📋 <b>PEMBAGIAN TUGAS &amp; PJ KERJA BAKTI SEJATI</b>\n` +
+        `Kode Agenda: <code>${ag.agenda_code}</code>\n` +
+        `Agenda: <b>${ag.agenda_title}</b>\n` +
+        `Tanggal: <b>${ag.execution_date}</b>\n` +
+        `Koordinator: ${ag.pic_coordinator || '-'}\n` +
+        `Total Ruangan: <b>${formattedRows.length} ruangan</b>\n\n` +
+        `File PDF resmi daftar pembagian PJ &amp; 10 kegiatan persiapan sebelum liburan terlampir di atas. Mohon berkenan masing-masing PJ ruangan mengisi checklist selesai melalui portal:\n` +
+        `👉 ${portalLink}\n\n` +
+        `Jazakumullahu khairan katsiran atas perhatian dan kerja samanya.\n` +
+        `Wassalamu'alaikum Wr. Wb.`;
 
-      const withTimeout = (p, ms = 12000) => Promise.race([
-        p,
-        new Promise((resolve) => setTimeout(() => resolve({ ok: false, error: 'Timeout jaringan Telegram' }), ms))
-      ]);
-
-      const [, recSendRes] = await Promise.all([
-        withTimeout(sendTelegramDocument(groupId, pdfData.buffer, pdfData.filename, captionText, null), 12000),
-        withTimeout(
-          sendTelegramRaw(
-            groupId,
-            `📌 <b>RINCIAN PEMBAGIAN PJ PER RUANGAN (${ag.agenda_code})</b>\n` +
-            `🌐 SIM Dashboard Umum: ${dashboardUmumUrl}\n\n` +
-            `${summaryLines}${moreNote}`,
-            null
-          ),
-          8000
-        ),
-      ]);
+      const docSendRes = await sendTelegramDocument(groupId, pdfData.buffer, pdfData.filename, captionText, null);
+      await sendTelegramRaw(
+        groupId,
+        `📌 <b>RINCIAN PENUGASAN PER RUANGAN (${ag.agenda_code})</b>\n\n${summaryLines}${moreNote}`,
+        null
+      );
 
       let personalSent = 0;
       if (body.notify_personal !== false) {
-        const personalJobs = [];
         const notifiedSet = new Set();
         for (const fr of formattedRows) {
           for (const cid of fr.chat_ids) {
             const dedupKey = `${cid}||${fr.building}||${fr.room_name}`;
             if (notifiedSet.has(dedupKey)) continue;
             notifiedSet.add(dedupKey);
-            personalJobs.push(
-              withTimeout(
-                sendTelegramRaw(
-                  cid,
-                  `Assalamu'alaikum Wr. Wb.\n` +
-                  `Halo <b>${fr.pj_ruangan}</b>, mohon izin menyampaikan amanah tugas <b>Agenda SEJATI (${ag.agenda_code})</b>:\n` +
-                  `• Agenda: <b>${ag.agenda_title}</b> (${ag.execution_date})\n` +
-                  `• Gedung / Area: <b>${fr.building}</b>\n` +
-                  `• Ruangan: <b>${fr.room_name}</b>\n` +
-                  `• Nomor Tugas Wajib: <b>[${fr.nomor_tugas}]</b>\n\n` +
-                  `Silakan memperbarui status checklist setelah selesai bertugas melalui:\n` +
-                  `• 🌐 SIM Dashboard Umum: ${dashboardUmumUrl}\n` +
-                  `• 🧹 Portal SEJATI: ${sejatiPortalUrl}\n\n` +
-                  `Jazakumullahu khairan katsiran.\nWassalamu'alaikum Wr. Wb.`,
-                  null
-                ),
-                6000
-              )
+            const rPersonal = await sendTelegramRaw(
+              cid,
+              `Assalamu'alaikum Wr. Wb.\n` +
+              `Ustadz/Ustadzah <b>${fr.pj_ruangan}</b> yang kami hormati, mohon berkenan menerima penugasan berikut:\n\n` +
+              `🔔 <b>PENUGASAN AGENDA SEJATI (${ag.agenda_code})</b>\n` +
+              `Agenda: <b>${ag.agenda_title}</b> (${ag.execution_date})\n` +
+              `🏢 Gedung: <b>${fr.building}</b>\n` +
+              `🚪 Ruangan: <b>${fr.room_name}</b>\n` +
+              `📝 Nomor Tugas Wajib: <b>[${fr.nomor_tugas}]</b>\n\n` +
+              `Mohon berkenan mengisi checklist selesai melalui portal:\n` +
+              `👉 ${portalLink}\n\n` +
+              `Jazakumullahu khairan katsiran.\n` +
+              `Wassalamu'alaikum Wr. Wb.`,
+              null
             );
+            if (rPersonal?.ok) personalSent++;
           }
-        }
-        if (personalJobs.length) {
-          const pResults = await Promise.all(personalJobs);
-          personalSent = pResults.filter((x) => x && x.ok).length;
         }
       }
 
-      const groupOk = Boolean(recSendRes?.ok);
-
       return NextResponse.json({
         success: true,
-        group_ok: groupOk,
+        group_ok: Boolean(docSendRes?.ok),
         group_error: docSendRes?.description || docSendRes?.error || '',
         personal_sent: personalSent,
         pdf_base64: pdfData.base64,

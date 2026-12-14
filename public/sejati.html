@@ -548,17 +548,10 @@
       box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
     }
 
-    @page landscapeSheet {
-      size: A4 landscape;
-      margin: 9mm;
-    }
     @media print {
       @page {
         size: A4 portrait;
         margin: 10mm;
-      }
-      body.printing-pj-list #pjListPrintableArea {
-        page: landscapeSheet;
       }
       body { background: #fff; color: #000; font-size: 9.5pt; }
       .no-print { display: none !important; }
@@ -865,10 +858,8 @@
 
         <!-- LEMBAR RESMI LIST PJ DENGAN KOP SURAT -->
         <div id="pjListPrintableArea">
-                    <!-- KOP SURAT RESMI DARI KOP A4 new.docx -->
-          <div style="width:100%;margin-bottom:10px;border-bottom:2.5px solid #0f172a;padding-bottom:6px;background:#ffffff;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-            <img src="/kop-header.png" alt="Kop Surat Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%;max-height:135px;object-fit:contain;display:block;margin:0 auto;" />
-          </div>
+          <div class="kop-surat-img-wrap">
+            <img src="/kop-header.png" alt="Kop Surat Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:130px; object-fit:contain;" />
           </div>
 
           <div style="text-align:center; margin-bottom:10px;">
@@ -882,9 +873,8 @@
 
           <div class="print-only" id="page4SignatoriesPrintBox" style="margin-top:14px;"></div>
 
-                    <div class="print-only" style="margin-top:14px;padding-top:8px;border-top:2px solid #14532d;display:flex;justify-content:space-between;font-size:0.75rem;color:#334155;">
-            <span><strong>SIM SARPRAS DIGITAL</strong> — SMAIT As-Syifa Boarding School Wanareja</span>
-            <span>#Mencetak Generasi Calon Pemimpin yang Berakhlak, Hafidz dan Berprestasi</span>
+          <div class="print-only" style="margin-top:14px;">
+            <img src="/kop-footer.jpg" alt="Footer Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:75px; object-fit:contain;" />
           </div>
         </div>
 
@@ -2131,7 +2121,6 @@
         return;
       }
 
-      const saveJobs = [];
       for (let idx = 0; idx < internalRows.length; idx++) {
         const item = internalRows[idx];
         const bInfo = buildingPjMap[item.building] || { pjName: '', pjChatId: '', taskNote: '' };
@@ -2158,15 +2147,12 @@
           item.assigned_task_note = bInfo.taskNote;
         }
 
-        saveJobs.push(
-          fetch('/api/sejati', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'assign_pj', item }),
-          })
-        );
+        await fetch('/api/sejati', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'assign_pj', item }),
+        });
       }
-      await Promise.all(saveJobs);
 
       await loadInternalAgenda(internalAgenda.id, false);
       await onPublicAgendaChange();
@@ -2185,24 +2171,20 @@
 
       const b3 = document.getElementById('btnP3SaveAndBroadcast');
       const b4 = document.getElementById('btnP4BroadcastPdf');
-      if (b3) { b3.disabled = true; b3.textContent = '⏳ Menyimpan PJ...'; }
-      if (b4) { b4.disabled = true; b4.textContent = '⏳ Membuat PDF & Mengirim...'; }
+      if (b3) { b3.disabled = true; b3.textContent = '⏳ Menyimpan & Mengirim PDF...'; }
+      if (b4) { b4.disabled = true; b4.textContent = '⏳ Mengirim PDF ke Telegram...'; }
 
       try {
+        // 1. Simpan seluruh PJ Gedung & PJ Ruangan terlebih dahulu
         await saveAllPjAssignments(false);
         if (moveToPage4First) {
           goSejatiInternalPage(4);
         }
-        renderPage4PjListSheet();
-        if (b3) b3.textContent = '⏳ Mengirim PDF ke Telegram...';
-        if (b4) b4.textContent = '⏳ Mengirim PDF ke Telegram...';
 
-        const ctrl = new AbortController();
-        const timerId = setTimeout(() => ctrl.abort(), 20000);
+        // 2. Generate PDF resmi List PJ & Tugas lalu broadcast ke Grup SARPRAS General
         const res = await fetch('/api/sejati', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          signal: ctrl.signal,
           body: JSON.stringify({
             action: 'broadcast_pj_pdf',
             agenda_id: internalAgenda.id,
@@ -2210,25 +2192,37 @@
             notify_personal: true,
           }),
         });
-        clearTimeout(timerId);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal mengirim broadcast PDF ke Telegram.');
 
+        // 3. Otomatis unduh file PDF ke perangkat operator agar siap langsung diprint
+        if (data.pdf_base64) {
+          const bin = atob(data.pdf_base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = data.pdf_filename || `Pembagian_PJ_SEJATI_${internalAgenda.agenda_code}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2500);
+        }
+
         const grpMsg = data.group_ok
-          ? '✅ Assalamu\'alaikum! File PDF Pembagian PJ & pesan bernuansa As-Syifa Wanareja (beserta link https://verceltursoapp.vercel.app/) berhasil dikirim ke Grup Telegram SARPRAS (General)!'
-          : `⚠️ Penugasan tersimpan, namun pengiriman grup Telegram melaporkan: ${data.group_error || 'cek TELEGRAM_GROUP_CHAT_ID'}`;
-        alert(`${grpMsg}\n📩 Notifikasi personal terkirim ke ${data.personal_sent || 0} PJ ruangan tertaut.\n🌐 Link SIM Dashboard Umum: https://verceltursoapp.vercel.app/`);
+          ? '✅ File PDF Pembagian PJ & Tugas berhasil dikirim ke Grup Telegram SARPRAS (General)!'
+          : `⚠️ PDF berhasil dibuat & diunduh, namun pengiriman grup Telegram melaporkan: ${data.group_error || 'cek TELEGRAM_GROUP_CHAT_ID'}`;
+        alert(`${grpMsg}\n📩 Notifikasi personal terkirim ke ${data.personal_sent || 0} PJ ruangan tertaut.\n📄 File PDF juga otomatis terunduh untuk dicetak.`);
       } catch (err) {
-        const msg = err && err.name === 'AbortError'
-          ? 'Waktu pengiriman melewati batas 20 detik. Periksa koneksi jaringan atau token Bot Telegram di Vercel.'
-          : err.message;
-        alert('Gagal proses broadcast PDF: ' + msg);
+        alert('Gagal proses broadcast PDF: ' + err.message);
       } finally {
         if (b3) { b3.disabled = false; b3.textContent = '📢 Simpan & Broadcast PDF ke Grup Telegram'; }
         if (b4) { b4.disabled = false; b4.textContent = '📢 Broadcast PDF PJ ke Grup Telegram (General)'; }
       }
     }
 
+    /* ---------------- HALAMAN 4: LIST PEMBAGIAN PJ & TUGAS (HEMAT KERTAS) ---------------- */
     function renderPage4PjListSheet() {
       const container = document.getElementById('page4PjSummaryContainer');
       const legendBox = document.getElementById('sheetTenActivitiesLegend');
@@ -2238,10 +2232,8 @@
         ? internalAgenda.activity_slots
         : draftTenSlots;
 
-      const dashboardRefHtml = '<div style="margin-top:6px;padding-top:5px;border-top:1px dashed #94a3b8;color:#065f46;font-weight:700;">🌐 SIM Dashboard Umum: <a href="https://verceltursoapp.vercel.app/" target="_blank" style="color:#0f172a;">https://verceltursoapp.vercel.app/</a></div>';
-
       if (legendBox) {
-        legendBox.innerHTML = `${dashboardRefHtml}
+        legendBox.innerHTML = `
           <strong>Daftar 10 Kegiatan Bebersih &amp; Persiapan Sebelum Meninggalkan Area Sebelum Liburan:</strong>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;margin-top:4px;">
             ${slots.map((s, idx) => `<div><strong>(${idx + 1})</strong> ${s}</div>`).join('')}
@@ -2325,11 +2317,255 @@
     }
 
     function printPjListSheet() {
-      renderPage4PjListSheet();
       document.body.classList.remove('printing-completed-pdfs');
       document.body.classList.add('printing-pj-list');
       window.print();
       setTimeout(() => document.body.classList.remove('printing-pj-list'), 500);
+    }
+
+    /* ---------------- HALAMAN 5: RUANGAN SELESAI, TANDA TANGAN & CETAK PDF ---------------- */
+    async function refreshCompletedRoomsPage5() {
+      if (internalAgenda && internalAgenda.id) {
+        await loadInternalAgenda(internalAgenda.id, false);
+      }
+      renderSejatiSigRowsEditor();
+      renderPage5CompletedRooms();
+    }
+
+    function renderPage5CompletedRooms() {
+      const boxWrap = document.getElementById('page5CompletedBoxesContainer');
+      const topPrintAllBtn = document.getElementById('btnPrintAllCompletedRooms');
+      if (!boxWrap) return;
+
+      const doneEntries = [];
+      internalRows.forEach((r, idx) => {
+        if (r.status_ruangan === 'Selesai Dicek') {
+          const workers = (roomWorkersMap[idx] || []).map((x) => String(x || '').trim()).filter(Boolean);
+          doneEntries.push({ row: r, origIdx: idx, workers });
+        }
+      });
+
+      if (topPrintAllBtn) {
+        topPrintAllBtn.textContent = `🖨️ Cetak PDF Semua Ruangan Selesai (${doneEntries.length} Ruangan)`;
+        topPrintAllBtn.disabled = doneEntries.length === 0;
+      }
+
+      if (!doneEntries.length) {
+        boxWrap.innerHTML = `<div style="padding:22px;text-align:center;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:18px;color:#475569;font-size:0.86rem;">
+          <strong>Belum ada ruangan yang selesai diperiksa &amp; dibersihkan.</strong><br/>
+          Setelah petugas lapangan mengisi dan menyimpan checklist ruangan di <strong>Portal Petugas Lapangan</strong> (atau upload CSV di Halaman 4), box ruangan selesai akan otomatis muncul di sini untuk dicetak ke PDF.
+        </div>`;
+        return;
+      }
+
+      boxWrap.innerHTML = `<div class="done-room-box-grid">` + doneEntries.map((entry) => {
+        const r = entry.row;
+        const totalAssigned = r.assigned_tasks.filter(Boolean).length;
+        const totalChecked = r.assigned_tasks.reduce((acc, on, sIdx) => acc + (on && r.checked_tasks[sIdx] ? 1 : 0), 0);
+        const checkerName = r.checked_by || (entry.workers.join(', ') || r.assigned_pj_name || '-');
+        const checkedTime = r.checked_at ? new Date(r.checked_at).toLocaleString('id-ID') : '-';
+
+        return `
+          <div class="done-room-box">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                <div>
+                  <div style="font-size:0.72rem;font-weight:700;color:#475569;">${r.building}</div>
+                  <div style="font-size:1.05rem;font-weight:800;color:#064e3b;">🚪 ${r.room_name}</div>
+                </div>
+                <span class="badge-ok">✅ Selesai Dicek</span>
+              </div>
+              <div style="font-size:0.8rem;color:#334155;display:grid;gap:3px;margin-top:8px;">
+                <div><strong>Pemeriksa:</strong> ${checkerName}</div>
+                <div><strong>Progres Tugas:</strong> ${totalChecked}/${totalAssigned} kegiatan selesai ☑</div>
+                <div><strong>Waktu Selesai:</strong> ${checkedTime}</div>
+                <div><strong>Temuan / Catatan:</strong> ${r.chk_7_temuan_kerusakan || 'Aman (tidak ada kerusakan)'}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                ${r.evidence_data_url ? `<a href="${r.evidence_data_url}" download="${r.evidence_file_name || 'bukti_sejati'}" class="btn btn-outline btn-sm">📎 Unduh Foto Bukti</a>` : ''}
+                ${r.chk_7_temuan_kerusakan ? `<button type="button" class="btn btn-outline btn-sm" onclick="syncDamageFromInternal(${entry.origIdx})">🚨 Jadikan Tiket SRP</button>` : ''}
+              </div>
+            </div>
+            <div style="padding-top:8px;border-top:1px dashed #a7f3d0;display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-success btn-sm" style="width:100%;justify-content:center;" onclick="printCompletedRoomsPdf('${r.id}')">
+                🖨️ Cetak / Simpan PDF Hasil Pemeriksaan
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function buildPerRoomSignatoriesHtml(roomWorkersList, checkerFallback) {
+      const execDate = (internalAgenda && internalAgenda.execution_date) || '...................... 2026';
+      const coordName = (internalAgenda && internalAgenda.pic_coordinator) || '................................................';
+      const workerNamesStr = (roomWorkersList && roomWorkersList.length)
+        ? roomWorkersList.join(' / ')
+        : (checkerFallback || '................................................');
+
+      const sigs = (Array.isArray(sejatiSignatories) && sejatiSignatories.length)
+        ? sejatiSignatories
+        : [
+            { headerLabel: 'Pelaksana / Pemeriksa Ruangan,', roleTitle: 'Petugas Ruangan', fullNameWithTitle: '{PETUGAS_RUANGAN}', showLocationDate: false },
+            { headerLabel: 'Diperiksa oleh,', roleTitle: 'Koordinator Agenda SEJATI', fullNameWithTitle: '{KOORDINATOR}', showLocationDate: false },
+            { headerLabel: 'Mengetahui & Menyetujui,', roleTitle: 'WKS HUMSAR', fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr', showLocationDate: true }
+          ];
+
+      const cols = Math.min(4, Math.max(1, sigs.length));
+      return `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:14px;margin-top:14px;text-align:center;font-size:0.8rem;page-break-inside:avoid;">` +
+        sigs.map((sig, sIdx) => {
+          const topLine = sig.showLocationDate ? `Subang, ${execDate}<br/>` : '';
+          let rawName = String(sig.fullNameWithTitle || '').trim();
+          if (!rawName || rawName === '................................................') {
+            if (sIdx === 0 && workerNamesStr !== '................................................') {
+              rawName = workerNamesStr;
+            } else {
+              rawName = '................................................';
+            }
+          }
+          const resolvedName = rawName
+            .replace(/\{PETUGAS_RUANGAN\}/gi, workerNamesStr)
+            .replace(/\{KOORDINATOR\}/gi, coordName)
+            .replace(/\{PENGAJU\}/gi, coordName)
+            .replace(/\{PJ_RUANGAN\}/gi, workerNamesStr);
+          return `
+            <div>
+              <div>${topLine}${sig.headerLabel || 'Mengetahui,'}${sig.roleTitle ? '<br/>' + sig.roleTitle : ''}</div>
+              <div style="height:48px;"></div>
+              <div>( <strong>${resolvedName}</strong> )</div>
+            </div>
+          `;
+        }).join('') +
+      `</div>`;
+    }
+
+    function printCompletedRoomsPdf(targetRoomId) {
+      const doneEntries = [];
+      internalRows.forEach((r, idx) => {
+        if (r.status_ruangan === 'Selesai Dicek') {
+          if (targetRoomId === 'ALL' || String(r.id) === String(targetRoomId)) {
+            const workers = (roomWorkersMap[idx] || []).map((x) => String(x || '').trim()).filter(Boolean);
+            doneEntries.push({ row: r, origIdx: idx, workers });
+          }
+        }
+      });
+
+      if (!doneEntries.length) {
+        alert('Belum ada ruangan selesai yang siap dicetak ke PDF.');
+        return;
+      }
+
+      const slots = (internalAgenda && Array.isArray(internalAgenda.activity_slots) && internalAgenda.activity_slots.length === 10)
+        ? internalAgenda.activity_slots
+        : draftTenSlots;
+      const agendaCode = (internalAgenda && internalAgenda.agenda_code) || '-';
+      const agendaTitle = (internalAgenda && internalAgenda.agenda_title) || 'Kerja Bakti Agenda SEJATI';
+      const execDate = (internalAgenda && internalAgenda.execution_date) || '-';
+
+      const printArea = document.getElementById('completedPdfPrintArea');
+      printArea.innerHTML = doneEntries.map((entry, pageIdx) => {
+        const r = entry.row;
+        const pjGedungName = (buildingPjMap[r.building]?.pjName) || '-';
+        const bldGeneralNote = (buildingPjMap[r.building]?.taskNote) || '';
+        const workersDisplay = entry.workers.length
+          ? entry.workers.map((w, wi) => `${wi + 1}. ${w}`).join(' &nbsp;|&nbsp; ')
+          : (r.checked_by || '-');
+
+        const activeTasks = [];
+        for (let sIdx = 0; sIdx < 10; sIdx++) {
+          if (r.assigned_tasks[sIdx]) {
+            activeTasks.push({
+              slotNum: sIdx + 1,
+              text: slots[sIdx] || DEFAULT_TEN_SLOTS[sIdx],
+              done: Boolean(r.checked_tasks[sIdx])
+            });
+          }
+        }
+
+        const taskRowsHtml = activeTasks.map((t, tNo) => `
+          <tr>
+            <td class="center" style="width:34px;font-weight:800;">${tNo + 1}</td>
+            <td class="center" style="width:54px;font-weight:700;color:#065f46;">Slot #${t.slotNum}</td>
+            <td style="font-size:0.84rem;line-height:1.4;padding:7px 9px;"><strong>${t.text}</strong></td>
+            <td class="center" style="width:68px;font-size:1.15rem;font-weight:800;color:${t.done ? '#15803d' : '#64748b'};">${t.done ? '☑' : '☐'}</td>
+            <td style="width:160px;font-size:0.75rem;color:#334155;">${t.done ? 'Selesai &amp; Terverifikasi' : 'Belum Dicek'}</td>
+          </tr>
+        `).join('');
+
+        const hasDamage = Boolean(String(r.chk_7_temuan_kerusakan || '').trim());
+        const noteCombined = [r.assigned_task_note, bldGeneralNote].filter(Boolean).join(' · ') || 'Pemeriksaan kebersihan, kelistrikan & keamanan sarana sebelum meninggalkan area sebelum liburan.';
+
+        return `
+          <div class="per-room-sheet-card">
+            <div class="kop-surat-img-wrap" style="margin-bottom:8px;">
+              <img src="/kop-header.png" alt="Kop Surat Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:115px; object-fit:contain;" />
+            </div>
+
+            <div style="text-align:center;margin-bottom:8px;">
+              <div style="font-size:1rem;font-weight:800;text-decoration:underline;">BERITA ACARA &amp; HASIL PEMERIKSAAN AGENDA "SEJATI" (PER RUANGAN)</div>
+              <div style="font-size:0.78rem;color:#334155;">No. Agenda: <strong>${agendaCode}</strong> &nbsp;|&nbsp; ${agendaTitle} &nbsp;|&nbsp; Tanggal: <strong>${execDate}</strong> &nbsp;|&nbsp; Lembar <strong>${pageIdx + 1}</strong> dari <strong>${doneEntries.length}</strong></div>
+            </div>
+
+            <div class="room-big-banner">
+              <div>
+                <div style="font-size:0.72rem;font-weight:700;opacity:0.9;text-transform:uppercase;">Gedung / Area: ${r.building}</div>
+                <div style="font-size:1.15rem;font-weight:800;">🚪 RUANGAN: ${r.room_name}</div>
+              </div>
+              <div style="text-align:right;">
+                <span style="background:rgba(255,255,255,0.22);padding:4px 11px;border-radius:999px;font-size:0.76rem;font-weight:800;">
+                  STATUS: SELESAI DIPERIKSA ✅
+                </span>
+              </div>
+            </div>
+
+            <div class="per-room-meta-grid">
+              <div class="per-room-meta-item"><strong>PJ Gedung:</strong> ${pjGedungName}</div>
+              <div class="per-room-meta-item"><strong>Waktu Selesai:</strong> ${r.checked_at ? new Date(r.checked_at).toLocaleString('id-ID') : execDate}</div>
+              <div class="per-room-meta-item"><strong>PJ Ruangan (Wali):</strong> ${entry.workers[0] || r.checked_by || '-'}</div>
+              <div class="per-room-meta-item"><strong>Petugas Tambahan:</strong> ${entry.workers.slice(1).join(', ') || '-'}</div>
+              <div class="per-room-meta-item" style="grid-column:1 / -1;"><strong>Keterangan Agenda:</strong> ${noteCombined}</div>
+            </div>
+
+            <table class="checklist-table" style="margin-bottom:10px;">
+              <thead>
+                <tr>
+                  <th style="width:34px;">No</th>
+                  <th style="width:54px;">Kode</th>
+                  <th>Uraian Kegiatan Bebersih &amp; Persiapan Sebelum Liburan</th>
+                  <th style="width:68px;">Hasil</th>
+                  <th style="width:160px;">Status Pelaksanaan</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${taskRowsHtml}
+              </tbody>
+            </table>
+
+            <div style="border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:0.78rem;background:#f8fafc;margin-bottom:8px;">
+              <div style="font-weight:800;margin-bottom:4px;">Catatan / Temuan Kerusakan Sarana Sebelum Liburan:</div>
+              <div style="min-height:22px;color:#0f172a;">${hasDamage ? r.chk_7_temuan_kerusakan : 'Tidak ditemukan kerusakan sarana prasarana (kondisi ruangan bersih, aman, dan kelistrikan sudah dimatikan sesuai prosedur).'}</div>
+              <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #94a3b8;display:flex;gap:18px;flex-wrap:wrap;font-weight:700;">
+                <span>Kesimpulan Akhir Ruangan:</span>
+                <span>${!hasDamage ? '☑' : '☐'} AMAN &amp; SIAP DITINGGAL LIBURAN</span>
+                <span>${hasDamage ? '☑' : '☐'} ADA TEMUAN KERUSAKAN (TINDAK LANJUT SARPRAS)</span>
+              </div>
+            </div>
+
+            ${buildPerRoomSignatoriesHtml(entry.workers, r.checked_by)}
+
+            <div style="margin-top:10px;">
+              <img src="/kop-footer.jpg" alt="Footer Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:62px; object-fit:contain;" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.body.classList.remove('printing-pj-list');
+      document.body.classList.add('printing-completed-pdfs');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-completed-pdfs');
+      }, 500);
     }
 
     function downloadSejatiCsv() {

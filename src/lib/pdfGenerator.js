@@ -514,31 +514,6 @@ export function buildDirRoomPdf({
 }
 
 
-function wrapWordsClean(text, maxChars) {
-  const clean = String(text ?? '')
-    .replace(/\r?\n/g, ' ')
-    .replace(/\s+/g, ' ')
-    .replace(/\.Gr\s*,\s*\./gi, ', Gr.')
-    .replace(/,\s*\./g, '.')
-    .trim();
-  if (!clean) return ['-'];
-  const words = clean.split(' ');
-  const lines = [];
-  let cur = '';
-  for (const w of words) {
-    if (!cur) {
-      cur = w;
-    } else if (cur.length + 1 + w.length <= maxChars) {
-      cur += ' ' + w;
-    } else {
-      lines.push(cur);
-      cur = w;
-    }
-  }
-  if (cur) lines.push(cur);
-  return lines.length ? lines : ['-'];
-}
-
 export function buildSejatiPjListPdf({
   agendaCode,
   agendaTitle,
@@ -551,8 +526,8 @@ export function buildSejatiPjListPdf({
 }) {
   const marginX = 32;
   const tableW = 842 - marginX * 2; // 778 pt
-  // Columns: No(28), Gedung / Area(124), Nama Ruangan(168), PJ Gedung(128), PJ Ruangan / Wali(156), Petugas Tambahan(108), Tugas(66)
-  const colWidths = [28, 124, 168, 128, 156, 108, 66];
+  // Columns: No(26), Gedung(135), Ruangan(150), PJ Gedung(125), PJ Ruangan / Wali(150), Petugas Tambahan(122), Tugas(70)
+  const colWidths = [26, 135, 150, 125, 150, 122, 70];
   const colHeaders = ['No', 'Gedung / Area', 'Nama Ruangan', 'PJ Gedung', 'PJ Ruangan (Wali)', 'Petugas Tambahan', 'Tugas'];
 
   const pages = [];
@@ -577,40 +552,38 @@ export function buildSejatiPjListPdf({
   const rowList = Array.isArray(rows) ? rows : [];
 
   const drawHeaderAndLegend = (isFirstPage) => {
-    // Official Top Banner (Kop)
-    drawRect(marginX, 514, tableW, 48, [0.078, 0.325, 0.176], null);
-    drawText(marginX + 14, 544, 'YAYASAN AS-SYIFA AL-KHOERIYYAH - SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA', 10.5, true, [1, 1, 1]);
-    drawText(marginX + 14, 528, 'UNIT SARANA & PRASARANA (SARPRAS ABSW) - DAFTAR PEMBAGIAN TUGAS & PJ AGENDA SEJATI', 8.5, false, [0.85, 0.96, 0.88]);
+    drawRect(marginX, 518, tableW, 44, [0.078, 0.325, 0.176], null);
+    drawText(marginX + 14, 545, 'YAYASAN AS-SYIFA AL-KHOERIYYAH - SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA', 10.5, true, [1, 1, 1]);
+    drawText(marginX + 14, 530, 'UNIT SARANA & PRASARANA (SARPRAS ABSW) - DAFTAR PEMBAGIAN TUGAS & PJ AGENDA SEJATI', 8.5, false, [0.85, 0.96, 0.88]);
 
-    // Title & Metadata Row (cleanly separated so text never overlaps)
-    drawText(marginX, 497, `AGENDA: ${String(agendaTitle || 'KERJA BAKTI AGENDA SEJATI').toUpperCase()} (${agendaCode || '-'})`, 10.5, true);
-    drawText(marginX + 520, 497, `Tanggal: ${executionDate || '-'} | Koordinator: ${coordinatorName || '-'}`, 8.5, false, [0.22, 0.3, 0.4]);
+    drawText(marginX, 501, `AGENDA: ${String(agendaTitle || 'KERJA BAKTI AGENDA SEJATI').toUpperCase()} (${agendaCode || '-'})`, 11, true);
+    drawText(marginX + 540, 501, `Tanggal: ${executionDate || '-'} | Koordinator: ${coordinatorName || '-'}`, 8.5, false, [0.25, 0.33, 0.42]);
 
     if (isFirstPage && slotsList.length) {
-      const boxH = 82;
-      const boxBottom = 489 - boxH;
-      drawRect(marginX, boxBottom, tableW, boxH, [0.97, 0.985, 0.975], [0.55, 0.72, 0.62], 0.65);
-      drawText(marginX + 10, boxBottom + boxH - 13, 'DAFTAR 10 KEGIATAN BEBERSIH & PERSIAPAN SEBELUM LIBURAN:', 8, true, [0.04, 0.37, 0.25]);
+      const boxH = 74;
+      const boxBottom = 493 - boxH;
+      drawRect(marginX, boxBottom, tableW, boxH, [0.97, 0.985, 0.975], [0.55, 0.72, 0.62], 0.6);
+      drawText(marginX + 8, boxBottom + boxH - 12, 'DAFTAR 10 KEGIATAN BEBERSIH & PERSIAPAN SEBELUM LIBURAN:', 8, true, [0.04, 0.37, 0.25]);
       for (let i = 0; i < Math.min(10, slotsList.length); i++) {
         const colIdx = i < 5 ? 0 : 1;
         const rowIdx = i % 5;
-        const lx = marginX + 10 + colIdx * (tableW / 2 - 4);
-        const ly = boxBottom + boxH - 26 - rowIdx * 11.5;
-        const lbl = `(${i + 1}) ${String(slotsList[i] || '').slice(0, 62)}`;
-        drawText(lx, ly, lbl, 7.6, false, [0.1, 0.16, 0.24]);
+        const lx = marginX + 8 + colIdx * (tableW / 2);
+        const ly = boxBottom + boxH - 24 - rowIdx * 11;
+        const lbl = `(${i + 1}) ${String(slotsList[i] || '').slice(0, 68)}`;
+        drawText(lx, ly, lbl, 7.5, false, [0.1, 0.16, 0.24]);
       }
-      return boxBottom - 10;
+      return boxBottom - 8;
     }
-    return 486;
+    return 488;
   };
 
   const drawTableHeader = (topY) => {
-    const h = 24;
+    const h = 22;
     const bottomY = topY - h;
     let cx = marginX;
     for (let c = 0; c < colWidths.length; c++) {
       drawRect(cx, bottomY, colWidths[c], h, [0.88, 0.92, 0.96], [0.25, 0.32, 0.4], 0.7);
-      drawText(cx + 5, bottomY + 8, colHeaders[c], 8, true);
+      drawText(cx + 4, bottomY + 7, colHeaders[c], 8, true);
       cx += colWidths[c];
     }
     return bottomY;
@@ -621,15 +594,15 @@ export function buildSejatiPjListPdf({
 
   for (let i = 0; i < rowList.length; i++) {
     const r = rowList[i] || {};
-    const bldLines = wrapWordsClean(r.building || '-', 22);
-    const rmLines = wrapWordsClean(r.room_name || '-', 28);
-    const pjGdgLines = wrapWordsClean(r.pj_gedung || '-', 23);
-    const pjRmLines = wrapWordsClean(r.pj_ruangan || '-', 27);
-    const extLines = wrapWordsClean(r.petugas_tambahan || '-', 19);
-    const taskLines = wrapWordsClean(r.nomor_tugas || '-', 14);
+    const bldLines = wrapText(r.building || '-', 22);
+    const rmLines = wrapText(r.room_name || '-', 25);
+    const pjGdgLines = wrapText(r.pj_gedung || '-', 21);
+    const pjRmLines = wrapText(r.pj_ruangan || '-', 25);
+    const extLines = wrapText(r.petugas_tambahan || '-', 20);
+    const taskLines = wrapText(r.nomor_tugas || '-', 12);
 
     const maxL = Math.max(bldLines.length, rmLines.length, pjGdgLines.length, pjRmLines.length, extLines.length, taskLines.length, 1);
-    const rowH = Math.max(22, maxL * 10.5 + 8);
+    const rowH = Math.max(20, maxL * 10 + 7);
 
     if (curY - rowH < 95) {
       pages.push(ops.join('\n'));
@@ -647,32 +620,32 @@ export function buildSejatiPjListPdf({
     }
 
     let colX = marginX;
-    drawText(colX + 8, curY - 14, String(i + 1), 8, false);
+    drawText(colX + 6, curY - 13, String(i + 1), 8, false);
     colX += colWidths[0];
 
-    bldLines.forEach((ln, li) => drawText(colX + 5, curY - 13 - li * 10.5, ln, 7.6, false));
+    bldLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 7.5, false));
     colX += colWidths[1];
 
-    rmLines.forEach((ln, li) => drawText(colX + 5, curY - 13 - li * 10.5, ln, 8, true));
+    rmLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 8, true));
     colX += colWidths[2];
 
-    pjGdgLines.forEach((ln, li) => drawText(colX + 5, curY - 13 - li * 10.5, ln, 7.8, false));
+    pjGdgLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 7.5, false));
     colX += colWidths[3];
 
-    pjRmLines.forEach((ln, li) => drawText(colX + 5, curY - 13 - li * 10.5, ln, 8, true, [0.04, 0.37, 0.25]));
+    pjRmLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 8, true, [0.04, 0.37, 0.25]));
     colX += colWidths[4];
 
-    extLines.forEach((ln, li) => drawText(colX + 5, curY - 13 - li * 10.5, ln, 7.6, false));
+    extLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 7.5, false));
     colX += colWidths[5];
 
-    taskLines.forEach((ln, li) => drawText(colX + 5, curY - 13 - li * 10.5, ln, 7.6, true));
+    taskLines.forEach((ln, li) => drawText(colX + 4, curY - 12 - li * 10, ln, 7.5, true));
 
     curY = rowBottom;
   }
 
   const sigList = (Array.isArray(signatories) && signatories.length > 0) ? signatories : DEFAULT_SIGNATORIES;
   const colsPerRow = sigList.length <= 4 ? sigList.length : 4;
-  const sigBlockH = Math.ceil(sigList.length / colsPerRow) * 82;
+  const sigBlockH = Math.ceil(sigList.length / colsPerRow) * 78;
 
   if (curY - sigBlockH < 20) {
     pages.push(ops.join('\n'));
@@ -685,8 +658,8 @@ export function buildSejatiPjListPdf({
     const sig = sigList[idx] || {};
     const rIdx = Math.floor(idx / colsPerRow);
     const cIdx = idx % colsPerRow;
-    const baseX = marginX + cIdx * colW + 16;
-    const baseY = curY - 18 - rIdx * 82;
+    const baseX = marginX + cIdx * colW + 14;
+    const baseY = curY - 16 - rIdx * 78;
 
     const topNote = sig.showLocationDate ? `Subang, ${executionDate || '-'}` : String(sig.headerLabel || 'Mengetahui,').trim();
     const subNote = sig.showLocationDate
@@ -698,9 +671,9 @@ export function buildSejatiPjListPdf({
       roomPic: coordinatorName || '........................................'
     });
 
-    drawText(baseX, baseY, topNote, 8.2, false);
-    if (subNote) drawText(baseX, baseY - 11, subNote, 8.2, false);
-    drawText(baseX, baseY - 52, `( ${resolvedName} )`, 8.6, true);
+    drawText(baseX, baseY, topNote, 8, false);
+    if (subNote) drawText(baseX, baseY - 10, subNote, 8, false);
+    drawText(baseX, baseY - 50, `( ${resolvedName} )`, 8.5, true);
   }
 
   pages.push(ops.join('\n'));
