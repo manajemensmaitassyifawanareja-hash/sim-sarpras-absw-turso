@@ -882,7 +882,7 @@ body.dark-mode .theme-toggle-btn {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <div>
             <h2 style="margin:0;">Halaman 2 — Pilih Ruangan di Masing-Masing Gedung</h2>
-            <div style="font-size:0.8rem;color:var(--muted);">Centang ruangan yang mengikuti pemeriksaan SEJATI. Penanggung jawab tiap ruangan otomatis mengambil data <strong>Wali Kelas / Wali Asrama</strong> dari Databank DIR.</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Centang kamar atau ruangan yang dibersihkan pada agenda SEJATI.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <span id="intSelectedCount" class="badge-ok">0 ruangan dipilih</span>
@@ -1784,34 +1784,15 @@ body.dark-mode .theme-toggle-btn {
           if (isChecked && !roomTasksDraftMap[r.id]) {
             roomTasksDraftMap[r.id] = getDefaultTasksForRoom(r);
           }
-          const tArr = roomTasksDraftMap[r.id] || getDefaultTasksForRoom(r);
-          const pillsHtml = isChecked
-            ? `<div class="room-tasks-pills">
-                <span style="font-size:0.71rem;font-weight:700;color:#065f46;margin-right:3px;">Tugas:</span>
-                ${tArr.map((on, tIdx) => `
-                  <span class="task-pill-chk ${on ? 'active' : ''}" title="${tIdx + 1}. ${String(draftTenSlots[tIdx] || '').replace(/"/g, '&quot;')}" onclick="toggleSingleRoomTaskDraft('${r.id}', ${tIdx})">
-                    ${on ? '✓' : '+'} ${tIdx + 1}
-                  </span>
-                `).join('')}
-              </div>`
-            : '';
-
           const boxDiv = document.createElement('div');
           boxDiv.className = 'room-item-box' + (isChecked ? ' checked' : '');
-          const waliLabel = r.pic_room
-            ? `<div style="font-size:0.72rem;color:#065f46;font-weight:600;margin-left:30px;margin-top:2px;">👤 Wali Kelas / PJ DIR: <strong>${r.pic_room}</strong></div>`
-            : `<div style="font-size:0.71rem;color:#94a3b8;margin-left:30px;margin-top:2px;">👤 Wali Kelas / PJ DIR: <em>Belum diatur di DIR</em></div>`;
-
           boxDiv.innerHTML = `
-            <label class="room-item-head">
+            <label class="room-item-head" style="margin:0;">
               <span style="display:flex;align-items:center;gap:8px;">
                 <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleIntRoom('${r.id}', this.checked)" />
                 <span>${r.name}</span>
               </span>
-              ${isChecked ? `<span style="font-size:0.71rem;color:#059669;font-weight:800;">${tArr.filter(Boolean).length}/10 tugas</span>` : ''}
             </label>
-            ${waliLabel}
-            ${pillsHtml}
           `;
           list.appendChild(boxDiv);
         });
