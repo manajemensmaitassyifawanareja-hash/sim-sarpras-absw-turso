@@ -7045,12 +7045,84 @@
     return base + sep + 'lacak=' + encodeURIComponent(String(code || '').trim());
   }
 
+  function getSortedInternalTeacherNames() {
+    const names = [];
+    const seen = {};
+    const pools = [];
+    if (typeof sysData !== 'undefined' && sysData && Array.isArray(sysData.teacherContacts)) {
+      pools.push(sysData.teacherContacts);
+    }
+    if (typeof publicTeachersCache !== 'undefined' && Array.isArray(publicTeachersCache)) {
+      pools.push(publicTeachersCache);
+    }
+    try {
+      const rawSys = localStorage.getItem('sim_sarpras_absw_gs_cache_v1');
+      if (rawSys) {
+        const parsedSys = JSON.parse(rawSys);
+        if (parsedSys && Array.isArray(parsedSys.teacherContacts)) pools.push(parsedSys.teacherContacts);
+      }
+    } catch (e) {}
+    try {
+      const rawPub = localStorage.getItem('sim_sarpras_absw_pub_cache_v1');
+      if (rawPub) {
+        const parsedPub = JSON.parse(rawPub);
+        if (parsedPub && Array.isArray(parsedPub.teacherContacts)) pools.push(parsedPub.teacherContacts);
+      }
+    } catch (e) {}
+
+    pools.forEach(function(arr) {
+      arr.forEach(function(t) {
+        const nm = String((t && (t.full_name || t.name)) || '').trim();
+        if (!nm) return;
+        const low = nm.toLowerCase();
+        if (seen[low]) return;
+        seen[low] = true;
+        names.push(nm);
+      });
+    });
+
+    names.sort(function(a, b) { return a.localeCompare(b, 'id'); });
+    return names;
+  }
+
+  function buildTeacherSelectOptionsHtml(selectedVal) {
+    const cur = String(selectedVal || '').trim();
+    const curLow = cur.toLowerCase();
+    const list = getSortedInternalTeacherNames();
+    let html = '<option value="">-- Pilih Nama Guru --</option>';
+    let matched = false;
+    list.forEach(function(nm) {
+      const isSel = cur && nm.toLowerCase() === curLow;
+      if (isSel) matched = true;
+      html += '<option value="' + escapeHTML(nm) + '"' + (isSel ? ' selected' : '') + '>' + escapeHTML(nm) + '</option>';
+    });
+    if (cur && !matched) {
+      html += '<option value="' + escapeHTML(cur) + '" selected>' + escapeHTML(cur) + '</option>';
+    }
+    return html;
+  }
+
+  function refreshPublicTeacherDropdowns() {
+    const pairs = [
+      { id: 'pw_name', wrapId: 'pw_name_dd_wrap' },
+      { id: 'pjm_name', wrapId: 'pjm_name_dd_wrap' },
+      { id: 'pk3_name', wrapId: 'pk3_name_dd_wrap' }
+    ];
+    pairs.forEach(function(p) {
+      const sel = document.getElementById(p.id);
+      if (!sel || sel.tagName !== 'SELECT') return;
+      const prevVal = sel.value;
+      sel.innerHTML = buildTeacherSelectOptionsHtml(prevVal);
+      if (prevVal) sel.value = prevVal;
+      sel.dispatchEvent(new Event('change'));
+      // If enhanceSelectToSoftAppDropdown already wrapped it, also refresh its custom panel options on next open
+    });
+  }
+
   function renderPublicPengajuanPage(vp) {
     const areaOpts = '<option value="">-- Pilih Gedung / Area --</option>' +
       SIX_OFFICIAL_AREAS.map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('');
-    const teacherOpts = (publicTeachersCache || []).map(function(t) {
-      return '<option value="' + escapeHTML(t.full_name) + '">';
-    }).join('');
+    const teacherOpts = buildTeacherSelectOptionsHtml('');
     const taskTypeOpts = OPERATIONAL_TASK_TYPES.map(function(t) {
       return '<option value="' + escapeHTML(t) + '">' + escapeHTML(t) + '</option>';
     }).join('');
@@ -7066,9 +7138,8 @@
       '    <button type="button" class="wo-kind-box" data-kind="tgs"><strong>🛠️ Layanan Operasional (TGS)</strong><small>Pasang spanduk, pindah meja/kursi, setup ruangan acara, sound system.</small></button>',
       '  </div>',
       '  <form id="publicWoForm">',
-      '    <datalist id="pubTeacherDatalist">' + teacherOpts + '</datalist>',
       '    <div class="form-grid">',
-      '      <div class="form-field"><label>Nama Pelapor / Pemohon *</label><input type="text" id="pw_name" list="pubTeacherDatalist" required placeholder="Ketik atau pilih nama guru/staf..."></div>',
+      '      <div class="form-field"><label>Nama Pelapor / Pemohon (Data Guru Internal) *</label><select id="pw_name" required>' + teacherOpts + '</select></div>',
       '      <div class="form-field"><label>Gedung / Area *</label><select id="pw_bld" required>' + areaOpts + '</select></div>',
       '      <div class="form-field full"><label>Ruangan / Titik Lokasi *</label><select id="pw_room_sel" class="hidden"></select><input type="text" id="pw_room_man" placeholder="Ketik nama ruangan / lokasi..."></div>',
       '      <div class="form-field full hidden" id="pw_tgs_cat_wrap"><label>Jenis Layanan Operasional *</label><select id="pw_tgs_cat">' + taskTypeOpts + '</select></div>',
@@ -7169,9 +7240,8 @@
       '  </div>',
       '  <div id="pubCalWrap" style="margin-bottom:18px;"></div>',
       '  <form id="publicBorrowForm">',
-      '    <datalist id="pjmTeacherDatalist">' + teacherOpts + '</datalist>',
       '    <div class="form-grid">',
-      '      <div class="form-field"><label>Nama Peminjam / Penanggung Jawab *</label><input type="text" id="pjm_name" list="pjmTeacherDatalist" required placeholder="Nama guru / pembina / panitia..."></div>',
+      '      <div class="form-field"><label>Nama Peminjam / Penanggung Jawab (Data Guru Internal) *</label><select id="pjm_name" required>' + teacherOpts + '</select></div>',
       '      <div class="form-field"><label>Gedung / Area *</label><select id="pjm_bld" required>' + (activeBorrowSubTab === 'ruangan' ? schoolAreasOpts : allAreasOpts) + '</select></div>',
       activeBorrowSubTab === 'ruangan'
         ? '<div class="form-field full"><label>Ruangan yang Dipinjam *</label><select id="pjm_room_sel" class="hidden"></select><input type="text" id="pjm_room_man" placeholder="Ketik nama ruangan (misal: Aula / Ruang Rapat)..."></div>'
@@ -8114,6 +8184,7 @@
   async function reloadAllDataAndRender(targetMod) {
     const res = await runGas('getAllSystemDataServer', sessionToken);
     sysData = res;
+    refreshPublicTeacherDropdowns();
     currentProfile = res.currentUser;
     if (res.productionOrigin) publicProductionOrigin = String(res.productionOrigin).trim();
     if (Array.isArray(res.publishedSops)) {
@@ -8149,6 +8220,7 @@
       publicStatsCache = res.publicStats || {};
       publicRoomsCache = res.rooms || [];
       publicTeachersCache = res.teacherContacts || [];
+      refreshPublicTeacherDropdowns();
       publicBotUsername = res.botUsername || '';
       try { localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(res)); } catch (e) {}
       if (!currentProfile && activePublicPage !== 'dir_ruang_pub') showPublicPortal(activePublicPage);
@@ -8276,9 +8348,8 @@
       '    <button type="button" class="wo-kind-box" data-k3cat="Kerapihan"><strong>📐 Kerapihan</strong><small>Penataan ruang, gudang, selasar, dan kerapihan barang/inventaris.</small></button>',
       '  </div>',
       '  <form id="publicK3Form">',
-      '    <datalist id="k3TeacherDatalist">' + teacherOpts + '</datalist>',
       '    <div class="form-grid">',
-      '      <div class="form-field"><label>Nama Pelapor / Pemohon *</label><input type="text" id="pk3_name" list="k3TeacherDatalist" required placeholder="Ketik atau pilih nama guru/staf..."></div>',
+      '      <div class="form-field"><label>Nama Pelapor / Pemohon (Data Guru Internal) *</label><select id="pk3_name" required>' + teacherOpts + '</select></div>',
       '      <div class="form-field"><label>Gedung / Masjid *</label><select id="pk3_bld" required>' + areaOpts + '</select></div>',
       '      <div class="form-field"><label>Ruangan / Titik Lokasi *</label><select id="pk3_room_sel" class="hidden"></select><input type="text" id="pk3_room_man" placeholder="Ketik nama ruangan / koridor / taman..."></div>',
       '      <div class="form-field"><label>Tanggal Pelaksanaan *</label><input type="date" id="pk3_date" value="' + new Date().toISOString().slice(0, 10) + '" required></div>',

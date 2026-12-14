@@ -2121,6 +2121,7 @@
         return;
       }
 
+      const savePromises = [];
       for (let idx = 0; idx < internalRows.length; idx++) {
         const item = internalRows[idx];
         const bInfo = buildingPjMap[item.building] || { pjName: '', pjChatId: '', taskNote: '' };
@@ -2147,12 +2148,15 @@
           item.assigned_task_note = bInfo.taskNote;
         }
 
-        await fetch('/api/sejati', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'assign_pj', item }),
-        });
+        savePromises.push(
+          fetch('/api/sejati', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'assign_pj', item }),
+          })
+        );
       }
+      await Promise.all(savePromises);
 
       await loadInternalAgenda(internalAgenda.id, false);
       await onPublicAgendaChange();

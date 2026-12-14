@@ -774,11 +774,6 @@ export async function PUT(request) {
       const groupId = process.env.TELEGRAM_GROUP_CHAT_ID || '-1004428846281';
       const portalLink = 'https://verceltursoapp.vercel.app/sejati.html?mode=public';
 
-      const summaryLines = formattedRows.slice(0, 25).map((fr, idx) =>
-        `${idx + 1}. <b>${fr.room_name}</b> (${fr.building})\n   👤 PJ Ruangan: <b>${fr.pj_ruangan}</b>${fr.petugas_tambahan !== '-' ? ` | Tambahan: ${fr.petugas_tambahan}` : ''} | Tugas: [${fr.nomor_tugas}]`
-      ).join('\n');
-      const moreNote = formattedRows.length > 25 ? `\n<i>...dan ${formattedRows.length - 25} ruangan lainnya tercantum lengkap pada file PDF terlampir.</i>` : '';
-
       const captionText =
         `Assalamu'alaikum Wr. Wb.\n` +
         `Ustadz/Ustadzah yang kami hormati,\n\n` +
@@ -794,37 +789,38 @@ export async function PUT(request) {
         `Wassalamu'alaikum Wr. Wb.`;
 
       const docSendRes = await sendTelegramDocument(groupId, pdfData.buffer, pdfData.filename, captionText, null);
-      await sendTelegramRaw(
-        groupId,
-        `📌 <b>RINCIAN PENUGASAN PER RUANGAN (${ag.agenda_code})</b>\n\n${summaryLines}${moreNote}`,
-        null
-      );
 
       let personalSent = 0;
       if (body.notify_personal !== false) {
+        const jobs = [];
         const notifiedSet = new Set();
         for (const fr of formattedRows) {
           for (const cid of fr.chat_ids) {
             const dedupKey = `${cid}||${fr.building}||${fr.room_name}`;
             if (notifiedSet.has(dedupKey)) continue;
             notifiedSet.add(dedupKey);
-            const rPersonal = await sendTelegramRaw(
-              cid,
-              `Assalamu'alaikum Wr. Wb.\n` +
-              `Ustadz/Ustadzah <b>${fr.pj_ruangan}</b> yang kami hormati, mohon berkenan menerima penugasan berikut:\n\n` +
-              `🔔 <b>PENUGASAN AGENDA SEJATI (${ag.agenda_code})</b>\n` +
-              `Agenda: <b>${ag.agenda_title}</b> (${ag.execution_date})\n` +
-              `🏢 Gedung: <b>${fr.building}</b>\n` +
-              `🚪 Ruangan: <b>${fr.room_name}</b>\n` +
-              `📝 Nomor Tugas Wajib: <b>[${fr.nomor_tugas}]</b>\n\n` +
-              `Mohon berkenan mengisi checklist selesai melalui portal:\n` +
-              `👉 ${portalLink}\n\n` +
-              `Jazakumullahu khairan katsiran.\n` +
-              `Wassalamu'alaikum Wr. Wb.`,
-              null
+            jobs.push(
+              sendTelegramRaw(
+                cid,
+                `Assalamu'alaikum Wr. Wb.\n` +
+                `Ustadz/Ustadzah <b>${fr.pj_ruangan}</b> yang kami hormati, mohon berkenan menerima penugasan berikut:\n\n` +
+                `🔔 <b>PENUGASAN AGENDA SEJATI (${ag.agenda_code})</b>\n` +
+                `Agenda: <b>${ag.agenda_title}</b> (${ag.execution_date})\n` +
+                `🏢 Gedung: <b>${fr.building}</b>\n` +
+                `🚪 Ruangan: <b>${fr.room_name}</b>\n` +
+                `📝 Nomor Tugas Wajib: <b>[${fr.nomor_tugas}]</b>\n\n` +
+                `Mohon berkenan mengisi checklist selesai melalui portal:\n` +
+                `👉 ${portalLink}\n\n` +
+                `Jazakumullahu khairan katsiran.\n` +
+                `Wassalamu'alaikum Wr. Wb.`,
+                null
+              )
             );
-            if (rPersonal?.ok) personalSent++;
           }
+        }
+        if (jobs.length) {
+          const results = await Promise.all(jobs);
+          personalSent = results.filter((r) => r && r.ok).length;
         }
       }
 
