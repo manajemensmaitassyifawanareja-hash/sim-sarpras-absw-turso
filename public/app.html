@@ -1656,112 +1656,125 @@ body.dark-mode .theme-toggle-btn {
   }
 
   function renderDashboardShell() {
-    const cfg = activeDesign;
-    const ico = cfg.customIcons || {};
-    app.className = 'internal-shell page-enter';
-    app.style.background = cfg.internalBgValue || cfg.background || '#f8fafc';
+    var rootEl = document.getElementById('app') || (typeof app !== 'undefined' ? app : null);
+    if (!rootEl) return;
+    var cfg = (typeof activeDesign !== 'undefined' && activeDesign) ? activeDesign : {
+      appName: 'SIM SARPRAS Digital',
+      schoolName: 'SMAIT As-Syifa Boarding School Wanareja',
+      background: '#f8fafc',
+      customIcons: {}
+    };
+    var ico = cfg.customIcons || {};
+    rootEl.className = 'internal-shell page-enter';
+    rootEl.style.background = cfg.internalBgValue || cfg.background || '#f8fafc';
 
-    const allCatalog = [
+    var allCatalog = [
       { idx: 0, icon: ico.m0 || '📊', label: 'Ringkasan Operasional' },
       { idx: 1, icon: ico.m1 || '🛠️', label: 'Work Order & Reservasi' },
-      { idx: 2, icon: ico.m2 || '📦', label: 'Inventaris Ruangan (DIR) & Afkir' },
+      { idx: 2, icon: ico.m2 || '📦', label: 'Inventaris Ruangan & Afkir' },
       { idx: 3, icon: ico.m3 || '🧹', label: 'Logistik Kebersihan' },
       { idx: 4, icon: ico.m4 || '🔩', label: 'Logistik Suku Cadang (FIFO)' },
       { idx: 5, icon: ico.m5 || '❄️', label: 'Pemeliharaan & Jadwal Sarana' },
       { idx: 8, icon: ico.m8 || '📈', label: 'Rekapitulasi & Arsip WO' },
       { idx: 9, icon: ico.m9 || '📋', label: 'Evaluasi & Audit Sarana' },
       { idx: 6, icon: ico.m6 || '📄', label: 'Dokumen SOP' },
-      { idx: 7, icon: ico.m7 || '⚙️', label: isAnyDeveloper() ? 'Pengaturan & Data Induk' : 'Data Induk Ruang & Guru' },
+      { idx: 7, icon: ico.m7 || '⚙️', label: (typeof isAnyDeveloper === 'function' && isAnyDeveloper()) ? 'Pengaturan SIM & Data Induk' : 'Data Induk Ruang & Guru' },
       { idx: 10, icon: ico.m10 || '🧹', label: 'Penugasan SEJATI' },
       { idx: 12, icon: ico.m12 || '✨', label: 'Jadwal & Tiket K3' },
       { idx: 11, icon: ico.m11 || '✈️', label: 'Notifikasi & Broadcast TG' }
     ];
-    const allowedIdxs = getAllowedModuleIndexesForUser();
-    const menuDefs = allCatalog.filter(function(m) { return allowedIdxs.indexOf(m.idx) !== -1; });
+    var allowedIdxs = (typeof getAllowedModuleIndexesForUser === 'function')
+      ? getAllowedModuleIndexesForUser()
+      : [0, 1, 2, 3, 4, 5, 8, 9, 6, 7, 10, 11, 12];
+    var menuDefs = allCatalog.filter(function(m) { return allowedIdxs.indexOf(m.idx) !== -1; });
     if (!menuDefs.some(function(m) { return m.idx === activeModuleIndex; })) {
       activeModuleIndex = menuDefs.length ? menuDefs[0].idx : 0;
     }
 
-    const roleBadge = isMasterDeveloper()
-      ? '<span class="badge badge-master">MASTER DEV</span>'
-      : '<span class="badge badge-green">' + escapeHTML(getRoleLabel(currentProfile)) + '</span>';
+    var roleBadge = (typeof isMasterDeveloper === 'function' && isMasterDeveloper())
+      ? '<span class="badge badge-master">Master Dev</span>'
+      : '<span class="badge badge-green">' + escapeHTML(typeof getRoleLabel === 'function' ? getRoleLabel(currentProfile) : 'Pengguna') + '</span>';
 
-    app.innerHTML = [
+    var themeBtnHtml = (typeof window.renderSarprasThemeToggle === 'function')
+      ? window.renderSarprasThemeToggle('margin-right:6px;')
+      : '';
+
+    rootEl.innerHTML = [
       '<aside class="left-sidebar" id="leftSidebar">',
       '  <div class="sidebar-brand">',
-      renderThreeOfficialLogos(cfg),
-      '    <h1>' + escapeHTML(cfg.appName) + '</h1>',
-      '    <p>' + escapeHTML(cfg.schoolName) + '</p>',
+      (typeof renderThreeOfficialLogos === 'function' ? renderThreeOfficialLogos(cfg) : ''),
+      '    <h1>' + escapeHTML(cfg.appName || 'SIM SARPRAS Digital') + '</h1>',
+      '    <p>' + escapeHTML(cfg.schoolName || 'SMAIT As-Syifa Boarding School Wanareja') + '</p>',
       '  </div>',
-      '  <div class="sidebar-user-box">',
-      '    <div style="font-weight:800;margin-bottom:3px;">' + escapeHTML(currentProfile.full_name) + '</div>',
-      '    <div>' + roleBadge + '</div>',
-      '  </div>',
-      '  <nav class="sidebar-nav">',
+      '  <div class="sidebar-nav" id="sidebarNav">',
       menuDefs.map(function(m) {
-        return '<button class="sidebar-item ' + (m.idx === activeModuleIndex ? 'active' : '') + '" data-mod="' + m.idx + '"><span class="sidebar-item-left"><span>' + m.icon + '</span><span>' + escapeHTML(m.label) + '</span></span></button>';
+        var cls = (m.idx === activeModuleIndex) ? 'nav-item active' : 'nav-item';
+        return '<button type="button" class="' + cls + '" data-mod="' + m.idx + '">' +
+          '<span class="nav-ico">' + m.icon + '</span><span>' + escapeHTML(m.label) + '</span></button>';
       }).join(''),
-      '  </nav>',
+      '  </div>',
       '  <div class="sidebar-footer">',
-      sysData.spreadsheetUrl ? '<a href="' + escapeHTML(sysData.spreadsheetUrl) + '" target="_blank" class="btn-sm btn-outline" style="text-align:center;text-decoration:none;">📊 Database Sheets</a>' : '',
-      '    <button class="btn-sm btn-danger" id="logoutButton">Keluar</button>',
+      '    <div class="user-chip">',
+      '      <div class="user-name">' + escapeHTML((currentProfile && (currentProfile.full_name || currentProfile.username)) || 'Pengguna') + '</div>',
+      '      <div class="user-role">' + roleBadge + '</div>',
+      '    </div>',
+      '    <div style="display:flex;gap:8px;margin-top:8px;">',
+      '      <button type="button" class="btn-sm" id="btnSidebarPublicPortal" style="flex:1;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2);">Portal Umum</button>',
+      '      <button type="button" class="btn-sm" id="btnSidebarLogout" style="background:rgba(239,68,68,0.2);color:#fecaca;border:1px solid rgba(248,113,113,0.35);">Keluar</button>',
+      '    </div>',
       '  </div>',
       '</aside>',
-
-      '<div class="internal-main">',
-      '  <div class="internal-topbar">',
+      '<div class="main-column">',
+      '  <header class="top-header">',
       '    <div style="display:flex;align-items:center;gap:10px;">',
-      '      <button type="button" class="mobile-menu-btn" id="btnToggleSidebar">☰ Menu</button>',
-      '      <span class="js-live-clock" style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;color:#334155;">🕒 Memuat waktu...</span>',
+      '      <button type="button" class="btn-sm" id="btnToggleSidebar">☰ Menu</button>',
+      '      <strong id="activeModuleTitle">' + escapeHTML((menuDefs.find(function(x){return x.idx===activeModuleIndex;}) || {label:'Dashboard'}).label) + '</strong>',
       '    </div>',
-      '    <div style="display:flex;align-items:center;gap:8px;">',
-      isMasterDeveloper()
-        ? '<select id="masterContextSelect" style="padding:5px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:11px;font-weight:700;"><option value="master_developer" ' + (activeExecutionContext === 'master_developer' ? 'selected' : '') + '>Master Developer</option><option value="operasional_lapangan" ' + (activeExecutionContext === 'operasional_lapangan' ? 'selected' : '') + '>Operasional Lapangan</option></select>'
-        : '',
-      '      <button type="button" class="btn-sm btn-info" onclick="triggerInstallSarprasApp()">📲 Pasang di HP</button>',
-      '      <button class="btn-sm btn-outline" id="btnRefreshData">🔄 Sinkronkan</button>',
-      '    </div>',
-      '  </div>',
-      '  <main id="dashboardContent" class="fade-enter"></main>',
+      '    <div class="topbar-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + themeBtnHtml + '</div>',
+      '  </header>',
+      '  <main class="dashboard-content" id="dashboardContent"><div class="empty-state">Memuat modul...</div></main>',
       '</div>'
     ].join('');
 
-    startLiveClock();
-    document.getElementById('btnToggleSidebar').addEventListener('click', function(ev) {
-      ev.stopPropagation();
-      const sb = document.getElementById('leftSidebar');
-      sb.classList.toggle('open');
-      this.textContent = sb.classList.contains('open') ? '✕ Tutup' : '☰ Menu';
-    });
-    document.addEventListener('click', function(ev) {
-      const sb = document.getElementById('leftSidebar');
-      const tglBtn = document.getElementById('btnToggleSidebar');
-      if (sb && sb.classList.contains('open') && !sb.contains(ev.target) && tglBtn && !tglBtn.contains(ev.target)) {
-        sb.classList.remove('open');
-        tglBtn.textContent = '☰ Menu';
-      }
-    });
-    document.getElementById('logoutButton').addEventListener('click', async function() {
-      try { await runGas('logoutServer', sessionToken); } catch (e) {}
-      sessionToken = ''; localStorage.removeItem(SESSION_KEY); localStorage.removeItem(SYS_CACHE_KEY);
-      showPublicPortal('dashboard');
-    });
-    document.getElementById('btnRefreshData').addEventListener('click', function() { reloadAllDataAndRender(activeModuleIndex); });
-    const ctxSel = document.getElementById('masterContextSelect');
-    if (ctxSel) ctxSel.addEventListener('change', function(e) { activeExecutionContext = e.target.value; });
+    window.renderDashboardShell = renderDashboardShell;
 
-    document.querySelectorAll('.sidebar-item').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        activeModuleIndex = Number(btn.dataset.mod);
-        document.querySelectorAll('.sidebar-item').forEach(function(b) { b.classList.toggle('active', b === btn); });
-        document.getElementById('leftSidebar').classList.remove('open');
-        const mainEl = document.getElementById('dashboardContent');
-        if (mainEl) { mainEl.classList.remove('fade-enter'); void mainEl.offsetWidth; mainEl.classList.add('fade-enter'); }
-        renderActiveModule();
+    var navWrap = document.getElementById('sidebarNav');
+    if (navWrap) {
+      navWrap.querySelectorAll('[data-mod]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var idx = Number(this.getAttribute('data-mod'));
+          activeModuleIndex = idx;
+          if (typeof renderActiveModule === 'function') renderActiveModule(idx);
+          else renderDashboardShell();
+        });
       });
-    });
-
-    renderActiveModule();
+    }
+    var btnPub = document.getElementById('btnSidebarPublicPortal');
+    if (btnPub) {
+      btnPub.addEventListener('click', function() {
+        if (typeof showPublicPortal === 'function') showPublicPortal('dashboard');
+      });
+    }
+    var btnOut = document.getElementById('btnSidebarLogout');
+    if (btnOut) {
+      btnOut.addEventListener('click', function() {
+        if (typeof handleLogout === 'function') handleLogout();
+        else {
+          try { localStorage.removeItem('sim_sarpras_session_v1'); localStorage.removeItem('sim_sarpras_sys_cache_v1'); } catch (e) {}
+          location.reload();
+        }
+      });
+    }
+    var btnSide = document.getElementById('btnToggleSidebar');
+    if (btnSide) {
+      btnSide.addEventListener('click', function() {
+        var sb = document.getElementById('leftSidebar');
+        if (sb) sb.classList.toggle('collapsed');
+      });
+    }
+    if (typeof renderActiveModule === 'function') {
+      renderActiveModule(activeModuleIndex);
+    }
   }
 
   function renderActiveModule() {
