@@ -10,16 +10,53 @@ export async function GET() {
     const row = cfgs.find((c) => c.key === 'scheduled_inspections_v1');
     const list = row?.config_json ? JSON.parse(row.config_json) : [];
     const today = wibNowLabel('ymd-full');
-    const due = (Array.isArray(list) ? list : []).filter((x) => String(x.next_date || '') <= today);
-    for (const item of due) {
-      const text = `🗓️ <b>PENGINGAT OTOMATIS PEMERIKSAAN SARANA</b>\nGedung: <b>${escapeHtml(item.building)}</b>\nZona / Ruang: ${escapeHtml(item.zone || 'Semua Ruangan')}\nKategori: <b>${escapeHtml(item.category)}</b>\nFrekuensi: ${escapeHtml(item.frequency)}\nJadwal: <code>${escapeHtml(item.next_date)}</code>\nPJ Lapangan: <b>${escapeHtml(item.pic_name || '-')}</b>`;
+
+    const dueToday = (Array.isArray(list) ? list : []).filter((x) => {
+      const d = String(x.next_date || '');
+      const status = String(x.status || '').toLowerCase();
+      return d === today && status !== 'selesai';
+    });
+
+    const overdueYesterday = (Array.isArray(list) ? list : []).filter((x) => {
+      const d = String(x.next_date || '');
+      const status = String(x.status || '').toLowerCase();
+      return d && d < today && status !== 'selesai';
+    });
+
+    const combinedItems = [...overdueYesterday, ...dueToday];
+    for (const item of combinedItems) {
+      const isOverdue = String(item.next_date || '') < today;
+      const text =
+        `⏰ <b>PENGINGAT HARIAN (05:00 WIB) — TUGAS &amp; WO HARI INI</b>
+` +
+        `${isOverdue ? '⚠️ <i>Carry-over dari jadwal sebelumnya yang belum selesai</i>
+' : ''}` +
+        `Gedung: <b>${escapeHtml(item.building || '-')}</b>
+` +
+        `Zona / Ruang: ${escapeHtml(item.zone || 'Semua Ruangan')}
+` +
+        `Kategori / WO: <b>${escapeHtml(item.category || '-')}</b>
+` +
+        `Jadwal: <code>${escapeHtml(item.next_date || today)}</code>
+` +
+        `PJ / Petugas Lapangan: <b>${escapeHtml(item.pic_name || 'Pak Yudi / Pak Bimo')}</b>
+
+` +
+        `📋 <i>Checklist CS: Apakah seluruh kegiatan hari ini sudah selesai? Mohon pastikan setiap penyelesaian disertai unggahan foto bukti di topik yang sesuai.</i>`;
       const kb = [[
-        { text: '✅ Sudah Diperiksa (Aman)', callback_data: `INSP_DONE:${item.id}` },
-        { text: '🔧 Ada Temuan Rusak', callback_data: `INSP_SRP:${item.id}` }
+        { text: '✅ Sudah Selesai (+Foto)', callback_data: `INSP_DONE:${item.id}` },
+        { text: '🔧 Ada Temuan / WO', callback_data: `INSP_SRP:${item.id}` }
       ]];
       await sendToGroupTopic('penjadwalan', text, kb);
     }
-    return Response.json({ ok: true, sent: due.length });
+
+    return Response.json({
+      ok: true,
+      date: today,
+      dueTodayCount: dueToday.length,
+      overdueCarryOverCount: overdueYesterday.length,
+      sent: combinedItems.length,
+    });
   } catch (e) {
     return Response.json({ ok: false, error: e.message }, { status: 500 });
   }
