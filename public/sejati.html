@@ -614,37 +614,52 @@
 :root {
   --font-display: 'Chakra Petch', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --moto-accent: #10b981;
-  --moto-crimson: #e11d48;
+  --campus-emerald: #065f46;
+  --campus-emerald-dark: #022c22;
+  --campus-gold: #d97706;
+  --campus-gold-bright: #f59e0b;
+}
+body {
+  background-color: #fefcf6 !important;
+  color: #0f172a;
 }
 body, button, input, select, textarea, table, .card, .btn, .badge {
   font-family: var(--font-body);
 }
 h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title {
   font-family: var(--font-display);
-  letter-spacing: 0.025em;
+  letter-spacing: 0.02em;
   font-weight: 700;
 }
-.motogp-title, .brand-title {
-  font-style: italic;
-  text-transform: uppercase;
+.top-navbar, .left-sidebar, .public-header {
+  background: linear-gradient(180deg, #064e3b 0%, #065f46 100%) !important;
+  color: #fefce8 !important;
+  border-color: #047857 !important;
+}
+.top-navbar a, .top-navbar button, .left-sidebar a, .left-sidebar button, .public-header a {
+  color: #fefce8;
 }
 .card, .panel, .box, .modal-content, .login-card, .table-wrap, .stat-card {
   border-radius: 20px !important;
+  border-color: rgba(217, 119, 6, 0.22) !important;
+  box-shadow: 0 6px 22px rgba(6, 78, 59, 0.06);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-.card, .panel, .stat-card {
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
-}
 .stat-card {
-  border-top: 3px solid var(--moto-accent) !important;
+  border-top: 3px solid var(--campus-gold-bright) !important;
+  background: #ffffff !important;
 }
 .stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+  box-shadow: 0 12px 26px rgba(6, 78, 59, 0.11);
 }
 button, .btn, input, select, textarea {
   border-radius: 12px !important;
+}
+.btn-primary, button.primary {
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
+  border-color: #047857 !important;
+  color: #ffffff !important;
 }
 .badge, .pill, .tag, .chip {
   border-radius: 999px !important;
@@ -660,18 +675,19 @@ button, .btn, input, select, textarea {
   gap: 6px;
   padding: 7px 14px;
   border-radius: 999px !important;
-  border: 1.5px solid rgba(148, 163, 184, 0.45);
-  background: rgba(255, 255, 255, 0.92);
-  color: #0f172a;
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  background: rgba(255, 251, 235, 0.96);
+  color: #064e3b;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.12);
 }
 .theme-toggle-btn:hover {
   transform: translateY(-1px);
-  border-color: #10b981;
+  border-color: #f59e0b;
+  background: #fef3c7;
 }
 
 /* ===== PROPORTIONAL RESPONSIVE: TABLET & HP (390px-768px) ===== */
@@ -714,11 +730,11 @@ button, .btn, input, select, textarea {
   }
 }
 
-/* ===== DARK MODE COMMAND CENTER (MOTOGP) ===== */
+/* ===== DARK MODE EMERALD CAMPUS PORTAL ===== */
 html.dark-mode body,
 body.dark-mode {
-  background-color: #090d16 !important;
-  color: #e2e8f0 !important;
+  background-color: #022c22 !important;
+  color: #ecfdf5 !important;
 }
 html.dark-mode .top-navbar,
 html.dark-mode .left-sidebar,
@@ -728,9 +744,9 @@ body.dark-mode .top-navbar,
 body.dark-mode .left-sidebar,
 body.dark-mode .public-header,
 body.dark-mode .public-side-nav {
-  background-color: #0f172a !important;
-  border-color: #1e293b !important;
-  color: #f1f5f9 !important;
+  background: linear-gradient(180deg, #022c22 0%, #064e3b 100%) !important;
+  border-color: #065f46 !important;
+  color: #ecfdf5 !important;
 }
 html.dark-mode .card,
 html.dark-mode .panel,
@@ -744,25 +760,25 @@ body.dark-mode .stat-card,
 body.dark-mode .login-card,
 body.dark-mode .modal-content,
 body.dark-mode .inline-form-box {
-  background-color: #111827 !important;
-  color: #e2e8f0 !important;
-  border-color: #1e293b !important;
+  background-color: #064e3b !important;
+  color: #ecfdf5 !important;
+  border-color: #047857 !important;
 }
 html.dark-mode .stat-card,
 body.dark-mode .stat-card {
-  border-top-color: #e11d48 !important;
+  border-top-color: #fbbf24 !important;
 }
 html.dark-mode .data-table th,
 body.dark-mode .data-table th {
-  background-color: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #334155 !important;
+  background-color: #065f46 !important;
+  color: #fef3c7 !important;
+  border-color: #047857 !important;
 }
 html.dark-mode .data-table td,
 body.dark-mode .data-table td {
-  background-color: #111827 !important;
-  color: #e2e8f0 !important;
-  border-color: #1e293b !important;
+  background-color: #064e3b !important;
+  color: #ecfdf5 !important;
+  border-color: #047857 !important;
 }
 html.dark-mode input,
 html.dark-mode select,
@@ -770,15 +786,15 @@ html.dark-mode textarea,
 body.dark-mode input,
 body.dark-mode select,
 body.dark-mode textarea {
-  background-color: #1e293b !important;
-  color: #f1f5f9 !important;
-  border-color: #334155 !important;
+  background-color: #022c22 !important;
+  color: #ecfdf5 !important;
+  border-color: #047857 !important;
 }
 html.dark-mode .theme-toggle-btn,
 body.dark-mode .theme-toggle-btn {
-  background: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #475569 !important;
+  background: #064e3b !important;
+  color: #fef3c7 !important;
+  border-color: #f59e0b !important;
 }
 </style>
 </head>
