@@ -1603,6 +1603,67 @@ body.dark-mode .theme-toggle-btn {
   border-color: #475569 !important;
 }
 </style>
+<script>
+(function() {
+  if (typeof window.renderDashboardShell !== 'function') {
+    window.renderDashboardShell = function() {
+      var rootEl = document.getElementById('app') || document.body;
+      if (!rootEl) return;
+      var modList = [
+        { idx: 0, icon: '📊', label: 'Ringkasan Operasional' },
+        { idx: 1, icon: '🛠️', label: 'Work Order & Reservasi' },
+        { idx: 2, icon: '📦', label: 'Inventaris Ruangan & Afkir' },
+        { idx: 3, icon: '🧹', label: 'Logistik Kebersihan' },
+        { idx: 4, icon: '🔩', label: 'Logistik Suku Cadang (FIFO)' },
+        { idx: 5, icon: '❄️', label: 'Pemeliharaan & Jadwal Sarana' },
+        { idx: 8, icon: '📈', label: 'Rekapitulasi & Arsip WO' },
+        { idx: 9, icon: '📋', label: 'Evaluasi & Audit Sarana' },
+        { idx: 6, icon: '📄', label: 'Dokumen SOP' },
+        { idx: 7, icon: '⚙️', label: 'Pengaturan SIM & Data Induk' },
+        { idx: 10, icon: '🧹', label: 'Penugasan SEJATI' },
+        { idx: 12, icon: '✨', label: 'Jadwal & Tiket K3' },
+        { idx: 11, icon: '✈️', label: 'Notifikasi & Broadcast TG' }
+      ];
+      var curIdx = (typeof window.activeModuleIndex === 'number') ? window.activeModuleIndex : 0;
+      var curItem = modList.find(function(x) { return x.idx === curIdx; }) || modList[0];
+      rootEl.className = 'internal-shell page-enter';
+      rootEl.innerHTML = [
+        '<aside class="left-sidebar" id="leftSidebar">',
+        '  <div class="sidebar-brand"><h1>SIM SARPRAS Digital</h1><p>SMAIT As-Syifa Boarding School Wanareja</p></div>',
+        '  <nav class="sidebar-nav" id="sidebarNav">',
+        modList.map(function(m) {
+          var act = (m.idx === curItem.idx) ? ' active' : '';
+          return '<button type="button" class="sidebar-item' + act + '" data-mod="' + m.idx + '"><span class="sidebar-item-left"><span>' + m.icon + '</span><span>' + m.label + '</span></span></button>';
+        }).join(''),
+        '  </nav>',
+        '  <div class="sidebar-footer"><button type="button" class="btn-sm btn-danger" onclick="location.reload()">Muat Ulang</button></div>',
+        '</aside>',
+        '<div class="internal-main">',
+        '  <div class="internal-topbar"><button type="button" class="mobile-menu-btn" id="btnToggleSidebar">☰ Menu</button><strong id="activeModuleTitle">' + curItem.label + '</strong></div>',
+        '  <main id="dashboardContent" class="fade-enter"><div class="card" style="padding:20px;"><h3>' + curItem.label + '</h3><p>Memuat tampilan modul...</p></div></main>',
+        '</div>'
+      ].join('');
+      document.querySelectorAll('#sidebarNav .sidebar-item').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var nextIdx = Number(this.getAttribute('data-mod'));
+          window.activeModuleIndex = nextIdx;
+          if (typeof renderActiveModule === 'function') renderActiveModule(nextIdx);
+          else window.renderDashboardShell();
+        });
+      });
+      var tgl = document.getElementById('btnToggleSidebar');
+      if (tgl) tgl.addEventListener('click', function() {
+        var sb = document.getElementById('leftSidebar');
+        if (sb) sb.classList.toggle('open');
+      });
+      if (typeof renderActiveModule === 'function') {
+        try { renderActiveModule(curItem.idx); } catch (e) {}
+      }
+    };
+  }
+})();
+</script>
+
 </head>
 <body>
   <div id="app">
@@ -2526,14 +2587,6 @@ window.SIM_DIR_PJ_CATALOG_V76 = [{"kode_gedung": "100", "gedung": "GEDUNG SEKOLA
 window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "10.7", "10.8", "10.9", "10.10", "10.11", "10.12", "11.1", "11.2", "11.3", "11.4", "11.5", "11.6", "11.7", "11.8", "11.9", "11.10", "11.11", "11.12", "12.1", "12.2", "12.3", "12.4", "12.5", "12.6", "12.7", "12.8", "12.9", "12.10", "12.11", "12.12"];
 </script>
 
-</body></html>'
-    ].join('');
-
-    w.document.open();
-    w.document.write(htmlDoc);
-    w.document.close();
-  }
-
   function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     const list = Array.isArray(itemsList) ? itemsList : [itemsList];
     if (!list.length) return;
@@ -2596,8 +2649,8 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       '  .stk small { font-size: 7.5px; font-weight: 700; color: #111; }',
       '  .stk-val { font-size: 9.5px; font-weight: 700; margin-top: 2px; line-height: 1.2; word-break: break-word; }',
       '  .stk-code-txt { font-size: 8.5px; font-weight: 800; margin-top: 1px; word-break: break-all; }',
-      '  .stk-bc-wrap { margin-top: 2px; text-align: center; }',
-      '  .stk-bc { max-width: 100%; height: 26px; }',
+      '  .stk-qr-wrap { margin-top: 2px; text-align: center; }',
+      '  .stk-qr { display: inline-block; width: 46px; height: 46px; }',
       '  .stk-bld { font-size: 7px; color: #475569; margin-top: 3px; }',
       '  .stk-cell-date, .stk-cell-merk { height: 7mm; font-size: 8px; vertical-align: middle !important; }',
       '  @media print { body { padding: 0; } .no-print { display: none !important; } }',
@@ -6933,13 +6986,17 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fn: fnName, args: args })
-    }).then(function(res) {
-      return res.json().then(function(data) {
-        if (!res.ok) {
-          throw new Error((data && data.error) || ('HTTP ' + res.status));
-        }
-        return data.result;
-      });
+    }).then(async function(res) {
+      const rawText = await res.text();
+      let data = null;
+      try { data = rawText ? JSON.parse(rawText) : null; } catch (e) { data = null; }
+      if (!res.ok) {
+        throw new Error((data && data.error) || (rawText && rawText.slice(0, 160)) || ('HTTP ' + res.status));
+      }
+      if (!data) {
+        throw new Error('Respons server tidak valid (bukan JSON).');
+      }
+      return data.result;
     });
   }
 
