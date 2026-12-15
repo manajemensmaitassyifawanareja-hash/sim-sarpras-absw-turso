@@ -1519,22 +1519,45 @@
 :root {
   --font-display: 'Chakra Petch', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --moto-accent: #10b981;
+  --moto-crimson: #e11d48;
 }
 body, button, input, select, textarea, table, .card, .btn, .badge {
   font-family: var(--font-body);
 }
 h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title {
   font-family: var(--font-display);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.025em;
+  font-weight: 700;
+}
+.motogp-title, .brand-title {
+  font-style: italic;
+  text-transform: uppercase;
 }
 .card, .panel, .box, .modal-content, .login-card, .table-wrap, .stat-card {
   border-radius: 20px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.card, .panel, .stat-card {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+}
+.stat-card {
+  border-top: 3px solid var(--moto-accent) !important;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
 }
 button, .btn, input, select, textarea {
   border-radius: 12px !important;
 }
 .badge, .pill, .tag, .chip {
   border-radius: 999px !important;
+}
+.table-wrap {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 .theme-toggle-btn {
   display: inline-flex;
@@ -1555,24 +1578,84 @@ button, .btn, input, select, textarea {
   transform: translateY(-1px);
   border-color: #10b981;
 }
+
+/* ===== PROPORTIONAL RESPONSIVE: TABLET & HP (390px-768px) ===== */
+@media (max-width: 768px) {
+  .stats-grid, .public-stats-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .stat-card {
+    padding: 12px !important;
+  }
+  .stat-card .stat-value, .stat-card h3 {
+    font-size: 1.25rem !important;
+  }
+  .card, .panel {
+    padding: 14px !important;
+  }
+  .top-navbar, .public-header {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+}
+@media (max-width: 640px) {
+  .main-content, .content-wrap, .page-body, .container {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .modal-content, .inline-form-box {
+    width: calc(100vw - 20px) !important;
+    max-width: 100% !important;
+    padding: 14px !important;
+    border-radius: 18px !important;
+  }
+  h1, .page-heading {
+    font-size: 1.15rem !important;
+  }
+  .btn:not(.btn-xs):not(.btn-sm) {
+    min-height: 40px;
+  }
+}
+
+/* ===== DARK MODE COMMAND CENTER (MOTOGP) ===== */
 html.dark-mode body,
 body.dark-mode {
-  background-color: #0b1120 !important;
+  background-color: #090d16 !important;
   color: #e2e8f0 !important;
+}
+html.dark-mode .top-navbar,
+html.dark-mode .left-sidebar,
+html.dark-mode .public-header,
+html.dark-mode .public-side-nav,
+body.dark-mode .top-navbar,
+body.dark-mode .left-sidebar,
+body.dark-mode .public-header,
+body.dark-mode .public-side-nav {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+  color: #f1f5f9 !important;
 }
 html.dark-mode .card,
 html.dark-mode .panel,
+html.dark-mode .stat-card,
 html.dark-mode .login-card,
 html.dark-mode .modal-content,
 html.dark-mode .inline-form-box,
 body.dark-mode .card,
 body.dark-mode .panel,
+body.dark-mode .stat-card,
 body.dark-mode .login-card,
 body.dark-mode .modal-content,
 body.dark-mode .inline-form-box {
   background-color: #111827 !important;
   color: #e2e8f0 !important;
   border-color: #1e293b !important;
+}
+html.dark-mode .stat-card,
+body.dark-mode .stat-card {
+  border-top-color: #e11d48 !important;
 }
 html.dark-mode .data-table th,
 body.dark-mode .data-table th {
