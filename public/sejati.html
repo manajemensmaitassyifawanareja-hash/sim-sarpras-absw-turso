@@ -3225,5 +3225,30 @@ body.dark-mode .theme-toggle-btn {
   });
 })();
 </script>
+
+<script>
+window.SIM_SEJATI_PJ_GEDUNG_PDF = {"GEDUNG ASRAMA PUTRA": "Fazry Fauzan Rajabani Firdaus, S.Pd.I., Gr.", "GEDUNG ASRAMA PUTRI": "Tati Nurhayati, M.Hum.", "GEDUNG SEKOLAH PUTRA": "Bimo Adi Pradana", "GEDUNG SEKOLAH PUTRI": "Vina Candra Gustiana, S.Pd."};
+window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulana", "207": "Ahmad Maulana", "208": "Muhamad Sidik Heriyana", "209": "Muhamad Sidik Heriyana", "210": "Muhamad Sidik Heriyana", "211": "Muhammad Doliansyah", "212": "Muhammad Doliansyah", "213": "Muhammad Doliansyah", "214": "Ahmad Faisal", "215": "Ahmad Faisal", "216": "Ahmad Faisal", "217": "Gusofi Ali Wafi", "218": "Gusofi Ali Wafi", "219": "Gusofi Ali Wafi", "220": "Gusofi Ali Wafi", "221": "Azam Khoeruman, S.Pd.", "222": "Azam Khoeruman, S.Pd.", "223": "Azam Khoeruman, S.Pd.", "224": "Badru Salam, S.Pd.", "225": "Badru Salam, S.Pd.", "226": "Badru Salam, S.Pd.", "227": "Badru Salam, S.Pd.", "229": "Ruli Zafrullah", "230": "Ruli Zafrullah", "231": "Ruli Zafrullah", "232": "Lulu Fahruroji", "233": "Lulu Fahruroji", "234": "Lulu Fahruroji", "235": "Zilmuntazar", "236": "Zilmuntazar", "237": "Zilmuntazar", "238": "Mohamad Fikri Febriana", "239": "Mohamad Fikri Febriana", "240": "Mohamad Fikri Febriana", "510": "Siti Julia", "511": "Siti Julia"};
+(function() {
+  function applyPdfPjDefaults() {
+    if (typeof buildingPjMap === 'object' && buildingPjMap) {
+      Object.keys(window.SIM_SEJATI_PJ_GEDUNG_PDF).forEach(function(b) {
+        if (!buildingPjMap[b]) buildingPjMap[b] = window.SIM_SEJATI_PJ_GEDUNG_PDF[b];
+      });
+    }
+    if (Array.isArray(window.allRooms)) {
+      window.allRooms.forEach(function(r) {
+        var rmName = String((r && (r.name || r.nama_ruangan)) || '');
+        var mCode = rmName.match(/^\s*(\d{3})\s*-/);
+        var cKey = mCode ? mCode[1] : String((r && (r.code || r.kode_ruangan || r.id)) || '');
+        if (window.SIM_SEJATI_WALI_KAMAR_PDF[cKey] && !(r.pic_room || r.pj_ruangan)) {
+          r.pic_room = window.SIM_SEJATI_WALI_KAMAR_PDF[cKey];
+        }
+      });
+    }
+  }
+  window.addEventListener('DOMContentLoaded', function() { setTimeout(applyPdfPjDefaults, 120); });
+})();
+</script>
 </body>
 </html>
