@@ -1,6 +1,8 @@
+export const dynamic = 'force-dynamic';
+
 import { NextResponse } from 'next/server';
-import { createClient } from '@libsql/client';
 import crypto from 'crypto';
+import { getDb } from '@/lib/db';
 import { buildSejatiPjListPdf, DEFAULT_SIGNATORIES } from '@/lib/pdfGenerator';
 import { sendTelegramRaw, sendTelegramDocument } from '@/lib/telegram';
 
@@ -17,12 +19,7 @@ const DEFAULT_SEJATI_10_SLOTS = [
   'Cek keamanan inventaris & catat temuan kerusakan sebelum liburan'
 ];
 
-function getDb() {
-  return createClient({
-    url: process.env.TURSO_DATABASE_URL,
-    authToken: process.env.TURSO_AUTH_TOKEN,
-  });
-}
+
 
 async function sendTelegramMessage(chatId, text) {
   const token = process.env.TELEGRAM_BOT_TOKEN;

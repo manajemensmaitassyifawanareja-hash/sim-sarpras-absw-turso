@@ -1,12 +1,7 @@
-import { NextResponse } from 'next/server';
-import { createClient } from '@libsql/client';
+export const dynamic = 'force-dynamic';
 
-function getDb() {
-  return createClient({
-    url: process.env.TURSO_DATABASE_URL,
-    authToken: process.env.TURSO_AUTH_TOKEN,
-  });
-}
+import { NextResponse } from 'next/server';
+import { getDb } from '@/lib/db';
 
 async function ensureTelegramTables(db) {
   await db.execute(`

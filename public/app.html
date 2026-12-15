@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIM SARPRAS">
-  <title>SIM SARPRAS DIGITAL — SIM SARPRAS</title>
+  <title>SIM SARPRAS DIGITAL — SARPRAS ABSW</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -1514,226 +1514,6 @@
   }
 </style>
 
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root {
-  --font-display: 'Chakra Petch', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-}
-body, button, input, select, textarea, table, .card, .btn, .badge {
-  font-family: var(--font-body);
-}
-h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title {
-  font-family: var(--font-display);
-  letter-spacing: 0.02em;
-}
-.card, .panel, .box, .modal-content, .login-card, .table-wrap, .stat-card {
-  border-radius: 20px !important;
-}
-button, .btn, input, select, textarea {
-  border-radius: 12px !important;
-}
-.badge, .pill, .tag, .chip {
-  border-radius: 999px !important;
-}
-.theme-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: 999px !important;
-  border: 1.5px solid rgba(148, 163, 184, 0.45);
-  background: rgba(255, 255, 255, 0.92);
-  color: #0f172a;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-}
-.theme-toggle-btn:hover {
-  transform: translateY(-1px);
-  border-color: #10b981;
-}
-html.dark-mode body,
-body.dark-mode {
-  background-color: #0b1120 !important;
-  color: #e2e8f0 !important;
-}
-html.dark-mode .card,
-html.dark-mode .panel,
-html.dark-mode .login-card,
-html.dark-mode .modal-content,
-html.dark-mode .inline-form-box,
-body.dark-mode .card,
-body.dark-mode .panel,
-body.dark-mode .login-card,
-body.dark-mode .modal-content,
-body.dark-mode .inline-form-box {
-  background-color: #111827 !important;
-  color: #e2e8f0 !important;
-  border-color: #1e293b !important;
-}
-html.dark-mode .data-table th,
-body.dark-mode .data-table th {
-  background-color: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #334155 !important;
-}
-html.dark-mode .data-table td,
-body.dark-mode .data-table td {
-  background-color: #111827 !important;
-  color: #e2e8f0 !important;
-  border-color: #1e293b !important;
-}
-html.dark-mode input,
-html.dark-mode select,
-html.dark-mode textarea,
-body.dark-mode input,
-body.dark-mode select,
-body.dark-mode textarea {
-  background-color: #1e293b !important;
-  color: #f1f5f9 !important;
-  border-color: #334155 !important;
-}
-html.dark-mode .theme-toggle-btn,
-body.dark-mode .theme-toggle-btn {
-  background: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #475569 !important;
-}
-</style>
-<script>
-(function() {
-  if (typeof window.renderDashboardShell !== 'function') {
-    window.renderDashboardShell = function() {
-      var rootEl = document.getElementById('app') || document.body;
-      if (!rootEl) return;
-      var modList = [
-        { idx: 0, icon: '📊', label: 'Ringkasan Operasional' },
-        { idx: 1, icon: '🛠️', label: 'Work Order & Reservasi' },
-        { idx: 2, icon: '📦', label: 'Inventaris Ruangan & Afkir' },
-        { idx: 3, icon: '🧹', label: 'Logistik Kebersihan' },
-        { idx: 4, icon: '🔩', label: 'Logistik Suku Cadang (FIFO)' },
-        { idx: 5, icon: '❄️', label: 'Pemeliharaan & Jadwal Sarana' },
-        { idx: 8, icon: '📈', label: 'Rekapitulasi & Arsip WO' },
-        { idx: 9, icon: '📋', label: 'Evaluasi & Audit Sarana' },
-        { idx: 6, icon: '📄', label: 'Dokumen SOP' },
-        { idx: 7, icon: '⚙️', label: 'Pengaturan SIM & Data Induk' },
-        { idx: 10, icon: '🧹', label: 'Penugasan SEJATI' },
-        { idx: 12, icon: '✨', label: 'Jadwal & Tiket K3' },
-        { idx: 11, icon: '✈️', label: 'Notifikasi & Broadcast TG' }
-      ];
-      var curIdx = (typeof window.activeModuleIndex === 'number') ? window.activeModuleIndex : 0;
-      var curItem = modList.find(function(x) { return x.idx === curIdx; }) || modList[0];
-      rootEl.className = 'internal-shell page-enter';
-      rootEl.innerHTML = [
-        '<aside class="left-sidebar" id="leftSidebar">',
-        '  <div class="sidebar-brand"><h1>SIM SARPRAS Digital</h1><p>SMAIT As-Syifa Boarding School Wanareja</p></div>',
-        '  <nav class="sidebar-nav" id="sidebarNav">',
-        modList.map(function(m) {
-          var act = (m.idx === curItem.idx) ? ' active' : '';
-          return '<button type="button" class="sidebar-item' + act + '" data-mod="' + m.idx + '"><span class="sidebar-item-left"><span>' + m.icon + '</span><span>' + m.label + '</span></span></button>';
-        }).join(''),
-        '  </nav>',
-        '  <div class="sidebar-footer"><button type="button" class="btn-sm btn-danger" onclick="location.reload()">Muat Ulang</button></div>',
-        '</aside>',
-        '<div class="internal-main">',
-        '  <div class="internal-topbar"><button type="button" class="mobile-menu-btn" id="btnToggleSidebar">☰ Menu</button><strong id="activeModuleTitle">' + curItem.label + '</strong></div>',
-        '  <main id="dashboardContent" class="fade-enter"><div class="card" style="padding:20px;"><h3>' + curItem.label + '</h3><p>Memuat tampilan modul...</p></div></main>',
-        '</div>'
-      ].join('');
-      document.querySelectorAll('#sidebarNav .sidebar-item').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          var nextIdx = Number(this.getAttribute('data-mod'));
-          window.activeModuleIndex = nextIdx;
-          if (typeof renderActiveModule === 'function') renderActiveModule(nextIdx);
-          else window.renderDashboardShell();
-        });
-      });
-      var tgl = document.getElementById('btnToggleSidebar');
-      if (tgl) tgl.addEventListener('click', function() {
-        var sb = document.getElementById('leftSidebar');
-        if (sb) sb.classList.toggle('open');
-      });
-      if (typeof renderActiveModule === 'function') {
-        try { renderActiveModule(curItem.idx); } catch (e) {}
-      }
-    };
-  }
-})();
-</script>
-
-
-<script>
-(function() {
-  if (typeof window.SIX_OFFICIAL_AREAS === 'undefined') {
-    window.SIX_OFFICIAL_AREAS = [
-      'GEDUNG SEKOLAH PUTRA',
-      'GEDUNG ASRAMA PUTRA',
-      'MASJID ANNAJAH (SMA PUTRA)',
-      'GEDUNG SEKOLAH PUTRI',
-      'GEDUNG ASRAMA PUTRI',
-      'MASJID FATIMAH (SMA PUTRI)'
-    ];
-  }
-  if (typeof window.statusBadge !== 'function') {
-    window.statusBadge = function(st) {
-      var s = String(st || '-');
-      return '<span class="badge badge-gray">' + (typeof escapeHTML === 'function' ? escapeHTML(s) : s) + '</span>';
-    };
-  }
-  if (typeof window.formatRupiah !== 'function') {
-    window.formatRupiah = function(num) {
-      var n = Number(num || 0);
-      return 'Rp ' + n.toLocaleString('id-ID');
-    };
-  }
-  if (typeof window.formatDate !== 'function') {
-    window.formatDate = function(dt) {
-      if (!dt) return '-';
-      var d = new Date(dt);
-      return isNaN(d.getTime()) ? String(dt) : d.toLocaleDateString('id-ID');
-    };
-  }
-  if (typeof window.getContextLabel !== 'function') {
-    window.getContextLabel = function() {
-      return (typeof activeExecutionContext !== 'undefined' && activeExecutionContext) ? activeExecutionContext : 'operasional_lapangan';
-    };
-  }
-  if (typeof window.extractRoomPrefixCode !== 'function') {
-    window.extractRoomPrefixCode = function(rmName) {
-      var m = String(rmName || '').match(/^\s*(\d{3})\b/);
-      return m ? m[1] : '000';
-    };
-  }
-  if (typeof window.generateRoomBasedAssetCode !== 'function') {
-    window.generateRoomBasedAssetCode = function(roomName, itemName, catName, dateVal, allItems) {
-      var pref = window.extractRoomPrefixCode(roomName);
-      var yr = String(dateVal || '').slice(0, 4) || String(new Date().getFullYear());
-      var cnt = Array.isArray(allItems) ? (allItems.length + 1) : 1;
-      return pref + '.' + String(cnt).padStart(4, '0') + '.01.10.' + yr;
-    };
-  }
-})();
-</script>
-
-
-<script>
-(function() {
-  window.SIM_MASTER_BUILDINGS_100_600 = [
-    { code: '100', name: 'GEDUNG SEKOLAH PUTRA', prefix: '1' },
-    { code: '200', name: 'GEDUNG ASRAMA PUTRA', prefix: '2' },
-    { code: '300', name: 'GEDUNG MASJID PUTRA', prefix: '3' },
-    { code: '400', name: 'GEDUNG SEKOLAH PUTRI', prefix: '4' },
-    { code: '500', name: 'GEDUNG ASRAMA PUTRI', prefix: '5' },
-    { code: '600', name: 'GEDUNG MASJID PUTRI', prefix: '6' }
-  ];
-  window.SIM_PJ_MAX_ROOMS_PER_PERSON = 4;
-  window.SIM_SEJATI_PHOTO_TOPIC_URL = 'https://t.me/c/4428846281/3241';
-})();
-</script>
-
 </head>
 <body>
   <div id="app">
@@ -1898,28 +1678,20 @@ body.dark-mode .theme-toggle-btn {
   function renderActiveModule() {
     const allowed = getAllowedModuleIndexesForUser();
     if (allowed.indexOf(activeModuleIndex) === -1) activeModuleIndex = allowed.length ? allowed[0] : 0;
-    const contentEl = document.getElementById('dashboardContent');
-    try {
-      if (activeModuleIndex === 0) renderOverviewModule();
-      else if (activeModuleIndex === 1) renderPelaporanPeminjamanModule();
-      else if (activeModuleIndex === 2) renderInventarisModule();
-      else if (activeModuleIndex === 3) renderFifoOpnameModule('chemical');
-      else if (activeModuleIndex === 4) renderFifoOpnameModule('sparepart');
-      else if (activeModuleIndex === 5) renderKartuAcModule();
-      else if (activeModuleIndex === 6) renderSopPdfViewer(contentEl, false);
-      else if (activeModuleIndex === 7) renderMasterDeveloperModule();
-      else if (activeModuleIndex === 8) renderRekapBulananWoModule();
-      else if (activeModuleIndex === 9) renderAuditSaranaModule();
-      else if (activeModuleIndex === 10) renderSejatiEmbeddedModule('internal');
-      else if (activeModuleIndex === 11) renderSejatiEmbeddedModule('developer');
-      else if (activeModuleIndex === 12) renderOperasionalK3Module();
-    } catch (err) {
-      if (contentEl) {
-        var msgTxt = (err && err.message) ? String(err.message) : 'Terjadi kendala saat merender modul.';
-        var escFn = (typeof escapeHTML === 'function') ? escapeHTML : function(s) { return String(s); };
-        contentEl.innerHTML = '<div class="card" style="padding:20px;"><h3>Kendala Tampilan Modul</h3><p style="color:#dc2626;font-size:13px;font-weight:700;">' + escFn(msgTxt) + '</p><button type="button" onclick="location.reload()">Muat Ulang</button></div>';
-      }
-    }
+
+    if (activeModuleIndex === 0) renderOverviewModule();
+    else if (activeModuleIndex === 1) renderPelaporanPeminjamanModule();
+    else if (activeModuleIndex === 2) renderInventarisModule();
+    else if (activeModuleIndex === 3) renderFifoOpnameModule('chemical');
+    else if (activeModuleIndex === 4) renderFifoOpnameModule('sparepart');
+    else if (activeModuleIndex === 5) renderKartuAcModule();
+    else if (activeModuleIndex === 6) renderSopPdfViewer(document.getElementById('dashboardContent'), false);
+    else if (activeModuleIndex === 7) renderMasterDeveloperModule();
+    else if (activeModuleIndex === 8) renderRekapBulananWoModule();
+    else if (activeModuleIndex === 9) renderAuditSaranaModule();
+    else if (activeModuleIndex === 10) renderSejatiEmbeddedModule('internal');
+    else if (activeModuleIndex === 11) renderSejatiEmbeddedModule('developer');
+    else if (activeModuleIndex === 12) renderOperasionalK3Module();
   }
 
   function renderSejatiEmbeddedModule(mode) {
@@ -2389,7 +2161,7 @@ body.dark-mode .theme-toggle-btn {
         '      <div class="inv-logo-circle"><img src="' + escapeHTML(lGar) + '" alt="Garuda"></div>',
         '    </div>',
         '  </div>',
-        '  <div class="inv-sub-bar">' + escapeHTML((cfg.unitName || 'SIM SARPRAS') + ' · ' + roomVal + (bldVal ? ' (' + bldVal + ')' : '')) + '</div>',
+        '  <div class="inv-sub-bar">' + escapeHTML((cfg.unitName || 'SARPRAS ABSW') + ' · ' + roomVal + (bldVal ? ' (' + bldVal + ')' : '')) + '</div>',
         '  <div class="inv-body-grid">',
         '    <div class="inv-col-left">',
         '      <div class="inv-field-row">',
@@ -2489,178 +2261,15 @@ body.dark-mode .theme-toggle-btn {
       '    });',
       '    setTimeout(function() { window.print(); }, 500);',
       '  };',
-      '<\/script>
-<script>
-(function() {
-  if (typeof window.renderDashboardShell !== 'function') {
-    window.renderDashboardShell = function() {
-      var rootEl = document.getElementById('app') || (typeof app !== 'undefined' ? app : null);
-      if (!rootEl) return;
-      var cfg = (typeof activeDesign !== 'undefined' && activeDesign) ? activeDesign : {
-        appName: 'SIM SARPRAS Digital',
-        schoolName: 'SMAIT As-Syifa Boarding School Wanareja',
-        background: '#f8fafc',
-        customIcons: {}
-      };
-      var ico = cfg.customIcons || {};
-      var curMod = (typeof activeModuleIndex === 'number') ? activeModuleIndex : 0;
-      var prof = (typeof currentProfile !== 'undefined' && currentProfile) ? currentProfile : { full_name: 'Pengguna', role: 'sarpras' };
-      var esc = (typeof escapeHTML === 'function') ? escapeHTML : function(s) {
-        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      };
-      var allCatalog = [
-        { idx: 0, icon: ico.m0 || '📊', label: 'Ringkasan Operasional' },
-        { idx: 1, icon: ico.m1 || '🛠️', label: 'Work Order & Reservasi' },
-        { idx: 2, icon: ico.m2 || '📦', label: 'Inventaris Ruangan & Afkir' },
-        { idx: 3, icon: ico.m3 || '🧹', label: 'Logistik Kebersihan' },
-        { idx: 4, icon: ico.m4 || '🔩', label: 'Logistik Suku Cadang (FIFO)' },
-        { idx: 5, icon: ico.m5 || '❄️', label: 'Pemeliharaan & Jadwal Sarana' },
-        { idx: 8, icon: ico.m8 || '📈', label: 'Rekapitulasi & Arsip WO' },
-        { idx: 9, icon: ico.m9 || '📋', label: 'Evaluasi & Audit Sarana' },
-        { idx: 6, icon: ico.m6 || '📄', label: 'Dokumen SOP' },
-        { idx: 7, icon: ico.m7 || '⚙️', label: 'Pengaturan SIM & Data Induk' },
-        { idx: 10, icon: ico.m10 || '🧹', label: 'Penugasan SEJATI' },
-        { idx: 12, icon: ico.m12 || '✨', label: 'Jadwal & Tiket K3' },
-        { idx: 11, icon: ico.m11 || '✈️', label: 'Notifikasi & Broadcast TG' }
-      ];
-      var activeItem = allCatalog.find(function(x) { return x.idx === curMod; }) || allCatalog[0];
-      var themeBtn = (typeof window.renderSarprasThemeToggle === 'function')
-        ? window.renderSarprasThemeToggle('margin-right:6px;')
-        : '';
+      '<\/script></body></html>'
+    ].join('');
 
-      rootEl.className = 'internal-shell page-enter';
-      rootEl.style.background = cfg.internalBgValue || cfg.background || '#f8fafc';
-      rootEl.innerHTML = [
-        '<aside class="left-sidebar" id="leftSidebar">',
-        '  <div class="sidebar-brand">',
-        '    <h1>' + esc(cfg.appName || 'SIM SARPRAS Digital') + '</h1>',
-        '    <p>' + esc(cfg.schoolName || 'SMAIT As-Syifa Boarding School Wanareja') + '</p>',
-        '  </div>',
-        '  <div class="sidebar-nav" id="sidebarNav">',
-        allCatalog.map(function(m) {
-          var cls = (m.idx === activeItem.idx) ? 'nav-item active' : 'nav-item';
-          return '<button type="button" class="' + cls + '" data-mod="' + m.idx + '">' +
-            '<span class="nav-ico">' + m.icon + '</span><span>' + esc(m.label) + '</span></button>';
-        }).join(''),
-        '  </div>',
-        '  <div class="sidebar-footer">',
-        '    <div class="user-chip">',
-        '      <div class="user-name">' + esc(prof.full_name || prof.username || 'Pengguna') + '</div>',
-        '      <div class="user-role"><span class="badge badge-green">' + esc(prof.role || 'Aktif') + '</span></div>',
-        '    </div>',
-        '    <div style="display:flex;gap:8px;margin-top:8px;">',
-        '      <button type="button" class="btn-sm" id="btnSidebarPublicPortal" style="flex:1;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2);">Portal Umum</button>',
-        '      <button type="button" class="btn-sm" id="btnSidebarLogout" style="background:rgba(239,68,68,0.2);color:#fecaca;border:1px solid rgba(248,113,113,0.35);">Keluar</button>',
-        '    </div>',
-        '  </div>',
-        '</aside>',
-        '<div class="main-column">',
-        '  <header class="top-header">',
-        '    <div style="display:flex;align-items:center;gap:10px;">',
-        '      <button type="button" class="btn-sm" id="btnToggleSidebar">☰ Menu</button>',
-        '      <strong id="activeModuleTitle">' + esc(activeItem.label) + '</strong>',
-        '    </div>',
-        '    <div class="topbar-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + themeBtn + '</div>',
-        '  </header>',
-        '  <main class="dashboard-content" id="dashboardContent"><div class="card" style="padding:20px;"><h3>' + esc(activeItem.label) + '</h3><p>Dashboard aktif dan siap digunakan.</p></div></main>',
-        '</div>'
-      ].join('');
-
-      var navWrap = document.getElementById('sidebarNav');
-      if (navWrap) {
-        navWrap.querySelectorAll('[data-mod]').forEach(function(btn) {
-          btn.addEventListener('click', function() {
-            var idx = Number(this.getAttribute('data-mod'));
-            if (typeof activeModuleIndex !== 'undefined') activeModuleIndex = idx;
-            if (typeof renderActiveModule === 'function') renderActiveModule(idx);
-            else window.renderDashboardShell();
-          });
-        });
-      }
-      var btnPub = document.getElementById('btnSidebarPublicPortal');
-      if (btnPub) {
-        btnPub.addEventListener('click', function() {
-          if (typeof showPublicPortal === 'function') showPublicPortal('dashboard');
-        });
-      }
-      var btnOut = document.getElementById('btnSidebarLogout');
-      if (btnOut) {
-        btnOut.addEventListener('click', function() {
-          if (typeof handleLogout === 'function') handleLogout();
-          else {
-            try {
-              localStorage.removeItem('sim_sarpras_absw_gs_token');
-              localStorage.removeItem('sim_sarpras_absw_sys_cache_v2');
-            } catch (e) {}
-            location.reload();
-          }
-        });
-      }
-      var btnSide = document.getElementById('btnToggleSidebar');
-      if (btnSide) {
-        btnSide.addEventListener('click', function() {
-          var sb = document.getElementById('leftSidebar');
-          if (sb) sb.classList.toggle('collapsed');
-        });
-      }
-      if (typeof renderActiveModule === 'function') {
-        renderActiveModule(activeItem.idx);
-      }
-    };
+    w.document.open();
+    w.document.write(htmlDoc);
+    w.document.close();
   }
-  window.addEventListener('DOMContentLoaded', function() {
-    if (typeof renderDashboardShell !== 'function' && typeof window.renderDashboardShell === 'function') {
-      try { renderDashboardShell = window.renderDashboardShell; } catch (e) {}
-    }
-  });
-})();
-</script>
-<script>
-(function() {
-  var THEME_KEY = 'sim_sarpras_theme_mode_v1';
-  function applySarprasTheme(mode) {
-    var isDark = mode === 'dark';
-    document.documentElement.classList.toggle('dark-mode', isDark);
-    if (document.body) {
-      document.body.classList.toggle('dark-mode', isDark);
-      document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    }
-    try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
-    document.querySelectorAll('[data-theme-toggle-btn]').forEach(function(btn) {
-      btn.innerHTML = isDark ? '☀️ Mode Terang' : '🌙 Mode Gelap';
-      btn.setAttribute('aria-label', isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap');
-    });
-  }
-  window.toggleSarprasTheme = function() {
-    var cur = 'light';
-    try { cur = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) {}
-    applySarprasTheme(cur === 'dark' ? 'light' : 'dark');
-  };
-  window.getSarprasTheme = function() {
-    try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; }
-  };
-  window.renderSarprasThemeToggle = function(extraStyle) {
-    var isDark = window.getSarprasTheme() === 'dark';
-    var st = extraStyle ? (' style="' + extraStyle + '"') : '';
-    return '<button type="button" class="theme-toggle-btn" data-theme-toggle-btn="1" onclick="toggleSarprasTheme()"' + st + '>' +
-      (isDark ? '☀️ Mode Terang' : '🌙 Mode Gelap') + '</button>';
-  };
-  var saved = 'light';
-  try { saved = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) {}
-  applySarprasTheme(saved);
-  document.addEventListener('DOMContentLoaded', function() {
-    applySarprasTheme(window.getSarprasTheme());
-  });
-})();
-</script>
 
-<script>
-window.SIM_DIR_PJ_CATALOG_V76 = [{"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "101", "nama_ruangan": "TU", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "102", "nama_ruangan": "RUANG OLAHRAGA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "103", "nama_ruangan": "PERPUSTAKAAN", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "104", "nama_ruangan": "LABKOM C (BAHASA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "105", "nama_ruangan": "RUANG GURU", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "106", "nama_ruangan": "LABKOM A", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "107", "nama_ruangan": "LABKOM B", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "108", "nama_ruangan": "RUANG KEPSEK", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "109", "nama_ruangan": "RUANG MULTIMEDIA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "110", "nama_ruangan": "RUANG RAPAT", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "111", "nama_ruangan": "RUANG SARANA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "112", "nama_ruangan": "RUANG KELAS ITB (INSTITUT TEKNOLOGI BANDUNG)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "113", "nama_ruangan": "RUANG LAB KIMBIOFISIKA (KIMIA, BIOLOGI & FISIKA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "114", "nama_ruangan": "RUANG KELAS UB (UNIVERSITAS BRAWIJAYA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "115", "nama_ruangan": "RUANG KELAS UI (UNIVERSITAS INDONESIA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "116", "nama_ruangan": "RUANG ORGANISASI", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "117", "nama_ruangan": "RUANG KELAS ITS (INSTITUT TEKNOLOGI SEPULUH NOPEMBER)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "118", "nama_ruangan": "RUANG KELAS TIMUR TENGAH", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "119", "nama_ruangan": "RUANG KELAS UNDIP (UNIVERSITAS DIPONEGORO)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "120", "nama_ruangan": "RUANG KELAS IPB (INSTITUT PERTANIAN BOGOR)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "121", "nama_ruangan": "RUANG BK", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "122", "nama_ruangan": "RUANG KELAS UNPAD (UNIVERSITAS PADJAJARAN)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "123", "nama_ruangan": "RUANG KELAS EROPA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "124", "nama_ruangan": "RUANG KELAS UPI (UNIVERSITAS PENDIDIKAN INDONESIA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "125", "nama_ruangan": "RUANG KELAS UGM (UNIVERSITAS GADJAH MADA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "126", "nama_ruangan": "RUANG KELAS UNAIR (UNIVERSITAS AIRLANGGA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "127", "nama_ruangan": "RUANG TOILET GURU", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "128", "nama_ruangan": "RUANG PENYIMPANAN LAPTOP", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "129", "nama_ruangan": "LAPANGAN SEKOLAH", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "100", "gedung": "GEDUNG SEKOLAH PUTRA", "kode_ruangan": "130", "nama_ruangan": "TAMAN", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "201", "nama_ruangan": "RUANG GALERI", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "202", "nama_ruangan": "RUANG KEPALA ASRAMA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "203", "nama_ruangan": "RUANG MUSYRIF", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "204", "nama_ruangan": "RUANG LAYANAN LAUNDRY", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "205", "nama_ruangan": "KAMAR 10.1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "206", "nama_ruangan": "KAMAR 10.2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "207", "nama_ruangan": "KAMAR 10.3", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "208", "nama_ruangan": "KAMAR 10.4", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "209", "nama_ruangan": "KAMAR 10.5", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "210", "nama_ruangan": "KAMAR 10.6", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "211", "nama_ruangan": "KAMAR 10.7", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "212", "nama_ruangan": "KAMAR 10.8", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "213", "nama_ruangan": "KAMAR 10.9", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "214", "nama_ruangan": "KAMAR 10.10", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "215", "nama_ruangan": "KAMAR 10.11", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "216", "nama_ruangan": "KAMAR 10.12", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "217", "nama_ruangan": "KAMAR 11.1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "218", "nama_ruangan": "KAMAR 11.2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "219", "nama_ruangan": "KAMAR 11.3", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "220", "nama_ruangan": "KAMAR 11.4", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "221", "nama_ruangan": "KAMAR 11.5", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "222", "nama_ruangan": "KAMAR 11.6", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "223", "nama_ruangan": "KAMAR 11.7", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "224", "nama_ruangan": "KAMAR 11.8", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "225", "nama_ruangan": "KAMAR 11.9", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "226", "nama_ruangan": "KAMAR 11.10", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "227", "nama_ruangan": "KAMAR 11.11", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "228", "nama_ruangan": "KAMAR 11.12", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "229", "nama_ruangan": "KAMAR 12.1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "230", "nama_ruangan": "KAMAR 12.2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "231", "nama_ruangan": "KAMAR 12.3", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "232", "nama_ruangan": "KAMAR 12.4", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "233", "nama_ruangan": "KAMAR 12.5", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "234", "nama_ruangan": "KAMAR 12.6", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "235", "nama_ruangan": "KAMAR 12.7", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "236", "nama_ruangan": "KAMAR 12.8", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "237", "nama_ruangan": "KAMAR 12.9", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "238", "nama_ruangan": "KAMAR 12.10", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "239", "nama_ruangan": "KAMAR 12.11", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "240", "nama_ruangan": "KAMAR 12.12", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "241", "nama_ruangan": "KAMAR PENGABDIAN 1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "242", "nama_ruangan": "RUANG GYM", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "243", "nama_ruangan": "RUANG SARANA ASRAMA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "244", "nama_ruangan": "KANTOR BPH", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "245", "nama_ruangan": "RUANG CUCI MANDIRI", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "246", "nama_ruangan": "KAMAR PENGABDIAN 2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "247", "nama_ruangan": "RUANG CUKUR", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "248", "nama_ruangan": "RUANG KAMAR MANDI ZONA 1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "249", "nama_ruangan": "KAMAR MANDI ZONA 2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "250", "nama_ruangan": "KAMAR MANDI ZONA 3", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "251", "nama_ruangan": "KAMAR MANDI ZONA 4", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "252", "nama_ruangan": "KAMAR MANDI ZONA 5", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "253", "nama_ruangan": "KAMAR MANDI ZONA 6", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "254", "nama_ruangan": "LAPANGAN ASRAMA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "200", "gedung": "GEDUNG ASRAMA PUTRA", "kode_ruangan": "255", "nama_ruangan": "JEMURAN", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "300", "gedung": "GEDUNG MASJID PUTRA", "kode_ruangan": "301", "nama_ruangan": "MASJID UTAMA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "300", "gedung": "GEDUNG MASJID PUTRA", "kode_ruangan": "302", "nama_ruangan": "RUANG GURU TAHFIDZ", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "300", "gedung": "GEDUNG MASJID PUTRA", "kode_ruangan": "303", "nama_ruangan": "RUANG ORGANISASI ASKAR", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "300", "gedung": "GEDUNG MASJID PUTRA", "kode_ruangan": "304", "nama_ruangan": "KAMAR MANDI DAN WUDHU", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "401", "nama_ruangan": "PERPUSTAKAAN", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "402", "nama_ruangan": "RUANG KELAS UI (UNIVERSITAS INDONESIA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "403", "nama_ruangan": "LABKOM C", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "404", "nama_ruangan": "LABKOM B", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "405", "nama_ruangan": "RUANG PENYIMPANAN LAPTOP", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "406", "nama_ruangan": "RUANG GURU", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "407", "nama_ruangan": "LABKOM A", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "408", "nama_ruangan": "RUANG OLAHRAGA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "409", "nama_ruangan": "RUANG TU/TAS PUTRI", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "410", "nama_ruangan": "RUANG RAPAT", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "411", "nama_ruangan": "RUANG MULTIMEDIA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "412", "nama_ruangan": "RUANG SARANA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "413", "nama_ruangan": "RUANG LAB FISIKA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "414", "nama_ruangan": "RUANG LAB KIMIA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "415", "nama_ruangan": "RUANG KELAS ITB (INSTITUT TEKNOLOGI BANDUNG)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "416", "nama_ruangan": "RUANG KELAS UPI (UNIVERSITAS PENDIDIKAN INDONESIA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "417", "nama_ruangan": "RUANG KELAS UB (UNIVERSITAS BRAWIJAYA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "418", "nama_ruangan": "RUANG KELAS ITS (INSTITUT TEKNOLOGI SEPULUH NOPEMBER)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "419", "nama_ruangan": "RUANG KELAS UNAIR (UNIVERSITAS AIRLANGGA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "420", "nama_ruangan": "RUANG KELAS EROPA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "421", "nama_ruangan": "RUANG BK", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "422", "nama_ruangan": "RUANG KELAS IPB (INSTITUT PERTANIAN BOGOR)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "423", "nama_ruangan": "RUANG KELAS UNDIP (UNIVERSITAS DIPONEGORO)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "424", "nama_ruangan": "RUANG KELAS TIMTENG (TIMUR TENGAH)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "425", "nama_ruangan": "RUANG KELAS UGM (UNIVERSITAS GADJAH MADA)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "426", "nama_ruangan": "RUANG KELAS UNPAD (UNIVERSITAS PADJAJARAN)", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "427", "nama_ruangan": "TOILET GURU", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "428", "nama_ruangan": "LAPANGAN UPACARA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "400", "gedung": "GEDUNG SEKOLAH PUTRI", "kode_ruangan": "429", "nama_ruangan": "TAMAN", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "501", "nama_ruangan": "RUANG KEPALA ASRAMA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "502", "nama_ruangan": "RUANG SARANA ASRAMA", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "503", "nama_ruangan": "RUANG ADMIN DAN MUSYRIFAH", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "504", "nama_ruangan": "RUANG CS", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "505", "nama_ruangan": "UKS", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "506", "nama_ruangan": "KAMAR MUSYRIFAH 1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "507", "nama_ruangan": "KAMAR MUSYRIFAH 2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "508", "nama_ruangan": "KAMAR MUSYRIFAH 3", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "509", "nama_ruangan": "KAMAR MUSYRIFAH 4", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "510", "nama_ruangan": "KAMAR 10.1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "511", "nama_ruangan": "KAMAR 10.2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "512", "nama_ruangan": "KAMAR 10.3", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "513", "nama_ruangan": "KAMAR 10.4", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "514", "nama_ruangan": "KAMAR 10.5", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "515", "nama_ruangan": "KAMAR 10.6", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "516", "nama_ruangan": "KAMAR 10.7", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "517", "nama_ruangan": "KAMAR 10.8", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "518", "nama_ruangan": "KAMAR 10.9", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "519", "nama_ruangan": "KAMAR 10.10", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "520", "nama_ruangan": "KAMAR 10.11", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "521", "nama_ruangan": "KAMAR 10.12", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "522", "nama_ruangan": "KAMAR 11.1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "523", "nama_ruangan": "KAMAR 11.2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "524", "nama_ruangan": "KAMAR 11.3", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "525", "nama_ruangan": "KAMAR 11.4", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "526", "nama_ruangan": "KAMAR 11.5", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "527", "nama_ruangan": "KAMAR 11.6", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "528", "nama_ruangan": "KAMAR 11.7", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "529", "nama_ruangan": "KAMAR 11.8", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "530", "nama_ruangan": "KAMAR 11.9", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "531", "nama_ruangan": "KAMAR 11.10", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "532", "nama_ruangan": "KAMAR 11.11", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "533", "nama_ruangan": "KAMAR 11.12", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "534", "nama_ruangan": "KAMAR 12.1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "535", "nama_ruangan": "KAMAR 12.2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "536", "nama_ruangan": "KAMAR 12.3", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "537", "nama_ruangan": "KAMAR 12.4", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "538", "nama_ruangan": "KAMAR 12.5", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "539", "nama_ruangan": "KAMAR 12.6", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "540", "nama_ruangan": "KAMAR 12.7", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "541", "nama_ruangan": "KAMAR 12.8", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "542", "nama_ruangan": "KAMAR 12.9", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "543", "nama_ruangan": "KAMAR 12.10", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "544", "nama_ruangan": "KAMAR 12.11", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "545", "nama_ruangan": "KAMAR 12.12", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "546", "nama_ruangan": "KAMAR MANDI ZONA 1", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "547", "nama_ruangan": "KAMAR MANDI ZONA 2", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "548", "nama_ruangan": "KAMAR MANDI ZONA 3", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "549", "nama_ruangan": "KAMAR MANDI ZONA 4", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "550", "nama_ruangan": "KAMAR MANDI ZONA 5 TENGAH JEMURAN", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "500", "gedung": "GEDUNG ASRAMA PUTRI", "kode_ruangan": "551", "nama_ruangan": "LAPANGAN", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "600", "gedung": "GEDUNG MASJID PUTRI", "kode_ruangan": "601", "nama_ruangan": "RUANG UTAMA MASJID", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "600", "gedung": "GEDUNG MASJID PUTRI", "kode_ruangan": "602", "nama_ruangan": "RUANG GURU TAHFIDZ", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "600", "gedung": "GEDUNG MASJID PUTRI", "kode_ruangan": "603", "nama_ruangan": "RUANG ROHIS ASKAR PUTRI", "pj_ruangan": "", "kamar_terpilih": ""}, {"kode_gedung": "600", "gedung": "GEDUNG MASJID PUTRI", "kode_ruangan": "604", "nama_ruangan": "AREA TOILET DAN WUDHU", "pj_ruangan": "", "kamar_terpilih": ""}];
-window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "10.7", "10.8", "10.9", "10.10", "10.11", "10.12", "11.1", "11.2", "11.3", "11.4", "11.5", "11.6", "11.7", "11.8", "11.9", "11.10", "11.11", "11.12", "12.1", "12.2", "12.3", "12.4", "12.5", "12.6", "12.7", "12.8", "12.9", "12.10", "12.11", "12.12"];
-</script>
-
-<script>
-function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
+  function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     const list = Array.isArray(itemsList) ? itemsList : [itemsList];
     if (!list.length) return;
     const w = window.open('', '_blank', 'width=960,height=720');
@@ -2722,8 +2331,8 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       '  .stk small { font-size: 7.5px; font-weight: 700; color: #111; }',
       '  .stk-val { font-size: 9.5px; font-weight: 700; margin-top: 2px; line-height: 1.2; word-break: break-word; }',
       '  .stk-code-txt { font-size: 8.5px; font-weight: 800; margin-top: 1px; word-break: break-all; }',
-      '  .stk-qr-wrap { margin-top: 2px; text-align: center; }',
-      '  .stk-qr { display: inline-block; width: 46px; height: 46px; }',
+      '  .stk-bc-wrap { margin-top: 2px; text-align: center; }',
+      '  .stk-bc { max-width: 100%; height: 26px; }',
       '  .stk-bld { font-size: 7px; color: #475569; margin-top: 3px; }',
       '  .stk-cell-date, .stk-cell-merk { height: 7mm; font-size: 8px; vertical-align: middle !important; }',
       '  @media print { body { padding: 0; } .no-print { display: none !important; } }',
@@ -2746,7 +2355,6 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     w.document.write(htmlDoc);
     w.document.close();
   }
-</script>
 
   function renderInventarisModule(tab) {
     if (tab) activeInvTab = tab;
@@ -2922,7 +2530,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
           '</div>'
         ].join('');
 
-        box.innerHTML = '<div id="printableDirCard" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;"><div style="background:#14532d;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:15px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">' + escapeHTML(rm.building) + ' — ' + escapeHTML(rm.name) + ' (' + roomItems.length + ' Item)</span>' + (canEdit ? '<button type="button" class="btn-sm btn-green-bar-add-dir" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div>' + pjProfileBarHtml + '<div class="table-wrap" style="border:0;border-radius:0;"><table class="data-table"><thead><tr><th>No</th><th>Kode ID (Klik QR)</th><th>Nama Barang</th><th>Merk</th><th>Jumlah</th><th>Rincian Kondisi</th><th>Status</th>' + (canEdit || canManageDir ? '<th>Tambah / Kurangi / Pindah</th>' : '') + '</tr></thead><tbody>' +
+        box.innerHTML = '<div id="printableDirCard" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;"><div style="background:#14532d;color:#ffffff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:15px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">' + escapeHTML(rm.building) + ' — ' + escapeHTML(rm.name) + ' (' + roomItems.length + ' Item)</span>' + (canEdit ? '<button type="button" class="btn-sm btn-green-bar-add-dir" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div>' + pjProfileBarHtml + '<div class="table-wrap" style="border:0;border-radius:0;"><table class="data-table"><thead><tr><th>No</th><th>Kode ID (Klik QR)</th><th>Nama Barang</th><th>Merk</th><th>Jumlah</th><th>Rincian Kondisi</th><th>Status</th>' + (canEdit || canManageDir ? '<th>Tambah / Kurangi / Pindah</th>' : '') + '</tr></thead><tbody>' +
           (roomItems.length ? roomItems.map(function(it, i) {
             return '<tr><td>' + (i + 1) + '</td><td><button type="button" class="btn-xs btn-outline btn-qr-it" data-id="' + it.id + '">' + escapeHTML(it.code) + '</button></td><td><strong>' + escapeHTML(it.name) + '</strong></td><td>' + escapeHTML(it.brand || '-') + '</td><td><strong>' + Number(it.quantity) + ' ' + escapeHTML(it.unit) + '</strong></td><td><small>' + escapeHTML(it.specification || '-') + '</small></td><td>' + statusBadge(it.condition || 'Baik') + '</td>' +
               (canEdit || canManageDir ? '<td style="white-space:nowrap;"><button type="button" class="btn-xs btn-warning btn-dir-step" data-id="' + it.id + '" data-delta="-1">-1</button> <button type="button" class="btn-xs btn-dir-step" data-id="' + it.id + '" data-delta="1">+1</button> ' + (String(it.condition || '').toLowerCase().indexOf('rusak') !== -1 ? '<button type="button" class="btn-xs btn-warning btn-fix-it" data-id="' + it.id + '" title="Perbaiki / Ganti">⚙️</button> ' : '') + '<button type="button" class="btn-xs btn-info btn-edit-dir-it" data-id="' + it.id + '">Ubah</button> <button type="button" class="btn-xs btn-outline btn-move-dir-it" data-id="' + it.id + '">Pindah</button> <button type="button" class="btn-xs btn-danger btn-del-dir-it" data-id="' + it.id + '" data-name="' + escapeHTML(it.name) + '">Hapus</button></td>' : '') + '</tr>';
@@ -3356,7 +2964,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
           '<div class="sheet-paper">',
           '  <div class="kop-box">',
           '    <div class="kop-logos"><img src="' + escapeHTML(lYay) + '"><img src="' + escapeHTML(lSek) + '"><img src="' + escapeHTML(lGar) + '"></div>',
-          '    <div class="kop-txt"><div class="y">YAYASAN AS-SYIFA AL-KHOERIYYAH</div><div class="s">SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA</div><div class="a">Unit Jl. Raya Subang – Cikaramas Km. 12, Wanareja, Subang</div></div>',
+          '    <div class="kop-txt"><div class="y">YAYASAN AS-SYIFA AL-KHOERIYYAH</div><div class="s">SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA</div><div class="a">Unit SARPRAS ABSW — Jl. Raya Subang – Cikaramas Km. 12, Wanareja, Subang</div></div>',
           '  </div>',
           '  <div class="doc-title">BERITA ACARA PENGAJUAN PERUCATAN / AFKIR SARANA</div>',
           '  <div class="doc-meta">Nomor Dokumen: <strong>' + escapeHTML(docCode) + '</strong> &nbsp;|&nbsp; Tanggal: <strong>' + escapeHTML(tglSurat) + '</strong></div>',
@@ -3620,7 +3228,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         '<button type="button" class="btn-sm btn-outline" id="btnPrintBankQrLabels">🏷️ Cetak Label QR (Sesuai Filter)</button>' +
         '<button type="button" class="btn-sm btn-info" id="btnPrintBankDirCard">🖨️ Cetak Kartu DIR Ruangan (PDF)</button>' +
       '</div></div>',
-      '<div id="bankDirBanner" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;margin-bottom:12px;"><div style="background:#14532d;color:#ffffff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:14.5px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span id="bankDirLocationBadge" style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">Semua Gedung &amp; Ruangan</span>' + (canEdit ? '<button type="button" class="btn-sm hidden" id="btnGreenBannerAddInv" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div></div>',
+      '<div id="bankDirBanner" style="border:2px solid #14532d;border-radius:16px;overflow:hidden;background:#ffffff;margin-bottom:12px;"><div style="background:#14532d;color:#ffffff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="font-size:14.5px;display:block;">KARTU INVENTARIS RUANGAN (DIR)</strong><small>SARPRAS ABSW — SMAIT As-Syifa Boarding School Wanareja</small></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span id="bankDirLocationBadge" style="background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;">Semua Gedung &amp; Ruangan</span>' + (canEdit ? '<button type="button" class="btn-sm hidden" id="btnGreenBannerAddInv" style="background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">+ Tambah Sarana / Inventaris</button>' : '') + '</div></div></div>',
       '<div id="addInvBox" class="inline-form-box hidden"><h4 id="addInvBoxTitle" style="color:#14532d;">➕ Tambah Item Inventaris Aset ke Ruangan</h4><form id="addInvForm"><div class="form-grid-3"><div class="form-field"><label>1. Gedung *</label><select id="i_bld" required><option value="">-- Pilih Gedung --</option>' + Object.keys(invBldSet).map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('') + '</select></div><div class="form-field"><label>2. Ruangan (Kode Otomatis dari Ruangan) *</label><select id="i_room_sel" style="margin-bottom:4px;"><option value="">-- Pilih Ruangan --</option></select><input type="text" id="i_room" list="roomOptionsList" placeholder="Atau ketik ruangan baru..."><datalist id="roomOptionsList">' + roomDatalist + '</datalist></div><div class="form-field"><label>Kode Barang (Otomatis Sesuai Ruangan) *</label><div style="display:flex;gap:6px;"><input type="text" id="i_code" required style="font-weight:800;font-family:\'JetBrains Mono\',monospace;" value="' + generateRoomBasedAssetCode('', '', '', '', items) + '"><button type="button" class="btn-xs btn-info" id="btnGenAutoId">Auto Kode</button></div></div><div class="form-field"><label>Nama Barang *</label><input type="text" id="i_name" required placeholder="Contoh: AC / CCTV / Meja Siswa"></div><div class="form-field"><label>Kategori *</label><select id="i_cat" required>' + catOptions + '</select></div><div class="form-field"><label>Merk</label><input type="text" id="i_brand" placeholder="Contoh: Daikin / Hikvision"></div><div class="form-field"><label>Stok Awal *</label><input type="number" id="i_qty" min="0" value="1" required></div><div class="form-field"><label>Satuan *</label><input type="text" id="i_unit" value="Unit" required></div><div class="form-field"><label>Kondisi</label><select id="i_cond"><option value="Baik">Baik</option><option value="Rusak Ringan">Rusak Ringan</option><option value="Rusak Berat">Rusak Berat</option></select></div><div class="form-field"><label>Stok Minimum *</label><input type="number" id="i_min" min="0" value="2" required></div><div class="form-field"><label>PIC</label><input type="text" id="i_pic"></div><div class="form-field"><label>Spesifikasi</label><input type="text" id="i_desc"></div></div><div class="form-actions"><button type="submit" class="btn-sm">💾 Simpan Barang ke Ruangan</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelAddInv">Batal</button></div></form></div>',
       '<div id="invTableInfo" style="font-size:11px;color:#64748b;margin-bottom:6px;"></div>',
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode (Klik QR)</th><th>Nama &amp; Merk</th><th>Kategori</th><th>Lokasi</th><th>Stok</th><th>Kondisi</th><th>PIC</th>' + (canEdit ? '<th>Aksi</th>' : '') + '</tr></thead><tbody id="invTableBody"></tbody></table></div>'
@@ -5501,60 +5109,24 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         }
       });
     } else if (activeDevTab === 'tg_cs') {
-      body.innerHTML = '<div class="empty-state">Memuat pengaturan Grup &amp; Topik Terpadu SARPRAS &amp; Tim CS...</div>';
+      body.innerHTML = '<div class="empty-state">Memuat pengaturan Grup &amp; Topik Telegram CS...</div>';
       fetch('/api/k3')
         .then(function(r) { return r.json(); })
         .then(function(k3Res) {
           const tgConfig = (k3Res && k3Res.tgConfig) ? k3Res.tgConfig : {};
-          const topicCards = [
-            { id: 'mk3tg_gen', label: '# General / Umum', badge: 'Semua Area', val: tgConfig.topic_general || '', ph: 'Thread ID # General' },
-            { id: 'mk3tg_sp', label: 'Gedung Sekolah Putra (100)', badge: 'Sekolah & Masjid Putra', val: tgConfig.topic_sekolah_putra || '', ph: 'Thread ID Sekolah Putra' },
-            { id: 'mk3tg_ap', label: 'Gedung Asrama Putra (200)', badge: 'Asrama Putra (Maks. 4/PJ)', val: tgConfig.topic_asrama_putra || '', ph: 'Thread ID Asrama Putra' },
-            { id: 'mk3tg_spi', label: 'Gedung Sekolah Putri (400)', badge: 'Sekolah & Masjid Putri', val: tgConfig.topic_sekolah_putri || '', ph: 'Thread ID Sekolah Putri' },
-            { id: 'mk3tg_api', label: 'Gedung Asrama Putri (500)', badge: 'Asrama Putri (Maks. 4/PJ)', val: tgConfig.topic_asrama_putri || '', ph: 'Thread ID Asrama Putri' },
-            { id: 'mk3tg_sarpras', label: 'Koordinasi SARPRAS & WO', badge: 'Laporan / Reservasi / Aset', val: tgConfig.topic_sarpras || tgConfig.topic_wo || '', ph: 'Thread ID Topik SARPRAS' }
-          ];
-          const listRowsHtml = topicCards.map(function(tc, idx) {
-            const tid = String(tc.val || '').trim();
-            return '<tr style="background:' + (idx % 2 === 1 ? '#f8fafc' : '#ffffff') + ';">' +
-              '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f172a;">' + (idx + 1) + '</td>' +
-              '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;"><strong style="color:#065f46;">' + escapeHTML(tc.label) + '</strong></td>' +
-              '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;"><span class="badge badge-green">' + escapeHTML(tc.badge) + '</span></td>' +
-              '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-family:monospace;">' + (tid ? escapeHTML(tid) : '<span style="color:#94a3b8;">Belum diisi</span>') + '</td>' +
-              '<td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">' + (tid ? '<span class="badge badge-blue">Aktif</span>' : '<span class="badge badge-warning">Kosong</span>') + '</td>' +
-            '</tr>';
-          }).join('');
           body.innerHTML = [
-            '<div style="background:linear-gradient(135deg,#064e3b 0%,#0f766e 100%);color:#ffffff;border-radius:18px;padding:18px 20px;margin-bottom:16px;box-shadow:0 8px 24px rgba(6,78,59,0.16);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">',
-            '  <div>',
-            '    <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.88;font-weight:700;">Integrasi Notifikasi Telegram Terpadu</div>',
-            '    <h4 style="margin:4px 0 4px;font-size:16px;color:#ffffff;">✈️ Grup &amp; Topik Telegram Terpadu (Tim CS &amp; Grup SARPRAS)</h4>',
-            '    <div style="font-size:12px;opacity:0.92;">Satu konfigurasi grup &amp; daftar topik terpadu untuk layanan K3, pengaduan/WO, reservasi, dan koordinasi SARPRAS.</div>',
-            '  </div>',
-            '  <span style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:700;">6 Topik Terpadu · SARPRAS &amp; CS</span>',
-            '</div>',
-            '<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 16px rgba(15,23,42,0.04);">',
-            '  <form id="masterK3TgCfgForm">',
-            '    <div class="form-grid-3" style="margin-bottom:14px;">',
-            '      <div class="form-field"><label style="font-weight:700;color:#0f172a;">Chat ID Grup Terpadu (CS &amp; SARPRAS) *</label><input type="text" id="mk3tg_gid" value="' + escapeHTML(tgConfig.group_chat_id || '') + '" placeholder="-100xxxxxxxxxx" style="border-radius:10px;"></div>',
-            '      <div class="form-field"><label style="font-weight:700;color:#0f172a;">Chat ID Grup SARPRAS Tambahan (Opsional)</label><input type="text" id="mk3tg_sarpras_gid" value="' + escapeHTML(tgConfig.sarpras_group_chat_id || '') + '" placeholder="-100xxxxxxxxxx (jika terpisah)" style="border-radius:10px;"></div>',
-            '      <div class="form-field"><label style="font-weight:700;color:#0f172a;">Chat ID Petugas CS / SARPRAS (Koma)</label><input type="text" id="mk3tg_csids" value="' + escapeHTML((tgConfig.cs_chat_ids || []).join(', ')) + '" placeholder="Contoh: 123456789, 987654321" style="border-radius:10px;"></div>',
-            '    </div>',
-            '    <div style="font-size:12.5px;font-weight:700;color:#065f46;margin-bottom:8px;">📌 Daftar Message Thread / Topic ID Terpadu</div>',
-            '    <div class="form-grid-3" style="margin-bottom:16px;">' +
-              topicCards.map(function(tc) {
-                return '<div class="form-field" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;">' +
-                  '<label style="font-weight:700;color:#0f172a;display:flex;justify-content:space-between;align-items:center;gap:6px;"><span>' + escapeHTML(tc.label) + '</span><span style="font-size:10.5px;color:#0f766e;font-weight:600;">' + escapeHTML(tc.badge) + '</span></label>' +
-                  '<input type="text" id="' + tc.id + '" value="' + escapeHTML(tc.val) + '" placeholder="' + escapeHTML(tc.ph) + '" style="margin-top:6px;border-radius:9px;background:#ffffff;">' +
-                '</div>';
-              }).join('') +
-            '    </div>',
-            '    <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;"><button type="submit" class="btn-sm" style="border-radius:10px;padding:9px 16px;">💾 Simpan Pengaturan Grup &amp; Topik Terpadu</button></div>',
-            '  </form>',
-            '</div>',
-            '<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(15,23,42,0.04);">',
-            '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;"><strong style="color:#0f172a;font-size:13.5px;">📋 Ringkasan List Topik Telegram CS &amp; SARPRAS</strong><span style="font-size:11.5px;color:#64748b;">Grup Utama: ' + escapeHTML(tgConfig.group_chat_id || 'Belum diatur') + '</span></div>',
-            '  <div class="table-wrap" style="border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;"><table class="data-table" style="margin:0;"><thead><tr style="background:#ecfdf5;"><th style="padding:10px 12px;">No</th><th style="padding:10px 12px;">Nama Topik</th><th style="padding:10px 12px;">Cakupan Area / Layanan</th><th style="padding:10px 12px;">Topic / Thread ID</th><th style="padding:10px 12px;">Status</th></tr></thead><tbody>' + listRowsHtml + '</tbody></table></div>',
+            '<div class="inline-form-box">',
+            '  <h4 style="margin:0 0 8px;">✈️ Pengaturan Grup Telegram &amp; Topik Khusus Tim CS / K3</h4>',
+            '  <p style="font-size:12px;color:#475569;margin-top:0;">Masukkan Chat ID Grup Telegram khusus CS (contoh: <code>-100xxxxxxxxxx</code>) dan Message Thread ID masing-masing topik seperti di grup TIM Squad CS Anda:</p>',
+            '  <form id="masterK3TgCfgForm"><div class="form-grid-3">',
+            '    <div class="form-field"><label>Chat ID Grup CS *</label><input type="text" id="mk3tg_gid" value="' + escapeHTML(tgConfig.group_chat_id || '') + '" placeholder="-100xxxxxxxxxx"></div>',
+            '    <div class="form-field"><label>Topic ID: # General</label><input type="text" id="mk3tg_gen" value="' + escapeHTML(tgConfig.topic_general || '') + '" placeholder="Opsional"></div>',
+            '    <div class="form-field"><label>Topic ID: Sekolah Putra</label><input type="text" id="mk3tg_sp" value="' + escapeHTML(tgConfig.topic_sekolah_putra || '') + '" placeholder="ID Topik Sekolah Putra"></div>',
+            '    <div class="form-field"><label>Topic ID: Asrama Putra</label><input type="text" id="mk3tg_ap" value="' + escapeHTML(tgConfig.topic_asrama_putra || '') + '" placeholder="ID Topik Asrama Putra"></div>',
+            '    <div class="form-field"><label>Topic ID: Sekolah Putri</label><input type="text" id="mk3tg_spi" value="' + escapeHTML(tgConfig.topic_sekolah_putri || '') + '" placeholder="ID Topik Sekolah Putri"></div>',
+            '    <div class="form-field"><label>Topic ID: Asrama Putri</label><input type="text" id="mk3tg_api" value="' + escapeHTML(tgConfig.topic_asrama_putri || '') + '" placeholder="ID Topik Asrama Putri"></div>',
+            '    <div class="form-field full"><label>Chat ID Pribadi Para Petugas CS (Pisahkan dengan koma, opsional)</label><input type="text" id="mk3tg_csids" value="' + escapeHTML((tgConfig.cs_chat_ids || []).join(', ')) + '" placeholder="Contoh: 123456789, 987654321"></div>',
+            '  </div><button type="submit" class="btn-sm">💾 Simpan Pengaturan Grup Telegram CS</button></form>',
             '</div>'
           ].join('');
 
@@ -5567,19 +5139,17 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
                 body: JSON.stringify({
                   action: 'save_tg_config',
                   group_chat_id: document.getElementById('mk3tg_gid').value.trim(),
-                  sarpras_group_chat_id: document.getElementById('mk3tg_sarpras_gid').value.trim(),
                   topic_general: document.getElementById('mk3tg_gen').value.trim(),
                   topic_sekolah_putra: document.getElementById('mk3tg_sp').value.trim(),
                   topic_asrama_putra: document.getElementById('mk3tg_ap').value.trim(),
                   topic_sekolah_putri: document.getElementById('mk3tg_spi').value.trim(),
                   topic_asrama_putri: document.getElementById('mk3tg_api').value.trim(),
-                  topic_sarpras: document.getElementById('mk3tg_sarpras').value.trim(),
                   cs_chat_ids: document.getElementById('mk3tg_csids').value.trim(),
                   updated_by: currentProfile ? currentProfile.full_name : 'Developer / Admin'
                 })
               });
-              if (!resp.ok) throw new Error('Gagal menyimpan pengaturan Telegram terpadu.');
-              alert('Pengaturan Grup & Topik Telegram Terpadu (CS & SARPRAS) berhasil disimpan!');
+              if (!resp.ok) throw new Error('Gagal menyimpan pengaturan Telegram CS.');
+              alert('Pengaturan Grup & Topik Telegram CS berhasil disimpan!');
               renderMasterDeveloperModule('tg_cs');
             } catch (err) { alert(err.message); }
           });
@@ -5587,6 +5157,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         .catch(function(err) {
           body.innerHTML = '<div class="empty-state data-error">' + escapeHTML(err.message) + '</div>';
         });
+    } else if (activeDevTab === 'signatories') {
       mountSignatoryManager(body, function() {
         renderMasterDeveloperModule('signatories');
       });
@@ -5831,8 +5402,8 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
   const SOP_STORAGE_KEY = 'sim_sarpras_absw_custom_sops_v1';
 
   const DEFAULT_SOP_DOCS = [
-    { id: 'sop-1', category: 'Pelaporan & Pemeliharaan', title: 'SOP Pelaporan Kerusakan & Penanganan Work Order SIM SARPRAS', pdfUrl: '' },
-    { id: 'sop-2', category: 'Peminjaman & Logistik', title: 'SOP Peminjaman Ruangan/Sarana & Pengelolaan FIFO SIM SARPRAS', pdfUrl: '' }
+    { id: 'sop-1', category: 'Pelaporan & Pemeliharaan', title: 'SOP Pelaporan Kerusakan & Penanganan Work Order SARPRAS ABSW', pdfUrl: '' },
+    { id: 'sop-2', category: 'Peminjaman & Logistik', title: 'SOP Peminjaman Ruangan/Sarana & Pengelolaan FIFO SARPRAS ABSW', pdfUrl: '' }
   ];
 
   const SIX_OFFICIAL_AREAS = [
@@ -5904,7 +5475,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
   let editingSopIndex = -1;
 
   let activeDesign = {
-    version: 'v1.0.0', appName: 'SIM SARPRAS DIGITAL', unitName: 'SIM SARPRAS',
+    version: 'v1.0.0', appName: 'SIM SARPRAS DIGITAL', unitName: 'SARPRAS ABSW',
     schoolName: 'SMAIT As-Syifa Boarding School Wanareja – Subang',
     primaryDark: '#047857', primary: '#059669', background: '#f8fafc',
     card: '#ffffff', border: '#e2e8f0', cardRadius: 14, btnRadius: 10, tableDensity: 'normal',
@@ -6171,7 +5742,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     {
       id: 'sig-1',
       headerLabel: 'Diajukan oleh,',
-      roleTitle: 'Petugas / Admin SIM SARPRAS',
+      roleTitle: 'Petugas / Admin SARPRAS ABSW',
       fullNameWithTitle: '{PENGAJU}',
       showLocationDate: false
     },
@@ -6186,12 +5757,12 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
 
   const SIGNATORY_PRESETS = {
     '2_col_std': [
-      { id: 'sig-p1', headerLabel: 'Diajukan oleh,', roleTitle: 'Petugas / Admin SIM SARPRAS', fullNameWithTitle: '{PENGAJU}', showLocationDate: false },
+      { id: 'sig-p1', headerLabel: 'Diajukan oleh,', roleTitle: 'Petugas / Admin SARPRAS ABSW', fullNameWithTitle: '{PENGAJU}', showLocationDate: false },
       { id: 'sig-p2', headerLabel: 'Mengetahui & Menyetujui,', roleTitle: 'WKS HUMSAR', fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr', showLocationDate: true }
     ],
     '3_col_admin': [
       { id: 'sig-p1', headerLabel: 'Pelaksana / Pekerja Lapangan,', roleTitle: 'Teknisi / Pekerja Lapangan', fullNameWithTitle: 'BIMO ADI PRADANA', showLocationDate: false },
-      { id: 'sig-p2', headerLabel: 'Diperiksa oleh,', roleTitle: 'Admin SIM SARPRAS', fullNameWithTitle: 'VINA CHANDRA GUSTINA', showLocationDate: false },
+      { id: 'sig-p2', headerLabel: 'Diperiksa oleh,', roleTitle: 'Admin SARPRAS ABSW', fullNameWithTitle: 'VINA CHANDRA GUSTINA', showLocationDate: false },
       { id: 'sig-p3', headerLabel: 'Mengetahui & Menyetujui,', roleTitle: 'WKS HUMSAR', fullNameWithTitle: 'ANIS FAHRUROZI, S.Pd.I., Gr', showLocationDate: true }
     ],
     '4_col_full': [
@@ -7060,17 +6631,13 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fn: fnName, args: args })
-    }).then(async function(res) {
-      const rawText = await res.text();
-      let data = null;
-      try { data = rawText ? JSON.parse(rawText) : null; } catch (e) { data = null; }
-      if (!res.ok) {
-        throw new Error((data && data.error) || (rawText && rawText.slice(0, 160)) || ('HTTP ' + res.status));
-      }
-      if (!data) {
-        throw new Error('Respons server tidak valid (bukan JSON).');
-      }
-      return data.result;
+    }).then(function(res) {
+      return res.json().then(function(data) {
+        if (!res.ok) {
+          throw new Error((data && data.error) || ('HTTP ' + res.status));
+        }
+        return data.result;
+      });
     });
   }
 
@@ -7288,7 +6855,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
   }
 
   function renderSarprasUnitLogoSVG() {
-    return '<span class="unit-logo-pill" title="Identitas Unit SIM SARPRAS"><img src="/logo-sarpras.png" alt="Logo SIM SARPRAS" style="width:24px;height:24px;object-fit:contain;border-radius:4px;background:rgba(255,255,255,0.92);padding:1px;"></span>';
+    return '<span class="unit-logo-pill" title="Identitas Unit SARPRAS ABSW"><img src="/logo-sarpras.png" alt="Logo SIM SARPRAS" style="width:24px;height:24px;object-fit:contain;border-radius:4px;background:rgba(255,255,255,0.92);padding:1px;"><span>SARPRAS ABSW</span></span>';
   }
 
   function normalizeImgSrc(val) {
