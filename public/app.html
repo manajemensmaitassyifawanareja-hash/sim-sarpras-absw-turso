@@ -4892,7 +4892,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         });
         downloadExcelWorkbook('Template_Ruangan_Sinkron_DIR_SEJATI.xlsx', 'Ruangan_DIR_SEJATI', rowsAll);
       });
-      document.getElementById('btnMasterDedupRooms').addEventListener('click', async function() {
+      document.getElementById('btnMasterDedupRooms')?.addEventListener('click', async function() {
         const b = this; b.disabled = true; b.textContent = '⏳ Menyinkronkan...';
         try {
           const r = await runGas('deduplicateRoomsServer', sessionToken);
