@@ -1664,6 +1664,60 @@ body.dark-mode .theme-toggle-btn {
 })();
 </script>
 
+
+<script>
+(function() {
+  if (typeof window.SIX_OFFICIAL_AREAS === 'undefined') {
+    window.SIX_OFFICIAL_AREAS = [
+      'GEDUNG SEKOLAH PUTRA',
+      'GEDUNG ASRAMA PUTRA',
+      'MASJID ANNAJAH (SMA PUTRA)',
+      'GEDUNG SEKOLAH PUTRI',
+      'GEDUNG ASRAMA PUTRI',
+      'MASJID FATIMAH (SMA PUTRI)'
+    ];
+  }
+  if (typeof window.statusBadge !== 'function') {
+    window.statusBadge = function(st) {
+      var s = String(st || '-');
+      return '<span class="badge badge-gray">' + (typeof escapeHTML === 'function' ? escapeHTML(s) : s) + '</span>';
+    };
+  }
+  if (typeof window.formatRupiah !== 'function') {
+    window.formatRupiah = function(num) {
+      var n = Number(num || 0);
+      return 'Rp ' + n.toLocaleString('id-ID');
+    };
+  }
+  if (typeof window.formatDate !== 'function') {
+    window.formatDate = function(dt) {
+      if (!dt) return '-';
+      var d = new Date(dt);
+      return isNaN(d.getTime()) ? String(dt) : d.toLocaleDateString('id-ID');
+    };
+  }
+  if (typeof window.getContextLabel !== 'function') {
+    window.getContextLabel = function() {
+      return (typeof activeExecutionContext !== 'undefined' && activeExecutionContext) ? activeExecutionContext : 'operasional_lapangan';
+    };
+  }
+  if (typeof window.extractRoomPrefixCode !== 'function') {
+    window.extractRoomPrefixCode = function(rmName) {
+      var m = String(rmName || '').match(/^\s*(\d{3})\b/);
+      return m ? m[1] : '000';
+    };
+  }
+  if (typeof window.generateRoomBasedAssetCode !== 'function') {
+    window.generateRoomBasedAssetCode = function(roomName, itemName, catName, dateVal, allItems) {
+      var pref = window.extractRoomPrefixCode(roomName);
+      var yr = String(dateVal || '').slice(0, 4) || String(new Date().getFullYear());
+      var cnt = Array.isArray(allItems) ? (allItems.length + 1) : 1;
+      return pref + '.' + String(cnt).padStart(4, '0') + '.01.10.' + yr;
+    };
+  }
+})();
+</script>
+
 </head>
 <body>
   <div id="app">
