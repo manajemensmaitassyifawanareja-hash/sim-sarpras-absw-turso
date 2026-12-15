@@ -882,7 +882,7 @@ body.dark-mode .theme-toggle-btn {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <div>
             <h2 style="margin:0;">Halaman 2 — Pilih Ruangan di Masing-Masing Gedung</h2>
-            <div style="font-size:0.8rem;color:var(--muted);">Centang ruangan yang mengikuti pemeriksaan SEJATI. Penanggung jawab tiap ruangan otomatis mengambil data <strong>Wali Kelas / Wali Asrama</strong> dari Databank DIR.</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Centang kamar atau ruangan yang dibersihkan pada agenda SEJATI.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <span id="intSelectedCount" class="badge-ok">0 ruangan dipilih</span>
@@ -1784,34 +1784,15 @@ body.dark-mode .theme-toggle-btn {
           if (isChecked && !roomTasksDraftMap[r.id]) {
             roomTasksDraftMap[r.id] = getDefaultTasksForRoom(r);
           }
-          const tArr = roomTasksDraftMap[r.id] || getDefaultTasksForRoom(r);
-          const pillsHtml = isChecked
-            ? `<div class="room-tasks-pills">
-                <span style="font-size:0.71rem;font-weight:700;color:#065f46;margin-right:3px;">Tugas:</span>
-                ${tArr.map((on, tIdx) => `
-                  <span class="task-pill-chk ${on ? 'active' : ''}" title="${tIdx + 1}. ${String(draftTenSlots[tIdx] || '').replace(/"/g, '&quot;')}" onclick="toggleSingleRoomTaskDraft('${r.id}', ${tIdx})">
-                    ${on ? '✓' : '+'} ${tIdx + 1}
-                  </span>
-                `).join('')}
-              </div>`
-            : '';
-
           const boxDiv = document.createElement('div');
           boxDiv.className = 'room-item-box' + (isChecked ? ' checked' : '');
-          const waliLabel = r.pic_room
-            ? `<div style="font-size:0.72rem;color:#065f46;font-weight:600;margin-left:30px;margin-top:2px;">👤 Wali Kelas / PJ DIR: <strong>${r.pic_room}</strong></div>`
-            : `<div style="font-size:0.71rem;color:#94a3b8;margin-left:30px;margin-top:2px;">👤 Wali Kelas / PJ DIR: <em>Belum diatur di DIR</em></div>`;
-
           boxDiv.innerHTML = `
-            <label class="room-item-head">
+            <label class="room-item-head" style="margin:0;">
               <span style="display:flex;align-items:center;gap:8px;">
                 <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleIntRoom('${r.id}', this.checked)" />
                 <span>${r.name}</span>
               </span>
-              ${isChecked ? `<span style="font-size:0.71rem;color:#059669;font-weight:800;">${tArr.filter(Boolean).length}/10 tugas</span>` : ''}
             </label>
-            ${waliLabel}
-            ${pillsHtml}
           `;
           list.appendChild(boxDiv);
         });
@@ -3244,5 +3225,38 @@ body.dark-mode .theme-toggle-btn {
   });
 })();
 </script>
+
+<script>
+window.SIM_SEJATI_PJ_GEDUNG_PDF = {"GEDUNG ASRAMA PUTRA": "Fazry Fauzan Rajabani Firdaus, S.Pd.I., Gr.", "GEDUNG ASRAMA PUTRI": "Tati Nurhayati, M.Hum.", "GEDUNG SEKOLAH PUTRA": "Bimo Adi Pradana", "GEDUNG SEKOLAH PUTRI": "Vina Candra Gustiana, S.Pd."};
+window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulana", "207": "Ahmad Maulana", "208": "Muhamad Sidik Heriyana", "209": "Muhamad Sidik Heriyana", "210": "Muhamad Sidik Heriyana", "211": "Muhammad Doliansyah", "212": "Muhammad Doliansyah", "213": "Muhammad Doliansyah", "214": "Ahmad Faisal", "215": "Ahmad Faisal", "216": "Ahmad Faisal", "217": "Gusofi Ali Wafi", "218": "Gusofi Ali Wafi", "219": "Gusofi Ali Wafi", "220": "Gusofi Ali Wafi", "221": "Azam Khoeruman, S.Pd.", "222": "Azam Khoeruman, S.Pd.", "223": "Azam Khoeruman, S.Pd.", "224": "Badru Salam, S.Pd.", "225": "Badru Salam, S.Pd.", "226": "Badru Salam, S.Pd.", "227": "Badru Salam, S.Pd.", "229": "Ruli Zafrullah", "230": "Ruli Zafrullah", "231": "Ruli Zafrullah", "232": "Lulu Fahruroji", "233": "Lulu Fahruroji", "234": "Lulu Fahruroji", "235": "Zilmuntazar", "236": "Zilmuntazar", "237": "Zilmuntazar", "238": "Mohamad Fikri Febriana", "239": "Mohamad Fikri Febriana", "240": "Mohamad Fikri Febriana", "510": "Siti Julia", "511": "Siti Julia"};
+(function() {
+  function applyPdfPjDefaults() {
+    if (typeof buildingPjMap === 'object' && buildingPjMap) {
+      Object.keys(window.SIM_SEJATI_PJ_GEDUNG_PDF).forEach(function(b) {
+        if (!buildingPjMap[b]) buildingPjMap[b] = window.SIM_SEJATI_PJ_GEDUNG_PDF[b];
+      });
+    }
+    if (Array.isArray(window.allRooms)) {
+      window.allRooms.forEach(function(r) {
+        var rmName = String((r && (r.name || r.nama_ruangan)) || '');
+        var mCode = rmName.match(/^\s*(\d{3})\s*-/);
+        var cKey = mCode ? mCode[1] : String((r && (r.code || r.kode_ruangan || r.id)) || '');
+        if (window.SIM_SEJATI_WALI_KAMAR_PDF[cKey] && !(r.pic_room || r.pj_ruangan)) {
+          r.pic_room = window.SIM_SEJATI_WALI_KAMAR_PDF[cKey];
+        }
+      });
+    }
+  }
+  window.addEventListener('DOMContentLoaded', function() { setTimeout(applyPdfPjDefaults, 120); });
+})();
+</script>
+
+<script>
+(function() {
+  window.SIM_SEJATI_EVIDENCE_TOPIC_URL = 'https://t.me/c/4428846281/3241';
+  window.SIM_SEJATI_PJ_MAX_ROOMS = 4;
+})();
+</script>
+
 </body>
 </html>

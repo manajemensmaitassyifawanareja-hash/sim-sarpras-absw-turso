@@ -6,7 +6,10 @@ import { sendToGroupTopic } from '@/lib/telegram';
 export async function GET() {
   try {
     await ensureDatabaseReady();
-    const cfgs = await readTable('ui_configs');
+    const [cfgs, wos] = await Promise.all([
+      readTable('ui_configs'),
+      readTable('work_orders').catch(() => []),
+    ]);
     const row = cfgs.find((c) => c.key === 'scheduled_inspections_v1');
     const list = row?.config_json ? JSON.parse(row.config_json) : [];
     const today = wibNowLabel('ymd-full');
@@ -23,22 +26,36 @@ export async function GET() {
       return d && d < today && status !== 'selesai';
     });
 
+    const openWos = (Array.isArray(wos) ? wos : []).filter((w) => {
+      const st = String(w.status || '').toLowerCase();
+      return st !== 'selesai' && st !== 'ditutup';
+    });
+
+    const woSummaryLines = openWos.slice(0, 8).map((w, i) => {
+      const pet = w.assigned_to || 'Pak Yudi / Pak Bimo';
+      return `${i + 1}. <b>${escapeHtml(w.ticket_code || 'WO')}</b> — ${escapeHtml(w.title || w.location_name || '-')} (${escapeHtml(pet)})`;
+    });
+
     const combinedItems = [...overdueYesterday, ...dueToday];
     for (const item of combinedItems) {
       const isOverdue = String(item.next_date || '') < today;
-      const overdueLine = isOverdue ? '⚠️ <i>Carry-over dari jadwal sebelumnya yang belum selesai</i>\n' : '';
+      const overdueLine = isOverdue ? '⚠️ <i>Carry-over tugas kemarin ke hari ini (belum selesai)</i>\n' : '';
+      const woBlock = woSummaryLines.length
+        ? '\n🛠️ <b>WO Lapangan Belum Selesai (Pak Yudi / Pak Bimo):</b>\n' + woSummaryLines.join('\n') + '\n'
+        : '';
       const text =
-        '⏰ <b>PENGINGAT HARIAN (05:00 WIB) — TUGAS &amp; WO HARI INI</b>\n' +
+        '⏰ <b>PENGINGAT HARIAN (05:00 WIB) — AGENDA &amp; WO HARI INI</b>\n' +
         overdueLine +
         'Gedung: <b>' + escapeHtml(item.building || '-') + '</b>\n' +
         'Zona / Ruang: ' + escapeHtml(item.zone || 'Semua Ruangan') + '\n' +
-        'Kategori / WO: <b>' + escapeHtml(item.category || '-') + '</b>\n' +
+        'Kategori: <b>' + escapeHtml(item.category || '-') + '</b>\n' +
         'Jadwal: <code>' + escapeHtml(item.next_date || today) + '</code>\n' +
-        'PJ / Petugas Lapangan: <b>' + escapeHtml(item.pic_name || 'Pak Yudi / Pak Bimo') + '</b>\n\n' +
-        '📋 <i>Checklist CS: Apakah seluruh kegiatan hari ini sudah selesai? Mohon pastikan setiap penyelesaian disertai unggahan foto bukti di topik yang sesuai.</i>';
+        'PJ / Petugas: <b>' + escapeHtml(item.pic_name || 'Pak Yudi / Pak Bimo') + '</b>' +
+        woBlock +
+        '\n📋 <b>Checklist CS per Topik (Wajib Foto Bukti):</b> Pastikan seluruh poin kebersihan &amp; kesiapan area hari ini selesai dan sertakan <b>foto bukti</b> pada topik terkait.';
       const kb = [[
-        { text: '✅ Sudah Selesai (+Foto)', callback_data: `INSP_DONE:${item.id}` },
-        { text: '🔧 Ada Temuan / WO', callback_data: `INSP_SRP:${item.id}` }
+        { text: '✅ Selesai (+Foto Bukti)', callback_data: `INSP_DONE:${item.id}` },
+        { text: '🔧 Buat / Cek WO', callback_data: `INSP_SRP:${item.id}` }
       ]];
       await sendToGroupTopic('penjadwalan', text, kb);
     }
@@ -48,6 +65,7 @@ export async function GET() {
       date: today,
       dueTodayCount: dueToday.length,
       overdueCarryOverCount: overdueYesterday.length,
+      openWorkOrdersCount: openWos.length,
       sent: combinedItems.length,
     });
   } catch (e) {
