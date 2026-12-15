@@ -1718,6 +1718,22 @@ body.dark-mode .theme-toggle-btn {
 })();
 </script>
 
+
+<script>
+(function() {
+  window.SIM_MASTER_BUILDINGS_100_600 = [
+    { code: '100', name: 'GEDUNG SEKOLAH PUTRA', prefix: '1' },
+    { code: '200', name: 'GEDUNG ASRAMA PUTRA', prefix: '2' },
+    { code: '300', name: 'GEDUNG MASJID PUTRA', prefix: '3' },
+    { code: '400', name: 'GEDUNG SEKOLAH PUTRI', prefix: '4' },
+    { code: '500', name: 'GEDUNG ASRAMA PUTRI', prefix: '5' },
+    { code: '600', name: 'GEDUNG MASJID PUTRI', prefix: '6' }
+  ];
+  window.SIM_PJ_MAX_ROOMS_PER_PERSON = 4;
+  window.SIM_SEJATI_PHOTO_TOPIC_URL = 'https://t.me/c/4428846281/3241';
+})();
+</script>
+
 </head>
 <body>
   <div id="app">
@@ -1899,7 +1915,9 @@ body.dark-mode .theme-toggle-btn {
       else if (activeModuleIndex === 12) renderOperasionalK3Module();
     } catch (err) {
       if (contentEl) {
-        contentEl.innerHTML = '<div class="card" style="padding:20px;"><h3>Modul Belum Dapat Dimuat</h3><p style="color:#64748b;font-size:13px;">' + escapeHTML(err && err.message ? err.message : 'Terjadi kendala saat merender tampilan modul.') + '</p><button type="button" onclick="location.reload()">Muat Ulang</button></div>';
+        var msgTxt = (err && err.message) ? String(err.message) : 'Terjadi kendala saat merender modul.';
+        var escFn = (typeof escapeHTML === 'function') ? escapeHTML : function(s) { return String(s); };
+        contentEl.innerHTML = '<div class="card" style="padding:20px;"><h3>Kendala Tampilan Modul</h3><p style="color:#dc2626;font-size:13px;font-weight:700;">' + escFn(msgTxt) + '</p><button type="button" onclick="location.reload()">Muat Ulang</button></div>';
       }
     }
   }
