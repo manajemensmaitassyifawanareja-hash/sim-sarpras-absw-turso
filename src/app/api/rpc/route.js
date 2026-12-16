@@ -252,7 +252,12 @@ function getCanonicalVercelOrigin(fallbackOrigin = '') {
 
 const handlers = {
   async getPublicPortalDataServer(originUrl) {
-    const [reports, tasks, wos, borrowings, rawRooms, items, teachers, design, botUsername] = await Promise.all([
+    const activeYearStr = String(wibNowLabel('ymd-full')).slice(0, 4);
+    const isActiveYearRow = (row) => {
+      const d = String(row?.created_at || row?.borrowing_date || '').slice(0, 4);
+      return !d || d === activeYearStr;
+    };
+    const [rawReports, rawTasks, rawWos, rawBorrowings, rawRooms, items, teachers, design, botUsername] = await Promise.all([
       readTable('damage_reports'),
       readTable('operational_tasks'),
       readTable('work_orders'),
@@ -263,6 +268,10 @@ const handlers = {
       getPublishedDesign(),
       getTelegramBotUsername()
     ]);
+    const reports = rawReports.filter(isActiveYearRow);
+    const tasks = rawTasks.filter(isActiveYearRow);
+    const wos = rawWos.filter(isActiveYearRow);
+    const borrowings = rawBorrowings.filter(isActiveYearRow);
     const rooms = buildUnifiedDirRooms(rawRooms, items);
     const woByReport = {};
     wos.forEach((w) => { woByReport[String(w.report_id)] = w; });
@@ -523,9 +532,18 @@ const handlers = {
 
   async getAllSystemDataServer(token, originUrl) {
     const user = await requireAuth(token);
-    const [botUsername, profiles, teacherContacts, damageReports, operationalTasks, workOrders, workOrderNotes, workOrderPhotos, workOrderApprovals, borrowings, items, stockTransactions, stockOpnames, bhpRequisitions, maintenance, categories, rooms, rawLogs, designState, uiConfigs] = await Promise.all([
+    const activeYearStr = String(wibNowLabel('ymd-full')).slice(0, 4);
+    const isActiveYearRow = (row) => {
+      const d = String(row?.created_at || row?.borrowing_date || '').slice(0, 4);
+      return !d || d === activeYearStr;
+    };
+    const [botUsername, profiles, teacherContacts, rawDamageReports, rawOperationalTasks, rawWorkOrders, workOrderNotes, workOrderPhotos, workOrderApprovals, rawBorrowings, items, stockTransactions, stockOpnames, bhpRequisitions, maintenance, categories, rooms, rawLogs, designState, uiConfigs] = await Promise.all([
       getTelegramBotUsername(), readTable('profiles'), readTable('teacher_contacts'), readTable('damage_reports'), readTable('operational_tasks'), readTable('work_orders'), readTable('work_order_notes'), readTable('work_order_photos'), readTable('work_order_approvals'), readTable('borrowings'), readTable('items'), readTable('stock_transactions'), readTable('stock_opname'), readTable('bhp_requisitions'), readTable('maintenance'), readTable('categories'), readTable('rooms'), readTable('activity_logs', 40), getDesignState(), readTable('ui_configs')
     ]);
+    const damageReports = rawDamageReports.filter(isActiveYearRow);
+    const operationalTasks = rawOperationalTasks.filter(isActiveYearRow);
+    const workOrders = rawWorkOrders.filter(isActiveYearRow);
+    const borrowings = rawBorrowings.filter(isActiveYearRow);
     const getCfg = (k, defVal) => {
       const r = uiConfigs.find((x) => x.key === k);
       if (!r?.config_json) return defVal;
@@ -739,12 +757,19 @@ const handlers = {
   async getMonthlyWoRecapServer(token, ymStr) {
     const user = await requireAuth(token);
     if (!isAdminOrDev(user) && !isWks(user)) throw new Error('Akses ditolak.');
-    const targetYm = String(ymStr || wibNowLabel('ym')).slice(0, 7);
+    const activeYearStr = String(wibNowLabel('ymd-full')).slice(0, 4);
+    const rawYm = String(ymStr || 'ALL').trim();
+    const isAll = !rawYm || rawYm.toUpperCase() === 'ALL';
+    const targetYm = isAll ? activeYearStr : rawYm.slice(0, 7);
     const [reps, tasks, wos] = await Promise.all([readTable('damage_reports'), readTable('operational_tasks'), readTable('work_orders')]);
     const srcMap = {};
     reps.forEach((r) => { srcMap[String(r.id)] = { code: r.tracking_code, reporter: r.reporter_name, location: `${r.building} — ${r.room}` }; });
     tasks.forEach((t) => { srcMap[String(t.id)] = { code: t.task_code, reporter: t.requester_name, location: `${t.building} — ${t.room}` }; });
-    const filtered = wos.filter((w) => String(w.created_at || '').slice(0, 7) === targetYm);
+    const filtered = wos.filter((w) => {
+      const ca = String(w.created_at || '');
+      if (isAll) return !ca || ca.slice(0, 4) === activeYearStr;
+      return ca.slice(0, 7) === targetYm;
+    }).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
     let selesai = 0, pakYudi = 0, pakBimo = 0;
     const rows = filtered.map((w) => {
       const st = String(w.status || '');
@@ -753,9 +778,9 @@ const handlers = {
       if (pic.toUpperCase().includes('YUDI')) pakYudi++;
       if (pic.toUpperCase().includes('BIMO')) pakBimo++;
       const src = srcMap[String(w.report_id)] || {};
-      return { ticketCode: src.code || '-', category: w.wo_category || 'WO', title: w.title, reporter: src.reporter || w.created_by || '-', location: src.location || '-', assignedTo: pic || '-', status: st };
+      return { date: String(w.created_at || '').slice(0, 10), ticketCode: src.code || '-', category: w.wo_category || 'WO', title: w.title, reporter: src.reporter || w.created_by || '-', location: src.location || '-', assignedTo: pic || '-', status: st };
     });
-    return { summary: { total: rows.length, selesai, pakYudi, pakBimo }, rows };
+    return { summary: { total: rows.length, selesai, pakYudi, pakBimo }, rows, mode: isAll ? 'ALL' : targetYm };
   },
 
   async updateBorrowingStatusServer(token, borrowingId, nextStatus, contextLabel, originUrl) {
@@ -2208,6 +2233,132 @@ const handlers = {
     if (user.role !== 'master_developer') throw new Error('Akses ditolak.');
     await updateRowById('profiles', targetId, { session_token: '', force_logout_at: new Date().toISOString() });
     return { success: true };
+  },
+
+  async archiveYearDataServer(token, targetYear) {
+    const user = await requireAuth(token);
+    if (!['master_developer', 'admin'].includes(user.role)) throw new Error('Akses ditolak.');
+    const yearStr = String(targetYear || wibNowLabel('ymd-full')).slice(0, 4);
+    if (!/^\d{4}$/.test(yearStr)) throw new Error('Tahun arsip tidak valid.');
+    const db = getDb();
+    const matchYear = (row) => String(row?.created_at || row?.borrowing_date || '').slice(0, 4) === yearStr;
+
+    const [reps, tasks, wos, woNotes, borrowings] = await Promise.all([
+      readTable('damage_reports'), readTable('operational_tasks'), readTable('work_orders'), readTable('work_order_notes'), readTable('borrowings')
+    ]);
+    let k3Rows = [];
+    try { k3Rows = await readTable('k3_tickets'); } catch (e) {}
+    let sejatiRows = [];
+    try { sejatiRows = await readTable('sejati_inspections'); } catch (e) {}
+
+    const yReps = reps.filter(matchYear);
+    const yTasks = tasks.filter(matchYear);
+    const yWos = wos.filter(matchYear);
+    const yBorrowings = borrowings.filter(matchYear);
+    const yK3 = k3Rows.filter(matchYear);
+    const ySejati = sejatiRows.filter(matchYear);
+    const woIds = new Set(yWos.map((w) => String(w.id)));
+    const yWoNotes = woNotes.filter((n) => woIds.has(String(n.work_order_id)) || matchYear(n));
+
+    const byMonth = {};
+    for (let m = 1; m <= 12; m++) byMonth[String(m).padStart(2, '0')] = { reports: 0, tasks: 0, woTotal: 0, woDone: 0, borrowings: 0, k3: 0 };
+    const byBuilding = {};
+    const byWorker = {};
+    let woDone = 0;
+
+    yReps.forEach((r) => {
+      const mm = String(r.created_at || '').slice(5, 7);
+      if (byMonth[mm]) byMonth[mm].reports++;
+      const b = String(r.building || 'Lainnya');
+      byBuilding[b] = (byBuilding[b] || 0) + 1;
+    });
+    yTasks.forEach((t) => {
+      const mm = String(t.created_at || '').slice(5, 7);
+      if (byMonth[mm]) byMonth[mm].tasks++;
+      const b = String(t.building || 'Lainnya');
+      byBuilding[b] = (byBuilding[b] || 0) + 1;
+    });
+    yWos.forEach((w) => {
+      const mm = String(w.created_at || '').slice(5, 7);
+      const isDone = ['selesai', 'ditutup'].includes(String(w.status || '').toLowerCase());
+      if (isDone) woDone++;
+      if (byMonth[mm]) {
+        byMonth[mm].woTotal++;
+        if (isDone) byMonth[mm].woDone++;
+      }
+      const p = String(w.assigned_to || 'Lainnya').trim();
+      byWorker[p] = (byWorker[p] || 0) + 1;
+    });
+    yBorrowings.forEach((b) => {
+      const mm = String(b.created_at || b.borrowing_date || '').slice(5, 7);
+      if (byMonth[mm]) byMonth[mm].borrowings++;
+    });
+    yK3.forEach((k) => {
+      const mm = String(k.created_at || '').slice(5, 7);
+      if (byMonth[mm]) byMonth[mm].k3++;
+    });
+
+    const archivePayload = {
+      schemaVersion: 'SIM_SARPRAS_ARCHIVE_V1',
+      year: yearStr,
+      archivedAt: new Date().toISOString(),
+      archivedBy: user.full_name || user.email,
+      telemetry: {
+        totalReports: yReps.length,
+        totalTasks: yTasks.length,
+        totalWo: yWos.length,
+        woDone,
+        woPending: Math.max(0, yWos.length - woDone),
+        completionPct: yWos.length ? Math.round((woDone / yWos.length) * 100) : 0,
+        totalBorrowings: yBorrowings.length,
+        totalK3: yK3.length,
+        totalSejati: ySejati.length,
+        byMonth,
+        byBuilding,
+        byWorker
+      },
+      data: {
+        damage_reports: yReps,
+        operational_tasks: yTasks,
+        work_orders: yWos,
+        work_order_notes: yWoNotes,
+        borrowings: yBorrowings,
+        k3_tickets: yK3,
+        sejati_inspections: ySejati
+      }
+    };
+
+    await upsertUiConfig(`annual_archive_${yearStr}`, archivePayload, user.full_name || 'Master');
+
+    const delIds = async (table, list) => {
+      for (const row of list) {
+        if (row.id) await db.execute({ sql: `DELETE FROM ${table} WHERE id = ?`, args: [row.id] });
+      }
+    };
+    await delIds('damage_reports', yReps);
+    await delIds('operational_tasks', yTasks);
+    await delIds('work_orders', yWos);
+    await delIds('work_order_notes', yWoNotes);
+    await delIds('borrowings', yBorrowings);
+    if (yK3.length) await delIds('k3_tickets', yK3);
+    if (ySejati.length) await delIds('sejati_inspections', ySejati);
+
+    await appendAuditLog(user.id, 'archive_year_data', 'annual_archive', yearStr, { totalWo: yWos.length, totalReports: yReps.length });
+    return { success: true, year: yearStr, archivePayload };
+  },
+
+  async getAnnualArchiveListServer(token) {
+    const user = await requireAuth(token);
+    if (!isAdminOrDev(user) && !isWks(user)) throw new Error('Akses ditolak.');
+    const cfgs = await readTable('ui_configs');
+    const archives = cfgs
+      .filter((c) => String(c.key || '').startsWith('annual_archive_'))
+      .map((c) => {
+        try { return JSON.parse(c.config_json); } catch (e) { return null; }
+      })
+      .filter(Boolean)
+      .sort((a, b) => String(b.year || '').localeCompare(String(a.year || '')));
+    return { archives };
   },
 
   async resetAllUploadedDataServer(token, targets) {
