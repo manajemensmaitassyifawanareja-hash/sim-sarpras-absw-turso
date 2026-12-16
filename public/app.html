@@ -2101,28 +2101,6 @@ body.dark-mode .theme-toggle-btn {
 
     content.innerHTML = [
       '<div class="dashboard-title"><div><h2>Layanan Operasional &amp; Status SIM</h2><p>Pantauan laporan masuk, layanan operasional, pengajuan peminjaman &amp; peringatan stok kritis.</p></div><span class="badge badge-green">● Cloud Terhubung</span></div>',
-      '<div class="stats-grid">',
-      '  <div class="stat-card"><div class="stat-card-top"><p>Laporan Kerusakan Baru</p><span class="stat-icon">🔧</span></div><h3>' + newReps.length + '</h3><div class="stat-sub">Total ' + (sysData.damageReports || []).length + ' laporan</div></div>',
-      '  <div class="stat-card"><div class="stat-card-top"><p>Layanan Operasional Baru</p><span class="stat-icon">🛠️</span></div><h3>' + newTasks.length + '</h3><div class="stat-sub">' + activeWoCount + ' WO aktif (' + woPct + '% selesai)</div></div>',
-      '  <div class="stat-card"><div class="stat-card-top"><p>Reservasi Menunggu</p><span class="stat-icon">📋</span></div><h3>' + pendingPjmList.length + '</h3><div class="stat-sub">Menunggu verifikasi / WKS</div></div>',
-      '  <div class="stat-card"><div class="stat-card-top"><p>Stok Kritis / Menipis</p><span class="stat-icon">⚠️</span></div><h3>' + (chemLowList.length + spareLowList.length) + '</h3><div class="stat-sub">' + chemLowList.length + ' Bahan &amp; Alat Kebersihan · ' + spareLowList.length + ' Suku Cadang</div></div>',
-      '</div>',
-      (chemLowList.length > 0 || spareLowList.length > 0) ? [
-        '<div class="inline-form-box" style="background:#fef2f2;border-color:#fecaca;">',
-        '  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">',
-        '    <strong style="color:#991b1b;font-size:13px;">⚠️ Peringatan Stok Menipis / Habis</strong>',
-        '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
-        (chemLowList.length && !isWksUser() && !isCleaningService()) ? '<button type="button" class="btn-sm btn-danger" id="btnGoAjuanChem">🧪 Ajuan Kebersihan (' + chemLowList.length + ')</button>' : '',
-        (spareLowList.length && !isWksUser() && !isCleaningService()) ? '<button type="button" class="btn-sm btn-warning" id="btnGoAjuanSpare">🔩 Ajuan Suku Cadang (' + spareLowList.length + ')</button>' : '',
-        '    </div>',
-        '  </div>',
-        '  <div style="font-size:12px;color:#7f1d1d;">' +
-          chemLowList.slice(0, 5).map(function(x) { return '• [Kebersihan] <strong>' + escapeHTML(x.name) + '</strong> (Sisa: ' + x.quantity + ' ' + escapeHTML(x.unit) + ')'; }).join('<br>') +
-          (chemLowList.length && spareLowList.length ? '<br>' : '') +
-          spareLowList.slice(0, 5).map(function(x) { return '• [Suku Cadang] <strong>' + escapeHTML(x.name) + '</strong> (Sisa: ' + x.quantity + ' ' + escapeHTML(x.unit) + ')'; }).join('<br>') +
-        '  </div>',
-        '</div>'
-      ].join('') : '',
       (function() {
         const roomsAll = sysData.rooms || [];
         const assignedRooms = roomsAll.filter(function(r) { return String(r.pic_room || '').trim() && String(r.pic_room || '').trim() !== '-'; });
@@ -2142,25 +2120,38 @@ body.dark-mode .theme-toggle-btn {
         const k3Keind = k3All.filter(function(x) { return String(x.category || '').toLowerCase().indexOf('indah') !== -1; }).length;
         const k3Kerap = k3All.filter(function(x) { return String(x.category || '').toLowerCase().indexOf('rapih') !== -1 || String(x.category || '').toLowerCase().indexOf('rapi') !== -1; }).length;
         return [
-          '<div class="provider-grid-2" style="margin-bottom:14px;">',
-          '  <div class="provider-card"><h3><span>Ringkasan Antrean &amp; Stok</span><span class="badge badge-blue">Live</span></h3><div class="meter-row"><div class="meter-label"><span>Penyelesaian WO</span><span>' + woPct + '%</span></div><div class="meter-track"><div class="meter-fill" style="width:' + woPct + '%;"></div></div></div><div style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:14px;font-size:12px;display:grid;gap:8px;"><div style="display:flex;justify-content:space-between;"><span>Total Aset Inventaris</span><span class="badge badge-gray">' + invCount + ' item</span></div><div style="display:flex;justify-content:space-between;"><span>Stok Kritis Bahan &amp; Alat Kebersihan</span><span class="badge ' + (chemLowList.length > 0 ? 'badge-red' : 'badge-green') + '">' + chemLowList.length + ' item</span></div><div style="display:flex;justify-content:space-between;"><span>Stok Kritis Suku Cadang</span><span class="badge ' + (spareLowList.length > 0 ? 'badge-red' : 'badge-green') + '">' + spareLowList.length + ' item</span></div><div style="display:flex;justify-content:space-between;"><span>Master Ruangan</span><span class="badge badge-gray">' + roomsAll.length + ' ruangan</span></div></div></div>',
-          '  <div class="provider-card"><h3><span>SEJATI &amp; 3 Pelayanan Kebersihan</span><span class="badge badge-green">Ringkasan</span></h3>',
-          '    <div style="padding:10px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;margin-bottom:10px;">',
-          '      <div style="font-size:11.5px;font-weight:700;color:#166534;">🧹 Status Pengisian SEJATI</div>',
-          '      <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;">' + sejatiFilledCount + ' <span style="font-size:12px;font-weight:600;color:#475569;">orang mengisi dari ' + assignedRooms.length + ' ruangan ditugaskan</span></div>',
-          '    </div>',
-          '    <div style="font-size:12px;display:grid;gap:6px;">',
-          '      <div style="display:flex;justify-content:space-between;padding:7px 10px;border:1px solid #e2e8f0;border-radius:10px;"><span>1. Pelayanan Kebersihan (Area, Toilet, Sampah)</span><span class="badge badge-blue">' + k3Keb + ' tiket</span></div>',
-          '      <div style="display:flex;justify-content:space-between;padding:7px 10px;border:1px solid #e2e8f0;border-radius:10px;"><span>2. Pelayanan Keindahan (Taman &amp; Lingkungan)</span><span class="badge badge-green">' + k3Keind + ' tiket</span></div>',
-          '      <div style="display:flex;justify-content:space-between;padding:7px 10px;border:1px solid #e2e8f0;border-radius:10px;"><span>3. Pelayanan Kerapihan (Penataan Ruang &amp; Gudang)</span><span class="badge badge-yellow">' + k3Kerap + ' tiket</span></div>',
-          '    </div>',
-          '  </div>',
-          '</div>',
-          '<div class="provider-card" style="padding:10px 14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="font-size:11.5px;color:#475569;">Log Aktivitas Terbaru (Ringkas)</strong><span class="badge badge-gray" style="font-size:10px;">' + logs.length + ' entri</span></div>' +
-            (logs.length ? '<div class="table-wrap" style="max-height:140px;overflow-y:auto;"><table class="data-table" style="font-size:11px;"><thead><tr><th>Aksi</th><th>Modul</th><th>Waktu</th></tr></thead><tbody>' + logs.slice(0, 4).map(function(l) { return '<tr><td><strong>' + escapeHTML(l.action) + '</strong></td><td><span class="badge badge-blue" style="font-size:10px;">' + escapeHTML(l.table_name) + '</span></td><td style="white-space:nowrap;color:#64748b;">' + escapeHTML(formatDate(l.created_at)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty-state" style="padding:8px;font-size:11px;">Belum ada aktivitas.</div>') +
+          '<div class="stats-grid">',
+          '  <div class="stat-card"><div class="stat-card-top"><p>Laporan Kerusakan Baru</p><span class="stat-icon">🔧</span></div><h3>' + newReps.length + '</h3><div class="stat-sub">Total ' + (sysData.damageReports || []).length + ' laporan</div></div>',
+          '  <div class="stat-card"><div class="stat-card-top"><p>Layanan Operasional Baru</p><span class="stat-icon">🛠️</span></div><h3>' + newTasks.length + '</h3><div class="stat-sub">' + activeWoCount + ' WO aktif (' + woPct + '% selesai)</div></div>',
+          '  <div class="stat-card"><div class="stat-card-top"><p>Reservasi Menunggu</p><span class="stat-icon">📋</span></div><h3>' + pendingPjmList.length + '</h3><div class="stat-sub">Menunggu verifikasi / WKS</div></div>',
+          '  <div class="stat-card"><div class="stat-card-top"><p>Stok Kritis / Menipis</p><span class="stat-icon">⚠️</span></div><h3>' + (chemLowList.length + spareLowList.length) + '</h3><div class="stat-sub">' + chemLowList.length + ' Kebersihan · ' + spareLowList.length + ' Suku Cadang</div></div>',
+          '  <div class="stat-card"><div class="stat-card-top"><p>Pengisian SEJATI</p><span class="stat-icon">🧹</span></div><h3>' + sejatiFilledCount + ' / ' + assignedRooms.length + '</h3><div class="stat-sub">Orang mengisi dari ruangan ditugaskan</div></div>',
+          '  <div class="stat-card"><div class="stat-card-top"><p>Pelayanan Kebersihan</p><span class="stat-icon">✨</span></div><h3>' + k3Keb + '</h3><div class="stat-sub">Area, toilet, sampah &amp; pel</div></div>',
+          '  <div class="stat-card"><div class="stat-card-top"><p>Pelayanan Keindahan</p><span class="stat-icon">🌿</span></div><h3>' + k3Keind + '</h3><div class="stat-sub">Taman, rumput &amp; estetika</div></div>',
+          '  <div class="stat-card"><div class="stat-card-top"><p>Pelayanan Kerapihan</p><span class="stat-icon">📐</span></div><h3>' + k3Kerap + '</h3><div class="stat-sub">Penataan ruang &amp; gudang</div></div>',
           '</div>'
         ].join('');
-      })()
+      })(),
+      (chemLowList.length > 0 || spareLowList.length > 0) ? [
+        '<div class="inline-form-box" style="background:#fef2f2;border-color:#fecaca;">',
+        '  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">',
+        '    <strong style="color:#991b1b;font-size:13px;">⚠️ Peringatan Stok Menipis / Habis</strong>',
+        '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
+        (chemLowList.length && !isWksUser() && !isCleaningService()) ? '<button type="button" class="btn-sm btn-danger" id="btnGoAjuanChem">🧪 Ajuan Kebersihan (' + chemLowList.length + ')</button>' : '',
+        (spareLowList.length && !isWksUser() && !isCleaningService()) ? '<button type="button" class="btn-sm btn-warning" id="btnGoAjuanSpare">🔩 Ajuan Suku Cadang (' + spareLowList.length + ')</button>' : '',
+        '    </div>',
+        '  </div>',
+        '  <div style="font-size:12px;color:#7f1d1d;">' +
+          chemLowList.slice(0, 5).map(function(x) { return '• [Kebersihan] <strong>' + escapeHTML(x.name) + '</strong> (Sisa: ' + x.quantity + ' ' + escapeHTML(x.unit) + ')'; }).join('<br>') +
+          (chemLowList.length && spareLowList.length ? '<br>' : '') +
+          spareLowList.slice(0, 5).map(function(x) { return '• [Suku Cadang] <strong>' + escapeHTML(x.name) + '</strong> (Sisa: ' + x.quantity + ' ' + escapeHTML(x.unit) + ')'; }).join('<br>') +
+        '  </div>',
+        '</div>'
+      ].join('') : '',
+      '<div class="provider-card" style="margin-bottom:14px;"><h3><span>Ringkasan Antrean &amp; Stok</span><span class="badge badge-blue">Live</span></h3><div class="meter-row"><div class="meter-label"><span>Penyelesaian WO</span><span>' + woPct + '%</span></div><div class="meter-track"><div class="meter-fill" style="width:' + woPct + '%;"></div></div></div><div style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:14px;font-size:12px;display:grid;gap:8px;"><div style="display:flex;justify-content:space-between;"><span>Total Aset Inventaris</span><span class="badge badge-gray">' + invCount + ' item</span></div><div style="display:flex;justify-content:space-between;"><span>Stok Kritis Bahan &amp; Alat Kebersihan</span><span class="badge ' + (chemLowList.length > 0 ? 'badge-red' : 'badge-green') + '">' + chemLowList.length + ' item</span></div><div style="display:flex;justify-content:space-between;"><span>Stok Kritis Suku Cadang</span><span class="badge ' + (spareLowList.length > 0 ? 'badge-red' : 'badge-green') + '">' + spareLowList.length + ' item</span></div><div style="display:flex;justify-content:space-between;"><span>Master Ruangan</span><span class="badge badge-gray">' + (sysData.rooms || []).length + ' ruangan</span></div></div></div>',
+      '<div class="provider-card" style="padding:10px 14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="font-size:11.5px;color:#475569;">Log Aktivitas Terbaru (Ringkas)</strong><span class="badge badge-gray" style="font-size:10px;">' + logs.length + ' entri</span></div>' +
+        (logs.length ? '<div class="table-wrap" style="max-height:130px;overflow-y:auto;"><table class="data-table" style="font-size:11px;"><thead><tr><th>Aksi</th><th>Modul</th><th>Waktu</th></tr></thead><tbody>' + logs.slice(0, 4).map(function(l) { return '<tr><td><strong>' + escapeHTML(l.action) + '</strong></td><td><span class="badge badge-blue" style="font-size:10px;">' + escapeHTML(l.table_name) + '</span></td><td style="white-space:nowrap;color:#64748b;">' + escapeHTML(formatDate(l.created_at)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty-state" style="padding:8px;font-size:11px;">Belum ada aktivitas.</div>') +
+      '</div>'
     ].join('');
 
     const bChem = document.getElementById('btnGoAjuanChem');
@@ -4491,7 +4482,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         '</div>',
         '<div class="table-wrap"><table class="data-table"><thead><tr><th>No</th><th>Perangkat</th><th>Lokasi</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>' +
           (recs.length ? recs.map(function(r, idx) {
-            return '<tr><td>' + (idx + 1) + '</td><td><strong>' + escapeHTML(r.name) + '</strong></td><td>' + escapeHTML(r.loc) + '</td><td>' + escapeHTML(r.note) + '</td><td><button type="button" class="btn-xs btn-danger pe-del" data-idx="' + idx + '">Hapus</button></td></tr>';
+            return '<tr><td>' + (idx + 1) + '</td><td><strong>' + escapeHTML(r.name) + '</strong>' + (r.checkedAt ? '<br><small style="color:#059669;">☑️ Dicek: ' + escapeHTML(r.checkedAt) + '</small>' : '') + '</td><td>' + escapeHTML(r.loc) + '</td><td>' + escapeHTML(r.note) + '</td><td style="white-space:nowrap;"><button type="button" class="btn-xs btn-outline pe-chk" data-idx="' + idx + '">☑️ Checklist</button> <button type="button" class="btn-xs btn-danger pe-del" data-idx="' + idx + '">Hapus</button></td></tr>';
           }).join('') : '<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada data tercatat.</td></tr>') +
         '</tbody></table></div>'
       ].join('');
@@ -4500,6 +4491,27 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         recs.unshift({ name: document.getElementById('pe_name').value.trim(), loc: document.getElementById('pe_loc').value.trim(), note: document.getElementById('pe_note').value.trim() });
         try { localStorage.setItem(storeKey, JSON.stringify(recs)); } catch (err) {}
         renderKartuAcModule(activePemeliharaanTab);
+      });
+      subBody.querySelectorAll('.pe-chk').forEach(function(b) {
+        b.addEventListener('click', function() {
+          const item = recs[Number(b.dataset.idx)]; if (!item) return;
+          openModal([
+            '<h3 style="margin:0 0 6px;">☑️ Checklist Pemeriksaan Elektronik</h3>',
+            '<p style="font-size:12px;color:#475569;margin:0 0 12px;"><strong>' + escapeHTML(item.name) + '</strong> (' + escapeHTML(item.loc) + ')</p>',
+            '<form id="elUnitChkForm" style="display:grid;gap:8px;font-size:13px;">',
+            '  <label><input type="checkbox" id="el_c1" checked style="width:auto;"> Kondisi Fisik &amp; Body Baik</label>',
+            '  <label><input type="checkbox" id="el_c2" checked style="width:auto;"> Kabel, Adaptor &amp; Port Aman</label>',
+            '  <label><input type="checkbox" id="el_c3" checked style="width:auto;"> Fungsi &amp; Output Normal</label>',
+            '  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-sm btn-secondary" onclick="closeModal()">Batal</button><button type="submit" class="btn-sm">Tandai Sudah Dicek</button></div>',
+            '</form>'
+          ].join(''));
+          document.getElementById('elUnitChkForm').addEventListener('submit', function(ev) {
+            ev.preventDefault();
+            item.checkedAt = new Date().toISOString().slice(0, 10);
+            try { localStorage.setItem(storeKey, JSON.stringify(recs)); } catch (err) {}
+            closeModal(); renderKartuAcModule(activePemeliharaanTab);
+          });
+        });
       });
       subBody.querySelectorAll('.pe-del').forEach(function(b) {
         b.addEventListener('click', function() {
@@ -4552,14 +4564,55 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         '  <small style="color:#166534;">Sistem otomatis mendistribusikan jadwal pemeriksaan ke hari <strong>Senin, Rabu, Kamis, Jumat, dan Sabtu</strong> (hari <strong>Selasa &amp; Minggu otomatis dilewati</strong>).</small>',
         '</div>'
       ].join('') : '',
+      '<div id="schedMonthCalWrap" style="margin-bottom:14px;"></div>',
       '<div class="toolbar"><div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-        (canEdit ? '<button type="button" class="btn-sm" id="btnToggleAddInsp">+ Tambah Jadwal Manual</button>' : '') +
+        (canEdit ? '<button type="button" class="btn-sm" id="btnToggleAddInsp">+ Buat Jadwal &amp; Tunjuk Petugas</button>' : '') +
         '<button type="button" class="btn-sm btn-warning" id="btnAlertDueInsp">📢 Kirim Alert Jatuh Tempo ke Grup</button>',
       '</div></div>',
       canEdit ? '<div id="addInspBox" class="inline-form-box hidden"><h4>Tambah Jadwal Pemeriksaan Sarana</h4><form id="addInspForm"><div class="form-grid-3"><div class="form-field"><label>Gedung / Area *</label><select id="ins_bld" required>' + areaOpts + '</select></div><div class="form-field"><label>Zona / Ruangan *</label><input type="text" id="ins_zone" required placeholder="Contoh: Semua Toilet Lt. 1 / Ruang Kelas"></div><div class="form-field"><label>Kategori Sarana *</label><select id="ins_cat" required>' + catOpts + '</select></div><div class="form-field"><label>Frekuensi *</label><select id="ins_freq" required><option value="2 Mingguan">2 Mingguan (14 Hari)</option><option value="Bulanan">Bulanan (1 Bulan)</option></select></div><div class="form-field"><label>Tanggal Berikutnya *</label><input type="date" id="ins_date" value="' + today + '" required></div><div class="form-field"><label>PJ Lapangan *</label><input type="text" id="ins_pic" value="BIMO ADI PRADANA" required></div><div class="form-field full"><label>Checklist / Catatan Pemeriksaan</label><input type="text" id="ins_notes" placeholder="Contoh: Cek keran wudu, kloset, lampu, atau panel listrik..."></div></div><div class="form-actions"><button type="submit" class="btn-sm">Simpan Jadwal</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelAddInsp">Batal</button></div></form></div>' : '',
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>Gedung &amp; Zona</th><th>Kategori Sarana</th><th>Frekuensi</th><th>Jadwal Berikutnya</th><th>PJ</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'
     ].join('');
 
+    (function initSchedMonthCal() {
+      let scYear = new Date().getFullYear(), scMonth = new Date().getMonth();
+      function drawSchedCal() {
+        const cw = document.getElementById('schedMonthCalWrap');
+        if (!cw) return;
+        const firstDay = new Date(scYear, scMonth, 1).getDay();
+        const daysInMonth = new Date(scYear, scMonth + 1, 0).getDate();
+        const mLabel = new Date(scYear, scMonth, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        let cells = '';
+        for (let e = 0; e < firstDay; e++) cells += '<div class="cal-cell empty"></div>';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ymd = scYear + '-' + String(scMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          const dayItems = list.filter(function(it) { return String(it.next_date || '').slice(0, 10) === ymd; });
+          const pills = dayItems.slice(0, 2).map(function(it) {
+            return '<div class="cal-pill" title="' + escapeHTML((it.zone || it.building) + ' - ' + (it.pic_name || '')) + '">' + escapeHTML(String(it.category || '').slice(0, 14)) + '</div>';
+          }).join('') + (dayItems.length > 2 ? '<small style="font-size:9px;color:#64748b;">+' + (dayItems.length - 2) + '</small>' : '');
+          cells += '<div class="cal-cell ' + (ymd === today ? 'is-today' : '') + '" data-scymd="' + ymd + '" style="cursor:pointer;"><div class="cal-cell-top"><span class="cal-date-num">' + d + '</span>' + (dayItems.length ? '<span class="badge badge-blue" style="font-size:9px;">' + dayItems.length + '</span>' : '<span class="cal-cell-hint">+ Jadwal</span>') + '</div>' + pills + '</div>';
+        }
+        cw.innerHTML = [
+          '<div class="cal-shell-box">',
+          '  <div class="cal-header-bar">',
+          '    <div><strong>📅 Kalender Pemeriksaan — ' + escapeHTML(mLabel) + '</strong><div style="font-size:11px;color:#64748b;">Klik tanggal mana saja untuk membuat jadwal &amp; menunjuk petugas pemeriksaan.</div></div>',
+          '    <div style="display:flex;gap:6px;"><button type="button" class="btn-xs btn-outline" id="scPrevM">◀</button><button type="button" class="btn-xs btn-outline" id="scTodayM">Hari Ini</button><button type="button" class="btn-xs btn-outline" id="scNextM">▶</button></div>',
+          '  </div>',
+          '  <div class="cal-grid"><div class="cal-day-head sun">Min</div><div class="cal-day-head">Sen</div><div class="cal-day-head">Sel</div><div class="cal-day-head">Rab</div><div class="cal-day-head">Kam</div><div class="cal-day-head">Jum</div><div class="cal-day-head">Sab</div>' + cells + '</div>',
+          '</div>'
+        ].join('');
+        document.getElementById('scPrevM').addEventListener('click', function() { scMonth--; if (scMonth < 0) { scMonth = 11; scYear--; } drawSchedCal(); });
+        document.getElementById('scTodayM').addEventListener('click', function() { const n = new Date(); scYear = n.getFullYear(); scMonth = n.getMonth(); drawSchedCal(); });
+        document.getElementById('scNextM').addEventListener('click', function() { scMonth++; if (scMonth > 11) { scMonth = 0; scYear++; } drawSchedCal(); });
+        cw.querySelectorAll('.cal-cell[data-scymd]').forEach(function(c) {
+          c.addEventListener('click', function() {
+            const box = document.getElementById('addInspBox'), dtInp = document.getElementById('ins_date');
+            if (dtInp) dtInp.value = c.dataset.scymd;
+            if (box) { box.classList.remove('hidden'); box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+          });
+        });
+      }
+      drawSchedCal();
+    })();
     const bGenSmart = document.getElementById('btnGenerateSmartSched');
     if (bGenSmart) bGenSmart.addEventListener('click', async function() {
       const startVal = document.getElementById('gen_start_date').value || today;
@@ -4792,11 +4845,35 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       const f = getFilteredAc(); const tb = document.getElementById('acCardsTableBody');
       tb.innerHTML = f.length ? f.map(function(c) {
         const lr = c.rows.length ? c.rows[c.rows.length - 1] : null;
-        return '<tr><td><small>' + escapeHTML(c.building) + '</small></td><td><strong>' + escapeHTML(c.room) + '</strong></td><td><span class="badge badge-blue">' + escapeHTML(c.unit) + '</span></td><td>' + escapeHTML(c.merk || '-') + (c.pk ? ' (' + escapeHTML(c.pk) + ')' : '') + '</td><td>' + c.rows.length + 'x</td><td>' + (lr ? escapeHTML(lr.tgl) : '-') + '</td><td style="white-space:nowrap;">' + (canEdit ? '<button type="button" class="btn-sm btn-add-ac-row" data-key="' + escapeHTML(c.key) + '">+ Pemeliharaan</button> ' : '') + '<button type="button" class="btn-sm btn-outline btn-view-ac" data-key="' + escapeHTML(c.key) + '">👁️ Kupon</button> <button type="button" class="btn-sm btn-info btn-print-ac" data-key="' + escapeHTML(c.key) + '">🖨️ A5</button></td></tr>';
+        return '<tr><td><small>' + escapeHTML(c.building) + '</small></td><td><strong>' + escapeHTML(c.room) + '</strong></td><td><span class="badge badge-blue">' + escapeHTML(c.unit) + '</span></td><td>' + escapeHTML(c.merk || '-') + (c.pk ? ' (' + escapeHTML(c.pk) + ')' : '') + '</td><td>' + c.rows.length + 'x</td><td>' + (lr ? escapeHTML(lr.tgl) : '-') + '</td><td style="white-space:nowrap;">' + (canEdit ? '<button type="button" class="btn-sm btn-add-ac-row" data-key="' + escapeHTML(c.key) + '">+ Pemeliharaan</button> ' : '') + '<button type="button" class="btn-sm btn-outline btn-chk-ac" data-key="' + escapeHTML(c.key) + '">☑️ Checklist</button> <button type="button" class="btn-sm btn-outline btn-view-ac" data-key="' + escapeHTML(c.key) + '">👁️ Kupon</button> <button type="button" class="btn-sm btn-info btn-print-ac" data-key="' + escapeHTML(c.key) + '">🖨️ A5</button></td></tr>';
       }).join('') : '<tr><td colspan="7" style="text-align:center;">Belum ada ruangan ber-AC yang cocok.</td></tr>';
       tb.querySelectorAll('.btn-add-ac-row').forEach(function(b) { b.addEventListener('click', function() { if (unitMap[b.dataset.key]) openAddMaintModalForCard(unitMap[b.dataset.key]); }); });
       tb.querySelectorAll('.btn-view-ac').forEach(function(b) { b.addEventListener('click', function() { selectedAcCouponKey = b.dataset.key; renderKartuAcModule(); }); });
       tb.querySelectorAll('.btn-print-ac').forEach(function(b) { b.addEventListener('click', function() { if (unitMap[b.dataset.key]) printKartuAcA5List([unitMap[b.dataset.key]]); }); });
+      tb.querySelectorAll('.btn-chk-ac').forEach(function(b) {
+        b.addEventListener('click', function() {
+          const cObj = unitMap[b.dataset.key]; if (!cObj) return;
+          const ckKey = 'sim_ac_chk_' + cObj.key;
+          let saved = {}; try { saved = JSON.parse(localStorage.getItem(ckKey) || '{}'); } catch (e) {}
+          openModal([
+            '<h3 style="margin:0 0 6px;">☑️ Checklist Pemeriksaan Unit AC</h3>',
+            '<p style="font-size:12px;color:#475569;margin:0 0 12px;"><strong>' + escapeHTML(cObj.room) + '</strong> — ' + escapeHTML(cObj.unit) + '</p>',
+            '<form id="acUnitChkForm" style="display:grid;gap:8px;font-size:13px;">',
+            '  <label><input type="checkbox" id="chk_f1" ' + (saved.f1 ? 'checked' : '') + ' style="width:auto;"> Filter Indoor Bersih</label>',
+            '  <label><input type="checkbox" id="chk_f2" ' + (saved.f2 ? 'checked' : '') + ' style="width:auto;"> Suhu Dingin &amp; Freon Normal</label>',
+            '  <label><input type="checkbox" id="chk_f3" ' + (saved.f3 ? 'checked' : '') + ' style="width:auto;"> Saluran Drainase Tidak Bocor</label>',
+            '  <label><input type="checkbox" id="chk_f4" ' + (saved.f4 ? 'checked' : '') + ' style="width:auto;"> Kelistrikan &amp; Outdoor Aman</label>',
+            '  <input type="text" id="chk_note" value="' + escapeHTML(saved.note || '') + '" placeholder="Catatan petugas...">',
+            '  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-sm btn-secondary" onclick="closeModal()">Tutup</button><button type="submit" class="btn-sm">Simpan Checklist</button></div>',
+            '</form>'
+          ].join(''));
+          document.getElementById('acUnitChkForm').addEventListener('submit', function(ev) {
+            ev.preventDefault();
+            try { localStorage.setItem(ckKey, JSON.stringify({ f1: document.getElementById('chk_f1').checked, f2: document.getElementById('chk_f2').checked, f3: document.getElementById('chk_f3').checked, f4: document.getElementById('chk_f4').checked, note: document.getElementById('chk_note').value.trim(), at: new Date().toISOString().slice(0, 10) })); } catch (e) {}
+            closeModal(); alert('Checklist unit AC tersimpan!');
+          });
+        });
+      });
     }
     renderAcTbl();
     document.getElementById('acFilterBuilding').addEventListener('change', function(e) { activeAcBuildingFilter = e.target.value; renderAcTbl(); });
@@ -5302,7 +5379,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         '  <div class="form-field"><label>Logo Kanan: Garuda (URL / ID Drive)</label><div style="display:flex;gap:5px;margin-bottom:5px;"><input type="text" id="d_l3" value="' + escapeHTML(draft.logoGarudaUrl || OFFICIAL_ASSETS.logoGarudaUrl) + '"><button type="button" class="btn-xs btn-outline js-clean-logo-inp" data-target="d_l3" title="Hapus background hitam">✨</button></div><input type="file" class="js-upload-logo-file" data-target="d_l3" accept="image/png,image/jpeg,image/webp" style="font-size:11px;"></div>',
         '</div>',
         '<div class="form-actions"><button type="submit" class="btn-sm btn-info">1. Simpan Draft</button> <button type="button" class="btn-sm btn-outline" id="btnPrevRun">2. Preview Responsif</button> ' + (isMaster ? '<button type="button" class="btn-sm" id="btnPubRun" ' + (previewApproved ? '' : 'disabled') + '>3. Approval &amp; Publish ke Semua Pengguna</button>' : '') + '</div></form></div>',
-        '<div class="wo-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>Preview Responsif</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-sm ' + (previewVp === 'desktop' ? '' : 'btn-secondary') + '" data-vp="desktop">Desktop</button><button type="button" class="btn-sm ' + (previewVp === 'tablet' ? '' : 'btn-secondary') + '" data-vp="tablet">Tablet</button><button type="button" class="btn-sm ' + (previewVp === 'mobile' ? '' : 'btn-secondary') + '" data-vp="mobile">Mobile</button></div></div><div class="preview-stage-wrap"><div class="preview-frame ' + (previewVp === 'tablet' ? 'vp-tablet' : previewVp === 'mobile' ? 'vp-mobile' : '') + '" style="background:' + escapeHTML(draft.publicBgValue || draft.background) + ';padding:14px;"><div style="background:' + escapeHTML(draft.publicHeaderGradient || 'linear-gradient(135deg,#0f172a,#1e293b,#14532d)') + ';color:#fff;padding:14px;border-radius:' + Number(draft.cardRadius || 14) + 'px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div style="display:flex;align-items:center;gap:10px;">' + renderThreeOfficialLogos(draft) + '<div><strong>' + escapeHTML(draft.appName) + '</strong><br><small>' + escapeHTML(draft.schoolName) + '</small></div></div>' + renderSarprasUnitLogoSVG() + '</div></div></div></div>'
+        '<div class="wo-card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><div><strong>Preview Responsif Portal Umum (Tarik Sudut Bawah Kanan untuk Ubah Ukuran)</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn-sm ' + (previewVp === 'desktop' ? '' : 'btn-secondary') + '" data-vp="desktop">Desktop (16:9)</button><button type="button" class="btn-sm ' + (previewVp === 'tablet' ? '' : 'btn-secondary') + '" data-vp="tablet">Tablet</button><button type="button" class="btn-sm ' + (previewVp === 'mobile' ? '' : 'btn-secondary') + '" data-vp="mobile">HP (9:16 / 16:9)</button></div></div><div class="preview-stage-wrap" style="overflow:auto;"><div class="preview-frame" style="resize:both;overflow:auto;min-width:280px;min-height:240px;max-width:100%;' + (previewVp === 'mobile' ? 'width:360px;height:640px;' : previewVp === 'tablet' ? 'width:768px;height:520px;' : 'width:100%;height:460px;') + 'background:' + escapeHTML(draft.publicBgValue || draft.background) + ';padding:12px;border:2px dashed #94a3b8;border-radius:16px;"><div style="background:' + escapeHTML(draft.publicHeaderGradient || 'linear-gradient(135deg,#0f172a,#1e293b,#14532d)') + ';color:#fff;padding:12px;border-radius:' + Number(draft.cardRadius || 14) + 'px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">' + renderThreeOfficialLogos(draft) + '<div><strong style="font-size:13px;">' + escapeHTML(draft.appName) + '</strong><br><small style="font-size:10px;">' + escapeHTML(draft.schoolName) + '</small></div></div>' + renderSarprasUnitLogoSVG() + '</div><div style="display:grid;grid-template-columns:' + (previewVp === 'mobile' ? '1fr' : '190px 1fr') + ';gap:10px;"><div style="background:#fff;border-radius:12px;padding:8px;font-family:' + escapeHTML(draft.publicFontFamily || 'Plus Jakarta Sans') + ';color:' + escapeHTML(draft.publicFontColor || '#334155') + ';font-size:11px;display:grid;gap:4px;border:1px solid #e2e8f0;"><div style="font-weight:800;padding:4px 6px;background:#ecfdf5;border-radius:8px;">1. Dashboard Sarpras</div><div style="padding:3px 6px;">2. Pelaporan &amp; Pelayanan</div><div style="padding:3px 6px;">3. Pelayanan Kebersihan</div><div style="padding:3px 6px;">4. Reservasi Ruangan</div><div style="padding:3px 6px;">5. Reservasi Barang</div><div style="padding:3px 6px;">6. SEJATI Space</div><div style="padding:3px 6px;">7. Tiket Pelayanan &amp; Aset</div><div style="padding:3px 6px;">8. SOP &amp; Panduan</div></div><div style="display:grid;gap:8px;"><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;"><div style="background:#fff;padding:10px;border-radius:12px;border:1px solid #e2e8f0;"><small style="color:#64748b;">Laporan (SRP)</small><div style="font-size:16px;font-weight:800;">4</div></div><div style="background:#fff;padding:10px;border-radius:12px;border:1px solid #e2e8f0;"><small style="color:#64748b;">Operasional (TGS)</small><div style="font-size:16px;font-weight:800;">3</div></div></div><div style="background:#fff;padding:12px;border-radius:12px;border:1px solid #e2e8f0;font-size:11px;color:#475569;">📊 Area Grafik Batang &amp; Ringkasan Progres Layanan</div></div></div></div></div></div>'
       ].join('');
 
       document.getElementById('btnClearLoginBg').addEventListener('click', function() {
@@ -7493,15 +7570,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
           : '<div class="empty-state">Belum ada data kerusakan.</div>') +
       '  </div>',
       '</div>',
-      '<section class="public-panel" id="pubDashDirLookupPanel">',
-      '  <div class="public-panel-header"><h2>🔍 Cek Inventaris Ruangan (DIR) — Mode Lihat Saja</h2><span class="badge badge-blue">Read-Only · Terintegrasi QR Ruangan</span></div>',
-      '  <div class="clue-banner">Pilih <strong>Gedung / Area</strong> dan <strong>Ruangan</strong> di bawah ini untuk melihat daftar sarana &amp; inventaris yang ada di dalamnya, atau pindai langsung <strong>QR Code pada Kartu DIR</strong> di ruangan.</div>',
-      '  <div class="form-grid" style="margin-bottom:10px;">',
-      '    <div class="form-field" style="margin-bottom:8px;"><label>1. Pilih Gedung / Area</label><select id="pubDashDirBld"><option value="ALL">Semua Gedung (' + (publicRoomsCache || []).length + ' Ruangan)</option>' + SIX_OFFICIAL_AREAS.map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('') + '</select></div>',
-      '    <div class="form-field" style="margin-bottom:8px;"><label>2. Pilih Ruangan</label><select id="pubDashDirRoom"><option value="">-- Pilih Ruangan --</option></select></div>',
-      '  </div>',
-      '  <div id="pubDashDirResultBox"></div>',
-      '</section>',
+
       '<section class="public-panel">',
       '  <div class="public-panel-header"><h2>Progres Perbaikan &amp; Layanan Terkini</h2><span class="badge badge-green" id="activeAreaLabel">' + areaTitle + '</span></div>',
       '  <div class="table-wrap"><table class="data-table"><thead><tr><th>No. Tiket</th><th>Gedung</th><th>Ruangan</th><th>Uraian Layanan</th><th>Petugas</th><th>Status</th><th>Waktu</th></tr></thead><tbody id="publicStatusTableBody"></tbody></table></div>',
@@ -7896,10 +7965,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       '<section class="public-panel">',
       '  <div class="public-panel-header"><h2>Peminjaman Ruangan &amp; Sarana Prasarana</h2><span class="badge badge-warning">Wajib H-3 Sebelum Pelaksanaan</span></div>',
       '  <div class="clue-banner">Pengajuan peminjaman ruangan maupun sarana prasarana wajib diajukan minimal <strong>H-3 (3 hari sebelum acara)</strong> dan diverifikasi Admin &amp; WKS HUMSAR. Klik tanggal pada kalender untuk melihat jadwal terpakai atau memilih tanggal.</div>',
-      '  <div class="sub-tabs">',
-      '    <button type="button" class="sub-tab ' + (activeBorrowSubTab === 'ruangan' ? 'active' : '') + '" data-bt="ruangan">🏛️ 1. Reservasi Ruangan</button>',
-      '    <button type="button" class="sub-tab ' + (activeBorrowSubTab === 'sarana' ? 'active' : '') + '" data-bt="sarana">📦 2. Peminjaman Sarana / Barang</button>',
-      '  </div>',
+
       '  <div id="pubCalWrap" style="margin-bottom:18px;"></div>',
       '  <form id="publicBorrowForm">',
       '    <div class="form-grid">',
@@ -8038,21 +8104,28 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         }
       };
       const roomsList = (ROOM_CATS[dailyCampus] && ROOM_CATS[dailyCampus][dailyCat]) || [];
-      const slots = [
-        { key: 'Pagi', label: 'Pagi (KBM)', t1: '07:15', t2: '12:00' },
-        { key: 'Sore', label: 'Siang / Sore', t1: '13:30', t2: '17:30' },
-        { key: 'Malam', label: 'Malam', t1: '19:30', t2: '21:30' }
+      const timeRows = [
+        { key: 'JP1', label: 'JP 1 (07:15)', t1: '07:15', t2: '08:00', hMin: 7, hMax: 8 },
+        { key: 'JP2', label: 'JP 2 (08:00)', t1: '08:00', t2: '08:45', hMin: 8, hMax: 9 },
+        { key: 'JP3', label: 'JP 3 (08:45)', t1: '08:45', t2: '09:30', hMin: 8.7, hMax: 9.6 },
+        { key: 'JP4', label: 'JP 4 (09:45)', t1: '09:45', t2: '10:30', hMin: 9.7, hMax: 10.6 },
+        { key: 'JP5', label: 'JP 5 (10:30)', t1: '10:30', t2: '11:15', hMin: 10.5, hMax: 11.3 },
+        { key: 'JP6', label: 'JP 6 (11:15)', t1: '11:15', t2: '12:00', hMin: 11.2, hMax: 12 },
+        { key: 'JP7', label: 'JP 7 (13:00)', t1: '13:00', t2: '13:45', hMin: 13, hMax: 13.8 },
+        { key: 'JP8', label: 'JP 8 (13:45)', t1: '13:45', t2: '14:30', hMin: 13.8, hMax: 14.5 },
+        { key: 'JP9', label: 'JP 9 (14:30)', t1: '14:30', t2: '15:15', hMin: 14.5, hMax: 15.3 },
+        { key: 'SORE', label: 'SORE (15:30)', t1: '15:30', t2: '17:30', hMin: 15.4, hMax: 17.9 },
+        { key: 'MALAM', label: 'MALAM (19:30)', t1: '19:30', t2: '21:30', hMin: 18, hMax: 23.9 }
       ];
-      function findBooking(roomNm, slotKey) {
+      function toDec(tm) { const p = String(tm || '07:00').split(':'); return Number(p[0] || 0) + (Number(p[1] || 0) / 60); }
+      function findBookingAtRow(roomNm, rowObj) {
         return bors.find(function(b) {
           const s = String(b.borrowing_date || '').slice(0, 10);
           const en = String(b.return_date || s).slice(0, 10);
           if (!(selDate >= s && selDate <= en)) return false;
           if (String(b.room_name || '').toUpperCase().indexOf(roomNm.toUpperCase()) === -1) return false;
-          const h = Number(String(b.start_time || '07').slice(0, 2));
-          if (slotKey === 'Pagi') return h < 13;
-          if (slotKey === 'Sore') return h >= 13 && h < 18;
-          return h >= 18;
+          const st = toDec(b.start_time || '07:15'), ed = toDec(b.end_time || '08:00');
+          return st < rowObj.hMax && ed > rowObj.hMin;
         });
       }
       wrap.innerHTML = [
@@ -8073,14 +8146,14 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
         '    <button type="button" class="sub-tab ' + (dailyCat === 'kelas' ? 'active' : '') + '" data-dcat="kelas">2. Ruang Kelas (12)</button>',
         '    <button type="button" class="sub-tab ' + (dailyCat === 'sport_lib' ? 'active' : '') + '" data-dcat="sport_lib">3. Olahraga &amp; Perpustakaan</button>',
         '  </div>',
-        '  <div class="table-wrap"><table class="data-table"><thead><tr><th>Ruangan</th>' + slots.map(function(sl) { return '<th>' + sl.label + '</th>'; }).join('') + '</tr></thead><tbody>',
-        roomsList.map(function(rm) {
-          return '<tr><td><strong>' + escapeHTML(rm) + '</strong></td>' + slots.map(function(sl) {
-            const bk = findBooking(rm, sl.key);
+        '  <div class="table-wrap"><table class="data-table" style="min-width:680px;"><thead><tr><th style="min-width:110px;">WAKTU</th>' + roomsList.map(function(rm) { return '<th style="text-align:center;min-width:110px;">' + escapeHTML(rm) + '</th>'; }).join('') + '</tr></thead><tbody>',
+        timeRows.map(function(tr) {
+          return '<tr><td style="font-weight:700;white-space:nowrap;">' + escapeHTML(tr.label) + '</td>' + roomsList.map(function(rm) {
+            const bk = findBookingAtRow(rm, tr);
             if (bk) {
-              return '<td><span class="badge badge-red" title="' + escapeHTML(bk.purpose || 'Terpakai') + '">TERPAKAI</span></td>';
+              return '<td><div style="background:#0f172a;color:#fff;border-radius:10px;padding:6px 8px;text-align:center;font-size:10.5px;"><strong style="display:block;">' + escapeHTML(bk.purpose || 'TERPAKAI') + '</strong><small style="opacity:0.85;">' + escapeHTML(bk.borrower_name || '-') + '</small></div></td>';
             }
-            return '<td><button type="button" class="btn-xs btn-outline js-pick-slot" data-room="' + escapeHTML(rm) + '" data-t1="' + sl.t1 + '" data-t2="' + sl.t2 + '" style="width:100%;">TERSEDIA</button></td>';
+            return '<td><button type="button" class="btn-xs btn-outline js-pick-slot" data-room="' + escapeHTML(rm) + '" data-t1="' + tr.t1 + '" data-t2="' + tr.t2 + '" style="width:100%;border-style:dashed;color:#94a3b8;">TERSEDIA</button></td>';
           }).join('') + '</tr>';
         }).join(''),
         '  </tbody></table></div>',
