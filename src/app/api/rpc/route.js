@@ -18,7 +18,7 @@ import {
   SIX_OFFICIAL_AREAS,
   DEFAULT_UI_CONFIG
 } from '@/lib/db';
-import { getTelegramBotUsername, sendTelegramRaw, sendToGroupTopic, sendTelegramDocument, sendDocumentToGroupTopic, getTgLinkedChatsByFilter } from '@/lib/telegram';
+import { getTelegramBotUsername, sendTelegramRaw, sendToGroupTopic, sendTelegramDocument, sendDocumentToGroupTopic, sendTelegramPhoto, sendPhotoToGroupTopic, sendMediaFileToGroupTopic, base64ObjToBuffer, getTgLinkedChatsByFilter } from '@/lib/telegram';
 import { buildPurchaseRequisitionPdf, buildPickupListPdf, DEFAULT_SIGNATORIES } from '@/lib/pdfGenerator';
 
 function sanitizeProfile(p) {
@@ -86,15 +86,16 @@ async function upsertUiConfigRow(keyName, dataObj, userName) {
 // Alias upsertUiConfig agar pemanggilan upsertUiConfig(...) di handlers berjalan mulus
 const upsertUiConfig = upsertUiConfigRow;
 
-async function notifyWksPjmTelegram(borrowingObj, originUrl = '') {
+async function notifyWksPjmTelegram(borrowingObj, originUrl = '', letterFileObj = null) {
   const objName = borrowingObj.booking_type === 'ruangan' ? borrowingObj.room_name : borrowingObj.facility_name;
   const baseOrigin = originUrl || process.env.NEXT_PUBLIC_APP_URL || '';
   const docLink = borrowingObj.letter_pdf_url
     ? (String(borrowingObj.letter_pdf_url).startsWith('http') ? borrowingObj.letter_pdf_url : `${baseOrigin}${borrowingObj.letter_pdf_url}`)
     : (baseOrigin ? `${baseOrigin}/app.html?lacak=${encodeURIComponent(borrowingObj.pjm_code)}` : '');
-  const msgHtml = `📋 <b>PENGAJUAN PEMINJAMAN (PJM)</b>\nKode: <code>${escapeHtml(borrowingObj.pjm_code)}</code>\nObjek: <b>${escapeHtml(objName || '-')}</b>\nGedung: ${escapeHtml(borrowingObj.building || '-')}\nTanggal: ${escapeHtml(borrowingObj.borrowing_date)} (${escapeHtml(borrowingObj.start_time)}–${escapeHtml(borrowingObj.end_time)})\nPemohon: <b>${escapeHtml(borrowingObj.borrower_name)}</b>\nKeperluan: ${escapeHtml(borrowingObj.purpose || '-')}\nStatus: <i>${escapeHtml(borrowingObj.status)}</i>` + (docLink ? `\n📎 <a href="${escapeHtml(docLink)}">Buka Berkas Pengajuan</a>` : '');
+  const parsedFile = base64ObjToBuffer(letterFileObj);
+  const msgHtml = `📋 <b>PENGAJUAN PEMINJAMAN (PJM)</b>\nKode: <code>${escapeHtml(borrowingObj.pjm_code)}</code>\nObjek: <b>${escapeHtml(objName || '-')}</b>\nGedung: ${escapeHtml(borrowingObj.building || '-')}\nTanggal: ${escapeHtml(borrowingObj.borrowing_date)} (${escapeHtml(borrowingObj.start_time)}–${escapeHtml(borrowingObj.end_time)})\nPemohon: <b>${escapeHtml(borrowingObj.borrower_name)}</b>\nKeperluan: ${escapeHtml(borrowingObj.purpose || '-')}\nStatus: <i>${escapeHtml(borrowingObj.status)}</i>` + (!parsedFile && docLink ? `\n📎 <a href="${escapeHtml(docLink)}">Buka Berkas Pengajuan</a>` : '');
   const kb = [];
-  if (docLink && docLink.startsWith('http')) {
+  if (!parsedFile && docLink && docLink.startsWith('http')) {
     kb.push([{ text: '📄 Buka Berkas Pengajuan', url: docLink }]);
   }
   kb.push([
@@ -102,11 +103,22 @@ async function notifyWksPjmTelegram(borrowingObj, originUrl = '') {
     { text: '❌ Tolak (WKS)', callback_data: `PJM_REJ:${borrowingObj.id}` }
   ]);
   const topicKey = borrowingObj.booking_type === 'ruangan' ? 'peminjaman_ruangan' : 'peminjaman_barang';
-  await sendToGroupTopic(topicKey, msgHtml, kb);
+  if (parsedFile) {
+    await sendMediaFileToGroupTopic(topicKey, letterFileObj, msgHtml, kb);
+  } else {
+    await sendToGroupTopic(topicKey, msgHtml, kb);
+  }
   try {
     const wksChats = await getTgLinkedChatsByFilter((u) => u && u.is_wks_humsar === true);
     for (const c of wksChats) {
-      await sendTelegramRaw(c.chatId, `🔔 <b>NOTIFIKASI JAPRI WKS HUMSAR</b>\n\n${msgHtml}\n\nSilakan klik tombol di bawah untuk menyetujui atau menolak:`, null, kb);
+      const cap = `🔔 <b>NOTIFIKASI JAPRI WKS HUMSAR</b>\n\n${msgHtml}\n\nSilakan klik tombol di bawah untuk menyetujui atau menolak:`;
+      if (parsedFile && String(parsedFile.mimeType).toLowerCase().startsWith('image/')) {
+        await sendTelegramPhoto(c.chatId, parsedFile.buffer, parsedFile.fileName, parsedFile.mimeType, cap, null, kb);
+      } else if (parsedFile) {
+        await sendTelegramDocument(c.chatId, parsedFile.buffer, parsedFile.fileName, cap, null, kb);
+      } else {
+        await sendTelegramRaw(c.chatId, cap, null, kb);
+      }
     }
   } catch (e) {}
 }
@@ -451,7 +463,17 @@ const handlers = {
     await insertRow('damage_reports', { id, tracking_code: srpCode, reporter_name: reporterName, building, room, report_title: title, description: desc, status: 'Diterima', photos_json: JSON.stringify(uploadedLinks), reporter_chat_id: '', created_at: now });
     await insertRow('work_orders', { id, report_id: id, title: `[SRP] ${title}`, assigned_to: worker, instructions: desc, status: 'Diterima', completion_photo_url: '', created_by: reporterName, created_at: now, completed_at: '', wo_category: 'SRP' });
     await appendAuditLog('', 'create_damage_report', 'damage_reports', id, { source: 'public', tracking_code: srpCode });
-    await sendToGroupTopic('wo', `🔧 <b>LAPORAN KERUSAKAN BARU (SRP)</b>\nKode: <code>${escapeHtml(srpCode)}</code>\nGedung: <b>${escapeHtml(building)}</b> (${escapeHtml(room)})\nJudul: ${escapeHtml(title)}\nPelapor: ${escapeHtml(reporterName)}\nPetugas Gedung: <b>${escapeHtml(worker)}</b>`, [[{ text: '▶️ Kerjakan', callback_data: `WO_WIP:${woId}` }, { text: '✅ Pekerjaan Selesai', callback_data: `WO_DONE:${woId}` }]]);
+    const srpPhotos = Array.isArray(payload.photos) ? payload.photos.slice(0, 5).filter((p) => p && p.base64) : [];
+    const srpCaption = `🔧 <b>LAPORAN KERUSAKAN BARU (SRP)</b>\nKode: <code>${escapeHtml(srpCode)}</code>\nGedung: <b>${escapeHtml(building)}</b> (${escapeHtml(room)})\nJudul: ${escapeHtml(title)}\nPelapor: ${escapeHtml(reporterName)}\nPetugas Gedung: <b>${escapeHtml(worker)}</b>`;
+    const srpKb = [[{ text: '▶️ Kerjakan', callback_data: `WO_WIP:${woId}` }, { text: '✅ Pekerjaan Selesai', callback_data: `WO_DONE:${woId}` }]];
+    if (srpPhotos.length) {
+      await sendMediaFileToGroupTopic('wo', srpPhotos[0], srpCaption, srpKb);
+      for (let pi = 1; pi < srpPhotos.length; pi++) {
+        await sendMediaFileToGroupTopic('wo', srpPhotos[pi], `📷 Foto lampiran ${pi + 1} (<code>${escapeHtml(srpCode)}</code>)`);
+      }
+    } else {
+      await sendToGroupTopic('wo', srpCaption, srpKb);
+    }
     return { success: true, tracking_code: srpCode, assigned_to: worker, bot_username: await getTelegramBotUsername() };
   },
 
@@ -473,7 +495,18 @@ const handlers = {
     await insertRow('operational_tasks', { id, task_code: tgsCode, requester_name: reqName, service_category: cat, building, room, task_type: cat, task_title: title, description: desc, schedule_date: payload.schedule_date || '', photos_json: '[]', status: 'Diterima', work_order_id: woId, reporter_chat_id: '', created_at: now });
     await insertRow('work_orders', { id: woId, report_id: id, title: `[TGS] ${title}`, assigned_to: worker, instructions: desc, status: 'Diterima', completion_photo_url: '', created_by: reqName, created_at: now, completed_at: '', wo_category: 'TGS' });
     await appendAuditLog('', 'create_operational_task', 'operational_tasks', id, { task_code: tgsCode });
-    await sendToGroupTopic('wo', `🛠️ <b>PELAYANAN OPERASIONAL BARU (TGS)</b>\nKode: <code>${escapeHtml(tgsCode)}</code>\nKategori: ${escapeHtml(cat)}\nGedung: <b>${escapeHtml(building)}</b> (${escapeHtml(room)})\nKegiatan: ${escapeHtml(title)}\nPemohon: ${escapeHtml(reqName)}\nPetugas: <b>${escapeHtml(worker)}</b>`, [[{ text: '▶️ Kerjakan', callback_data: `WO_WIP:${woId}` }, { text: '✅ Pekerjaan Selesai', callback_data: `WO_DONE:${woId}` }]]);
+    const tgsFiles = [
+      ...(Array.isArray(payload.photos) ? payload.photos : []),
+      ...(payload.attachment ? [payload.attachment] : []),
+      ...(payload.file ? [payload.file] : [])
+    ].filter((f) => f && f.base64);
+    const tgsCaption = `🛠️ <b>PELAYANAN OPERASIONAL BARU (TGS)</b>\nKode: <code>${escapeHtml(tgsCode)}</code>\nKategori: ${escapeHtml(cat)}\nGedung: <b>${escapeHtml(building)}</b> (${escapeHtml(room)})\nKegiatan: ${escapeHtml(title)}\nPemohon: ${escapeHtml(reqName)}\nPetugas: <b>${escapeHtml(worker)}</b>`;
+    const tgsKb = [[{ text: '▶️ Kerjakan', callback_data: `WO_WIP:${woId}` }, { text: '✅ Pekerjaan Selesai', callback_data: `WO_DONE:${woId}` }]];
+    if (tgsFiles.length) {
+      await sendMediaFileToGroupTopic('wo', tgsFiles[0], tgsCaption, tgsKb);
+    } else {
+      await sendToGroupTopic('wo', tgsCaption, tgsKb);
+    }
     return { success: true, task_code: tgsCode, assigned_to: worker, bot_username: await getTelegramBotUsername() };
   },
 
@@ -502,7 +535,7 @@ const handlers = {
     const pjmCode = `PJM-${wibNowLabel('ymd')}-${id.slice(0, 5).toUpperCase()}`;
     const bRow = { id, pjm_code: pjmCode, borrower_name: borrowerName, building: payload.building || '-', room_name: bType === 'ruangan' ? (payload.room_name || '-') : '', facility_name: bType === 'sarana' ? (payload.facility_name || '-') : '', borrowing_date: payload.borrowing_date || '', return_date: payload.return_date || payload.borrowing_date || '', start_time: startT, end_time: endT, purpose: payload.purpose || '-', letter_pdf_url: letterPdfUrl, status: 'Pemeriksaan Admin', approved_by: '', approved_at: '', reporter_chat_id: '', created_at: new Date().toISOString(), booking_type: bType };
     await insertRow('borrowings', bRow);
-    await notifyWksPjmTelegram(bRow, originUrl);
+    await notifyWksPjmTelegram(bRow, originUrl, payload.letter_file || null);
     return { success: true, pjm_code: pjmCode, bot_username: await getTelegramBotUsername() };
   },
 
@@ -730,7 +763,12 @@ const handlers = {
       try { await updateRowById(updated.wo_category === 'TGS' ? 'operational_tasks' : 'damage_reports', reportId, { status: newStatus }); } catch (e) {}
     }
     await appendAuditLog(user.id, 'update_work_order_status', 'work_orders', woId, { title: updated.title, new_status: newStatus, executed_as: contextLabel || user.role });
-    await sendToGroupTopic('wo', `🔄 <b>UPDATE WORK ORDER</b>\nJudul: ${escapeHtml(updated.title)}\nStatus Baru: <b>${escapeHtml(newStatus)}</b>\nOleh: ${escapeHtml(user.full_name)}`);
+    const woMsg = `🔄 <b>UPDATE WORK ORDER</b>\nJudul: ${escapeHtml(updated.title)}\nStatus Baru: <b>${escapeHtml(newStatus)}</b>\nOleh: ${escapeHtml(user.full_name)}`;
+    if (newStatus === 'Selesai' && photoObj?.base64) {
+      await sendMediaFileToGroupTopic('wo', photoObj, woMsg);
+    } else {
+      await sendToGroupTopic('wo', woMsg);
+    }
     return { success: true };
   },
 

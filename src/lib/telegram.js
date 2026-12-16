@@ -125,6 +125,64 @@ export async function sendTelegramDocument(chatId, pdfBuffer, filename, htmlCapt
   }
 }
 
+export function base64ObjToBuffer(fileObj) {
+  if (!fileObj || !fileObj.base64) return null;
+  let raw = String(fileObj.base64).trim();
+  let mime = String(fileObj.mimeType || '').trim();
+  const dataUriMatch = raw.match(/^data:([^;]+);base64,(.+)$/i);
+  if (dataUriMatch) {
+    if (!mime) mime = dataUriMatch[1];
+    raw = dataUriMatch[2];
+  }
+  const buffer = Buffer.from(raw, 'base64');
+  if (!buffer.length) return null;
+  return {
+    buffer,
+    mimeType: mime || 'application/octet-stream',
+    fileName: String(fileObj.fileName || fileObj.name || 'lampiran').trim()
+  };
+}
+
+export async function sendTelegramPhoto(chatId, photoBuffer, filename, mimeType = 'image/jpeg', htmlCaption = '', threadId = null, inlineKeyboard = null) {
+  if (!BOT_TOKEN || !chatId || !photoBuffer) return { ok: false, skipped: true };
+  try {
+    const form = new FormData();
+    form.append('chat_id', String(chatId));
+    if (threadId) form.append('message_thread_id', String(Number(threadId)));
+    if (htmlCaption) {
+      form.append('caption', String(htmlCaption).slice(0, 1020));
+      form.append('parse_mode', 'HTML');
+    }
+    if (inlineKeyboard) {
+      form.append('reply_markup', JSON.stringify({ inline_keyboard: inlineKeyboard }));
+    }
+    const blob = new Blob([photoBuffer], { type: mimeType || 'image/jpeg' });
+    form.append('photo', blob, filename || 'foto_sarpras.jpg');
+
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+      method: 'POST',
+      body: form
+    });
+    return await res.json();
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+export async function sendPhotoToGroupTopic(topicKey, photoBuffer, filename, mimeType = 'image/jpeg', htmlCaption = '', inlineKeyboard = null) {
+  const tid = await getTopicId(topicKey);
+  return sendTelegramPhoto(GROUP_CHAT_ID, photoBuffer, filename, mimeType, htmlCaption, tid, inlineKeyboard);
+}
+
+export async function sendMediaFileToGroupTopic(topicKey, fileObj, htmlCaption = '', inlineKeyboard = null) {
+  const parsed = base64ObjToBuffer(fileObj);
+  if (!parsed) return sendToGroupTopic(topicKey, htmlCaption, inlineKeyboard);
+  if (String(parsed.mimeType).toLowerCase().startsWith('image/')) {
+    return sendPhotoToGroupTopic(topicKey, parsed.buffer, parsed.fileName, parsed.mimeType, htmlCaption, inlineKeyboard);
+  }
+  return sendDocumentToGroupTopic(topicKey, parsed.buffer, parsed.fileName, htmlCaption, inlineKeyboard);
+}
+
 export async function sendDocumentToGroupTopic(topicKey, pdfBuffer, filename, htmlCaption = '', inlineKeyboard = null) {
   const tid = await getTopicId(topicKey);
   return sendTelegramDocument(GROUP_CHAT_ID, pdfBuffer, filename, htmlCaption, tid, inlineKeyboard);

@@ -11,7 +11,7 @@ import {
   uuid,
   wibNowLabel
 } from '@/lib/db';
-import { getTelegramBotUsername, sendTelegramRaw } from '@/lib/telegram';
+import { getTelegramBotUsername, sendTelegramRaw, sendTelegramPhoto, base64ObjToBuffer } from '@/lib/telegram';
 
 const K3_ZONES = [
   {
@@ -113,7 +113,7 @@ async function getK3TelegramConfig() {
   };
 }
 
-async function notifyK3Telegram(zoneObj, htmlText, inlineKeyboard = null) {
+async function notifyK3Telegram(zoneObj, htmlText, inlineKeyboard = null, photoObj = null) {
   const cfg = await getK3TelegramConfig();
   const groupId = String(cfg.group_chat_id || '').trim();
   const topicMap = {
@@ -123,14 +123,23 @@ async function notifyK3Telegram(zoneObj, htmlText, inlineKeyboard = null) {
     asrama_putri: cfg.topic_asrama_putri
   };
   const threadId = topicMap[zoneObj?.topicKey] || cfg.topic_general || null;
+  const parsedPhoto = base64ObjToBuffer(photoObj);
 
   if (groupId) {
-    await sendTelegramRaw(groupId, htmlText, threadId ? Number(threadId) : null, inlineKeyboard);
+    if (parsedPhoto && String(parsedPhoto.mimeType).toLowerCase().startsWith('image/')) {
+      await sendTelegramPhoto(groupId, parsedPhoto.buffer, parsedPhoto.fileName, parsedPhoto.mimeType, htmlText, threadId ? Number(threadId) : null, inlineKeyboard);
+    } else {
+      await sendTelegramRaw(groupId, htmlText, threadId ? Number(threadId) : null, inlineKeyboard);
+    }
   }
   const extraChats = Array.isArray(cfg.cs_chat_ids) ? cfg.cs_chat_ids : [];
   for (const cid of extraChats) {
     if (cid) {
-      await sendTelegramRaw(String(cid).trim(), htmlText, null, inlineKeyboard);
+      if (parsedPhoto && String(parsedPhoto.mimeType).toLowerCase().startsWith('image/')) {
+        await sendTelegramPhoto(String(cid).trim(), parsedPhoto.buffer, parsedPhoto.fileName, parsedPhoto.mimeType, htmlText, null, inlineKeyboard);
+      } else {
+        await sendTelegramRaw(String(cid).trim(), htmlText, null, inlineKeyboard);
+      }
     }
   }
 }
@@ -354,6 +363,7 @@ export async function POST(request) {
 
     await appendAuditLog('', 'create_k3_ticket', 'k3_tickets', id, { k3_code: k3Code, category, building, room });
 
+    const firstK3Photo = Array.isArray(body.photos) && body.photos[0]?.base64 ? body.photos[0] : null;
     await notifyK3Telegram(
       zoneObj,
       `🧹 <b>LAPORAN / TUGAS INSIDENTAL K3 BARU</b>\n` +
@@ -362,8 +372,9 @@ export async function POST(request) {
         `Gedung: <b>${escapeHtml(building)}</b> (${escapeHtml(room)})\n` +
         `Uraian: ${escapeHtml(desc)}\n` +
         `Pelapor: ${escapeHtml(reporterName)}\n` +
-        `Zona CS: <b>${escapeHtml(zoneObj.label)}</b>` +
-        (uploadedLinks.length ? `\n📷 <a href="${escapeHtml(uploadedLinks[0])}">Lihat Foto Kondisi Awal</a>` : '')
+        `Zona CS: <b>${escapeHtml(zoneObj.label)}</b>`,
+      null,
+      firstK3Photo
     );
 
     return NextResponse.json({
@@ -422,8 +433,9 @@ export async function PUT(request) {
         `Gedung: <b>${escapeHtml(ticket.building)}</b> (${escapeHtml(ticket.room)})\n` +
         `Tugas: ${escapeHtml(ticket.title)}\n` +
         `Status: <b>${escapeHtml(nextStatus)}</b>\n` +
-        `Petugas CS: <b>${escapeHtml(actor_name || nextCs || '-')}</b>` +
-        (completionPhotoUrl ? `\n📷 <a href="${escapeHtml(completionPhotoUrl)}">Lihat Foto Hasil K3</a>` : '')
+        `Petugas CS: <b>${escapeHtml(actor_name || nextCs || '-')}</b>`,
+      null,
+      photo?.base64 ? photo : null
     );
 
     return NextResponse.json({ success: true });

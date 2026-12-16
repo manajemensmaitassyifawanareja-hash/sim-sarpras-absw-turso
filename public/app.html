@@ -2381,6 +2381,7 @@ body.dark-mode .theme-toggle-btn {
               '  <label style="font-size:11.5px;font-weight:700;color:#14532d;">📸 Upload Foto Bukti Pekerjaan Selesai:</label>',
               '  <input type="file" class="wo-photo-inp" data-id="' + w.id + '" accept="image/jpeg,image/png,image/webp" style="font-size:11px;">',
               '  <button type="button" class="btn-sm btn-save-wo-finish" data-id="' + w.id + '" data-rep="' + (w.report_id || '') + '">💾 Simpan &amp; Selesaikan</button>',
+              '  <button type="button" class="btn-sm btn-outline btn-save-wo-finish-nophoto" data-id="' + w.id + '" data-rep="' + (w.report_id || '') + '">✅ Selesaikan Tanpa Foto</button>',
               '</div>'
             ].join('') : '<small style="color:#64748b;">Mode Pantau WKS (Read-only)</small>') +
             '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:12px;"><strong>Catatan (' + notes.length + '):</strong>' + notes.map(function(n) { return '<div>• ' + escapeHTML(n.note) + '</div>'; }).join('') + (canEditWo ? '<form class="wo-note-f" data-id="' + w.id + '" style="display:flex;gap:6px;margin-top:6px;"><input type="text" placeholder="Tambah catatan progres / kebutuhan sparepart..." required style="flex:1;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"><button type="submit" class="btn-sm">Simpan</button></form>' : '') + '</div></div>';
@@ -2444,6 +2445,14 @@ body.dark-mode .theme-toggle-btn {
           btn.disabled = true; btn.textContent = 'Mengunggah...';
           try { const photoObj = await fileToBase64Obj(file); await runGas('updateWorkOrderStatusServer', sessionToken, woId, 'Selesai', btn.dataset.rep, photoObj, getContextLabel()); await reloadAllDataAndRender(1); }
           catch (err) { alert(err.message); btn.disabled = false; btn.textContent = '💾 Simpan & Selesaikan'; }
+        });
+      });
+      body.querySelectorAll('.btn-save-wo-finish-nophoto').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
+          const woId = btn.dataset.id;
+          btn.disabled = true; btn.textContent = 'Menyelesaikan...';
+          try { await runGas('updateWorkOrderStatusServer', sessionToken, woId, 'Selesai', btn.dataset.rep, null, getContextLabel()); await reloadAllDataAndRender(1); }
+          catch (err) { alert(err.message); btn.disabled = false; btn.textContent = '✅ Selesaikan Tanpa Foto'; }
         });
       });
       body.querySelectorAll('.wo-note-f').forEach(function(f) {
@@ -9816,6 +9825,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
               '<label style="font-size:11.5px;font-weight:700;color:#14532d;">📸 Foto Hasil Pekerjaan K3:</label>' +
               '<input type="file" class="k3-photo-inp" data-id="' + t.id + '" accept="image/jpeg,image/png,image/webp" style="font-size:11px;">' +
               '<button type="button" class="btn-sm btn-k3-finish" data-id="' + t.id + '">💾 Simpan &amp; Selesaikan</button>' +
+              '<button type="button" class="btn-sm btn-outline btn-k3-finish-nophoto" data-id="' + t.id + '">✅ Selesaikan Tanpa Foto</button>' +
             '</div>' +
           '</div>';
         }).join('') : '<div class="empty-state">Tidak ada tugas insidental K3 aktif saat ini.</div>'
@@ -9890,6 +9900,29 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
           } catch (err) {
             alert(err.message);
             btn.disabled = false; btn.textContent = '💾 Simpan & Selesaikan';
+          }
+        });
+      });
+      body.querySelectorAll('.btn-k3-finish-nophoto').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
+          const id = btn.dataset.id;
+          btn.disabled = true; btn.textContent = '⏳ Menyimpan...';
+          try {
+            const resp = await fetch('/api/k3', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                id: id,
+                status: 'Selesai',
+                actor_name: currentProfile ? currentProfile.full_name : 'Petugas CS',
+                photo: null
+              })
+            });
+            if (!resp.ok) throw new Error('Gagal menyelesaikan tugas K3.');
+            renderOperasionalK3Module('insidental');
+          } catch (err) {
+            alert(err.message);
+            btn.disabled = false; btn.textContent = '✅ Selesaikan Tanpa Foto';
           }
         });
       });
