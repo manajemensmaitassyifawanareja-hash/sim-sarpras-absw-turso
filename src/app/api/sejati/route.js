@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getDb } from '@/lib/db';
 import { buildSejatiPjListPdf, DEFAULT_SIGNATORIES } from '@/lib/pdfGenerator';
-import { sendTelegramRaw, sendTelegramDocument } from '@/lib/telegram';
+import { sendTelegramRaw, sendTelegramDocument, sendToGroupTopic, sendMediaFileToGroupTopic } from '@/lib/telegram';
 
 const DEFAULT_SEJATI_10_SLOTS = [
   'Sapu & pel lantai ruangan serta bersihkan debu meja/kursi',
@@ -879,22 +879,45 @@ export async function PUT(request) {
         ],
       });
 
-      const groupId = process.env.TELEGRAM_GROUP_CHAT_ID;
-      if (groupId && item.notify_group) {
+      let telegramRes = null;
+      let telegramSentPhoto = false;
+      if (item.notify_group !== false) {
         const assignedArr = normalizeTenBoolArray(item.assigned_tasks, 1);
         const totalAssigned = assignedArr.filter(Boolean).length;
         const totalDone = assignedArr.reduce((acc, on, idx) => acc + (on && checkedArr[idx] ? 1 : 0), 0);
-        await sendTelegramMessage(
-          groupId,
-          `✅ <b>UPDATE SEJATI RUANGAN SELESAI</b>\n🏢 Gedung: <b>${item.building}</b>\n🚪 Ruangan: <b>${item.room_name}</b>\n📋 Kegiatan Selesai: <b>${totalDone}/${totalAssigned} tugas</b>\n👤 PJ / Pelapor: ${item.checked_by || item.assigned_pj_name || '-'}${
-            item.chk_7_temuan_kerusakan
-              ? `\n⚠️ Temuan Kerusakan: <i>${item.chk_7_temuan_kerusakan}</i>`
-              : '\n✨ Kondisi aman tanpa temuan kerusakan.'
-          }`
-        );
+        const evidenceUrl = String(item.evidence_data_url || '').trim();
+        const evidenceName = String(item.evidence_file_name || `bukti_sejati_${String(item.room_name || 'ruangan').replace(/[^a-zA-Z0-9_-]/g, '_')}.jpg`).trim();
+        const hasPhoto = evidenceUrl.startsWith('data:');
+
+        const captionText =
+          `✅ <b>UPDATE SEJATI RUANGAN SELESAI</b>\n` +
+          `🏢 Gedung: <b>${item.building}</b>\n` +
+          `🚪 Ruangan: <b>${item.room_name}</b>\n` +
+          `📋 Kegiatan Selesai: <b>${totalDone}/${totalAssigned} tugas</b>\n` +
+          `👤 PJ / Pelapor: ${item.checked_by || item.assigned_pj_name || '-'}` +
+          (hasPhoto ? `\n📸 Bukti Foto: <b>Terlampir langsung</b>` : `\n📸 Bukti Foto: <i>Belum dilampirkan</i>`) +
+          (item.chk_7_temuan_kerusakan
+            ? `\n⚠️ Temuan Kerusakan: <i>${item.chk_7_temuan_kerusakan}</i>`
+            : `\n✨ Kondisi aman tanpa temuan kerusakan.`);
+
+        if (hasPhoto) {
+          telegramRes = await sendMediaFileToGroupTopic(
+            'sejati',
+            { base64: evidenceUrl, fileName: evidenceName },
+            captionText
+          );
+          telegramSentPhoto = Boolean(telegramRes?.ok);
+        } else {
+          telegramRes = await sendToGroupTopic('sejati', captionText);
+        }
       }
 
-      return NextResponse.json({ success: true });
+      return NextResponse.json({
+        success: true,
+        telegram_ok: Boolean(telegramRes?.ok),
+        telegram_sent_photo: telegramSentPhoto,
+        telegram_topic: 'sejati'
+      });
     }
 
     return NextResponse.json({ error: 'Payload tidak valid' }, { status: 400 });

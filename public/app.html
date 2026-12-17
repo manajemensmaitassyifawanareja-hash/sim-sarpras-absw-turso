@@ -1944,90 +1944,163 @@ body.dark-mode .theme-toggle-btn {
 </script>
 
 <style id="sim-dark-teal-glass-theme">
-  /* === ATMOSPHERIC DARK TEAL GLASS THEME (BATCH 6) === */
+  /* === ATMOSPHERIC DARK TEAL GLASS — EXACT SELECTOR OVERRIDE (BATCH 6 V2) === */
   :root {
-    --primary-dark: #0f3842;
-    --primary: #2dd4bf;
-    --primary-light: rgba(45, 212, 191, 0.14);
-    --accent-blue: #38bdf8;
-    --background: #071317;
-    --surface: rgba(13, 28, 34, 0.84);
-    --surface-solid: #0f2229;
-    --nav-dark: #09181d;
-    --text: #f4f9fa;
-    --muted: #9cb7bc;
-    --border: rgba(165, 214, 219, 0.16);
-    --card-radius: 16px;
-    --btn-radius: 999px;
-    --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.28);
-    --shadow-md: 0 18px 44px -16px rgba(0, 0, 0, 0.58);
+    --primary-dark: #0f3842 !important;
+    --primary: #2dd4bf !important;
+    --primary-light: rgba(45, 212, 191, 0.14) !important;
+    --accent-blue: #38bdf8 !important;
+    --background: #071317 !important;
+    --surface: rgba(13, 28, 34, 0.84) !important;
+    --surface-solid: #0f2229 !important;
+    --nav-dark: #08151a !important;
+    --text: #f4f9fa !important;
+    --muted: #9cb7bc !important;
+    --border: rgba(165, 214, 219, 0.16) !important;
+    --card-radius: 18px !important;
+    --btn-radius: 999px !important;
+    --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+    --shadow-md: 0 20px 48px -18px rgba(0, 0, 0, 0.65) !important;
   }
 
-  html, body {
+  html, body, #app, #publicView, #publicApp, .public-shell, .public-body-shell, .public-viewport, .public-main, .internal-shell, .app-shell, .main-content, .content-area {
     background:
-      radial-gradient(ellipse 85% 48% at 50% -8%, rgba(45, 212, 191, 0.18), transparent 65%),
-      radial-gradient(ellipse 55% 40% at 88% 12%, rgba(56, 189, 248, 0.10), transparent 65%),
-      linear-gradient(180deg, #10323c 0%, #0b1f26 30%, #071317 100%) !important;
+      radial-gradient(ellipse 85% 50% at 50% -10%, rgba(72, 169, 184, 0.28), transparent 68%),
+      radial-gradient(ellipse 55% 40% at 85% 15%, rgba(45, 212, 191, 0.14), transparent 65%),
+      linear-gradient(180deg, #16404b 0%, #0d252c 34%, #071317 78%, #050e11 100%) !important;
     background-attachment: fixed !important;
     color: #f4f9fa !important;
   }
 
-  /* Glass Cards & Containers */
-  .card, .panel, .kpi-card, .stat-card, .box, .widget, .modal-content, .modal-box, .sub-card {
-    background: rgba(13, 28, 34, 0.82) !important;
-    color: #f4f9fa !important;
-    border: 1px solid rgba(165, 214, 219, 0.16) !important;
-    border-radius: 16px !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.55) !important;
+  /* Neutralize nested wrapper backgrounds so the dark teal gradient shines smoothly */
+  .public-body-shell, .public-viewport, .public-main, .main-content, .content-area, #publicViewport {
+    background: transparent !important;
   }
 
-  /* Topbar / Header / Sidebar */
-  header, .topbar, .app-header, .public-header, .hero, .nav-header {
-    background: rgba(9, 24, 29, 0.86) !important;
+  /* Header & Navbar — clean dark teal glass without white SVG wave */
+  header, .topbar, .app-header, .public-header, .public-hero, .nav-header {
+    background: rgba(9, 25, 31, 0.88) !important;
     border-bottom: 1px solid rgba(165, 214, 219, 0.14) !important;
     color: #f4f9fa !important;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+  }
+  header > svg, .public-header > svg, .public-hero > svg {
+    display: none !important;
   }
 
-  .left-sidebar, .sidebar, aside {
-    background: rgba(8, 21, 26, 0.90) !important;
-    border-right: 1px solid rgba(165, 214, 219, 0.12) !important;
-    color: #d6eaed !important;
-    backdrop-filter: blur(18px);
+  /* Sidebar — dark translucent teal glass */
+  .public-side-nav, .left-sidebar, .sidebar, aside {
+    background: rgba(10, 25, 31, 0.86) !important;
+    border: 1px solid rgba(165, 214, 219, 0.14) !important;
+    border-radius: 20px !important;
+    color: #d8ecef !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.65) !important;
   }
-
-  .left-sidebar .sidebar-item, .sidebar-item, .nav-item, .menu-item {
-    color: #b7d2d7 !important;
+  .sidebar-section-lbl {
+    color: #7ea0a7 !important;
+    letter-spacing: 0.08em !important;
+  }
+  .public-side-nav .sidebar-item, .left-sidebar .sidebar-item, .sidebar-item, .nav-item, .menu-item {
+    color: #c2dade !important;
     border-radius: 12px !important;
+    background: transparent !important;
     transition: all 0.2s ease !important;
   }
-  .left-sidebar .sidebar-item:hover, .sidebar-item:hover, .nav-item:hover, .menu-item:hover {
+  .public-side-nav .sidebar-item:hover, .left-sidebar .sidebar-item:hover, .sidebar-item:hover {
     background: rgba(45, 212, 191, 0.12) !important;
     color: #ffffff !important;
   }
-  .left-sidebar .sidebar-item.active, .sidebar-item.active, .nav-item.active, .menu-item.active {
+  .public-side-nav .sidebar-item.active, .left-sidebar .sidebar-item.active, .sidebar-item.active, .nav-item.active, .menu-item.active {
     background: #ffffff !important;
     color: #071317 !important;
     font-weight: 700 !important;
-    box-shadow: 0 8px 22px rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 8px 24px rgba(255, 255, 255, 0.14) !important;
   }
-  .left-sidebar .sidebar-item.active *, .sidebar-item.active * {
+  .public-side-nav .sidebar-item.active *, .left-sidebar .sidebar-item.active *, .sidebar-item.active * {
     color: #071317 !important;
   }
 
-  /* Buttons — Crisp white pill primary / soft translucent secondary */
+  /* ALL EXACT SIM SARPRAS CARDS -> Dark Teal Glass */
+  .pub-stat-card, .stat-card, .wo-card, .area-filter-wrap, .provider-card,
+  .public-panel, .module-panel, .inline-form-box, .card, .panel, .kpi-card,
+  .box, .widget, .sub-card, .modal-content, .modal-box, .empty-state, .room-card {
+    background: rgba(13, 28, 34, 0.80) !important;
+    color: #f4f9fa !important;
+    border: 1px solid rgba(165, 214, 219, 0.16) !important;
+    border-radius: 18px !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    box-shadow: 0 18px 46px -20px rgba(0, 0, 0, 0.65) !important;
+  }
+
+  /* Typography inside cards — crisp high contrast */
+  .pub-stat-card span, .stat-card p, .muted, .subtitle, .hint, .desc, label, small {
+    color: #9bb8be !important;
+  }
+  .pub-stat-card strong, .stat-card h3, .provider-card h3, .provider-card h3 span,
+  .public-panel-header h2, .dashboard-title h2, .area-filter-wrap strong,
+  h1, h2, h3, h4, .title, .card-title {
+    color: #f4f9fa !important;
+  }
+  .public-panel-header, .dashboard-title {
+    border-bottom: 1px solid rgba(165, 214, 219, 0.12) !important;
+  }
+
+  /* Area filter chips */
+  .area-chip, .sub-tab, .tab-btn, .subtab-btn, .pill-btn {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #d2e7ea !important;
+    border: 1px solid rgba(165, 214, 219, 0.18) !important;
+    border-radius: 999px !important;
+  }
+  .area-chip:hover, .sub-tab:hover, .tab-btn:hover {
+    background: rgba(45, 212, 191, 0.14) !important;
+    color: #ffffff !important;
+  }
+  .area-chip.active, .sub-tab.active, .tab-btn.active, .subtab-btn.active, .pill-btn.active {
+    background: #2dd4bf !important;
+    color: #052320 !important;
+    border-color: #2dd4bf !important;
+    font-weight: 700 !important;
+  }
+
+  /* Badges */
+  .badge-blue, .badge-info {
+    background: rgba(56, 189, 248, 0.16) !important;
+    color: #7dd3fc !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  }
+  .badge-green, .badge-success {
+    background: rgba(45, 212, 191, 0.16) !important;
+    color: #5eead4 !important;
+    border: 1px solid rgba(45, 212, 191, 0.28) !important;
+  }
+  .badge-yellow, .badge-amber, .badge-warn {
+    background: rgba(251, 191, 36, 0.16) !important;
+    color: #fcd34d !important;
+    border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  }
+  .badge-red, .badge-danger {
+    background: rgba(251, 113, 133, 0.16) !important;
+    color: #fda4af !important;
+    border: 1px solid rgba(251, 113, 133, 0.28) !important;
+  }
+
+  /* Buttons */
   button, .btn {
     border-radius: 999px !important;
-    transition: all 0.18s ease !important;
+    transition: all 0.2s ease !important;
   }
-  button.primary, .btn-primary, button[type="submit"] {
+  button.primary, .btn-primary, button[type="submit"], #btnLoginInternal, .btn-login {
     background: #ffffff !important;
     color: #071317 !important;
-    font-weight: 600 !important;
-    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.12) !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 8px 22px rgba(255, 255, 255, 0.14) !important;
   }
   button.primary:hover, .btn-primary:hover, button[type="submit"]:hover {
     background: #e2f6f8 !important;
@@ -2039,21 +2112,7 @@ body.dark-mode .theme-toggle-btn {
     border: 1px solid rgba(165, 214, 219, 0.22) !important;
   }
 
-  /* Tabs & Pills */
-  .tab-btn, .subtab-btn, .pill-btn {
-    background: rgba(255, 255, 255, 0.05) !important;
-    color: #c2dade !important;
-    border: 1px solid rgba(165, 214, 219, 0.16) !important;
-    border-radius: 999px !important;
-  }
-  .tab-btn.active, .subtab-btn.active, .pill-btn.active {
-    background: #2dd4bf !important;
-    color: #052320 !important;
-    border-color: #2dd4bf !important;
-    font-weight: 700 !important;
-  }
-
-  /* Inputs, Selects, Textareas */
+  /* Form controls */
   input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea {
     background: rgba(7, 19, 23, 0.88) !important;
     color: #f4f9fa !important;
@@ -2069,52 +2128,158 @@ body.dark-mode .theme-toggle-btn {
   }
 
   /* Tables */
-  table {
-    color: #e6f3f5 !important;
-    border-color: rgba(165, 214, 219, 0.14) !important;
+  .table-wrap {
+    background: transparent !important;
   }
-  th {
-    background: rgba(255, 255, 255, 0.06) !important;
-    color: #9ed4da !important;
+  table.data-table, table {
+    color: #e6f3f5 !important;
+    background: transparent !important;
+    border-color: rgba(165, 214, 219, 0.12) !important;
+  }
+  table.data-table th, table th {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #9dd4da !important;
     border-bottom: 1px solid rgba(165, 214, 219, 0.16) !important;
   }
-  td {
+  table.data-table td, table td {
+    background: transparent !important;
+    color: #e6f3f5 !important;
     border-bottom: 1px solid rgba(165, 214, 219, 0.08) !important;
   }
-  tr:hover td {
-    background: rgba(45, 212, 191, 0.05) !important;
+  table.data-table tr:hover td, table tr:hover td {
+    background: rgba(45, 212, 191, 0.06) !important;
   }
 
-  /* Headings & Muted Text Safety */
-  h1, h2, h3, h4, .title, .card-title {
-    color: #f4f9fa !important;
-  }
-  .muted, .subtitle, .hint, .desc, label {
-    color: #9cb7bc !important;
-  }
-
-  /* Floating FAQ Help Button */
+  /* Keep Floating FAQ Button crisp white pill */
   #pubFloatingHelpBtn {
     background: #ffffff !important;
     color: #071317 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
-    border: 1px solid rgba(255, 255, 255, 0.4) !important;
   }
 
-  /* Logo Presentation */
+  /* Logo crisp presentation */
   img[src*="logo-sarpras"] {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     object-fit: contain !important;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
   }
 
-  /* Scrollbar */
+  /* Smooth scrollbars */
   ::-webkit-scrollbar { width: 7px; height: 7px; }
   ::-webkit-scrollbar-track { background: #071317; }
   ::-webkit-scrollbar-thumb { background: rgba(165, 214, 219, 0.28); border-radius: 999px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 191, 0.48); }
+</style>
+
+<style id="sim-dark-teal-hero-css">
+  .sim-teal-hero {
+    position: relative;
+    margin: 0 0 18px 0;
+    padding: 44px 20px 38px;
+    border-radius: 22px;
+    text-align: center;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(72, 169, 184, 0.38), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 18% 28%, rgba(45, 212, 191, 0.14), transparent 70%),
+      linear-gradient(180deg, #1b505d 0%, #123741 55%, rgba(9, 24, 30, 0.92) 100%);
+    border: 1px solid rgba(165, 214, 219, 0.18);
+    box-shadow: 0 22px 54px -24px rgba(0, 0, 0, 0.65);
+  }
+  .sim-teal-hero-stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.48;
+    background-image:
+      radial-gradient(1px 1px at 10% 22%, #e2f6f8 50%, transparent 100%),
+      radial-gradient(1px 1px at 26% 12%, #e2f6f8 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 42% 28%, #b5eef2 50%, transparent 100%),
+      radial-gradient(1px 1px at 66% 16%, #e2f6f8 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 82% 26%, #b5eef2 50%, transparent 100%),
+      radial-gradient(1px 1px at 92% 14%, #e2f6f8 50%, transparent 100%),
+      radial-gradient(1px 1px at 16% 68%, #e2f6f8 50%, transparent 100%),
+      radial-gradient(1px 1px at 78% 64%, #e2f6f8 50%, transparent 100%);
+  }
+  .sim-teal-hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .sim-teal-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ccf2f5;
+    margin-bottom: 18px;
+  }
+  .sim-teal-hero-title {
+    margin: 0 0 12px;
+    font-size: clamp(26px, 4.2vw, 44px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #ffffff !important;
+  }
+  .sim-teal-hero-sub {
+    margin: 0 auto 24px;
+    max-width: 540px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #bdd7dc !important;
+  }
+  .sim-teal-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .sim-teal-btn-white {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid #ffffff;
+    background: #ffffff !important;
+    color: #071317 !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(255, 255, 255, 0.16);
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .sim-teal-btn-white:hover {
+    background: #e4f7f8 !important;
+    transform: translateY(-1px);
+  }
+  .sim-teal-btn-ghost {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.07) !important;
+    color: #f4f9fa !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+  .sim-teal-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+    transform: translateY(-1px);
+  }
+  @media (max-width: 640px) {
+    .sim-teal-hero { padding: 30px 14px 26px; border-radius: 18px; }
+    .sim-teal-hero-sub { font-size: 12px; }
+  }
 </style>
 
 </head>
@@ -10998,5 +11163,86 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   }
 })();
 </script>
+<script id="sim-dark-teal-glass-js">
+(function() {
+  function applyDarkTealChartDefaults() {
+    if (window.Chart && window.Chart.defaults) {
+      window.Chart.defaults.color = '#a7c6cb';
+      window.Chart.defaults.borderColor = 'rgba(165, 214, 219, 0.12)';
+      if (window.Chart.defaults.plugins && window.Chart.defaults.plugins.legend && window.Chart.defaults.plugins.legend.labels) {
+        window.Chart.defaults.plugins.legend.labels.color = '#d2e7ea';
+      }
+      if (window.Chart.defaults.scale) {
+        if (window.Chart.defaults.scale.grid) window.Chart.defaults.scale.grid.color = 'rgba(165, 214, 219, 0.10)';
+        if (window.Chart.defaults.scale.ticks) window.Chart.defaults.scale.ticks.color = '#9bb8be';
+      }
+    }
+  }
+
+  function ensurePublicHeroBanner() {
+    var statsBar = document.querySelector('.public-stats-bar');
+    if (!statsBar) return;
+    if (statsBar.previousElementSibling && statsBar.previousElementSibling.id === 'simTealHeroBanner') return;
+
+    var hero = document.createElement('section');
+    hero.id = 'simTealHeroBanner';
+    hero.className = 'sim-teal-hero';
+    hero.innerHTML = [
+      '<div class="sim-teal-hero-stars"></div>',
+      '<div class="sim-teal-hero-inner">',
+      '  <div class="sim-teal-hero-pill">SMAIT AS-SYIFA WANAREJA &middot; SMA UNGGUL GARUDA TRANSFORMASI</div>',
+      '  <h1 class="sim-teal-hero-title">Kelola sarana sekolah<br>lebih cepat &amp; transparan.</h1>',
+      '  <p class="sim-teal-hero-sub">Laporkan kerusakan, cek ketersediaan ruangan, pantau tiket pelayanan, dan inspeksi SEJATI dalam satu portal modern yang terhubung ke Telegram.</p>',
+      '  <div class="sim-teal-hero-actions">',
+      '    <button type="button" class="sim-teal-btn-white" id="simHeroBtnLapor">Ajukan Layanan</button>',
+      '    <button type="button" class="sim-teal-btn-ghost" id="simHeroBtnJelajah">&#9673; Jelajahi Fitur</button>',
+      '  </div>',
+      '</div>'
+    ].join('');
+
+    statsBar.parentNode.insertBefore(hero, statsBar);
+
+    var btnLapor = document.getElementById('simHeroBtnLapor');
+    if (btnLapor) {
+      btnLapor.addEventListener('click', function() {
+        var srpBtn = document.querySelector('[data-pubpage="srp"], [data-pubpage="pelaporan"], [data-pubpage="lapor"]')
+          || Array.prototype.find.call(document.querySelectorAll('.public-side-nav .sidebar-item'), function(el) {
+            return /pelaporan/i.test(el.textContent || '');
+          });
+        if (srpBtn) srpBtn.click();
+      });
+    }
+
+    var btnJelajah = document.getElementById('simHeroBtnJelajah');
+    if (btnJelajah) {
+      btnJelajah.addEventListener('click', function() {
+        statsBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
+  function refreshEnhancements() {
+    applyDarkTealChartDefaults();
+    document.body.style.removeProperty('background');
+    document.body.style.removeProperty('background-color');
+    document.querySelectorAll('header svg path').forEach(function(p) {
+      p.setAttribute('fill', '#0b2128');
+    });
+    ensurePublicHeroBanner();
+  }
+
+  applyDarkTealChartDefaults();
+  document.addEventListener('DOMContentLoaded', function() {
+    refreshEnhancements();
+    var obs = new MutationObserver(function() {
+      ensurePublicHeroBanner();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+  setTimeout(refreshEnhancements, 400);
+  setTimeout(refreshEnhancements, 1200);
+})();
+</script>
+
 </body>
 </html>

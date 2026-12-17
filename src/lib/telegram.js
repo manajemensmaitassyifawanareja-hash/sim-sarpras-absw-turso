@@ -9,7 +9,8 @@ export const DEFAULT_TOPIC_IDS = {
   peminjaman_ruangan: 3098,
   wo: 2,
   penjadwalan: 3,
-  pengambilan_kebersihan: 3118
+  pengambilan_kebersihan: 3118,
+  sejati: 3241
 };
 
 let _cachedBotUsername = '';
