@@ -2565,8 +2565,8 @@ body.dark-mode .theme-toggle-btn {
               <button type="button" class="btn btn-success btn-sm" style="width:100%;justify-content:center;" onclick="printCompletedRoomsPdf('${r.id}')">
                 🖨️ Cetak / Simpan PDF Hasil Pemeriksaan
               </button>
-              <button type="button" class="btn btn-sm" style="width:100%;justify-content:center;background:#fff1f2;color:#be123c;border:1px solid #fda4af;font-weight:700;" onclick="revertCompletedSejatiRoom('${r.id}', ${JSON.stringify(String(r.room_name || 'Ruangan'))}, ${!r.evidence_data_url})">
-                ↩️ Kembalikan (Belum Selesai)
+              <button type="button" class="btn btn-sm" data-room-id="${r.id}" style="width:100%;justify-content:center;background:#fff1f2;color:#be123c;border:1px solid #fda4af;font-weight:700;" onclick="revertCompletedSejatiRoom(this.dataset.roomId)">
+                ↩️ Kembalikan ke Umum (Belum Selesai)
               </button>
             </div>
           </div>
@@ -2574,12 +2574,17 @@ body.dark-mode .theme-toggle-btn {
       }).join('') + `</div>`;
     }
 
-    async function revertCompletedSejatiRoom(roomChecklistId, roomName, isNoPhoto) {
+    async function revertCompletedSejatiRoom(roomChecklistId) {
+      const target = (internalRows || []).find((x) => String(x.id) === String(roomChecklistId));
+      const roomName = (target && target.room_name) ? target.room_name : 'Ruangan';
+      const isNoPhoto = !(target && target.evidence_data_url);
       const defaultReason = isNoPhoto
-        ? 'Belum ada foto bukti / ruangan belum selesai dikerjakan'
-        : 'Dikembalikan karena ruangan belum selesai dikerjakan';
-      const ok = confirm(`Kembalikan status ruangan "${roomName}" menjadi Belum Dicek (Belum Selesai)?\n\nChecklist ruangan akan direset dan notifikasi dikirim ke topik Telegram SEJATI.`);
+        ? 'Belum ada foto bukti / ruangan belum selesai dikerjakan — silakan isi ulang di Portal Umum'
+        : 'Dikembalikan ke Portal Umum karena ruangan belum selesai dikerjakan';
+
+      const ok = confirm(`Kembalikan ruangan "${roomName}" ke Portal Umum agar bisa diisi ulang?\n\nStatus akan berubah menjadi Belum Dicek, ceklis direset, dan notifikasi dikirim ke topik Telegram SEJATI.`);
       if (!ok) return;
+
       const reasonInput = prompt('Alasan pengembalian (opsional):', defaultReason);
       if (reasonInput === null) return;
 
@@ -2599,8 +2604,6 @@ body.dark-mode .theme-toggle-btn {
           alert(data.error || 'Gagal mengembalikan status ruangan.');
           return;
         }
-        // Update local state immediately
-        const target = (internalChecklists || []).find((x) => String(x.id) === String(roomChecklistId));
         if (target) {
           target.status_ruangan = 'Belum Dicek';
           target.checked_tasks = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -2610,12 +2613,13 @@ body.dark-mode .theme-toggle-btn {
           target.checked_by = '';
           target.checked_at = null;
         }
-        if (typeof renderInternalCompletedBoxes === 'function') renderInternalCompletedBoxes();
-        if (typeof renderInternalChecklistTable === 'function') renderInternalChecklistTable();
-        if (typeof updateInternalSummaryCounts === 'function') updateInternalSummaryCounts();
-        alert(`Status "${roomName}" berhasil dikembalikan ke Belum Dicek.`);
-      } catch (e) {
-        alert('Gagal menghubungi server: ' + (e.message || e));
+        if (typeof renderPage5CompletedRooms === 'function') renderPage5CompletedRooms();
+        if (typeof renderPage3WorkersTable === 'function') renderPage3WorkersTable();
+        if (typeof renderPage4PjListSheet === 'function') renderPage4PjListSheet();
+        if (typeof renderPublicRoomCard === 'function') renderPublicRoomCard();
+        alert(`Berhasil! Ruangan "${roomName}" sudah dikembalikan ke Portal Umum (Belum Dicek) dan siap diisi ulang.`);
+      } catch (err) {
+        alert('Gagal menghubungi server: ' + (err.message || err));
       }
     }
 
