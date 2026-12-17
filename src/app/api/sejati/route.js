@@ -574,6 +574,51 @@ export async function PUT(request) {
       return NextResponse.json({ success: true, updated });
     }
 
+    if (action === 'revert_room' && (body.room_checklist_id || (item && item.id))) {
+      const targetId = body.room_checklist_id || item.id;
+      const curRes = await db.execute({
+        sql: 'SELECT * FROM sejati_room_checklists WHERE id = ? LIMIT 1',
+        args: [targetId],
+      });
+      if (!curRes.rows.length) {
+        return NextResponse.json({ error: 'Data ruangan tidak ditemukan.' }, { status: 404 });
+      }
+      const curRoom = curRes.rows[0];
+      const reason = String(body.reason || 'Dikembalikan ke Belum Dicek karena belum selesai / tanpa foto bukti').trim();
+
+      await db.execute({
+        sql: `UPDATE sejati_room_checklists SET
+                checked_tasks_json = ?,
+                chk_7_temuan_kerusakan = '',
+                evidence_file_name = '',
+                evidence_data_url = '',
+                status_ruangan = 'Belum Dicek',
+                checked_by = '',
+                checked_at = NULL
+              WHERE id = ?`,
+        args: [JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), targetId],
+      });
+
+      let telegramRes = null;
+      if (body.notify_group !== false) {
+        telegramRes = await sendToGroupTopic(
+          'sejati',
+          `↩️ <b>STATUS SEJATI DIKEMBALIKAN (BELUM SELESAI)</b>\n` +
+          `🏢 Gedung: <b>${curRoom.building || '-'}</b>\n` +
+          `🚪 Ruangan: <b>${curRoom.room_name || '-'}</b>\n` +
+          `👤 PJ Ruangan: ${curRoom.assigned_pj_name || '-'}\n` +
+          `📝 Alasan: <i>${reason}</i>\n\n` +
+          `Silakan kerjakan ulang dan unggah foto bukti penyelesaian pada portal SEJATI.`
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        reverted_id: targetId,
+        telegram_ok: Boolean(telegramRes?.ok),
+      });
+    }
+
     if (action === 'assign_pj' && item && item.id) {
       const assignedArr = normalizeTenBoolArray(item.assigned_tasks, 1);
       await db.execute({

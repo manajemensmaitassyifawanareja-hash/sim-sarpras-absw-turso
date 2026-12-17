@@ -2282,6 +2282,154 @@ body.dark-mode .theme-toggle-btn {
   }
 </style>
 
+<style id="sim-dark-teal-contrast-fix">
+  /* === COMPREHENSIVE CONTRAST FIX FOR DARK TEAL GLASS === */
+
+  /* 1. Convert hardcoded inline dark text colors to crisp light colors */
+  [style*="color:#0f172a"], [style*="color: #0f172a"],
+  [style*="color:#1e293b"], [style*="color: #1e293b"],
+  [style*="color:#111827"], [style*="color: #111827"],
+  [style*="color:#000"],    [style*="color: #000"],
+  [style*="color:black"],   [style*="color: black"] {
+    color: #f4f9fa !important;
+  }
+  [style*="color:#334155"], [style*="color: #334155"],
+  [style*="color:#475569"], [style*="color: #475569"],
+  [style*="color:#64748b"], [style*="color: #64748b"] {
+    color: #b5d1d6 !important;
+  }
+  [style*="color:#064e3b"], [style*="color: #064e3b"],
+  [style*="color:#065f46"], [style*="color: #065f46"],
+  [style*="color:#14532d"], [style*="color: #14532d"],
+  [style*="color:#166534"], [style*="color: #166534"],
+  [style*="color:#047857"], [style*="color: #047857"] {
+    color: #5eead4 !important;
+  }
+  [style*="color:#1e3a8a"], [style*="color: #1e3a8a"],
+  [style*="color:#1d4ed8"], [style*="color: #1d4ed8"],
+  [style*="color:#1e40af"], [style*="color: #1e40af"],
+  [style*="color:#2563eb"], [style*="color: #2563eb"] {
+    color: #7dd3fc !important;
+  }
+  [style*="color:#991b1b"], [style*="color: #991b1b"],
+  [style*="color:#b91c1c"], [style*="color: #b91c1c"],
+  [style*="color:#dc2626"], [style*="color: #dc2626"] {
+    color: #fda4af !important;
+  }
+  [style*="color:#92400e"], [style*="color: #92400e"],
+  [style*="color:#b45309"], [style*="color: #b45309"] {
+    color: #fcd34d !important;
+  }
+
+  /* 2. Convert hardcoded inline white/light box backgrounds to dark teal glass */
+  div[style*="background:#fff"], div[style*="background: #fff"],
+  section[style*="background:#fff"], section[style*="background: #fff"],
+  article[style*="background:#fff"], article[style*="background: #fff"],
+  div[style*="background-color:#fff"], div[style*="background-color: #fff"],
+  div[style*="background:#f8fafc"], div[style*="background: #f8fafc"],
+  section[style*="background:#f8fafc"], section[style*="background: #f8fafc"],
+  div[style*="background:#f1f5f9"], div[style*="background: #f1f5f9"],
+  div[style*="background:#e2e8f0"], div[style*="background: #e2e8f0"] {
+    background: rgba(13, 30, 37, 0.86) !important;
+    border-color: rgba(165, 214, 219, 0.18) !important;
+    color: #f4f9fa !important;
+  }
+  div[style*="background:#ecfdf5"], div[style*="background: #ecfdf5"],
+  div[style*="background:#f0fdf4"], div[style*="background: #f0fdf4"] {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(45, 212, 191, 0.30) !important;
+    color: #d1fae5 !important;
+  }
+  div[style*="background:#eff6ff"], div[style*="background: #eff6ff"] {
+    background: rgba(56, 189, 248, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.30) !important;
+    color: #e0f2fe !important;
+  }
+  div[style*="background:#fef3c7"], div[style*="background: #fef3c7"] {
+    background: rgba(251, 191, 36, 0.14) !important;
+    border-color: rgba(251, 191, 36, 0.30) !important;
+    color: #fef3c7 !important;
+  }
+  div[style*="background:#fef2f2"], div[style*="background: #fef2f2"] {
+    background: rgba(244, 63, 94, 0.14) !important;
+    border-color: rgba(251, 113, 133, 0.30) !important;
+    color: #ffe4e6 !important;
+  }
+
+  /* 3. Inline badges & spans on light pastel pills keep legible dark text OR dark glass */
+  span[style*="background:#ecfdf5"], span[style*="background:#f0fdf4"],
+  span[style*="background:#fef3c7"], span[style*="background:#eff6ff"],
+  span[style*="background:#fef2f2"], span[style*="background:#e2e8f0"],
+  span[style*="background:#f1f5f9"] {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+  }
+
+  /* 4. Ensure general text inside dark containers, cards, modals, tables is bright */
+  .pub-stat-card *, .stat-card *, .provider-card *, .public-panel *, .module-panel *,
+  .wo-card *, .inline-form-box *, .room-card *, .modal-content *, .modal-box *,
+  .empty-state, .empty-state * {
+    text-shadow: none;
+  }
+  .pub-stat-card strong, .stat-card h3, .stat-card strong {
+    color: #ffffff !important;
+  }
+  .pub-stat-card small, .stat-card small, .stat-sub {
+    color: #9cbcc2 !important;
+  }
+  .provider-card h3, .provider-card h3 span,
+  .public-panel-header h2, .dashboard-title h2,
+  .area-filter-wrap strong {
+    color: #ffffff !important;
+  }
+  .public-side-nav .sidebar-item.active,
+  .public-side-nav .sidebar-item.active span,
+  .public-side-nav .sidebar-item.active strong,
+  .left-sidebar .sidebar-item.active,
+  .left-sidebar .sidebar-item.active span,
+  .left-sidebar .sidebar-item.active strong,
+  .sidebar-item.active,
+  .sidebar-item.active * {
+    color: #071317 !important;
+  }
+  /* White pill buttons stay crisp dark text */
+  button.primary, button.primary *,
+  .btn-primary, .btn-primary *,
+  button[type="submit"], button[type="submit"] *,
+  .sim-teal-btn-white, .sim-teal-btn-white *,
+  #btnLoginInternal, #btnLoginInternal *,
+  .btn-login, .btn-login * {
+    color: #071317 !important;
+  }
+  /* Active teal filter chips keep crisp dark text */
+  .area-chip.active, .sub-tab.active, .tab-btn.active, .subtab-btn.active, .pill-btn.active {
+    background: #2dd4bf !important;
+    color: #052320 !important;
+    font-weight: 700 !important;
+  }
+  /* Form elements readable */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  select, textarea {
+    color: #f4f9fa !important;
+    background: rgba(7, 19, 23, 0.90) !important;
+  }
+  /* Room schedule Ready / Booked cells stay high-contrast */
+  .room-slot-ready, .slot-ready {
+    background: rgba(45, 212, 191, 0.16) !important;
+    color: #5eead4 !important;
+    border-color: rgba(45, 212, 191, 0.35) !important;
+  }
+  /* Ensure badge numbers in dark sidebar remain legible */
+  .sidebar-item .badge, .sidebar-item span.badge {
+    color: #071317 !important;
+    background: #fef3c7 !important;
+  }
+  .sidebar-item.active .badge, .sidebar-item.active span.badge {
+    background: #0f2229 !important;
+    color: #5eead4 !important;
+  }
+</style>
+
 </head>
 <body>
   <div id="app">
@@ -11241,6 +11389,71 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   });
   setTimeout(refreshEnhancements, 400);
   setTimeout(refreshEnhancements, 1200);
+})();
+</script>
+
+<script id="sim-dark-teal-contrast-js">
+(function() {
+  function parseRgb(str) {
+    if (!str) return null;
+    var m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/i);
+    if (!m) return null;
+    return {
+      r: parseInt(m[1], 10),
+      g: parseInt(m[2], 10),
+      b: parseInt(m[3], 10),
+      a: m[4] === undefined ? 1 : parseFloat(m[4])
+    };
+  }
+  function luminance(c) {
+    return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+  }
+  function getEffectiveBg(el) {
+    var cur = el;
+    while (cur && cur !== document.documentElement) {
+      var bg = parseRgb(window.getComputedStyle(cur).backgroundColor);
+      if (bg && bg.a > 0.45) return bg;
+      cur = cur.parentElement;
+    }
+    return { r: 7, g: 19, b: 23, a: 1 };
+  }
+  function fixContrastOnce() {
+    var els = document.querySelectorAll('h1,h2,h3,h4,h5,p,span,strong,small,label,a,li,td,th,div');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.textContent || !el.textContent.trim()) continue;
+      if (el.closest('button.primary, .btn-primary, .sim-teal-btn-white, .sidebar-item.active, #pubFloatingHelpBtn, .area-chip.active, .sub-tab.active, .tab-btn.active')) continue;
+      if (el.children.length > 0 && el.tagName === 'DIV') continue;
+
+      var cs = window.getComputedStyle(el);
+      var fg = parseRgb(cs.color);
+      var bg = getEffectiveBg(el);
+      if (!fg || !bg) continue;
+      var lFg = luminance(fg);
+      var lBg = luminance(bg);
+
+      // Dark text on dark bg -> brighten
+      if (lBg < 0.35 && lFg < 0.52) {
+        el.style.setProperty('color', el.tagName === 'SMALL' || el.classList.contains('muted') ? '#a7c6cb' : '#eef8fa', 'important');
+      }
+      // Light text on bright white/pastel bg -> darken
+      if (lBg > 0.72 && lFg > 0.65) {
+        el.style.setProperty('color', '#0f172a', 'important');
+      }
+    }
+  }
+  var timer = null;
+  function scheduleFix() {
+    clearTimeout(timer);
+    timer = setTimeout(fixContrastOnce, 120);
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    scheduleFix();
+    setTimeout(fixContrastOnce, 600);
+    setTimeout(fixContrastOnce, 1500);
+    var obs = new MutationObserver(scheduleFix);
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
 })();
 </script>
 

@@ -2554,19 +2554,69 @@ body.dark-mode .theme-toggle-btn {
                 <div><strong>Waktu Selesai:</strong> ${checkedTime}</div>
                 <div><strong>Temuan / Catatan:</strong> ${r.chk_7_temuan_kerusakan || 'Aman (tidak ada kerusakan)'}</div>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-                ${r.evidence_data_url ? `<a href="${r.evidence_data_url}" download="${r.evidence_file_name || 'bukti_sejati'}" class="btn btn-outline btn-sm">📎 Unduh Foto Bukti</a>` : ''}
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">
+                ${r.evidence_data_url
+                  ? `<a href="${r.evidence_data_url}" download="${r.evidence_file_name || 'bukti_sejati'}" class="btn btn-outline btn-sm">📎 Unduh Foto Bukti</a>`
+                  : `<span style="font-size:0.73rem;font-weight:700;padding:4px 9px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">⚠️ Tanpa Foto Bukti</span>`}
                 ${r.chk_7_temuan_kerusakan ? `<button type="button" class="btn btn-outline btn-sm" onclick="syncDamageFromInternal(${entry.origIdx})">🚨 Jadikan Tiket SRP</button>` : ''}
               </div>
             </div>
-            <div style="padding-top:8px;border-top:1px dashed #a7f3d0;display:flex;justify-content:flex-end;">
+            <div style="padding-top:8px;border-top:1px dashed #a7f3d0;display:grid;gap:6px;">
               <button type="button" class="btn btn-success btn-sm" style="width:100%;justify-content:center;" onclick="printCompletedRoomsPdf('${r.id}')">
                 🖨️ Cetak / Simpan PDF Hasil Pemeriksaan
+              </button>
+              <button type="button" class="btn btn-sm" style="width:100%;justify-content:center;background:#fff1f2;color:#be123c;border:1px solid #fda4af;font-weight:700;" onclick="revertCompletedSejatiRoom('${r.id}', ${JSON.stringify(String(r.room_name || 'Ruangan'))}, ${!r.evidence_data_url})">
+                ↩️ Kembalikan (Belum Selesai)
               </button>
             </div>
           </div>
         `;
       }).join('') + `</div>`;
+    }
+
+    async function revertCompletedSejatiRoom(roomChecklistId, roomName, isNoPhoto) {
+      const defaultReason = isNoPhoto
+        ? 'Belum ada foto bukti / ruangan belum selesai dikerjakan'
+        : 'Dikembalikan karena ruangan belum selesai dikerjakan';
+      const ok = confirm(`Kembalikan status ruangan "${roomName}" menjadi Belum Dicek (Belum Selesai)?\n\nChecklist ruangan akan direset dan notifikasi dikirim ke topik Telegram SEJATI.`);
+      if (!ok) return;
+      const reasonInput = prompt('Alasan pengembalian (opsional):', defaultReason);
+      if (reasonInput === null) return;
+
+      try {
+        const res = await fetch('/api/sejati', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'revert_room',
+            room_checklist_id: roomChecklistId,
+            reason: (reasonInput || defaultReason).trim(),
+            notify_group: true
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alert(data.error || 'Gagal mengembalikan status ruangan.');
+          return;
+        }
+        // Update local state immediately
+        const target = (internalChecklists || []).find((x) => String(x.id) === String(roomChecklistId));
+        if (target) {
+          target.status_ruangan = 'Belum Dicek';
+          target.checked_tasks = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+          target.chk_7_temuan_kerusakan = '';
+          target.evidence_file_name = '';
+          target.evidence_data_url = '';
+          target.checked_by = '';
+          target.checked_at = null;
+        }
+        if (typeof renderInternalCompletedBoxes === 'function') renderInternalCompletedBoxes();
+        if (typeof renderInternalChecklistTable === 'function') renderInternalChecklistTable();
+        if (typeof updateInternalSummaryCounts === 'function') updateInternalSummaryCounts();
+        alert(`Status "${roomName}" berhasil dikembalikan ke Belum Dicek.`);
+      } catch (e) {
+        alert('Gagal menghubungi server: ' + (e.message || e));
+      }
     }
 
     function buildPerRoomSignatoriesHtml(roomWorkersList, checkerFallback) {
