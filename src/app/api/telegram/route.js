@@ -346,6 +346,79 @@ export async function POST(req) {
         return Response.json({ ok: true });
       }
 
+      if (cmd === 'URG_APP' || cmd === 'URG_REJ') {
+        const linked = await getTgLinkedUser(fromId);
+        if (!linked) {
+          await answerCallbackQuery(cq.id, '⚠️ Silakan tautkan akun internal Anda dulu via /start di bot.');
+          return Response.json({ ok: true });
+        }
+        const configs = await readTable('ui_configs');
+        const cfgRow = configs.find((c) => c.key === 'urgent_pjm_tokens_v1');
+        let tokenMap = {};
+        if (cfgRow?.config_json) {
+          try { tokenMap = JSON.parse(cfgRow.config_json) || {}; } catch (e) { tokenMap = {}; }
+        }
+        const cleanTok = String(arg || '').trim().toUpperCase();
+        const entry = tokenMap[cleanTok];
+        if (!entry) {
+          await answerCallbackQuery(cq.id, 'Permohonan izin mendadak tidak ditemukan.');
+          return Response.json({ ok: true });
+        }
+        if (entry.status !== 'pending') {
+          await answerCallbackQuery(cq.id, `Sudah diproses sebelumnya (Status: ${entry.status}).`);
+          return Response.json({ ok: true });
+        }
+        const approved = cmd === 'URG_APP';
+        entry.status = approved ? 'approved' : 'rejected';
+        entry.approved_by = linked.full_name;
+        entry.approved_at = new Date().toISOString();
+        tokenMap[cleanTok] = entry;
+        await updateRowById('ui_configs', cfgRow.id, { config_json: JSON.stringify(tokenMap), updated_at: new Date().toISOString() });
+        await answerCallbackQuery(cq.id, approved ? '✅ Izin reservasi mendadak disetujui!' : '❌ Izin reservasi mendadak ditolak.');
+
+        const baseOrigin = String(entry.origin_url || 'https://verceltursoapp.vercel.app').replace(/\/+$/, '');
+        const specialUrl = `${baseOrigin}/?urgent_pjm=${encodeURIComponent(cleanTok)}`;
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=16&data=${encodeURIComponent(specialUrl)}`;
+        const objLabel = entry.booking_type === 'ruangan' ? (entry.room_name || '-') : (entry.facility_name || '-');
+        const topicKey = entry.booking_type === 'ruangan' ? 'peminjaman_ruangan' : 'peminjaman_barang';
+
+        if (cq.message) {
+          const badge = approved
+            ? `✅ <b>IZIN MENDADAK DISETUJUI OLEH ${escapeHtml(linked.full_name)}</b>`
+            : `❌ <b>IZIN MENDADAK DITOLAK OLEH ${escapeHtml(linked.full_name)}</b>`;
+          await editTelegramMessage(
+            cq.message.chat.id,
+            cq.message.message_id,
+            `⚡ <b>PERMOHONAN IZIN RESERVASI MENDADAK (&lt; H-3)</b>\nKode Izin: <code>${escapeHtml(cleanTok)}</code>\nPemohon: <b>${escapeHtml(entry.borrower_name)}</b>\nObjek: <b>${escapeHtml(objLabel)}</b>\nTanggal: ${escapeHtml(entry.borrowing_date)} (${escapeHtml(entry.start_time)}–${escapeHtml(entry.end_time)})\n\n${badge}`,
+            null
+          );
+        }
+
+        if (approved) {
+          const followText =
+            `✅ <b>IZIN RESERVASI MENDADAK DISETUJUI</b>\n` +
+            `Kode: <code>${escapeHtml(cleanTok)}</code>\n` +
+            `Disetujui oleh: <b>${escapeHtml(linked.full_name)}</b>\n` +
+            `Pemohon: <b>${escapeHtml(entry.borrower_name)}</b>\n\n` +
+            `Silakan teruskan <b>Link Reservasi Khusus</b> atau <b>QR Code</b> ini kepada pemohon untuk melengkapi data peminjaman (berlaku <b>1× pengisian</b>):\n` +
+            `🔗 ${escapeHtml(specialUrl)}`;
+          try {
+            const qrResp = await fetch(qrUrl);
+            if (qrResp.ok) {
+              const arrBuf = await qrResp.arrayBuffer();
+              const buf = Buffer.from(arrBuf);
+              const { sendPhotoToGroupTopic } = await import('@/lib/telegram');
+              await sendPhotoToGroupTopic(topicKey, buf, `QR_${cleanTok}.png`, 'image/png', followText, [[{ text: '📝 Buka Form Khusus', url: specialUrl }]]);
+            } else {
+              await sendToGroupTopic(topicKey, followText, [[{ text: '📝 Buka Form Khusus', url: specialUrl }]]);
+            }
+          } catch (e) {
+            await sendToGroupTopic(topicKey, followText, [[{ text: '📝 Buka Form Khusus', url: specialUrl }]]);
+          }
+        }
+        return Response.json({ ok: true });
+      }
+
       if (cmd === 'PJM_APP' || cmd === 'PJM_REJ') {
         const linked = await getTgLinkedUser(fromId);
         const canApprove = linked && (linked.is_wks_humsar === true || linked.role === 'master_developer');

@@ -2430,6 +2430,48 @@ body.dark-mode .theme-toggle-btn {
   }
 </style>
 
+<style id="sim-urgent-qr-css">
+  #simPersistentQrOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(4, 12, 16, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  #simPersistentQrOverlay.open {
+    display: flex;
+  }
+  .sim-qr-modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: #0d2229 !important;
+    border: 1px solid rgba(45, 212, 191, 0.35) !important;
+    border-radius: 22px !important;
+    padding: 22px;
+    text-align: center;
+    color: #f4f9fa !important;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+  }
+  .sim-qr-img-wrap {
+    display: inline-block;
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 16px;
+    margin: 14px auto;
+  }
+  .sim-qr-img-wrap img {
+    display: block;
+    width: 210px;
+    height: 210px;
+    object-fit: contain;
+  }
+</style>
+
 </head>
 <body>
   <div id="app">
@@ -8674,7 +8716,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     vp.innerHTML = [
       '<section class="public-panel">',
       '  <div class="public-panel-header"><h2>Peminjaman Ruangan &amp; Sarana Prasarana</h2><span class="badge badge-warning">Wajib H-3 Sebelum Pelaksanaan</span></div>',
-      '  <div class="clue-banner">Pengajuan peminjaman ruangan maupun sarana prasarana wajib diajukan minimal <strong>H-3 (3 hari sebelum acara)</strong> dan diverifikasi Admin &amp; WKS HUMSAR. Klik tanggal pada kalender untuk melihat jadwal terpakai atau memilih tanggal.</div>',
+      '  <div class="clue-banner">Pengajuan peminjaman ruangan maupun sarana prasarana wajib dilakukan minimal <strong>H-3 (3 hari sebelum acara)</strong> untuk diverifikasi Admin &amp; WKS HUMSAR. Untuk keperluan darurat pada tanggal yang kurang dari H-3, silakan gunakan tombol <strong>Reservasi Khusus (Mendadak)</strong> guna meminta izin Tim Sarpras melalui Telegram.</div>',
 
       '  <div id="pubCalWrap" style="margin-bottom:18px;"></div>',
       '  <form id="publicBorrowForm">',
@@ -8704,7 +8746,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       '      <div class="form-field full"><label>Keperluan / Nama Kegiatan *</label><input type="text" id="pjm_purpose" required placeholder="Contoh: Rapat Koordinasi OSIS / Pelatihan Olimpiade"></div>',
       '      <div class="form-field full"><label>Upload Surat Pengajuan PDF (Opsional, Maks. 5 MB)</label><input type="file" id="pjm_pdf" accept="application/pdf"></div>',
       '    </div>',
-      '    <div class="form-actions"><button type="submit" id="btnSubmitPjm">📤 Ajukan Peminjaman</button></div>',
+      '    <div class="form-actions" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;"><button type="submit" id="btnSubmitPjm">📤 Ajukan Peminjaman</button><button type="button" id="btnUrgentPjm" style="background:rgba(251,191,36,0.16);color:#fcd34d;border:1px solid rgba(251,191,36,0.45);border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;">⚡ Reservasi Khusus (Mendadak)</button></div>',
       '  </form>',
       '  <div id="publicPjmMsg" class="report-message"></div>',
       '</section>'
@@ -9005,6 +9047,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
           letterObj = await fileToBase64Obj(pdfFile);
         }
         const res = await runGas('submitPublicBorrowingServer', {
+          urgent_token: (window.__activeUrgentToken || ''),
           booking_type: activeBorrowSubTab,
           borrower_name: document.getElementById('pjm_name').value.trim(),
           building: document.getElementById('pjm_bld').value,
@@ -9018,6 +9061,17 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
           letter_file: letterObj
         });
         renderTicketSuccessBox(msg, res.pjm_code, '✅ Pengajuan Peminjaman Terkirim!', 'Menunggu verifikasi Admin & persetujuan WKS HUMSAR.', res.bot_username);
+        if (window.__simShowPersistentQrModal) {
+          var _trackUrl = window.location.origin + '/?track=' + encodeURIComponent(res.pjm_code);
+          window.__simShowPersistentQrModal({
+            badge: 'TIKET PEMINJAMAN TERKIRIM',
+            title: res.pjm_code,
+            subtitle: 'Simpan QR atau salin link ini. Kartu ini tidak akan hilang saat halaman digulir.',
+            url: _trackUrl,
+            filename: 'QR_' + res.pjm_code + '.png'
+          });
+        }
+        window.__activeUrgentToken = '';
         document.getElementById('publicBorrowForm').reset();
         refreshPublicPortalData();
       } catch (err) {
@@ -11453,6 +11507,216 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     setTimeout(fixContrastOnce, 1500);
     var obs = new MutationObserver(scheduleFix);
     obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
+<script id="sim-urgent-qr-js">
+(function() {
+  function ensureOverlay() {
+    var ov = document.getElementById('simPersistentQrOverlay');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'simPersistentQrOverlay';
+    ov.innerHTML = [
+      '<div class="sim-qr-modal-card">',
+      '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">',
+      '    <span id="simQrBadge" style="font-size:10px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;background:rgba(45,212,191,0.16);color:#5eead4;">KODE QR</span>',
+      '    <button type="button" id="simQrCloseBtn" style="padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.08);color:#f4f9fa;border:1px solid rgba(255,255,255,0.2);font-size:11px;font-weight:700;cursor:pointer;">✕ Tutup</button>',
+      '  </div>',
+      '  <h3 id="simQrTitle" style="margin:6px 0 4px;font-size:18px;font-weight:800;color:#ffffff;">-</h3>',
+      '  <p id="simQrSubtitle" style="margin:0;font-size:12px;line-height:1.5;color:#a9c8ce;">-</p>',
+      '  <div class="sim-qr-img-wrap"><img id="simQrImg" alt="QR Code" src="" /></div>',
+      '  <div style="font-size:11px;word-break:break-all;background:rgba(0,0,0,0.28);border:1px solid rgba(165,214,219,0.16);border-radius:10px;padding:8px 10px;margin-bottom:14px;color:#cde4e8;" id="simQrUrlBox"></div>',
+      '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">',
+      '    <button type="button" id="simQrDownloadBtn" style="padding:10px 12px;border-radius:999px;background:#ffffff;color:#071317;font-size:12px;font-weight:700;border:none;cursor:pointer;">⬇️ Download QR</button>',
+      '    <button type="button" id="simQrCopyBtn" style="padding:10px 12px;border-radius:999px;background:#2dd4bf;color:#052320;font-size:12px;font-weight:700;border:none;cursor:pointer;">📋 Salin Link</button>',
+      '  </div>',
+      '  <div id="simQrActionNote" style="margin-top:8px;font-size:11px;color:#5eead4;min-height:16px;"></div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(ov);
+
+    document.getElementById('simQrCloseBtn').addEventListener('click', function() {
+      ov.classList.remove('open');
+    });
+    return ov;
+  }
+
+  window.__simShowPersistentQrModal = function(opts) {
+    var ov = ensureOverlay();
+    var targetUrl = String(opts.url || window.location.href);
+    var qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=12&data=' + encodeURIComponent(targetUrl);
+    var fname = String(opts.filename || 'QR_SIM_Sarpras.png');
+
+    document.getElementById('simQrBadge').textContent = opts.badge || 'QR CODE';
+    document.getElementById('simQrTitle').textContent = opts.title || 'SIM Sarpras';
+    document.getElementById('simQrSubtitle').textContent = opts.subtitle || 'Kartu ini tidak akan hilang otomatis saat halaman digulir.';
+    document.getElementById('simQrImg').src = qrSrc;
+    document.getElementById('simQrUrlBox').textContent = targetUrl;
+    document.getElementById('simQrActionNote').textContent = '';
+
+    var copyBtn = document.getElementById('simQrCopyBtn');
+    copyBtn.onclick = function() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(function() {
+          document.getElementById('simQrActionNote').textContent = '✅ Link berhasil disalin!';
+        }).catch(function() {
+          document.getElementById('simQrActionNote').textContent = 'Silakan salin link pada kotak di atas.';
+        });
+      }
+    };
+
+    var dlBtn = document.getElementById('simQrDownloadBtn');
+    dlBtn.onclick = function() {
+      document.getElementById('simQrActionNote').textContent = '⏳ Menyiapkan unduhan QR PNG...';
+      fetch(qrSrc).then(function(r) { return r.blob(); }).then(function(blob) {
+        var a = document.createElement('a');
+        var blobUrl = URL.createObjectURL(blob);
+        a.href = blobUrl;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 2500);
+        document.getElementById('simQrActionNote').textContent = '✅ QR PNG berhasil diunduh!';
+      }).catch(function() {
+        window.open(qrSrc, '_blank');
+        document.getElementById('simQrActionNote').textContent = 'QR dibuka di tab baru untuk disimpan.';
+      });
+    };
+
+    ov.classList.add('open');
+  };
+
+  // Bind Urgent Reservation button via event delegation so it works every time the tab re-renders
+  document.addEventListener('click', async function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('#btnUrgentPjm') : null;
+    if (!btn) return;
+    ev.preventDefault();
+
+    var nameEl = document.getElementById('pjm_name');
+    var bldEl = document.getElementById('pjm_bld');
+    var roomEl = document.getElementById('pjm_room');
+    var facEl = document.getElementById('pjm_fac');
+    var d1El = document.getElementById('pjm_d1');
+    var d2El = document.getElementById('pjm_d2');
+    var t1El = document.getElementById('pjm_t1');
+    var t2El = document.getElementById('pjm_t2');
+    var purposeEl = document.getElementById('pjm_purpose');
+    var msg = document.getElementById('publicPjmMsg');
+
+    var borrowerName = nameEl ? nameEl.value.trim() : '';
+    if (!borrowerName) {
+      if (msg) {
+        msg.className = 'report-message error';
+        msg.style.display = 'block';
+        msg.textContent = 'Pilih Nama Peminjam terlebih dahulu.';
+      }
+      if (nameEl) nameEl.focus();
+      return;
+    }
+
+    var todayIso = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+    var bDate = (d1El && d1El.value) ? d1El.value : todayIso;
+    var rDate = (d2El && d2El.value) ? d2El.value : bDate;
+    var bookingType = roomEl ? 'ruangan' : 'sarana';
+
+    btn.disabled = true;
+    var oldLabel = btn.textContent;
+    btn.textContent = '⏳ Mengirim izin ke Telegram...';
+
+    try {
+      var res = await runGas('requestUrgentBorrowingServer', {
+        booking_type: bookingType,
+        borrower_name: borrowerName,
+        building: bldEl ? bldEl.value : '-',
+        room_name: roomEl ? roomEl.value : '',
+        facility_name: facEl ? facEl.value : '',
+        borrowing_date: bDate,
+        return_date: rDate,
+        start_time: t1El ? t1El.value : '07:15',
+        end_time: t2El ? t2El.value : '08:00',
+        purpose: purposeEl ? purposeEl.value.trim() : '-'
+      });
+      if (msg) {
+        msg.className = 'report-message success';
+        msg.style.display = 'block';
+        msg.textContent = 'Permohonan izin reservasi mendadak (' + res.token + ') telah dikirim ke grup Telegram Peminjaman.';
+      }
+      window.__simShowPersistentQrModal({
+        badge: 'PERMOHONAN IZIN MENDADAK',
+        title: res.token,
+        subtitle: 'Terkirim ke grup Telegram Peminjaman. Setelah Tim Sarpras klik Izinkan, link & QR ini aktif untuk 1× pengisian. Jendela ini tidak akan tertutup otomatis saat menggulir.',
+        url: res.special_url,
+        filename: 'QR_Izin_Mendadak_' + res.token + '.png'
+      });
+    } catch (err) {
+      if (msg) {
+        msg.className = 'report-message error';
+        msg.style.display = 'block';
+        msg.textContent = err.message || 'Permohonan mendadak tidak dapat diproses.';
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+    }
+  });
+
+  // Auto-handle ?urgent_pjm=TOKEN special link
+  document.addEventListener('DOMContentLoaded', function() {
+    var params = new URLSearchParams(window.location.search);
+    var urgTok = params.get('urgent_pjm');
+    if (!urgTok) return;
+    setTimeout(async function() {
+      try {
+        var res = await runGas('getUrgentBorrowingTokenServer', urgTok);
+        if (!res || !res.entry) return;
+        var entry = res.entry;
+        window.__activeUrgentToken = entry.token;
+
+        // Open Reservasi/Peminjaman menu automatically
+        var navBtn = Array.prototype.find.call(document.querySelectorAll('.public-side-nav .sidebar-item'), function(el) {
+          return /reservasi/i.test(el.textContent || '');
+        });
+        if (navBtn) navBtn.click();
+
+        setTimeout(function() {
+          var setVal = function(id, val) {
+            var el = document.getElementById(id);
+            if (el && val !== undefined && val !== null && val !== '') {
+              el.value = val;
+              el.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          };
+          setVal('pjm_name', entry.borrower_name);
+          setVal('pjm_bld', entry.building);
+          setVal('pjm_d1', entry.borrowing_date);
+          setVal('pjm_d2', entry.return_date || entry.borrowing_date);
+          setVal('pjm_t1', entry.start_time);
+          setVal('pjm_t2', entry.end_time);
+          setVal('pjm_purpose', entry.purpose);
+          setTimeout(function() {
+            if (entry.room_name) setVal('pjm_room', entry.room_name);
+            if (entry.facility_name) setVal('pjm_fac', entry.facility_name);
+          }, 250);
+
+          var msg = document.getElementById('publicPjmMsg');
+          if (msg) {
+            msg.className = 'report-message success';
+            msg.style.display = 'block';
+            msg.textContent = '✅ Izin Reservasi Khusus (' + entry.token + ') aktif! Data sudah terisi otomatis, silakan lengkapi lalu klik Ajukan Peminjaman.';
+          }
+        }, 450);
+      } catch (err) {
+        var msg = document.getElementById('publicPjmMsg');
+        if (msg) {
+          msg.className = 'report-message error';
+          msg.style.display = 'block';
+          msg.textContent = err.message || 'Link reservasi khusus tidak dapat digunakan.';
+        }
+      }
+    }, 600);
   });
 })();
 </script>

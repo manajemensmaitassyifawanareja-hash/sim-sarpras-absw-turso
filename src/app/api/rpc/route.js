@@ -510,14 +510,138 @@ const handlers = {
     return { success: true, task_code: tgsCode, assigned_to: worker, bot_username: await getTelegramBotUsername() };
   },
 
+  async requestUrgentBorrowingServer(payload, originUrl) {
+    const borrowerName = String(payload.borrower_name || '').trim();
+    const bType = payload.booking_type === 'sarana' ? 'sarana' : 'ruangan';
+    if (!borrowerName) throw new Error('Pilih Nama Peminjam terlebih dahulu sebelum meminta izin mendadak.');
+    const bDate = String(payload.borrowing_date || wibNowLabel('ymd-full')).slice(0, 10);
+    const rDate = String(payload.return_date || bDate).slice(0, 10);
+    const startT = String(payload.start_time || '07:15').slice(0, 5);
+    const endT = String(payload.end_time || '08:00').slice(0, 5);
+    const purpose = String(payload.purpose || '-').trim() || '-';
+    const building = String(payload.building || '-').trim() || '-';
+    const roomName = bType === 'ruangan' ? String(payload.room_name || '-').trim() : '';
+    const facilityName = bType === 'sarana' ? String(payload.facility_name || '-').trim() : '';
+
+    const token = `URG-${wibNowLabel('ymd')}-${uuid().slice(0, 6).toUpperCase()}`;
+    const configs = await readTable('ui_configs');
+    const existingRow = configs.find((c) => c.key === 'urgent_pjm_tokens_v1');
+    let tokenMap = {};
+    if (existingRow?.config_json) {
+      try { tokenMap = JSON.parse(existingRow.config_json) || {}; } catch (e) { tokenMap = {}; }
+    }
+    // Silent limit: 1x per borrower per calendar month (YYYY-MM), without advertising quota
+    const curMonth = wibNowLabel('ymd-full').slice(0, 7);
+    const normBorrower = borrowerName.toUpperCase().replace(/\s+/g, ' ');
+    const alreadyThisMonth = Object.values(tokenMap).find((t) => {
+      if (!t || t.status === 'rejected') return false;
+      const tMonth = String(t.created_at || t.borrowing_date || '').slice(0, 7);
+      const tName = String(t.borrower_name || '').trim().toUpperCase().replace(/\s+/g, ' ');
+      return tMonth === curMonth && tName === normBorrower;
+    });
+    if (alreadyThisMonth) {
+      throw new Error('Permohonan mendadak Anda tidak dapat diproses otomatis. Silakan koordinasi langsung dengan Tim Sarpras / WKS HUMSAR.');
+    }
+
+    const entry = {
+      token,
+      status: 'pending',
+      booking_type: bType,
+      borrower_name: borrowerName,
+      building,
+      room_name: roomName,
+      facility_name: facilityName,
+      borrowing_date: bDate,
+      return_date: rDate,
+      start_time: startT,
+      end_time: endT,
+      purpose,
+      approved_by: '',
+      approved_at: '',
+      created_at: new Date().toISOString(),
+      origin_url: String(originUrl || '').replace(/\/+$/, '')
+    };
+    tokenMap[token] = entry;
+    const nowIso = new Date().toISOString();
+    if (existingRow) {
+      await updateRowById('ui_configs', existingRow.id, { config_json: JSON.stringify(tokenMap), updated_at: nowIso });
+    } else {
+      await insertRow('ui_configs', { id: uuid(), key: 'urgent_pjm_tokens_v1', config_json: JSON.stringify(tokenMap), updated_at: nowIso });
+    }
+
+    const baseOrigin = String(originUrl || 'https://verceltursoapp.vercel.app').replace(/\/+$/, '');
+    const specialUrl = `${baseOrigin}/?urgent_pjm=${encodeURIComponent(token)}`;
+    const topicKey = bType === 'ruangan' ? 'peminjaman_ruangan' : 'peminjaman_barang';
+    const objLabel = bType === 'ruangan' ? (roomName || '-') : (facilityName || '-');
+    const msgHtml =
+      `⚡ <b>PERMOHONAN IZIN RESERVASI MENDADAK (&lt; H-3)</b>\n` +
+      `Kode Izin: <code>${escapeHtml(token)}</code>\n` +
+      `Pemohon: <b>${escapeHtml(borrowerName)}</b>\n` +
+      `Gedung: <b>${escapeHtml(building)}</b>\n` +
+      `Objek (${bType === 'ruangan' ? 'Ruangan' : 'Sarana'}): <b>${escapeHtml(objLabel)}</b>\n` +
+      `Tanggal &amp; Jam: <b>${escapeHtml(bDate)} · ${escapeHtml(startT)}–${escapeHtml(endT)}</b>\n` +
+      `Keperluan: <i>${escapeHtml(purpose)}</i>\n\n` +
+      `Pengajuan ini kurang dari batas minimal <b>H-3</b>. Mohon konfirmasi Tim Sarpras untuk memberikan izin akses link &amp; QR reservasi khusus (1× pakai).`;
+    const kb = [[
+      { text: '✅ Izinkan Reservasi Mendadak', callback_data: `URG_APP:${token}` },
+      { text: '❌ Tolak', callback_data: `URG_REJ:${token}` }
+    ]];
+    await sendToGroupTopic(topicKey, msgHtml, kb);
+    return {
+      success: true,
+      token,
+      special_url: specialUrl,
+      status: 'pending',
+      borrower_name: borrowerName,
+      borrowing_date: bDate,
+      start_time: startT,
+      end_time: endT,
+      bot_username: await getTelegramBotUsername()
+    };
+  },
+
+  async getUrgentBorrowingTokenServer(token) {
+    const cleanToken = String(token || '').trim().toUpperCase();
+    if (!cleanToken) throw new Error('Kode izin mendadak tidak valid.');
+    const configs = await readTable('ui_configs');
+    const existingRow = configs.find((c) => c.key === 'urgent_pjm_tokens_v1');
+    let tokenMap = {};
+    if (existingRow?.config_json) {
+      try { tokenMap = JSON.parse(existingRow.config_json) || {}; } catch (e) { tokenMap = {}; }
+    }
+    const entry = tokenMap[cleanToken];
+    if (!entry) throw new Error('Link izin reservasi mendadak tidak ditemukan.');
+    if (entry.status === 'pending') throw new Error('Izin reservasi mendadak masih menunggu persetujuan Tim Sarpras di Telegram.');
+    if (entry.status === 'rejected') throw new Error('Permohonan izin reservasi mendadak ini telah ditolak oleh Tim Sarpras.');
+    if (entry.status === 'used') throw new Error('Link reservasi khusus ini sudah pernah digunakan (berlaku 1× pakai).');
+    return { success: true, entry };
+  },
+
   async submitPublicBorrowingServer(payload, originUrl) {
     const borrowerName = String(payload.borrower_name || '').trim();
     const bType = payload.booking_type === 'sarana' ? 'sarana' : 'ruangan';
     if (!borrowerName) throw new Error('Nama peminjam wajib diisi.');
-    const todayStr = wibNowLabel('ymd-full');
-    if (payload.borrowing_date) {
-      const diffDays = Math.round((new Date(`${String(payload.borrowing_date).slice(0, 10)}T00:00:00`).getTime() - new Date(`${todayStr}T00:00:00`).getTime()) / 86400000);
-      if (diffDays < 3) throw new Error('Pengajuan peminjaman paling lambat H-3.');
+    const urgentToken = String(payload.urgent_token || '').trim().toUpperCase();
+    let urgentApprovedBy = '';
+    let urgentRowRef = null;
+    let urgentMapRef = null;
+    if (urgentToken) {
+      const configs = await readTable('ui_configs');
+      urgentRowRef = configs.find((c) => c.key === 'urgent_pjm_tokens_v1');
+      if (urgentRowRef?.config_json) {
+        try { urgentMapRef = JSON.parse(urgentRowRef.config_json) || {}; } catch (e) { urgentMapRef = {}; }
+      }
+      const entry = urgentMapRef && urgentMapRef[urgentToken];
+      if (!entry || entry.status !== 'approved') {
+        throw new Error('Link reservasi mendadak belum disetujui atau sudah digunakan.');
+      }
+      urgentApprovedBy = entry.approved_by || 'Tim Sarpras';
+    } else {
+      const todayStr = wibNowLabel('ymd-full');
+      if (payload.borrowing_date) {
+        const diffDays = Math.round((new Date(`${String(payload.borrowing_date).slice(0, 10)}T00:00:00`).getTime() - new Date(`${todayStr}T00:00:00`).getTime()) / 86400000);
+        if (diffDays < 3) throw new Error('Pengajuan peminjaman paling lambat H-3. Untuk tanggal mendadak, klik tombol "Ajukan Izin Reservasi Mendadak".');
+      }
     }
     const startT = String(payload.start_time || '07:00').slice(0, 5);
     const endT = String(payload.end_time || '12:00').slice(0, 5);
@@ -534,9 +658,18 @@ const handlers = {
     const id = uuid();
     const pjmCode = `PJM-${wibNowLabel('ymd')}-${id.slice(0, 5).toUpperCase()}`;
     const bRow = { id, pjm_code: pjmCode, borrower_name: borrowerName, building: payload.building || '-', room_name: bType === 'ruangan' ? (payload.room_name || '-') : '', facility_name: bType === 'sarana' ? (payload.facility_name || '-') : '', borrowing_date: payload.borrowing_date || '', return_date: payload.return_date || payload.borrowing_date || '', start_time: startT, end_time: endT, purpose: payload.purpose || '-', letter_pdf_url: letterPdfUrl, status: 'Pemeriksaan Admin', approved_by: '', approved_at: '', reporter_chat_id: '', created_at: new Date().toISOString(), booking_type: bType };
+    if (urgentToken) {
+      bRow.purpose = `[MENDADAK • Izin: ${urgentApprovedBy}] ${bRow.purpose}`;
+    }
     await insertRow('borrowings', bRow);
+    if (urgentToken && urgentRowRef && urgentMapRef && urgentMapRef[urgentToken]) {
+      urgentMapRef[urgentToken].status = 'used';
+      urgentMapRef[urgentToken].used_pjm_code = pjmCode;
+      urgentMapRef[urgentToken].used_at = new Date().toISOString();
+      await updateRowById('ui_configs', urgentRowRef.id, { config_json: JSON.stringify(urgentMapRef), updated_at: new Date().toISOString() });
+    }
     await notifyWksPjmTelegram(bRow, originUrl, payload.letter_file || null);
-    return { success: true, pjm_code: pjmCode, bot_username: await getTelegramBotUsername() };
+    return { success: true, pjm_code: pjmCode, urgent_used: Boolean(urgentToken), bot_username: await getTelegramBotUsername() };
   },
 
   async loginServer(email, password) {
