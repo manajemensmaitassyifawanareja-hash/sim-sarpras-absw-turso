@@ -2472,6 +2472,31 @@ body.dark-mode .theme-toggle-btn {
   }
 </style>
 
+<style id="sim-urgent-row-theme">
+  tr.sim-row-urgent td {
+    background: rgba(245, 158, 11, 0.14) !important;
+    color: #fef3c7 !important;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.25) !important;
+  }
+  tr.sim-row-urgent td:first-child {
+    border-left: 4px solid #f59e0b !important;
+  }
+  tr.sim-row-urgent .badge,
+  tr.sim-row-urgent span[class*="badge"] {
+    background: rgba(245, 158, 11, 0.26) !important;
+    color: #fde68a !important;
+    border: 1px solid rgba(251, 191, 36, 0.45) !important;
+  }
+  .sim-card-urgent {
+    background: rgba(245, 158, 11, 0.12) !important;
+    border: 1px solid rgba(251, 191, 36, 0.40) !important;
+    border-left: 4px solid #f59e0b !important;
+  }
+  tr.sim-row-ontime td:first-child {
+    border-left: 4px solid #2dd4bf !important;
+  }
+</style>
+
 </head>
 <body>
   <div id="app">
@@ -11777,6 +11802,37 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
         }
       }
     }, 600);
+  });
+})();
+</script>
+
+<script id="sim-urgent-row-js">
+(function() {
+  function tagUrgentRows() {
+    document.querySelectorAll('table tr').forEach(function(tr) {
+      if (tr.querySelector('th')) return;
+      var txt = (tr.textContent || '').toUpperCase();
+      if (txt.indexOf('[MENDADAK') !== -1 || txt.indexOf('MENDADAK)') !== -1) {
+        tr.classList.add('sim-row-urgent');
+        tr.classList.remove('sim-row-ontime');
+      } else if (txt.indexOf('PJM-') !== -1) {
+        tr.classList.add('sim-row-ontime');
+        tr.classList.remove('sim-row-urgent');
+      }
+    });
+    document.querySelectorAll('.wo-card, .borrowing-card, .room-card').forEach(function(card) {
+      var txt = (card.textContent || '').toUpperCase();
+      if (txt.indexOf('[MENDADAK') !== -1 || txt.indexOf('MENDADAK)') !== -1) {
+        card.classList.add('sim-card-urgent');
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    tagUrgentRows();
+    setTimeout(tagUrgentRows, 500);
+    setTimeout(tagUrgentRows, 1400);
+    var obs = new MutationObserver(function() { tagUrgentRows(); });
+    obs.observe(document.body, { childList: true, subtree: true });
   });
 })();
 </script>

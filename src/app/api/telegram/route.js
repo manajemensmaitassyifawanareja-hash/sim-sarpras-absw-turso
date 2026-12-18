@@ -385,36 +385,61 @@ export async function POST(req) {
         const topicKey = entry.booking_type === 'ruangan' ? 'peminjaman_ruangan' : 'peminjaman_barang';
         const baseOrigin = String(entry.origin_url || 'https://verceltursoapp.vercel.app').replace(/\/+$/, '');
 
-        let pjmCode = '';
+        let pjmCode = entry.pjm_code || '';
+        const cleanPurpose = String(entry.purpose || '-').replace(/^\[MENDADAK[^\]]*\]\s*/i, '');
         if (approved) {
-          const newId = crypto.randomUUID ? crypto.randomUUID() : `pjm-${Date.now()}-${Math.floor(Math.random()*9999)}`;
-          const ymd = String(entry.borrowing_date || nowIso.slice(0, 10)).replace(/-/g, '').slice(2, 8);
-          pjmCode = `PJM-${ymd}-${String(newId).slice(0, 5).toUpperCase()}`;
-          const bRow = {
-            id: newId,
-            pjm_code: pjmCode,
-            borrower_name: entry.borrower_name || '-',
-            building: entry.building || '-',
-            room_name: entry.booking_type === 'ruangan' ? (entry.room_name || '-') : '',
-            facility_name: entry.booking_type === 'sarana' ? (entry.facility_name || '-') : '',
-            borrowing_date: entry.borrowing_date || nowIso.slice(0, 10),
-            return_date: entry.return_date || entry.borrowing_date || nowIso.slice(0, 10),
-            start_time: entry.start_time || '07:15',
-            end_time: entry.end_time || '08:00',
-            purpose: `[MENDADAK • Izin: ${approverName}] ${entry.purpose || '-'}`,
-            letter_pdf_url: '',
-            status: 'Disetujui',
-            approved_by: approverName,
-            approved_at: nowIso,
-            reporter_chat_id: '',
-            created_at: nowIso,
-            booking_type: entry.booking_type === 'ruangan' ? 'ruangan' : 'sarana'
-          };
-          await insertRow('borrowings', bRow);
+          if (entry.borrowing_id) {
+            try {
+              await updateRowById('borrowings', entry.borrowing_id, {
+                status: 'Disetujui',
+                approved_by: approverName,
+                approved_at: nowIso,
+                purpose: `[MENDADAK • Izin: ${approverName}] ${cleanPurpose}`
+              });
+            } catch (e) {
+              const newId = entry.borrowing_id;
+              pjmCode = pjmCode || `PJM-${String(entry.borrowing_date || nowIso.slice(0, 10)).replace(/-/g, '').slice(2, 8)}-${String(newId).slice(0, 5).toUpperCase()}`;
+              await insertRow('borrowings', {
+                id: newId, pjm_code: pjmCode, borrower_name: entry.borrower_name || '-', building: entry.building || '-',
+                room_name: entry.booking_type === 'ruangan' ? (entry.room_name || '-') : '',
+                facility_name: entry.booking_type === 'sarana' ? (entry.facility_name || '-') : '',
+                borrowing_date: entry.borrowing_date || nowIso.slice(0, 10),
+                return_date: entry.return_date || entry.borrowing_date || nowIso.slice(0, 10),
+                start_time: entry.start_time || '07:15', end_time: entry.end_time || '08:00',
+                purpose: `[MENDADAK • Izin: ${approverName}] ${cleanPurpose}`, letter_pdf_url: '',
+                status: 'Disetujui', approved_by: approverName, approved_at: nowIso, reporter_chat_id: '',
+                created_at: nowIso, booking_type: entry.booking_type === 'ruangan' ? 'ruangan' : 'sarana'
+              });
+            }
+          } else {
+            const newId = crypto.randomUUID ? crypto.randomUUID() : `pjm-${Date.now()}-${Math.floor(Math.random()*9999)}`;
+            const ymd = String(entry.borrowing_date || nowIso.slice(0, 10)).replace(/-/g, '').slice(2, 8);
+            pjmCode = `PJM-${ymd}-${String(newId).slice(0, 5).toUpperCase()}`;
+            await insertRow('borrowings', {
+              id: newId, pjm_code: pjmCode, borrower_name: entry.borrower_name || '-', building: entry.building || '-',
+              room_name: entry.booking_type === 'ruangan' ? (entry.room_name || '-') : '',
+              facility_name: entry.booking_type === 'sarana' ? (entry.facility_name || '-') : '',
+              borrowing_date: entry.borrowing_date || nowIso.slice(0, 10),
+              return_date: entry.return_date || entry.borrowing_date || nowIso.slice(0, 10),
+              start_time: entry.start_time || '07:15', end_time: entry.end_time || '08:00',
+              purpose: `[MENDADAK • Izin: ${approverName}] ${cleanPurpose}`, letter_pdf_url: '',
+              status: 'Disetujui', approved_by: approverName, approved_at: nowIso, reporter_chat_id: '',
+              created_at: nowIso, booking_type: entry.booking_type === 'ruangan' ? 'ruangan' : 'sarana'
+            });
+          }
           entry.status = 'used';
           entry.used_pjm_code = pjmCode;
           entry.used_at = nowIso;
         } else {
+          if (entry.borrowing_id) {
+            try {
+              await updateRowById('borrowings', entry.borrowing_id, {
+                status: 'Ditolak',
+                approved_by: approverName,
+                approved_at: nowIso
+              });
+            } catch (e) {}
+          }
           entry.status = 'rejected';
         }
         entry.approved_by = approverName;

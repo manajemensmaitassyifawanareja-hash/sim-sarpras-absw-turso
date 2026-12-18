@@ -543,8 +543,36 @@ const handlers = {
       throw new Error('Permohonan mendadak Anda tidak dapat diproses otomatis. Silakan koordinasi langsung dengan Tim Sarpras / WKS HUMSAR.');
     }
 
+    const borId = uuid();
+    const pjmCode = `PJM-${wibNowLabel('ymd')}-${borId.slice(0, 5).toUpperCase()}`;
+    const createdIso = new Date().toISOString();
+    const urgentPurpose = `[MENDADAK] ${purpose}`;
+    const bRow = {
+      id: borId,
+      pjm_code: pjmCode,
+      borrower_name: borrowerName,
+      building,
+      room_name: roomName,
+      facility_name: facilityName,
+      borrowing_date: bDate,
+      return_date: rDate,
+      start_time: startT,
+      end_time: endT,
+      purpose: urgentPurpose,
+      letter_pdf_url: '',
+      status: 'Menunggu Izin (Mendadak)',
+      approved_by: '',
+      approved_at: '',
+      reporter_chat_id: '',
+      created_at: createdIso,
+      booking_type: bType
+    };
+    await insertRow('borrowings', bRow);
+
     const entry = {
       token,
+      borrowing_id: borId,
+      pjm_code: pjmCode,
       status: 'pending',
       booking_type: bType,
       borrower_name: borrowerName,
@@ -558,7 +586,7 @@ const handlers = {
       purpose,
       approved_by: '',
       approved_at: '',
-      created_at: new Date().toISOString(),
+      created_at: createdIso,
       origin_url: String(originUrl || '').replace(/\/+$/, '')
     };
     tokenMap[token] = entry;
