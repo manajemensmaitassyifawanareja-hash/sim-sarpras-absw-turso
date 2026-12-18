@@ -11597,7 +11597,8 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 
     var nameEl = document.getElementById('pjm_name');
     var bldEl = document.getElementById('pjm_bld');
-    var roomEl = document.getElementById('pjm_room');
+    var roomSelEl = document.getElementById('pjm_room_sel');
+    var roomManEl = document.getElementById('pjm_room_man');
     var facEl = document.getElementById('pjm_fac');
     var d1El = document.getElementById('pjm_d1');
     var d2El = document.getElementById('pjm_d2');
@@ -11606,6 +11607,54 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     var purposeEl = document.getElementById('pjm_purpose');
     var msg = document.getElementById('publicPjmMsg');
 
+    // Compute current WIB date (YYYY-MM-DD) & time (HH:MM)
+    var wibNow = new Date(Date.now() + 7 * 3600 * 1000);
+    var todayIso = wibNow.toISOString().slice(0, 10);
+    var nowHHMM = wibNow.toISOString().slice(11, 16);
+
+    // Step 1: First click unlocks today's date & sets time from now until 23:59
+    if (btn.dataset.urgentUnlocked !== '1') {
+      if (d1El) {
+        d1El.removeAttribute('min');
+        d1El.setAttribute('min', todayIso);
+        d1El.value = todayIso;
+        d1El.dispatchEvent(new Event('input', { bubbles: true }));
+        d1El.dispatchEvent(new Event('change', { bubbles: true }));
+        var lbl1 = d1El.closest('.form-field') && d1El.closest('.form-field').querySelector('label');
+        if (lbl1) lbl1.textContent = 'Tanggal Mulai (Hari Ini / Mendadak) *';
+      }
+      if (d2El) {
+        d2El.removeAttribute('min');
+        d2El.setAttribute('min', todayIso);
+        d2El.value = todayIso;
+        d2El.dispatchEvent(new Event('input', { bubbles: true }));
+        d2El.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (t1El) {
+        t1El.value = nowHHMM;
+        t1El.dispatchEvent(new Event('input', { bubbles: true }));
+        t1El.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (t2El) {
+        t2El.value = '23:59';
+        t2El.dispatchEvent(new Event('input', { bubbles: true }));
+        t2El.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      btn.dataset.urgentUnlocked = '1';
+      btn.textContent = '📤 Kirim Izin Mendadak ke Telegram';
+      btn.style.background = '#f59e0b';
+      btn.style.color = '#071317';
+      btn.style.borderColor = '#fbbf24';
+
+      if (msg) {
+        msg.className = 'report-message success';
+        msg.style.display = 'block';
+        msg.textContent = '⚡ Mode Reservasi Mendadak aktif: tanggal dibuka untuk hari ini (' + todayIso + ') jam ' + nowHHMM + ' – 23:59. Silakan lengkapi data, lalu klik "Kirim Izin Mendadak ke Telegram".';
+      }
+      return;
+    }
+
+    // Step 2: Validate and send urgent request to Telegram
     var borrowerName = nameEl ? nameEl.value.trim() : '';
     if (!borrowerName) {
       if (msg) {
@@ -11617,10 +11666,16 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       return;
     }
 
-    var todayIso = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+    var isRoomTab = Boolean(roomSelEl || roomManEl);
+    var roomVal = '';
+    if (isRoomTab) {
+      if (roomSelEl && !roomSelEl.classList.contains('hidden') && roomSelEl.value) roomVal = roomSelEl.value.trim();
+      else if (roomManEl && roomManEl.value) roomVal = roomManEl.value.trim();
+    }
+    var facVal = (!isRoomTab && facEl) ? facEl.value.trim() : '';
+
     var bDate = (d1El && d1El.value) ? d1El.value : todayIso;
     var rDate = (d2El && d2El.value) ? d2El.value : bDate;
-    var bookingType = roomEl ? 'ruangan' : 'sarana';
 
     btn.disabled = true;
     var oldLabel = btn.textContent;
@@ -11628,26 +11683,31 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 
     try {
       var res = await runGas('requestUrgentBorrowingServer', {
-        booking_type: bookingType,
+        booking_type: isRoomTab ? 'ruangan' : 'sarana',
         borrower_name: borrowerName,
         building: bldEl ? bldEl.value : '-',
-        room_name: roomEl ? roomEl.value : '',
-        facility_name: facEl ? facEl.value : '',
+        room_name: roomVal,
+        facility_name: facVal,
         borrowing_date: bDate,
         return_date: rDate,
-        start_time: t1El ? t1El.value : '07:15',
-        end_time: t2El ? t2El.value : '08:00',
+        start_time: t1El ? t1El.value : nowHHMM,
+        end_time: t2El ? t2El.value : '23:59',
         purpose: purposeEl ? purposeEl.value.trim() : '-'
       });
       if (msg) {
         msg.className = 'report-message success';
         msg.style.display = 'block';
-        msg.textContent = 'Permohonan izin reservasi mendadak (' + res.token + ') telah dikirim ke grup Telegram Peminjaman.';
+        msg.textContent = '✅ Permohonan izin reservasi mendadak (' + res.token + ') telah dikirim ke grup Telegram Peminjaman.';
       }
+      btn.dataset.urgentUnlocked = '0';
+      btn.textContent = '⚡ Reservasi Khusus (Mendadak)';
+      btn.style.background = 'rgba(251,191,36,0.16)';
+      btn.style.color = '#fcd34d';
+      btn.style.borderColor = 'rgba(251,191,36,0.45)';
       window.__simShowPersistentQrModal({
         badge: 'PERMOHONAN IZIN MENDADAK',
         title: res.token,
-        subtitle: 'Terkirim ke grup Telegram Peminjaman. Setelah Tim Sarpras klik Izinkan, link & QR ini aktif untuk 1× pengisian. Jendela ini tidak akan tertutup otomatis saat menggulir.',
+        subtitle: 'Terkirim ke grup Telegram Peminjaman. Setelah Tim Sarpras klik Setujui & Simpan, data otomatis masuk daftar Reservasi.',
         url: res.special_url,
         filename: 'QR_Izin_Mendadak_' + res.token + '.png'
       });
@@ -11659,7 +11719,7 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       }
     } finally {
       btn.disabled = false;
-      btn.textContent = oldLabel;
+      if (btn.dataset.urgentUnlocked === '1') btn.textContent = oldLabel;
     }
   });
 
