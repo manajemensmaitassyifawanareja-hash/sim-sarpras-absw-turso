@@ -797,6 +797,105 @@ body.dark-mode .theme-toggle-btn {
   border-color: #f59e0b !important;
 }
 </style>
+<style id="sim-sejati-onepage-card-css">
+  /* === KARTU HASIL PEKERJAAN SEJATI — PAS 1 LEMBAR A4 (STYLE KARTU INVENTARIS) === */
+  .per-room-sheet-card {
+    border: 2px solid #064e3b;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #ffffff;
+  }
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 6mm !important;
+    }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-size: 8pt !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .per-room-sheet-card {
+      border: 2px solid #064e3b !important;
+      border-radius: 6px !important;
+      box-shadow: none !important;
+      padding: 9px 11px !important;
+      margin: 0 !important;
+      max-height: 282mm !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      page-break-after: always !important;
+      break-after: page !important;
+    }
+    .per-room-sheet-card:last-child {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
+    .per-room-sheet-card .kop-surat-img-wrap {
+      margin-bottom: 5px !important;
+    }
+    .per-room-sheet-card .kop-surat-img-wrap img {
+      max-height: 68px !important;
+    }
+    .per-room-sheet-card .room-big-banner {
+      padding: 7px 11px !important;
+      margin-bottom: 6px !important;
+      border-radius: 6px !important;
+      background: #064e3b !important;
+      color: #ffffff !important;
+    }
+    .per-room-sheet-card .room-big-banner div {
+      line-height: 1.2 !important;
+    }
+    .per-room-sheet-card .per-room-meta-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 3px 10px !important;
+      padding: 6px 9px !important;
+      margin-bottom: 6px !important;
+      border: 1px solid #94a3b8 !important;
+      border-radius: 5px !important;
+      background: #f8fafc !important;
+      font-size: 7.4pt !important;
+      line-height: 1.25 !important;
+    }
+    .per-room-sheet-card .checklist-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      margin-bottom: 6px !important;
+    }
+    .per-room-sheet-card .checklist-table th,
+    .per-room-sheet-card .checklist-table td {
+      padding: 3.5px 5px !important;
+      font-size: 7.4pt !important;
+      line-height: 1.22 !important;
+      border: 1px solid #475569 !important;
+    }
+    .per-room-sheet-card .checklist-table th {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    /* Tighten signature area height so entire card fits cleanly on 1 A4 page */
+    .per-room-sheet-card [style*="height:48px"] {
+      height: 30px !important;
+    }
+    .per-room-sheet-card [style*="margin-top:14px"] {
+      margin-top: 8px !important;
+      font-size: 7.3pt !important;
+    }
+    .per-room-sheet-card img[src*="kop-footer"] {
+      max-height: 38px !important;
+      margin-top: 4px !important;
+    }
+  }
+</style>
+
 </head>
 <body>
 
@@ -2729,7 +2828,7 @@ body.dark-mode .theme-toggle-btn {
             </div>
 
             <div style="text-align:center;margin-bottom:8px;">
-              <div style="font-size:1rem;font-weight:800;text-decoration:underline;">BERITA ACARA &amp; HASIL PEMERIKSAAN AGENDA "SEJATI" (PER RUANGAN)</div>
+              <div style="font-size:1rem;font-weight:800;text-decoration:underline;">KARTU HASIL PEKERJAAN AGENDA "SEJATI" (KARTU RUANGAN)</div>
               <div style="font-size:0.78rem;color:#334155;">No. Agenda: <strong>${agendaCode}</strong> &nbsp;|&nbsp; ${agendaTitle} &nbsp;|&nbsp; Tanggal: <strong>${execDate}</strong> &nbsp;|&nbsp; Lembar <strong>${pageIdx + 1}</strong> dari <strong>${doneEntries.length}</strong></div>
             </div>
 
