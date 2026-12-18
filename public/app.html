@@ -3342,873 +3342,7 @@ body.dark-mode .theme-toggle-btn {
       '    });',
       '    setTimeout(function() { window.print(); }, 500);',
       '  };',
-      '<\/script>
-<style id="sim-focus-page-css">
-  /* Sticky Focus Top Bar (Menu & Submenu back navigation) */
-  #simFocusNavBar {
-    position: sticky;
-    top: 0;
-    z-index: 900;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    margin-bottom: 14px;
-    background: linear-gradient(135deg, rgba(9, 28, 34, 0.96) 0%, rgba(15, 48, 57, 0.95) 100%) !important;
-    border: 1px solid rgba(45, 212, 191, 0.42) !important;
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  #simFocusNavBar.active {
-    display: flex;
-  }
-  .sim-focus-back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 16px;
-    border-radius: 999px;
-    background: #14b8a6 !important;
-    color: #042f2e !important;
-    border: 1px solid #5eead4 !important;
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-    white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
-    transition: transform .12s ease, background .15s ease;
-  }
-  .sim-focus-back-btn:hover {
-    background: #2dd4bf !important;
-    transform: translateX(-2px);
-  }
-  .sim-focus-title-wrap {
-    flex: 1;
-    min-width: 0;
-    text-align: right;
-  }
-  .sim-focus-crumb {
-    display: block;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: #5eead4 !important;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sim-focus-title {
-    display: block;
-    font-size: 15px;
-    font-weight: 800;
-    color: #ffffff !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* High-Contrast Menu Launcher Grid (Public & Internal Hub) */
-  body.sim-pub-hub .public-body-shell {
-    display: block !important;
-    max-width: 1120px;
-    margin: 0 auto;
-  }
-  body.sim-pub-hub #pubSidebar {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)) !important;
-    gap: 14px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    background: transparent !important;
-    border: 0 !important;
-    padding: 8px 0 24px !important;
-    box-shadow: none !important;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-section-lbl {
-    grid-column: 1 / -1;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    color: #5eead4 !important;
-    letter-spacing: .08em !important;
-    padding: 4px 4px 6px !important;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 18px 18px !important;
-    min-height: 76px;
-    border-radius: 18px !important;
-    background: linear-gradient(155deg, rgba(12, 38, 46, 0.94) 0%, rgba(7, 23, 28, 0.95) 100%) !important;
-    border: 1px solid rgba(94, 234, 212, 0.34) !important;
-    color: #f8fafc !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    text-align: left !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
-    transition: transform .15s ease, border-color .15s ease, background .15s ease;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-item:hover {
-    transform: translateY(-2px);
-    border-color: #2dd4bf !important;
-    background: linear-gradient(155deg, rgba(18, 56, 67, 0.98) 0%, rgba(10, 32, 39, 0.98) 100%) !important;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-item span {
-    color: #f8fafc !important;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-count-pill {
-    background: #14b8a6 !important;
-    color: #042f2e !important;
-    font-weight: 800 !important;
-  }
-  body.sim-pub-hub #publicPageViewport {
-    display: none !important;
-  }
-
-  /* Public Focused Menu Mode */
-  body.sim-pub-focus #pubSidebar,
-  body.sim-pub-focus .public-header-wrap .cirrus-wave-bottom,
-  body.sim-pub-focus #simTealHeroBanner,
-  body.sim-pub-focus #btnTogglePubMenu {
-    display: none !important;
-  }
-  body.sim-pub-focus .public-body-shell {
-    display: block !important;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 12px 14px 28px !important;
-  }
-  body.sim-pub-focus #publicPageViewport {
-    display: block !important;
-    width: 100% !important;
-  }
-
-  /* Internal Menu Launcher Hub */
-  body.sim-int-hub #leftSidebar {
-    position: static !important;
-    transform: none !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    min-height: 100vh !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    padding: 20px 18px 36px !important;
-    max-width: 1180px !important;
-    margin: 0 auto !important;
-  }
-  body.sim-int-hub .internal-shell {
-    display: block !important;
-  }
-  body.sim-int-hub .internal-main {
-    display: none !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-nav {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)) !important;
-    gap: 14px !important;
-    margin-top: 16px !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 18px 18px !important;
-    min-height: 76px;
-    border-radius: 18px !important;
-    background: linear-gradient(155deg, rgba(12, 38, 46, 0.94) 0%, rgba(7, 23, 28, 0.95) 100%) !important;
-    border: 1px solid rgba(94, 234, 212, 0.34) !important;
-    color: #f8fafc !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    text-align: left !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-item:hover {
-    transform: translateY(-2px);
-    border-color: #2dd4bf !important;
-    background: linear-gradient(155deg, rgba(18, 56, 67, 0.98) 0%, rgba(10, 32, 39, 0.98) 100%) !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-item span {
-    color: #f8fafc !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-brand,
-  body.sim-int-hub #leftSidebar .sidebar-user-box {
-    background: rgba(9, 28, 34, 0.86) !important;
-    border: 1px solid rgba(94, 234, 212, 0.25) !important;
-    border-radius: 16px !important;
-    padding: 14px 16px !important;
-    color: #f8fafc !important;
-  }
-
-  /* Internal Focused Menu Mode */
-  body.sim-int-focus .internal-shell {
-    display: block !important;
-  }
-  body.sim-int-focus #leftSidebar,
-  body.sim-int-focus #btnToggleSidebar {
-    display: none !important;
-  }
-  body.sim-int-focus .internal-main {
-    display: block !important;
-    width: 100% !important;
-    margin-left: 0 !important;
-  }
-
-  /* High-Contrast Submenu Cards when browsing a menu's sub-tabs */
-  .sub-tabs {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
-    gap: 10px !important;
-    padding: 10px !important;
-    border-radius: 16px !important;
-    background: rgba(7, 22, 27, 0.72) !important;
-    border: 1px solid rgba(94, 234, 212, 0.24) !important;
-    margin-bottom: 16px !important;
-  }
-  .sub-tabs .sub-tab {
-    padding: 12px 14px !important;
-    border-radius: 12px !important;
-    background: rgba(13, 40, 49, 0.92) !important;
-    color: #e6fffb !important;
-    border: 1px solid rgba(94, 234, 212, 0.30) !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    text-align: left !important;
-    transition: all .15s ease;
-  }
-  .sub-tabs .sub-tab:hover,
-  .sub-tabs .sub-tab.active {
-    background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%) !important;
-    color: #042f2e !important;
-    border-color: #5eead4 !important;
-    font-weight: 800 !important;
-  }
-
-  /* Focused Submenu Mode: hide all other sub-tabs so active sub-page has full space */
-  body.sim-sub-focus .sub-tabs {
-    display: none !important;
-  }
-
-  @media (max-width: 640px) {
-    #simFocusNavBar { padding: 10px 12px; border-radius: 12px; }
-    .sim-focus-title { font-size: 13.5px; }
-    .sim-focus-back-btn { padding: 8px 13px; font-size: 12px; }
-    body.sim-pub-hub #pubSidebar,
-    body.sim-int-hub #leftSidebar .sidebar-nav {
-      grid-template-columns: 1fr !important;
-    }
-    .sub-tabs {
-      grid-template-columns: 1fr !important;
-    }
-  }
-</style>
-
-<script id="sim-focus-page-js">
-(function() {
-  var state = {
-    mode: '',        // 'public' | 'internal'
-    menuFocused: false,
-    menuTitle: '',
-    subFocused: false,
-    subTitle: ''
-  };
-
-  function getOrCreateFocusBar(hostEl) {
-    if (!hostEl) return null;
-    var bar = document.getElementById('simFocusNavBar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'simFocusNavBar';
-      bar.innerHTML = [
-        '<button type="button" class="sim-focus-back-btn" id="simFocusBackBtn">← Kembali</button>',
-        '<div class="sim-focus-title-wrap">',
-        '  <span class="sim-focus-crumb" id="simFocusCrumb"></span>',
-        '  <span class="sim-focus-title" id="simFocusTitle"></span>',
-        '</div>'
-      ].join('');
-      bar.querySelector('#simFocusBackBtn').addEventListener('click', handleBackClick);
-    }
-    if (bar.parentElement !== hostEl) {
-      hostEl.insertBefore(bar, hostEl.firstChild);
-    }
-    return bar;
-  }
-
-  function detectMode() {
-    if (document.getElementById('publicPageViewport')) return 'public';
-    if (document.getElementById('dashboardContent')) return 'internal';
-    return '';
-  }
-
-  function cleanLabel(txt) {
-    return String(txt || '').replace(/\s+/g, ' ').trim();
-  }
-
-  function syncFocusUI() {
-    var m = detectMode();
-    if (!m) {
-      document.body.classList.remove('sim-pub-hub', 'sim-pub-focus', 'sim-int-hub', 'sim-int-focus', 'sim-sub-focus');
-      var oldBar = document.getElementById('simFocusNavBar');
-      if (oldBar) oldBar.classList.remove('active');
-      return;
-    }
-    if (state.mode !== m) {
-      state.mode = m;
-      // Preserve focus if deep-linked via ?track= or ?urgent_pjm=
-      var qs = window.location.search || '';
-      var hasDeepLink = qs.indexOf('track=') !== -1 || qs.indexOf('urgent_pjm=') !== -1;
-      state.menuFocused = hasDeepLink;
-      state.subFocused = false;
-      state.subTitle = '';
-      if (hasDeepLink && m === 'public') {
-        state.menuTitle = qs.indexOf('urgent_pjm=') !== -1 ? 'Reservasi Khusus (Mendadak)' : 'Tiket Pelayanan & Aset';
-      } else {
-        state.menuTitle = '';
-      }
-    }
-
-    document.body.classList.toggle('sim-pub-hub', m === 'public' && !state.menuFocused);
-    document.body.classList.toggle('sim-pub-focus', m === 'public' && state.menuFocused);
-    document.body.classList.toggle('sim-int-hub', m === 'internal' && !state.menuFocused);
-    document.body.classList.toggle('sim-int-focus', m === 'internal' && state.menuFocused);
-    document.body.classList.toggle('sim-sub-focus', state.menuFocused && state.subFocused);
-
-    var host = (m === 'public')
-      ? document.getElementById('publicPageViewport')
-      : document.getElementById('dashboardContent');
-
-    var bar = getOrCreateFocusBar(host);
-    if (bar) {
-      if (state.menuFocused) {
-        bar.classList.add('active');
-        var crumb = document.getElementById('simFocusCrumb');
-        var title = document.getElementById('simFocusTitle');
-        var backBtn = document.getElementById('simFocusBackBtn');
-        if (state.subFocused && state.subTitle) {
-          crumb.textContent = state.menuTitle || (m === 'public' ? 'Layanan Sarpras' : 'Menu Utama');
-          title.textContent = state.subTitle;
-          backBtn.textContent = '← Kembali';
-        } else {
-          crumb.textContent = (m === 'public') ? 'Portal Layanan Sarpras' : 'Panel Internal Sarpras';
-          title.textContent = state.menuTitle || 'Halaman Menu';
-          backBtn.textContent = '← Menu Utama';
-        }
-      } else {
-        bar.classList.remove('active');
-      }
-    }
-  }
-
-  function handleBackClick() {
-    if (state.subFocused) {
-      state.subFocused = false;
-      state.subTitle = '';
-    } else if (state.menuFocused) {
-      state.menuFocused = false;
-      state.menuTitle = '';
-      state.subFocused = false;
-      state.subTitle = '';
-    }
-    syncFocusUI();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  document.addEventListener('click', function(ev) {
-    var pubBtn = ev.target.closest && ev.target.closest('#pubSidebar .sidebar-item');
-    if (pubBtn) {
-      state.mode = 'public';
-      state.menuFocused = true;
-      state.subFocused = false;
-      state.subTitle = '';
-      state.menuTitle = cleanLabel(pubBtn.textContent);
-      setTimeout(function() { syncFocusUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 20);
-      return;
-    }
-
-    var intBtn = ev.target.closest && ev.target.closest('#leftSidebar .sidebar-item');
-    if (intBtn) {
-      state.mode = 'internal';
-      state.menuFocused = true;
-      state.subFocused = false;
-      state.subTitle = '';
-      state.menuTitle = cleanLabel(intBtn.textContent);
-      setTimeout(function() { syncFocusUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 20);
-      return;
-    }
-
-    var subBtn = ev.target.closest && ev.target.closest('.sub-tabs .sub-tab');
-    if (subBtn && state.menuFocused) {
-      state.subFocused = true;
-      state.subTitle = cleanLabel(subBtn.textContent);
-      setTimeout(function() { syncFocusUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 30);
-      return;
-    }
-  }, true);
-
-  var _focusTimer = null;
-  function scheduleSync() {
-    if (_focusTimer) clearTimeout(_focusTimer);
-    _focusTimer = setTimeout(syncFocusUI, 60);
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
-    syncFocusUI();
-    var appRoot = document.getElementById('app') || document.body;
-    var fObs = new MutationObserver(scheduleSync);
-    fObs.observe(appRoot, { childList: true, subtree: true });
-  });
-})();
-</script>
-
-
-<style id="sim-neu-bento-surface-css">
-  /* ===== SIM SARPRAS V13: Soft Neumorphism (Light Default) + Liquid + Bento Surface ===== */
-  :root {
-    --sn-bg: #e8eef0;
-    --sn-surface: #e8eef0;
-    --sn-surface-hover: #eef3f5;
-    --sn-ink: #0f172a;
-    --sn-muted: #475569;
-    --sn-accent: #0d9488;
-    --sn-accent-ink: #0f766e;
-    --sn-shadow: 9px 9px 20px #c7d1d6, -9px -9px 20px #ffffff;
-    --sn-shadow-sm: 5px 5px 12px #c7d1d6, -5px -5px 12px #ffffff;
-    --sn-inset: inset 4px 4px 9px #c7d1d6, inset -4px -4px 9px #ffffff;
-    --sn-border: rgba(255, 255, 255, 0.72);
-    --sn-feat: linear-gradient(145deg, #0f766e 0%, #0d9488 58%, #115e59 100%);
-  }
-  body.sn-liquid {
-    --sn-bg: radial-gradient(circle at 12% 4%, rgba(45,212,191,0.22) 0%, transparent 42%),
-             radial-gradient(circle at 90% 10%, rgba(56,189,248,0.18) 0%, transparent 40%),
-             linear-gradient(180deg, #f4f7f8 0%, #e9f0f2 100%);
-    --sn-surface: rgba(255, 255, 255, 0.84);
-    --sn-surface-hover: rgba(255, 255, 255, 0.96);
-    --sn-shadow: 0 18px 40px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
-    --sn-shadow-sm: 0 8px 20px rgba(15, 23, 42, 0.06);
-    --sn-inset: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
-    --sn-border: rgba(15, 23, 42, 0.08);
-  }
-  body.sn-dark {
-    --sn-bg: #132227;
-    --sn-surface: #132227;
-    --sn-surface-hover: #172930;
-    --sn-ink: #f1f5f9;
-    --sn-muted: #a6bfc5;
-    --sn-accent: #2dd4bf;
-    --sn-accent-ink: #5eead4;
-    --sn-shadow: 10px 10px 22px #0a1417, -8px -8px 18px #1d333b;
-    --sn-shadow-sm: 5px 5px 12px #0a1417, -4px -4px 10px #1d333b;
-    --sn-inset: inset 5px 5px 10px #0a1417, inset -4px -4px 9px #1d333b;
-    --sn-border: rgba(255, 255, 255, 0.06);
-  }
-  body.sn-dark.sn-liquid {
-    --sn-bg: radial-gradient(circle at 12% 4%, rgba(45,212,191,0.24) 0%, transparent 40%),
-             radial-gradient(circle at 88% 12%, rgba(56,189,248,0.16) 0%, transparent 38%),
-             linear-gradient(180deg, #0b1b20 0%, #061013 100%);
-    --sn-surface: rgba(18, 38, 45, 0.78);
-    --sn-surface-hover: rgba(24, 52, 62, 0.92);
-    --sn-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
-    --sn-inset: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
-    --sn-border: rgba(255, 255, 255, 0.12);
-  }
-
-  /* Apply soft surface cleanly on Hub & Focus chrome */
-  body.sn-enabled,
-  body.sn-enabled #app.public-page,
-  body.sn-enabled #app.internal-shell {
-    background: var(--sn-bg) !important;
-    color: var(--sn-ink) !important;
-  }
-
-  /* Hide old hero banner when new Bento Hero is active */
-  body.sn-enabled #simTealHeroBanner { display: none !important; }
-  body.sn-pub-focus #simBentoHeroWrap,
-  body.sn-int-focus #simBentoHeroWrap { display: none !important; }
-
-  /* Floating Switcher Bar (top-right subtle pill) */
-  #simSurfaceSwitcher {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px;
-    border-radius: 999px;
-    background: var(--sn-surface);
-    box-shadow: var(--sn-inset);
-    border: 1px solid var(--sn-border);
-    margin: 0 0 12px auto;
-  }
-  .sn-sw-group {
-    display: inline-flex;
-    padding: 2px;
-    border-radius: 999px;
-    background: var(--sn-surface);
-    box-shadow: var(--sn-inset);
-  }
-  .sn-sw-btn {
-    border: none;
-    background: transparent;
-    color: var(--sn-muted);
-    font-size: 11.5px;
-    font-weight: 800;
-    padding: 6px 12px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all .16s ease;
-  }
-  .sn-sw-btn.active {
-    background: var(--sn-surface);
-    color: var(--sn-ink);
-    box-shadow: var(--sn-shadow-sm);
-  }
-
-  /* Bento Hero Surface (matching screenshot verbatim) */
-  #simBentoHeroWrap {
-    max-width: 1160px;
-    margin: 0 auto 18px;
-    padding: 0 4px;
-  }
-  .sn-hero-card {
-    border-radius: 28px;
-    padding: 30px 32px;
-    background: var(--sn-surface);
-    box-shadow: var(--sn-shadow);
-    border: 1px solid var(--sn-border);
-    display: grid;
-    grid-template-columns: 1.45fr 0.78fr;
-    gap: 24px;
-    align-items: center;
-  }
-  .sn-eyebrow {
-    display: inline-block;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: .06em;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(13, 148, 136, 0.12);
-    color: var(--sn-accent-ink);
-    border: 1px solid rgba(13, 148, 136, 0.25);
-    margin-bottom: 14px;
-  }
-  .sn-hero-h1 {
-    margin: 0 0 12px;
-    font-size: clamp(26px, 3.6vw, 40px);
-    line-height: 1.12;
-    letter-spacing: -0.025em;
-    font-weight: 800;
-    color: var(--sn-ink) !important;
-  }
-  .sn-hero-p {
-    margin: 0 0 22px;
-    font-size: 14.5px;
-    line-height: 1.55;
-    color: var(--sn-muted) !important;
-    max-width: 540px;
-  }
-  .sn-hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
-  .sn-cta-dark {
-    padding: 12px 22px;
-    border-radius: 999px;
-    background: #0f172a;
-    color: #ffffff;
-    border: none;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
-  }
-  body.sn-dark .sn-cta-dark { background: #f8fafc; color: #07171c; }
-  .sn-cta-soft {
-    padding: 12px 22px;
-    border-radius: 999px;
-    background: var(--sn-surface);
-    color: var(--sn-ink);
-    border: 1px solid var(--sn-border);
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: var(--sn-shadow-sm);
-  }
-  .sn-stat-stack { display: grid; gap: 12px; }
-  .sn-stat-tile {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 18px;
-    border-radius: 20px;
-    background: var(--sn-surface);
-    box-shadow: var(--sn-inset);
-    border: 1px solid var(--sn-border);
-  }
-  .sn-stat-tile span { font-size: 12.5px; font-weight: 600; color: var(--sn-muted); }
-  .sn-stat-tile strong { font-size: 20px; font-weight: 800; color: var(--sn-accent-ink); }
-
-  /* Upgrade Public & Internal Hub Sidebar into 12-Col Bento Grid */
-  body.sn-enabled.sim-pub-hub #pubSidebar,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
-    display: grid !important;
-    grid-template-columns: repeat(12, 1fr) !important;
-    gap: 16px !important;
-    max-width: 1160px !important;
-    margin: 0 auto !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-section-lbl {
-    display: none !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item {
-    grid-column: span 4 !important;
-    min-height: 128px !important;
-    padding: 20px 22px !important;
-    border-radius: 26px !important;
-    background: var(--sn-surface) !important;
-    color: var(--sn-ink) !important;
-    border: 1px solid var(--sn-border) !important;
-    box-shadow: var(--sn-shadow) !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    justify-content: space-between !important;
-    transition: transform .15s ease, box-shadow .15s ease !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item span,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item span {
-    color: var(--sn-ink) !important;
-    font-weight: 800 !important;
-    font-size: 15px !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2),
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2) {
-    grid-column: span 6 !important;
-    grid-row: span 2 !important;
-    min-height: 272px !important;
-    background: var(--sn-feat) !important;
-    border: 1px solid rgba(255,255,255,0.22) !important;
-    box-shadow: 0 20px 44px rgba(13, 148, 136, 0.28) !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2) span,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2) span {
-    color: #ffffff !important;
-    font-size: 20px !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(3),
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(4),
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(5),
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(6),
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(3),
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(4) {
-    grid-column: span 3 !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:hover,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:hover {
-    transform: translateY(-2px) !important;
-    background: var(--sn-surface-hover) !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2):hover,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2):hover {
-    background: var(--sn-feat) !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:active,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:active {
-    transform: scale(0.985) !important;
-    box-shadow: var(--sn-inset) !important;
-  }
-  body.sn-enabled .sidebar-count-pill {
-    background: rgba(13, 148, 136, 0.16) !important;
-    color: var(--sn-accent-ink) !important;
-    font-weight: 800 !important;
-    padding: 4px 10px !important;
-    border-radius: 999px !important;
-    font-size: 11px !important;
-  }
-  body.sn-enabled #pubSidebar .sidebar-item:nth-child(2) .sidebar-count-pill,
-  body.sn-enabled #leftSidebar .sidebar-item:nth-child(2) .sidebar-count-pill {
-    background: rgba(255,255,255,0.22) !important;
-    color: #ffffff !important;
-  }
-
-  /* Match Focus Top Bar to Active Theme */
-  body.sn-enabled #simFocusNavBar {
-    background: var(--sn-surface) !important;
-    border: 1px solid var(--sn-border) !important;
-    box-shadow: var(--sn-shadow) !important;
-    border-radius: 999px !important;
-    padding: 9px 16px 9px 10px !important;
-  }
-  body.sn-enabled .sim-focus-title { color: var(--sn-ink) !important; }
-  body.sn-enabled .sim-focus-crumb { color: var(--sn-accent-ink) !important; }
-  body.sn-enabled .sim-focus-back-btn {
-    background: #0d9488 !important;
-    color: #ffffff !important;
-    border: none !important;
-  }
-
-  /* Match Persistent Ticket Modal to Light/Dark Soft Theme */
-  body.sn-enabled:not(.sn-dark) .sim-qr-modal-card {
-    background: #e8eef0 !important;
-    color: #0f172a !important;
-    border: 1px solid rgba(15, 118, 110, 0.28) !important;
-    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.25) !important;
-  }
-  body.sn-enabled:not(.sn-dark) #simQrTitle { color: #0f172a !important; }
-  body.sn-enabled:not(.sn-dark) #simQrSubtitle { color: #475569 !important; }
-  body.sn-enabled:not(.sn-dark) .sim-qr-code-box {
-    background: #e8eef0 !important;
-    box-shadow: inset 4px 4px 8px #c7d1d6, inset -4px -4px 8px #ffffff !important;
-    border: 1px solid rgba(15,23,42,0.05) !important;
-  }
-  body.sn-enabled:not(.sn-dark) .sim-qr-code-val { color: #0f766e !important; }
-  body.sn-enabled:not(.sn-dark) .sim-qr-close-pill,
-  body.sn-enabled:not(.sn-dark) .sim-qr-close-bottom {
-    background: #e8eef0 !important;
-    color: #0f172a !important;
-    box-shadow: 4px 4px 10px #c7d1d6, -4px -4px 10px #ffffff !important;
-    border: 1px solid rgba(255,255,255,0.7) !important;
-  }
-
-  @media (max-width: 900px) {
-    .sn-hero-card { grid-template-columns: 1fr; padding: 22px 20px; }
-    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item,
-    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2),
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2) {
-      grid-column: span 6 !important;
-      grid-row: span 1 !important;
-      min-height: 112px !important;
-    }
-  }
-  @media (max-width: 560px) {
-    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item,
-    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2),
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2) {
-      grid-column: span 12 !important;
-    }
-  }
-</style>
-
-<script id="sim-neu-bento-surface-js">
-(function() {
-  var STYLE_KEY = 'sim_sarpras_surface_style_v1'; // 'neu' | 'liquid'
-  var TONE_KEY  = 'sim_sarpras_surface_tone_v1';  // 'light' | 'dark'
-
-  function applyPrefs() {
-    var st = localStorage.getItem(STYLE_KEY) || 'neu';
-    var tn = localStorage.getItem(TONE_KEY)  || 'light';
-    document.body.classList.add('sn-enabled');
-    document.body.classList.toggle('sn-liquid', st === 'liquid');
-    document.body.classList.toggle('sn-dark', tn === 'dark');
-    var bNeu = document.getElementById('snBtnNeu');
-    var bLiq = document.getElementById('snBtnLiq');
-    var bLgt = document.getElementById('snBtnLight');
-    var bDrk = document.getElementById('snBtnDark');
-    if (bNeu) bNeu.classList.toggle('active', st === 'neu');
-    if (bLiq) bLiq.classList.toggle('active', st === 'liquid');
-    if (bLgt) bLgt.classList.toggle('active', tn === 'light');
-    if (bDrk) bDrk.classList.toggle('active', tn === 'dark');
-  }
-
-  function ensureHeroSurface() {
-    var isPub = !!document.getElementById('pubSidebar');
-    var isInt = !!document.getElementById('leftSidebar');
-    if (!isPub && !isInt) return;
-
-    var hostParent = isPub
-      ? document.querySelector('.public-body-shell')
-      : document.getElementById('leftSidebar');
-    if (!hostParent) return;
-
-    var existing = document.getElementById('simBentoHeroWrap');
-    if (!existing) {
-      existing = document.createElement('div');
-      existing.id = 'simBentoHeroWrap';
-      existing.innerHTML = [
-        '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">',
-        '  <div id="simSurfaceSwitcher">',
-        '    <div class="sn-sw-group">',
-        '      <button type="button" class="sn-sw-btn" id="snBtnNeu">Neumorph</button>',
-        '      <button type="button" class="sn-sw-btn" id="snBtnLiq">Liquid</button>',
-        '    </div>',
-        '    <div class="sn-sw-group">',
-        '      <button type="button" class="sn-sw-btn" id="snBtnLight">☀️</button>',
-        '      <button type="button" class="sn-sw-btn" id="snBtnDark">🌙</button>',
-        '    </div>',
-        '  </div>',
-        '</div>',
-        '<section class="sn-hero-card">',
-        '  <div>',
-        '    <span class="sn-eyebrow">SMAIT AS-SYIFA WANAREJA · SMA UNGGUL GARUDA TRANSFORMASI</span>',
-        '    <h2 class="sn-hero-h1">Kelola sarana sekolah lebih cepat &amp; transparan.</h2>',
-        '    <p class="sn-hero-p">Satu pintu layanan untuk pelaporan kerusakan, reservasi ruangan &amp; barang, kebersihan K3, hingga agenda SEJATI. Setiap menu terbuka di halaman fokus tersendiri.</p>',
-        '    <div class="sn-hero-ctas">',
-        '      <button type="button" class="sn-cta-dark" id="snCtaPrimary">Ajukan Layanan</button>',
-        '      <button type="button" class="sn-cta-soft" id="snCtaExplore">Jelajahi Fitur</button>',
-        '    </div>',
-        '  </div>',
-        '  <div class="sn-stat-stack">',
-        '    <div class="sn-stat-tile"><span>Gedung &amp; Area Resmi</span><strong>6</strong></div>',
-        '    <div class="sn-stat-tile"><span>Antrean Aktif</span><strong id="snStatActive">-</strong></div>',
-        '    <div class="sn-stat-tile"><span>Notifikasi</span><strong>Telegram</strong></div>',
-        '  </div>',
-        '</section>'
-      ].join('');
-    }
-    if (existing.parentElement !== hostParent) {
-      hostParent.insertBefore(existing, hostParent.firstChild);
-    }
-
-    var bNeu = document.getElementById('snBtnNeu');
-    var bLiq = document.getElementById('snBtnLiq');
-    var bLgt = document.getElementById('snBtnLight');
-    var bDrk = document.getElementById('snBtnDark');
-    if (bNeu) bNeu.onclick = function() { localStorage.setItem(STYLE_KEY, 'neu'); applyPrefs(); };
-    if (bLiq) bLiq.onclick = function() { localStorage.setItem(STYLE_KEY, 'liquid'); applyPrefs(); };
-    if (bLgt) bLgt.onclick = function() { localStorage.setItem(TONE_KEY, 'light'); applyPrefs(); };
-    if (bDrk) bDrk.onclick = function() { localStorage.setItem(TONE_KEY, 'dark'); applyPrefs(); };
-
-    var ctaP = document.getElementById('snCtaPrimary');
-    if (ctaP) ctaP.onclick = function() {
-      var target = document.querySelector('#pubSidebar .sidebar-item[data-pubpage="pengajuan"]')
-        || document.querySelector('#leftSidebar .sidebar-item[data-mod="1"]')
-        || document.querySelector('#pubSidebar .sidebar-item, #leftSidebar .sidebar-item');
-      if (target) target.click();
-    };
-    var ctaE = document.getElementById('snCtaExplore');
-    if (ctaE) ctaE.onclick = function() {
-      var g = document.querySelector('#pubSidebar, #leftSidebar .sidebar-nav');
-      if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-
-    var stEl = document.getElementById('snStatActive');
-    if (stEl) {
-      var badgeEl = document.querySelector('#pubSidebar .sidebar-count-pill');
-      stEl.textContent = badgeEl ? badgeEl.textContent.trim() : 'Live';
-    }
-    applyPrefs();
-  }
-
-  var _snTimer = null;
-  function scheduleEnsure() {
-    if (_snTimer) clearTimeout(_snTimer);
-    _snTimer = setTimeout(ensureHeroSurface, 90);
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
-    applyPrefs();
-    ensureHeroSurface();
-    var appRoot = document.getElementById('app') || document.body;
-    var obs = new MutationObserver(scheduleEnsure);
-    obs.observe(appRoot, { childList: true, subtree: true });
-  });
-})();
-</script>
-
-</body></html>'
+      '<\/script></body></html>'
     ].join('');
 
     w.document.open();
@@ -12619,5 +11753,869 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 })();
 </script>
 
+
+<style id="sim-focus-page-css">
+  /* Sticky Focus Top Bar (Menu & Submenu back navigation) */
+  #simFocusNavBar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, rgba(9, 28, 34, 0.96) 0%, rgba(15, 48, 57, 0.95) 100%) !important;
+    border: 1px solid rgba(45, 212, 191, 0.42) !important;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  #simFocusNavBar.active {
+    display: flex;
+  }
+  .sim-focus-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: #14b8a6 !important;
+    color: #042f2e !important;
+    border: 1px solid #5eead4 !important;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
+    transition: transform .12s ease, background .15s ease;
+  }
+  .sim-focus-back-btn:hover {
+    background: #2dd4bf !important;
+    transform: translateX(-2px);
+  }
+  .sim-focus-title-wrap {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+  }
+  .sim-focus-crumb {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #5eead4 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sim-focus-title {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* High-Contrast Menu Launcher Grid (Public & Internal Hub) */
+  body.sim-pub-hub .public-body-shell {
+    display: block !important;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  body.sim-pub-hub #pubSidebar {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)) !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 8px 0 24px !important;
+    box-shadow: none !important;
+  }
+  body.sim-pub-hub #pubSidebar .sidebar-section-lbl {
+    grid-column: 1 / -1;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #5eead4 !important;
+    letter-spacing: .08em !important;
+    padding: 4px 4px 6px !important;
+  }
+  body.sim-pub-hub #pubSidebar .sidebar-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 18px 18px !important;
+    min-height: 76px;
+    border-radius: 18px !important;
+    background: linear-gradient(155deg, rgba(12, 38, 46, 0.94) 0%, rgba(7, 23, 28, 0.95) 100%) !important;
+    border: 1px solid rgba(94, 234, 212, 0.34) !important;
+    color: #f8fafc !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  body.sim-pub-hub #pubSidebar .sidebar-item:hover {
+    transform: translateY(-2px);
+    border-color: #2dd4bf !important;
+    background: linear-gradient(155deg, rgba(18, 56, 67, 0.98) 0%, rgba(10, 32, 39, 0.98) 100%) !important;
+  }
+  body.sim-pub-hub #pubSidebar .sidebar-item span {
+    color: #f8fafc !important;
+  }
+  body.sim-pub-hub #pubSidebar .sidebar-count-pill {
+    background: #14b8a6 !important;
+    color: #042f2e !important;
+    font-weight: 800 !important;
+  }
+  body.sim-pub-hub #publicPageViewport {
+    display: none !important;
+  }
+
+  /* Public Focused Menu Mode */
+  body.sim-pub-focus #pubSidebar,
+  body.sim-pub-focus .public-header-wrap .cirrus-wave-bottom,
+  body.sim-pub-focus #simTealHeroBanner,
+  body.sim-pub-focus #btnTogglePubMenu {
+    display: none !important;
+  }
+  body.sim-pub-focus .public-body-shell {
+    display: block !important;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 14px 28px !important;
+  }
+  body.sim-pub-focus #publicPageViewport {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  /* Internal Menu Launcher Hub */
+  body.sim-int-hub #leftSidebar {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 20px 18px 36px !important;
+    max-width: 1180px !important;
+    margin: 0 auto !important;
+  }
+  body.sim-int-hub .internal-shell {
+    display: block !important;
+  }
+  body.sim-int-hub .internal-main {
+    display: none !important;
+  }
+  body.sim-int-hub #leftSidebar .sidebar-nav {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)) !important;
+    gap: 14px !important;
+    margin-top: 16px !important;
+  }
+  body.sim-int-hub #leftSidebar .sidebar-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 18px 18px !important;
+    min-height: 76px;
+    border-radius: 18px !important;
+    background: linear-gradient(155deg, rgba(12, 38, 46, 0.94) 0%, rgba(7, 23, 28, 0.95) 100%) !important;
+    border: 1px solid rgba(94, 234, 212, 0.34) !important;
+    color: #f8fafc !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+  }
+  body.sim-int-hub #leftSidebar .sidebar-item:hover {
+    transform: translateY(-2px);
+    border-color: #2dd4bf !important;
+    background: linear-gradient(155deg, rgba(18, 56, 67, 0.98) 0%, rgba(10, 32, 39, 0.98) 100%) !important;
+  }
+  body.sim-int-hub #leftSidebar .sidebar-item span {
+    color: #f8fafc !important;
+  }
+  body.sim-int-hub #leftSidebar .sidebar-brand,
+  body.sim-int-hub #leftSidebar .sidebar-user-box {
+    background: rgba(9, 28, 34, 0.86) !important;
+    border: 1px solid rgba(94, 234, 212, 0.25) !important;
+    border-radius: 16px !important;
+    padding: 14px 16px !important;
+    color: #f8fafc !important;
+  }
+
+  /* Internal Focused Menu Mode */
+  body.sim-int-focus .internal-shell {
+    display: block !important;
+  }
+  body.sim-int-focus #leftSidebar,
+  body.sim-int-focus #btnToggleSidebar {
+    display: none !important;
+  }
+  body.sim-int-focus .internal-main {
+    display: block !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  /* High-Contrast Submenu Cards when browsing a menu's sub-tabs */
+  .sub-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+    gap: 10px !important;
+    padding: 10px !important;
+    border-radius: 16px !important;
+    background: rgba(7, 22, 27, 0.72) !important;
+    border: 1px solid rgba(94, 234, 212, 0.24) !important;
+    margin-bottom: 16px !important;
+  }
+  .sub-tabs .sub-tab {
+    padding: 12px 14px !important;
+    border-radius: 12px !important;
+    background: rgba(13, 40, 49, 0.92) !important;
+    color: #e6fffb !important;
+    border: 1px solid rgba(94, 234, 212, 0.30) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    text-align: left !important;
+    transition: all .15s ease;
+  }
+  .sub-tabs .sub-tab:hover,
+  .sub-tabs .sub-tab.active {
+    background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%) !important;
+    color: #042f2e !important;
+    border-color: #5eead4 !important;
+    font-weight: 800 !important;
+  }
+
+  /* Focused Submenu Mode: hide all other sub-tabs so active sub-page has full space */
+  body.sim-sub-focus .sub-tabs {
+    display: none !important;
+  }
+
+  @media (max-width: 640px) {
+    #simFocusNavBar { padding: 10px 12px; border-radius: 12px; }
+    .sim-focus-title { font-size: 13.5px; }
+    .sim-focus-back-btn { padding: 8px 13px; font-size: 12px; }
+    body.sim-pub-hub #pubSidebar,
+    body.sim-int-hub #leftSidebar .sidebar-nav {
+      grid-template-columns: 1fr !important;
+    }
+    .sub-tabs {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+
+<script id="sim-focus-page-js">
+(function() {
+  var state = {
+    mode: '',        // 'public' | 'internal'
+    menuFocused: false,
+    menuTitle: '',
+    subFocused: false,
+    subTitle: ''
+  };
+
+  function getOrCreateFocusBar(hostEl) {
+    if (!hostEl) return null;
+    var bar = document.getElementById('simFocusNavBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'simFocusNavBar';
+      bar.innerHTML = [
+        '<button type="button" class="sim-focus-back-btn" id="simFocusBackBtn">← Kembali</button>',
+        '<div class="sim-focus-title-wrap">',
+        '  <span class="sim-focus-crumb" id="simFocusCrumb"></span>',
+        '  <span class="sim-focus-title" id="simFocusTitle"></span>',
+        '</div>'
+      ].join('');
+      bar.querySelector('#simFocusBackBtn').addEventListener('click', handleBackClick);
+    }
+    if (bar.parentElement !== hostEl) {
+      hostEl.insertBefore(bar, hostEl.firstChild);
+    }
+    return bar;
+  }
+
+  function detectMode() {
+    if (document.getElementById('publicPageViewport')) return 'public';
+    if (document.getElementById('dashboardContent')) return 'internal';
+    return '';
+  }
+
+  function cleanLabel(txt) {
+    return String(txt || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function syncFocusUI() {
+    var m = detectMode();
+    if (!m) {
+      document.body.classList.remove('sim-pub-hub', 'sim-pub-focus', 'sim-int-hub', 'sim-int-focus', 'sim-sub-focus');
+      var oldBar = document.getElementById('simFocusNavBar');
+      if (oldBar) oldBar.classList.remove('active');
+      return;
+    }
+    if (state.mode !== m) {
+      state.mode = m;
+      // Preserve focus if deep-linked via ?track= or ?urgent_pjm=
+      var qs = window.location.search || '';
+      var hasDeepLink = qs.indexOf('track=') !== -1 || qs.indexOf('urgent_pjm=') !== -1;
+      state.menuFocused = hasDeepLink;
+      state.subFocused = false;
+      state.subTitle = '';
+      if (hasDeepLink && m === 'public') {
+        state.menuTitle = qs.indexOf('urgent_pjm=') !== -1 ? 'Reservasi Khusus (Mendadak)' : 'Tiket Pelayanan & Aset';
+      } else {
+        state.menuTitle = '';
+      }
+    }
+
+    document.body.classList.toggle('sim-pub-hub', m === 'public' && !state.menuFocused);
+    document.body.classList.toggle('sim-pub-focus', m === 'public' && state.menuFocused);
+    document.body.classList.toggle('sim-int-hub', m === 'internal' && !state.menuFocused);
+    document.body.classList.toggle('sim-int-focus', m === 'internal' && state.menuFocused);
+    document.body.classList.toggle('sim-sub-focus', state.menuFocused && state.subFocused);
+
+    var host = (m === 'public')
+      ? document.getElementById('publicPageViewport')
+      : document.getElementById('dashboardContent');
+
+    var bar = getOrCreateFocusBar(host);
+    if (bar) {
+      if (state.menuFocused) {
+        bar.classList.add('active');
+        var crumb = document.getElementById('simFocusCrumb');
+        var title = document.getElementById('simFocusTitle');
+        var backBtn = document.getElementById('simFocusBackBtn');
+        if (state.subFocused && state.subTitle) {
+          crumb.textContent = state.menuTitle || (m === 'public' ? 'Layanan Sarpras' : 'Menu Utama');
+          title.textContent = state.subTitle;
+          backBtn.textContent = '← Kembali';
+        } else {
+          crumb.textContent = (m === 'public') ? 'Portal Layanan Sarpras' : 'Panel Internal Sarpras';
+          title.textContent = state.menuTitle || 'Halaman Menu';
+          backBtn.textContent = '← Menu Utama';
+        }
+      } else {
+        bar.classList.remove('active');
+      }
+    }
+  }
+
+  function handleBackClick() {
+    if (state.subFocused) {
+      state.subFocused = false;
+      state.subTitle = '';
+    } else if (state.menuFocused) {
+      state.menuFocused = false;
+      state.menuTitle = '';
+      state.subFocused = false;
+      state.subTitle = '';
+    }
+    syncFocusUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.addEventListener('click', function(ev) {
+    var pubBtn = ev.target.closest && ev.target.closest('#pubSidebar .sidebar-item');
+    if (pubBtn) {
+      state.mode = 'public';
+      state.menuFocused = true;
+      state.subFocused = false;
+      state.subTitle = '';
+      state.menuTitle = cleanLabel(pubBtn.textContent);
+      setTimeout(function() { syncFocusUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 20);
+      return;
+    }
+
+    var intBtn = ev.target.closest && ev.target.closest('#leftSidebar .sidebar-item');
+    if (intBtn) {
+      state.mode = 'internal';
+      state.menuFocused = true;
+      state.subFocused = false;
+      state.subTitle = '';
+      state.menuTitle = cleanLabel(intBtn.textContent);
+      setTimeout(function() { syncFocusUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 20);
+      return;
+    }
+
+    var subBtn = ev.target.closest && ev.target.closest('.sub-tabs .sub-tab');
+    if (subBtn && state.menuFocused) {
+      state.subFocused = true;
+      state.subTitle = cleanLabel(subBtn.textContent);
+      setTimeout(function() { syncFocusUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 30);
+      return;
+    }
+  }, true);
+
+  var _focusTimer = null;
+  function scheduleSync() {
+    if (_focusTimer) clearTimeout(_focusTimer);
+    _focusTimer = setTimeout(syncFocusUI, 60);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    syncFocusUI();
+    var appRoot = document.getElementById('app') || document.body;
+    var fObs = new MutationObserver(scheduleSync);
+    fObs.observe(appRoot, { childList: true, subtree: true });
+  });
+})();
+</script>
+
+<style id="sim-neu-bento-surface-css">
+  /* ===== SIM SARPRAS V13: Soft Neumorphism (Light Default) + Liquid + Bento Surface ===== */
+  :root {
+    --sn-bg: #e8eef0;
+    --sn-surface: #e8eef0;
+    --sn-surface-hover: #eef3f5;
+    --sn-ink: #0f172a;
+    --sn-muted: #475569;
+    --sn-accent: #0d9488;
+    --sn-accent-ink: #0f766e;
+    --sn-shadow: 9px 9px 20px #c7d1d6, -9px -9px 20px #ffffff;
+    --sn-shadow-sm: 5px 5px 12px #c7d1d6, -5px -5px 12px #ffffff;
+    --sn-inset: inset 4px 4px 9px #c7d1d6, inset -4px -4px 9px #ffffff;
+    --sn-border: rgba(255, 255, 255, 0.72);
+    --sn-feat: linear-gradient(145deg, #0f766e 0%, #0d9488 58%, #115e59 100%);
+  }
+  body.sn-liquid {
+    --sn-bg: radial-gradient(circle at 12% 4%, rgba(45,212,191,0.22) 0%, transparent 42%),
+             radial-gradient(circle at 90% 10%, rgba(56,189,248,0.18) 0%, transparent 40%),
+             linear-gradient(180deg, #f4f7f8 0%, #e9f0f2 100%);
+    --sn-surface: rgba(255, 255, 255, 0.84);
+    --sn-surface-hover: rgba(255, 255, 255, 0.96);
+    --sn-shadow: 0 18px 40px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --sn-shadow-sm: 0 8px 20px rgba(15, 23, 42, 0.06);
+    --sn-inset: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+    --sn-border: rgba(15, 23, 42, 0.08);
+  }
+  body.sn-dark {
+    --sn-bg: #132227;
+    --sn-surface: #132227;
+    --sn-surface-hover: #172930;
+    --sn-ink: #f1f5f9;
+    --sn-muted: #a6bfc5;
+    --sn-accent: #2dd4bf;
+    --sn-accent-ink: #5eead4;
+    --sn-shadow: 10px 10px 22px #0a1417, -8px -8px 18px #1d333b;
+    --sn-shadow-sm: 5px 5px 12px #0a1417, -4px -4px 10px #1d333b;
+    --sn-inset: inset 5px 5px 10px #0a1417, inset -4px -4px 9px #1d333b;
+    --sn-border: rgba(255, 255, 255, 0.06);
+  }
+  body.sn-dark.sn-liquid {
+    --sn-bg: radial-gradient(circle at 12% 4%, rgba(45,212,191,0.24) 0%, transparent 40%),
+             radial-gradient(circle at 88% 12%, rgba(56,189,248,0.16) 0%, transparent 38%),
+             linear-gradient(180deg, #0b1b20 0%, #061013 100%);
+    --sn-surface: rgba(18, 38, 45, 0.78);
+    --sn-surface-hover: rgba(24, 52, 62, 0.92);
+    --sn-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+    --sn-inset: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    --sn-border: rgba(255, 255, 255, 0.12);
+  }
+
+  /* Apply soft surface cleanly on Hub & Focus chrome */
+  body.sn-enabled,
+  body.sn-enabled #app.public-page,
+  body.sn-enabled #app.internal-shell {
+    background: var(--sn-bg) !important;
+    color: var(--sn-ink) !important;
+  }
+
+  /* Hide old hero banner when new Bento Hero is active */
+  body.sn-enabled #simTealHeroBanner { display: none !important; }
+  body.sn-pub-focus #simBentoHeroWrap,
+  body.sn-int-focus #simBentoHeroWrap { display: none !important; }
+
+  /* Floating Switcher Bar (top-right subtle pill) */
+  #simSurfaceSwitcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--sn-surface);
+    box-shadow: var(--sn-inset);
+    border: 1px solid var(--sn-border);
+    margin: 0 0 12px auto;
+  }
+  .sn-sw-group {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--sn-surface);
+    box-shadow: var(--sn-inset);
+  }
+  .sn-sw-btn {
+    border: none;
+    background: transparent;
+    color: var(--sn-muted);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .16s ease;
+  }
+  .sn-sw-btn.active {
+    background: var(--sn-surface);
+    color: var(--sn-ink);
+    box-shadow: var(--sn-shadow-sm);
+  }
+
+  /* Bento Hero Surface (matching screenshot verbatim) */
+  #simBentoHeroWrap {
+    max-width: 1160px;
+    margin: 0 auto 18px;
+    padding: 0 4px;
+  }
+  .sn-hero-card {
+    border-radius: 28px;
+    padding: 30px 32px;
+    background: var(--sn-surface);
+    box-shadow: var(--sn-shadow);
+    border: 1px solid var(--sn-border);
+    display: grid;
+    grid-template-columns: 1.45fr 0.78fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .sn-eyebrow {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(13, 148, 136, 0.12);
+    color: var(--sn-accent-ink);
+    border: 1px solid rgba(13, 148, 136, 0.25);
+    margin-bottom: 14px;
+  }
+  .sn-hero-h1 {
+    margin: 0 0 12px;
+    font-size: clamp(26px, 3.6vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+    color: var(--sn-ink) !important;
+  }
+  .sn-hero-p {
+    margin: 0 0 22px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--sn-muted) !important;
+    max-width: 540px;
+  }
+  .sn-hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sn-cta-dark {
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+  }
+  body.sn-dark .sn-cta-dark { background: #f8fafc; color: #07171c; }
+  .sn-cta-soft {
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: var(--sn-surface);
+    color: var(--sn-ink);
+    border: 1px solid var(--sn-border);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--sn-shadow-sm);
+  }
+  .sn-stat-stack { display: grid; gap: 12px; }
+  .sn-stat-tile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 18px;
+    border-radius: 20px;
+    background: var(--sn-surface);
+    box-shadow: var(--sn-inset);
+    border: 1px solid var(--sn-border);
+  }
+  .sn-stat-tile span { font-size: 12.5px; font-weight: 600; color: var(--sn-muted); }
+  .sn-stat-tile strong { font-size: 20px; font-weight: 800; color: var(--sn-accent-ink); }
+
+  /* Upgrade Public & Internal Hub Sidebar into 12-Col Bento Grid */
+  body.sn-enabled.sim-pub-hub #pubSidebar,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
+    display: grid !important;
+    grid-template-columns: repeat(12, 1fr) !important;
+    gap: 16px !important;
+    max-width: 1160px !important;
+    margin: 0 auto !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-section-lbl {
+    display: none !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item {
+    grid-column: span 4 !important;
+    min-height: 128px !important;
+    padding: 20px 22px !important;
+    border-radius: 26px !important;
+    background: var(--sn-surface) !important;
+    color: var(--sn-ink) !important;
+    border: 1px solid var(--sn-border) !important;
+    box-shadow: var(--sn-shadow) !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    transition: transform .15s ease, box-shadow .15s ease !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item span,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item span {
+    color: var(--sn-ink) !important;
+    font-weight: 800 !important;
+    font-size: 15px !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2),
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2) {
+    grid-column: span 6 !important;
+    grid-row: span 2 !important;
+    min-height: 272px !important;
+    background: var(--sn-feat) !important;
+    border: 1px solid rgba(255,255,255,0.22) !important;
+    box-shadow: 0 20px 44px rgba(13, 148, 136, 0.28) !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2) span,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2) span {
+    color: #ffffff !important;
+    font-size: 20px !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(3),
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(4),
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(5),
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(6),
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(3),
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(4) {
+    grid-column: span 3 !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:hover,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:hover {
+    transform: translateY(-2px) !important;
+    background: var(--sn-surface-hover) !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2):hover,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2):hover {
+    background: var(--sn-feat) !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:active,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:active {
+    transform: scale(0.985) !important;
+    box-shadow: var(--sn-inset) !important;
+  }
+  body.sn-enabled .sidebar-count-pill {
+    background: rgba(13, 148, 136, 0.16) !important;
+    color: var(--sn-accent-ink) !important;
+    font-weight: 800 !important;
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+  }
+  body.sn-enabled #pubSidebar .sidebar-item:nth-child(2) .sidebar-count-pill,
+  body.sn-enabled #leftSidebar .sidebar-item:nth-child(2) .sidebar-count-pill {
+    background: rgba(255,255,255,0.22) !important;
+    color: #ffffff !important;
+  }
+
+  /* Match Focus Top Bar to Active Theme */
+  body.sn-enabled #simFocusNavBar {
+    background: var(--sn-surface) !important;
+    border: 1px solid var(--sn-border) !important;
+    box-shadow: var(--sn-shadow) !important;
+    border-radius: 999px !important;
+    padding: 9px 16px 9px 10px !important;
+  }
+  body.sn-enabled .sim-focus-title { color: var(--sn-ink) !important; }
+  body.sn-enabled .sim-focus-crumb { color: var(--sn-accent-ink) !important; }
+  body.sn-enabled .sim-focus-back-btn {
+    background: #0d9488 !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+
+  /* Match Persistent Ticket Modal to Light/Dark Soft Theme */
+  body.sn-enabled:not(.sn-dark) .sim-qr-modal-card {
+    background: #e8eef0 !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(15, 118, 110, 0.28) !important;
+    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.25) !important;
+  }
+  body.sn-enabled:not(.sn-dark) #simQrTitle { color: #0f172a !important; }
+  body.sn-enabled:not(.sn-dark) #simQrSubtitle { color: #475569 !important; }
+  body.sn-enabled:not(.sn-dark) .sim-qr-code-box {
+    background: #e8eef0 !important;
+    box-shadow: inset 4px 4px 8px #c7d1d6, inset -4px -4px 8px #ffffff !important;
+    border: 1px solid rgba(15,23,42,0.05) !important;
+  }
+  body.sn-enabled:not(.sn-dark) .sim-qr-code-val { color: #0f766e !important; }
+  body.sn-enabled:not(.sn-dark) .sim-qr-close-pill,
+  body.sn-enabled:not(.sn-dark) .sim-qr-close-bottom {
+    background: #e8eef0 !important;
+    color: #0f172a !important;
+    box-shadow: 4px 4px 10px #c7d1d6, -4px -4px 10px #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.7) !important;
+  }
+
+  @media (max-width: 900px) {
+    .sn-hero-card { grid-template-columns: 1fr; padding: 22px 20px; }
+    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
+    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item,
+    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2),
+    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2) {
+      grid-column: span 6 !important;
+      grid-row: span 1 !important;
+      min-height: 112px !important;
+    }
+  }
+  @media (max-width: 560px) {
+    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
+    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item,
+    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:nth-child(2),
+    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:nth-child(2) {
+      grid-column: span 12 !important;
+    }
+  }
+</style>
+
+<script id="sim-neu-bento-surface-js">
+(function() {
+  var STYLE_KEY = 'sim_sarpras_surface_style_v1'; // 'neu' | 'liquid'
+  var TONE_KEY  = 'sim_sarpras_surface_tone_v1';  // 'light' | 'dark'
+
+  function applyPrefs() {
+    var st = localStorage.getItem(STYLE_KEY) || 'neu';
+    var tn = localStorage.getItem(TONE_KEY)  || 'light';
+    document.body.classList.add('sn-enabled');
+    document.body.classList.toggle('sn-liquid', st === 'liquid');
+    document.body.classList.toggle('sn-dark', tn === 'dark');
+    var bNeu = document.getElementById('snBtnNeu');
+    var bLiq = document.getElementById('snBtnLiq');
+    var bLgt = document.getElementById('snBtnLight');
+    var bDrk = document.getElementById('snBtnDark');
+    if (bNeu) bNeu.classList.toggle('active', st === 'neu');
+    if (bLiq) bLiq.classList.toggle('active', st === 'liquid');
+    if (bLgt) bLgt.classList.toggle('active', tn === 'light');
+    if (bDrk) bDrk.classList.toggle('active', tn === 'dark');
+  }
+
+  function ensureHeroSurface() {
+    var isPub = !!document.getElementById('pubSidebar');
+    var isInt = !!document.getElementById('leftSidebar');
+    if (!isPub && !isInt) return;
+
+    var hostParent = isPub
+      ? document.querySelector('.public-body-shell')
+      : document.getElementById('leftSidebar');
+    if (!hostParent) return;
+
+    var existing = document.getElementById('simBentoHeroWrap');
+    if (!existing) {
+      existing = document.createElement('div');
+      existing.id = 'simBentoHeroWrap';
+      existing.innerHTML = [
+        '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">',
+        '  <div id="simSurfaceSwitcher">',
+        '    <div class="sn-sw-group">',
+        '      <button type="button" class="sn-sw-btn" id="snBtnNeu">Neumorph</button>',
+        '      <button type="button" class="sn-sw-btn" id="snBtnLiq">Liquid</button>',
+        '    </div>',
+        '    <div class="sn-sw-group">',
+        '      <button type="button" class="sn-sw-btn" id="snBtnLight">☀️</button>',
+        '      <button type="button" class="sn-sw-btn" id="snBtnDark">🌙</button>',
+        '    </div>',
+        '  </div>',
+        '</div>',
+        '<section class="sn-hero-card">',
+        '  <div>',
+        '    <span class="sn-eyebrow">SMAIT AS-SYIFA WANAREJA · SMA UNGGUL GARUDA TRANSFORMASI</span>',
+        '    <h2 class="sn-hero-h1">Kelola sarana sekolah lebih cepat &amp; transparan.</h2>',
+        '    <p class="sn-hero-p">Satu pintu layanan untuk pelaporan kerusakan, reservasi ruangan &amp; barang, kebersihan K3, hingga agenda SEJATI. Setiap menu terbuka di halaman fokus tersendiri.</p>',
+        '    <div class="sn-hero-ctas">',
+        '      <button type="button" class="sn-cta-dark" id="snCtaPrimary">Ajukan Layanan</button>',
+        '      <button type="button" class="sn-cta-soft" id="snCtaExplore">Jelajahi Fitur</button>',
+        '    </div>',
+        '  </div>',
+        '  <div class="sn-stat-stack">',
+        '    <div class="sn-stat-tile"><span>Gedung &amp; Area Resmi</span><strong>6</strong></div>',
+        '    <div class="sn-stat-tile"><span>Antrean Aktif</span><strong id="snStatActive">-</strong></div>',
+        '    <div class="sn-stat-tile"><span>Notifikasi</span><strong>Telegram</strong></div>',
+        '  </div>',
+        '</section>'
+      ].join('');
+    }
+    if (existing.parentElement !== hostParent) {
+      hostParent.insertBefore(existing, hostParent.firstChild);
+    }
+
+    var bNeu = document.getElementById('snBtnNeu');
+    var bLiq = document.getElementById('snBtnLiq');
+    var bLgt = document.getElementById('snBtnLight');
+    var bDrk = document.getElementById('snBtnDark');
+    if (bNeu) bNeu.onclick = function() { localStorage.setItem(STYLE_KEY, 'neu'); applyPrefs(); };
+    if (bLiq) bLiq.onclick = function() { localStorage.setItem(STYLE_KEY, 'liquid'); applyPrefs(); };
+    if (bLgt) bLgt.onclick = function() { localStorage.setItem(TONE_KEY, 'light'); applyPrefs(); };
+    if (bDrk) bDrk.onclick = function() { localStorage.setItem(TONE_KEY, 'dark'); applyPrefs(); };
+
+    var ctaP = document.getElementById('snCtaPrimary');
+    if (ctaP) ctaP.onclick = function() {
+      var target = document.querySelector('#pubSidebar .sidebar-item[data-pubpage="pengajuan"]')
+        || document.querySelector('#leftSidebar .sidebar-item[data-mod="1"]')
+        || document.querySelector('#pubSidebar .sidebar-item, #leftSidebar .sidebar-item');
+      if (target) target.click();
+    };
+    var ctaE = document.getElementById('snCtaExplore');
+    if (ctaE) ctaE.onclick = function() {
+      var g = document.querySelector('#pubSidebar, #leftSidebar .sidebar-nav');
+      if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    var stEl = document.getElementById('snStatActive');
+    if (stEl) {
+      var badgeEl = document.querySelector('#pubSidebar .sidebar-count-pill');
+      stEl.textContent = badgeEl ? badgeEl.textContent.trim() : 'Live';
+    }
+    applyPrefs();
+  }
+
+  var _snTimer = null;
+  function scheduleEnsure() {
+    if (_snTimer) clearTimeout(_snTimer);
+    _snTimer = setTimeout(ensureHeroSurface, 90);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    applyPrefs();
+    ensureHeroSurface();
+    var appRoot = document.getElementById('app') || document.body;
+    var obs = new MutationObserver(scheduleEnsure);
+    obs.observe(appRoot, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
