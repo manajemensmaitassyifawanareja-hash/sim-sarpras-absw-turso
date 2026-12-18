@@ -896,6 +896,26 @@ body.dark-mode .theme-toggle-btn {
   }
 </style>
 
+<style id="sim-manual-checklist-print-css">
+  @media print {
+    body.printing-manual-checklist #sejatiPage_4,
+    body.printing-manual-checklist #sejatiPage_5,
+    body.printing-manual-checklist #pjListPrintableArea,
+    body.printing-manual-checklist #completedPdfPrintArea {
+      display: none !important;
+    }
+    body.printing-manual-checklist #manualChecklistPrintArea {
+      display: block !important;
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 99999;
+      padding: 0;
+      margin: 0;
+    }
+  }
+</style>
+
 </head>
 <body>
 
@@ -1134,6 +1154,7 @@ body.dark-mode .theme-toggle-btn {
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-telegram btn-sm" id="btnP4BroadcastPdf" onclick="saveAndBroadcastPjPdfToTelegram(false)">📢 Broadcast PDF PJ ke Grup Telegram (General)</button>
             <button type="button" class="btn btn-dark btn-sm" onclick="printPjListSheet()">🖨️ Print List Pembagian PJ</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="printManualChecklistSheet()">📋 Print Checklist Manual (Tugas 1–10)</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="downloadSejatiCsv()">⬇️ Export CSV</button>
             <label class="btn btn-outline btn-sm" style="margin:0;">
               ⬆️ Upload CSV
@@ -1141,6 +1162,22 @@ body.dark-mode .theme-toggle-btn {
             </label>
             <button type="button" class="btn btn-outline btn-sm" onclick="openAgendaOptionsModal()">⚙️ Opsi Acara</button>
           </div>
+        </div>
+
+        <!-- PANEL PENGATURAN PENANDA TANGAN (DIPINDAHKAN KE HALAMAN 4) -->
+        <div class="no-print" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:16px;padding:14px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:0.9rem;color:#0f172a;">✍️ Pengaturan Penanda Tangan PDF (List PJ, Manual &amp; Hasil Pemeriksaan)</strong>
+              <div style="font-size:0.78rem;color:#475569;">Tentukan nama, gelar, jabatan, dan peran penanda tangan di sini. Perubahan otomatis berlaku untuk <strong>List Pembagian PJ</strong>, <strong>Checklist Manual 1–10</strong>, dan <strong>Kartu Hasil Halaman 5</strong>.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="addSejatiSigRow()">+ Tambah Penanda Tangan</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="saveSejatiSignatories(false)">💾 Terapkan</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveSejatiSignatories(true)">☁️ Simpan Permanen</button>
+            </div>
+          </div>
+          <div id="sejatiSigRowsWrap" style="display:grid;gap:8px;"></div>
         </div>
 
         <!-- LEMBAR RESMI LIST PJ DENGAN KOP SURAT -->
@@ -1178,7 +1215,7 @@ body.dark-mode .theme-toggle-btn {
         <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
           <div>
             <h2 style="margin:0;">Halaman 5 — Hasil Pemeriksaan Ruangan Selesai &amp; Cetak PDF</h2>
-            <div style="font-size:0.8rem;color:var(--muted);">Menampilkan ruangan yang <strong>sudah selesai dibersihkan &amp; diisi checklist-nya</strong>. Atur penanda tangan di bawah, lalu klik <strong>Cetak / Simpan PDF</strong> pada box ruangan atau cetak semua sekaligus.</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Menampilkan ruangan yang <strong>sudah selesai dibersihkan &amp; diisi checklist-nya</strong>. Pengaturan penanda tangan berada di <strong>Halaman 4</strong>. Klik <strong>Cetak / Simpan PDF</strong> pada box ruangan atau cetak semua sekaligus.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-outline btn-sm" onclick="refreshCompletedRoomsPage5()">🔄 Muat Ulang Status Selesai</button>
@@ -1186,21 +1223,7 @@ body.dark-mode .theme-toggle-btn {
           </div>
         </div>
 
-        <!-- PANEL PENGATURAN PENANDA TANGAN LANGSUNG DI HALAMAN 5 -->
-        <div class="no-print" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:16px;padding:14px;margin-bottom:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <div>
-              <strong style="font-size:0.9rem;color:#0f172a;">✍️ Pengaturan Penanda Tangan PDF Hasil Pemeriksaan</strong>
-              <div style="font-size:0.78rem;color:#475569;">Tentukan nama, gelar, jabatan, dan peran penanda tangan (<em>Pelaksana / PJ Ruangan</em>, <em>Koordinator</em>, <em>Mengetahui / WKS HUMSAR</em>, dll.) sebelum men-generate PDF.</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="addSejatiSigRow()">+ Tambah Penanda Tangan</button>
-              <button type="button" class="btn btn-success btn-sm" onclick="saveSejatiSignatories(false)">💾 Terapkan</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="saveSejatiSignatories(true)">☁️ Simpan Permanen</button>
-            </div>
-          </div>
-          <div id="sejatiSigRowsWrap" style="display:grid;gap:8px;"></div>
-        </div>
+
 
         <!-- BOX KARTU RUANGAN YANG SUDAH SELESAI -->
         <div class="no-print" id="page5CompletedBoxesContainer"></div>
@@ -2917,6 +2940,95 @@ body.dark-mode .theme-toggle-btn {
       setTimeout(restoreTitle, 1500);
     }
 
+    function printManualChecklistSheet() {
+      const slots = (internalAgenda && Array.isArray(internalAgenda.activity_slots) && internalAgenda.activity_slots.length === 10)
+        ? internalAgenda.activity_slots
+        : (typeof draftTenSlots !== 'undefined' && Array.isArray(draftTenSlots) ? draftTenSlots : []);
+      const agendaCode = (internalAgenda && internalAgenda.agenda_code) || '........................';
+      const agendaTitle = (internalAgenda && internalAgenda.agenda_title) || 'Kerja Bakti Agenda SEJATI';
+      const execDate = (internalAgenda && internalAgenda.execution_date) || '........................';
+
+      const rowsHtml = slots.slice(0, 10).map((label, idx) => `
+        <tr>
+          <td style="text-align:center;font-weight:700;width:30px;">${idx + 1}</td>
+          <td style="text-align:center;font-weight:700;width:46px;">T-${idx + 1}</td>
+          <td>${label || '-'}</td>
+          <td style="text-align:center;width:54px;font-size:10pt;">☐</td>
+          <td style="text-align:center;width:54px;font-size:10pt;">☐</td>
+          <td style="width:140px;">&nbsp;</td>
+        </tr>
+      `).join('');
+
+      const area = document.getElementById('manualChecklistPrintArea');
+      area.innerHTML = `
+        <div class="per-room-sheet-card" style="max-width:100%;margin:0 auto;">
+          <div class="kop-surat-img-wrap" style="margin-bottom:6px;">
+            <img src="/kop-header.png" alt="Kop Surat Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:72px; object-fit:contain;" />
+          </div>
+
+          <div style="text-align:center;margin-bottom:7px;">
+            <div style="font-size:0.98rem;font-weight:800;text-decoration:underline;color:#064e3b;">LEMBAR CHECKLIST MANUAL AGENDA "SEJATI" (TUGAS 1–10)</div>
+            <div style="font-size:0.74rem;color:#334155;">No. Agenda: <strong>${agendaCode}</strong> &nbsp;|&nbsp; ${agendaTitle} &nbsp;|&nbsp; Tanggal: <strong>${execDate}</strong></div>
+          </div>
+
+          <div class="per-room-meta-grid" style="margin-bottom:7px;">
+            <div><strong>Gedung / Area:</strong> ..............................................</div>
+            <div><strong>Tanggal Cek:</strong> ..............................................</div>
+            <div><strong>Nama Ruangan:</strong> ..............................................</div>
+            <div><strong>Waktu Selesai:</strong> ......................... WIB</div>
+            <div style="grid-column:1 / -1;"><strong>Nama PJ / Petugas Pelaksana:</strong> ................................................................................................</div>
+          </div>
+
+          <table class="checklist-table" style="margin-bottom:7px;">
+            <thead>
+              <tr>
+                <th style="width:30px;">No</th>
+                <th style="width:46px;">Kode</th>
+                <th>Uraian Kegiatan Bebersih &amp; Persiapan (Tugas 1–10)</th>
+                <th style="width:54px;">Ya</th>
+                <th style="width:54px;">Belum</th>
+                <th style="width:140px;">Catatan Manual</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          <div style="border:1px solid #334155;border-radius:6px;padding:7px 9px;font-size:7.4pt;background:#f8fafc;margin-bottom:7px;">
+            <div style="font-weight:800;margin-bottom:4px;">Catatan / Temuan Kerusakan Sarana (Isi Manual Bila Ada):</div>
+            <div style="border-bottom:1px dotted #94a3b8;height:18px;"></div>
+            <div style="border-bottom:1px dotted #94a3b8;height:18px;"></div>
+            <div style="margin-top:6px;display:flex;gap:18px;flex-wrap:wrap;font-weight:700;">
+              <span>Kesimpulan Ruangan:</span>
+              <span>☐ AMAN &amp; SIAP DITINGGAL LIBURAN</span>
+              <span>☐ ADA TEMUAN KERUSAKAN (TINDAK LANJUT SARPRAS)</span>
+            </div>
+          </div>
+
+          ${buildPerRoomSignatoriesHtml(['................................................'], '................................................')}
+
+          <div style="margin-top:8px;">
+            <img src="/kop-footer.jpg" alt="Footer Resmi SMAIT As-Syifa Boarding School Wanareja" style="width:100%; max-height:40px; object-fit:contain;" />
+          </div>
+        </div>
+      `;
+
+      const prevDocTitle = document.title;
+      document.title = `Checklist_Manual_SEJATI_Tugas_1-10_${String(agendaCode).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+      const cleanup = () => {
+        document.title = prevDocTitle;
+        document.body.classList.remove('printing-manual-checklist');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+
+      document.body.classList.remove('printing-pj-list', 'printing-completed-pdfs');
+      document.body.classList.add('printing-manual-checklist');
+      window.print();
+      setTimeout(cleanup, 1500);
+    }
+
     function downloadSejatiCsv() {
       if (!internalAgenda) return;
       window.open(`/api/sejati?id=${encodeURIComponent(internalAgenda.id)}&export=csv`, '_blank');
@@ -3533,5 +3645,7 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
 })();
 </script>
 
+
+  <div id="manualChecklistPrintArea" class="print-only" style="display:none;"></div>
 </body>
 </html>
