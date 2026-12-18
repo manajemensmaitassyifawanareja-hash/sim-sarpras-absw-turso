@@ -2841,8 +2841,9 @@ body.dark-mode .theme-toggle-btn {
     function buildBorTableRows(list) {
       return list.map(function(b) {
         let actHtml = '';
-        if ((isWksUser() || isMasterDeveloper()) && ['Pemeriksaan Admin', 'Keputusan WKS'].indexOf(b.status) !== -1) {
-          actHtml += '<button class="btn-sm btn-b" data-id="' + b.id + '" data-st="Disetujui">Setujui (WKS)</button> <button class="btn-sm btn-danger btn-b" data-id="' + b.id + '" data-st="Ditolak">Tolak</button>';
+        if ((isWksUser() || isMasterDeveloper() || canOperateSarpras()) && ['Pemeriksaan Admin', 'Keputusan WKS', 'Menunggu Izin (Mendadak)'].indexOf(b.status) !== -1) {
+          const isUrg = b.status === 'Menunggu Izin (Mendadak)';
+          actHtml += '<button class="btn-sm btn-b" data-id="' + b.id + '" data-st="Disetujui">' + (isUrg ? '✅ Setujui' : 'Setujui (WKS)') + '</button> <button class="btn-sm btn-danger btn-b" data-id="' + b.id + '" data-st="Ditolak">Tolak</button>';
         } else if (!isWksUser() && canOperateSarpras() && b.status === 'Disetujui') {
           actHtml += '<button class="btn-sm btn-info btn-b" data-id="' + b.id + '" data-st="Digunakan">Ruang / Sarana Siap</button>';
         } else if (!isWksUser() && canOperateSarpras() && b.status === 'Digunakan') {
