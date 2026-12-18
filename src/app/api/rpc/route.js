@@ -583,7 +583,7 @@ const handlers = {
       `Keperluan: <i>${escapeHtml(purpose)}</i>\n\n` +
       `Pengajuan ini kurang dari batas minimal <b>H-3</b>. Mohon konfirmasi Tim Sarpras untuk memberikan izin akses link &amp; QR reservasi khusus (1× pakai).`;
     const kb = [[
-      { text: '✅ Izinkan Reservasi Mendadak', callback_data: `URG_APP:${token}` },
+      { text: '✅ Setujui & Simpan', callback_data: `URG_APP:${token}` },
       { text: '❌ Tolak', callback_data: `URG_REJ:${token}` }
     ]];
     await sendToGroupTopic(topicKey, msgHtml, kb);
