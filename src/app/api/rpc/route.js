@@ -564,7 +564,7 @@ const handlers = {
     tokenMap[token] = entry;
     const nowIso = new Date().toISOString();
     if (existingRow) {
-      await updateRowById('ui_configs', existingRow.id, { config_json: JSON.stringify(tokenMap), updated_at: nowIso });
+      await updateRowById('ui_configs', 'urgent_pjm_tokens_v1', { config_json: JSON.stringify(tokenMap), updated_at: nowIso });
     } else {
       await insertRow('ui_configs', { id: uuid(), key: 'urgent_pjm_tokens_v1', config_json: JSON.stringify(tokenMap), updated_at: nowIso });
     }
@@ -666,7 +666,7 @@ const handlers = {
       urgentMapRef[urgentToken].status = 'used';
       urgentMapRef[urgentToken].used_pjm_code = pjmCode;
       urgentMapRef[urgentToken].used_at = new Date().toISOString();
-      await updateRowById('ui_configs', urgentRowRef.id, { config_json: JSON.stringify(urgentMapRef), updated_at: new Date().toISOString() });
+      await updateRowById('ui_configs', 'urgent_pjm_tokens_v1', { config_json: JSON.stringify(urgentMapRef), updated_at: new Date().toISOString() });
     }
     await notifyWksPjmTelegram(bRow, originUrl, payload.letter_file || null);
     return { success: true, pjm_code: pjmCode, urgent_used: Boolean(urgentToken), bot_username: await getTelegramBotUsername() };

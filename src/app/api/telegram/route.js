@@ -420,7 +420,7 @@ export async function POST(req) {
         entry.approved_by = approverName;
         entry.approved_at = nowIso;
         tokenMap[cleanTok] = entry;
-        await updateRowById('ui_configs', cfgRow.id, { config_json: JSON.stringify(tokenMap), updated_at: nowIso });
+        await updateRowById('ui_configs', 'urgent_pjm_tokens_v1', { config_json: JSON.stringify(tokenMap), updated_at: nowIso });
         await answerCallbackQuery(cq.id, approved ? `✅ Disetujui & masuk Reservasi (${pjmCode})!` : '❌ Izin reservasi mendadak ditolak.');
 
         if (cq.message) {
