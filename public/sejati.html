@@ -2556,7 +2556,7 @@ body.dark-mode .theme-toggle-btn {
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">
                 ${r.evidence_data_url
-                  ? `<a href="${r.evidence_data_url}" download="${r.evidence_file_name || 'bukti_sejati'}" class="btn btn-outline btn-sm">📎 Unduh Foto Bukti</a>`
+                  ? `<a href="${r.evidence_data_url}" download="${String(r.room_name || 'Ruangan').replace(/[\\/:*?"<>|]+/g, ' ').trim()} - ${String(checkerName || 'PJ').replace(/^\[PJ Gedung:[^\]]*\]\s*/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim()}.${(String(r.evidence_file_name || '').match(/\.([a-zA-Z0-9]{2,5})$/) || ['', 'jpg'])[1]}" class="btn btn-outline btn-sm">📎 Unduh Foto Bukti</a>`
                   : `<span style="font-size:0.73rem;font-weight:700;padding:4px 9px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">⚠️ Tanpa Foto Bukti</span>`}
                 ${r.chk_7_temuan_kerusakan ? `<button type="button" class="btn btn-outline btn-sm" onclick="syncDamageFromInternal(${entry.origIdx})">🚨 Jadikan Tiket SRP</button>` : ''}
               </div>
@@ -2787,12 +2787,35 @@ body.dark-mode .theme-toggle-btn {
         `;
       }).join('');
 
+      const sanitizeFilePart = (s) => String(s || '')
+        .replace(/^\[PJ Gedung:[^\]]*\]\s*/i, '')
+        .replace(/[\\/:*?"<>|]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const prevDocTitle = document.title;
+      if (doneEntries.length === 1) {
+        const only = doneEntries[0];
+        const rr = only.row;
+        const pjRaw = only.workers[0] || rr.checked_by || rr.assigned_pj_name || 'PJ';
+        const roomClean = sanitizeFilePart(rr.room_name || 'Ruangan');
+        const pjClean = sanitizeFilePart(pjRaw);
+        document.title = `${roomClean} - ${pjClean}`;
+      } else {
+        document.title = sanitizeFilePart(`SEJATI_${agendaCode}_Semua_Ruangan_Selesai`);
+      }
+
+      const restoreTitle = () => {
+        document.title = prevDocTitle;
+        document.body.classList.remove('printing-completed-pdfs');
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
+
       document.body.classList.remove('printing-pj-list');
       document.body.classList.add('printing-completed-pdfs');
       window.print();
-      setTimeout(() => {
-        document.body.classList.remove('printing-completed-pdfs');
-      }, 500);
+      setTimeout(restoreTitle, 1500);
     }
 
     function downloadSejatiCsv() {
