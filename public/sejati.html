@@ -1537,9 +1537,16 @@ body.dark-mode .theme-toggle-btn {
       publicRows = data.checklists || [];
 
       const bSel = document.getElementById('pubBuildingSelect');
+      const prevBld = bSel.value;
       const buildings = [...new Set(publicRows.map((r) => r.building))];
-      bSel.innerHTML = '<option value="">-- Semua Gedung --</option>';
-      buildings.forEach((b) => bSel.add(new Option(b, b)));
+      const totalRemaining = publicRows.filter((r) => r.status_ruangan !== 'Selesai Dicek').length;
+      bSel.innerHTML = `<option value="">-- Semua Gedung (${totalRemaining} belum selesai) --</option>`;
+      buildings.forEach((b) => {
+        const rem = publicRows.filter((r) => r.building === b && r.status_ruangan !== 'Selesai Dicek').length;
+        const lbl = rem > 0 ? `${b} (${rem} belum selesai)` : `${b} (✓ Semua selesai)`;
+        bSel.add(new Option(lbl, b));
+      });
+      if (prevBld && buildings.includes(prevBld)) bSel.value = prevBld;
 
       onPublicBuildingChange();
     }
@@ -1549,18 +1556,26 @@ body.dark-mode .theme-toggle-btn {
       const rSel = document.getElementById('pubRoomSelect');
       rSel.innerHTML = '<option value="">-- Pilih Ruangan Anda --</option>';
 
-      const filtered = bFilter ? publicRows.filter((r) => r.building === bFilter) : publicRows;
+      const inBuilding = bFilter ? publicRows.filter((r) => r.building === bFilter) : publicRows;
+      const filtered = inBuilding.filter((r) => r.status_ruangan !== 'Selesai Dicek');
       filtered.forEach((r) => {
         const pjLabel = r.assigned_pj_name ? ` [PJ: ${r.assigned_pj_name}]` : '';
-        const statusLabel = r.status_ruangan === 'Selesai Dicek' ? ' ✅' : '';
-        rSel.add(new Option(`${r.building} — ${r.room_name}${pjLabel}${statusLabel}`, r.id));
+        rSel.add(new Option(`${r.building} — ${r.room_name}${pjLabel}`, r.id));
       });
 
       if (filtered.length > 0) {
         rSel.value = filtered[0].id;
         renderPublicRoomCard();
+      } else if (inBuilding.length > 0) {
+        rSel.innerHTML = '<option value="">✅ Semua ruangan sudah selesai</option>';
+        document.getElementById('publicRoomDetailArea').innerHTML = `
+          <div style="border:1.5px solid #16a34a; border-radius:16px; padding:22px 20px; background:#f0fdf4; text-align:center; color:#14532d;">
+            <div style="font-size:1.8rem; margin-bottom:6px;">🎉</div>
+            <div style="font-size:1rem; font-weight:800; margin-bottom:4px;">Semua ruangan ${bFilter ? 'di ' + bFilter : 'pada agenda ini'} sudah selesai &amp; tersimpan!</div>
+            <div style="font-size:0.84rem; color:#166534;">Laporan yang sudah selesai disembunyikan dari Portal Umum agar tidak terisi ulang. Ruangan hanya akan muncul kembali jika dikembalikan dari <b>Portal Internal</b>.</div>
+          </div>`;
       } else {
-        document.getElementById('publicRoomDetailArea').innerHTML = '<p>Tidak ada ruangan pada filter ini.</p>';
+        document.getElementById('publicRoomDetailArea').innerHTML = '<p style="color:#64748b;">Tidak ada ruangan pada filter ini.</p>';
       }
     }
 
@@ -1574,6 +1589,10 @@ body.dark-mode .theme-toggle-btn {
       }
 
       const r = publicRows[idx];
+      if (r.status_ruangan === 'Selesai Dicek') {
+        onPublicBuildingChange();
+        return;
+      }
       const slots = (publicAgenda && Array.isArray(publicAgenda.activity_slots) && publicAgenda.activity_slots.length === 10)
         ? publicAgenda.activity_slots
         : DEFAULT_TEN_SLOTS;
@@ -2735,10 +2754,23 @@ body.dark-mode .theme-toggle-btn {
           target.checked_by = '';
           target.checked_at = null;
         }
+        const pubTarget = (typeof publicRows !== 'undefined' && Array.isArray(publicRows))
+          ? publicRows.find((r) => String(r.id) === String(roomChecklistId))
+          : null;
+        if (pubTarget) {
+          pubTarget.status_ruangan = 'Belum Dicek';
+          pubTarget.checked_tasks = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+          pubTarget.chk_7_temuan_kerusakan = '';
+          pubTarget.evidence_file_name = '';
+          pubTarget.evidence_data_url = '';
+          pubTarget.checked_by = '';
+          pubTarget.checked_at = null;
+        }
         if (typeof renderPage5CompletedRooms === 'function') renderPage5CompletedRooms();
         if (typeof renderPage3WorkersTable === 'function') renderPage3WorkersTable();
         if (typeof renderPage4PjListSheet === 'function') renderPage4PjListSheet();
-        if (typeof renderPublicRoomCard === 'function') renderPublicRoomCard();
+        if (typeof onPublicBuildingChange === 'function' && document.getElementById('pubRoomSelect')) onPublicBuildingChange();
+        else if (typeof renderPublicRoomCard === 'function') renderPublicRoomCard();
         alert(`Berhasil! Ruangan "${roomName}" sudah dikembalikan ke Portal Umum (Belum Dicek) dan siap diisi ulang.`);
       } catch (err) {
         alert('Gagal menghubungi server: ' + (err.message || err));

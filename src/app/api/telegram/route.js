@@ -38,7 +38,7 @@ function buildWoGroupKeyboard(woId) {
 
 function canActorManageWo(linkedUser, wo) {
   if (!linkedUser) return false;
-  if (['master_developer', 'developer', 'admin'].includes(linkedUser.role)) return true;
+  if (['master_developer', 'developer', 'admin', 'wks_humsar'].includes(linkedUser.role)) return true;
   const assigned = String(wo.assigned_to || '').toUpperCase();
   if (!assigned) return true;
   const tokens = String(linkedUser.full_name || '').toUpperCase().split(/\s+/).filter((w) => w.length >= 3);
@@ -674,11 +674,47 @@ export async function POST(req) {
         if (String(wo.status || '').toLowerCase() === 'selesai') { await answerCallbackQuery(cq.id, '✅ WO ini sudah Selesai.'); return Response.json({ ok: true }); }
 
         if (cmd === 'WO_WIP') {
+          const curSt = String(wo.status || '').toLowerCase();
+          if (curSt === 'dikerjakan' || curSt === 'dalam proses') {
+            await answerCallbackQuery(cq.id, '🔨 WO ini sudah berstatus Sedang Dikerjakan.');
+            return Response.json({ ok: true });
+          }
+          const startedAt = wibNowLabel('datetime');
+          const relTable = wo.wo_category === 'TGS' ? 'operational_tasks' : 'damage_reports';
+          let relRow = null;
+          if (wo.report_id) {
+            try {
+              const relRows = await readTable(relTable, 250);
+              relRow = relRows.find((r) => String(r.id) === String(wo.report_id)) || null;
+            } catch (e) {}
+          }
+          const updatedKb = [[
+            { text: `🔨 Sedang Dikerjakan (${linked.full_name.split(' ')[0]})`, callback_data: `WO_WIP:${wo.id}` },
+            { text: '✅ Pekerjaan Selesai', callback_data: `WO_DONE:${wo.id}` }
+          ]];
+          const hasPhoto = Boolean(cq.message?.photo?.length || cq.message?.document || cq.message?.caption !== undefined);
+          const origBody = String(hasPhoto ? (cq.message?.caption || '') : (cq.message?.text || '')).trim();
+          const statusStamp = `\n\n🔨 <b>STATUS: SEDANG DIKERJAKAN</b>\nPetugas: <b>${escapeHtml(linked.full_name)}</b>\nMulai: ${escapeHtml(startedAt)} WIB`;
+          const nextBody = origBody.includes('STATUS: SEDANG DIKERJAKAN') ? origBody : (origBody + statusStamp);
+          const editTask = (cq.message?.message_id && cqChatId)
+            ? (hasPhoto
+                ? editTelegramCaption(cqChatId, cq.message.message_id, nextBody, updatedKb)
+                : editTelegramMessage(cqChatId, cq.message.message_id, nextBody, updatedKb))
+            : Promise.resolve();
+          const reporterNotify = relRow?.reporter_chat_id
+            ? sendTelegramRaw(
+                relRow.reporter_chat_id,
+                `🔨 <b>Laporan Anda Sedang Dikerjakan!</b>\nKode: <code>${escapeHtml(relRow.tracking_code || relRow.task_code || '-')}</code>\nJudul: ${escapeHtml(wo.title)}\nPetugas: <b>${escapeHtml(linked.full_name)}</b>\nWaktu Mulai: ${escapeHtml(startedAt)} WIB`
+              ).catch(() => {})
+            : Promise.resolve();
+
           await Promise.all([
-            answerCallbackQuery(cq.id, '▶️ Status: Dikerjakan'),
+            answerCallbackQuery(cq.id, `🔨 Diubah ke Sedang Dikerjakan oleh ${linked.full_name}`),
             updateRowById('work_orders', wo.id, { status: 'Dikerjakan' }),
-            wo.report_id ? updateRowById(wo.wo_category === 'TGS' ? 'operational_tasks' : 'damage_reports', wo.report_id, { status: 'Dikerjakan' }).catch(() => {}) : Promise.resolve(),
-            sendToGroupTopic('wo', `🔨 <b>WO SEDANG DIKERJAKAN</b>\nJudul: ${escapeHtml(wo.title)}\nPetugas: <b>${escapeHtml(linked.full_name)}</b>`)
+            wo.report_id ? updateRowById(relTable, wo.report_id, { status: 'Dikerjakan' }).catch(() => {}) : Promise.resolve(),
+            editTask,
+            reporterNotify,
+            sendToGroupTopic('wo', `🔨 <b>WO SEDANG DIKERJAKAN</b>\nJudul: ${escapeHtml(wo.title)}\nPetugas: <b>${escapeHtml(linked.full_name)}</b>\nWaktu Mulai: ${escapeHtml(startedAt)} WIB`)
           ]);
           return Response.json({ ok: true });
         }
