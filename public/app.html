@@ -2746,15 +2746,12 @@ body.dark-mode .theme-toggle-btn {
     const content = document.getElementById('dashboardContent');
     const url = '/sejati.html?mode=' + encodeURIComponent(mode || 'internal') + '&embed=1';
     content.innerHTML = [
-      '<section class="module-panel" style="padding:12px;">',
-      '  <div class="dashboard-title" style="margin-bottom:10px;padding-bottom:10px;">',
+      '<section class="module-panel" style="padding:8px;">',
+      '  <div class="dashboard-title" style="margin-bottom:8px;padding-bottom:8px;">',
       '    <div><h2>' + (mode === 'developer' ? '✈️ Management Akun Telegram Tertaut &amp; Broadcast Pengumuman' : '🧹 Agenda Kerja Bakti "SEJATI" (Atur PJ, Reset/Batalkan Acara &amp; Cetak Kop Resmi)') + '</h2>',
       '    <p>' + (mode === 'developer' ? 'Kumpulkan ID akun Telegram yang sudah menekan Start Bot &amp; kirim pesan pengumuman.' : 'Atur PJ &amp; tugas ruangan, reset/batalkan acara untuk mulai ulang, export/upload CSV, serta cetak form Kop Surat Resmi.') + '</p></div>',
-      '    <div style="display:flex;gap:8px;flex-wrap:wrap;">',
-      '      <a href="/sejati.html?mode=' + encodeURIComponent(mode || 'internal') + '" target="_blank" class="btn-sm btn-info" style="text-decoration:none;">🖨️ Buka Layar Penuh / Cetak A4</a>',
-      '    </div>',
       '  </div>',
-      '  <iframe src="' + url + '" style="width:100%;height:84vh;min-height:760px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;"></iframe>',
+      '  <iframe src="' + url + '" style="width:100%;height:calc(100vh - 110px);min-height:760px;border:0;border-radius:12px;background:#f8fafc;"></iframe>',
       '</section>'
     ].join('');
   }
@@ -8382,7 +8379,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     else if (activePublicPage === 'peminjaman_barang') { activeBorrowSubTab = 'sarana'; renderPublicPeminjamanPage(vp); }
     else if (activePublicPage === 'k3_pub') renderPublicK3Page(vp);
     else if (activePublicPage === 'sejati_pub') {
-      vp.innerHTML = '<section class="public-panel" style="padding:14px;"><div class="public-panel-header"><h2>🧹 Update Hasil Pengecekan Kerja Bakti "SEJATI" (Berdasarkan Ruangan)</h2><a href="/sejati.html?mode=public" target="_blank" class="btn-sm btn-info" style="text-decoration:none;">🔗 Buka Layar Penuh</a></div><iframe src="/sejati.html?mode=public&embed=1" style="width:100%;min-height:780px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;"></iframe></section>';
+      vp.innerHTML = '<section class="public-panel" style="padding:8px;"><div class="public-panel-header" style="margin-bottom:8px;padding-bottom:8px;"><h2>🧹 Update Hasil Pengecekan Kerja Bakti "SEJATI" (Berdasarkan Ruangan)</h2></div><iframe src="/sejati.html?mode=public&embed=1" style="width:100%;height:calc(100vh - 110px);min-height:760px;border:0;border-radius:12px;background:#f8fafc;"></iframe></section>';
     }
     else if (activePublicPage === 'lacak') renderPublicLacakPage(vp);
     else if (activePublicPage === 'sop') renderSopPdfViewer(vp, true);
