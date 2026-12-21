@@ -609,10 +609,10 @@
       .btn { width: 100%; justify-content: center; border-radius: 999px; padding: 10px 16px; }
     }
   </style>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --font-display: 'Chakra Petch', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Boldonse', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --campus-emerald: #065f46;
   --campus-emerald-dark: #022c22;
@@ -626,10 +626,18 @@ body {
 body, button, input, select, textarea, table, .card, .btn, .badge {
   font-family: var(--font-body);
 }
-h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title {
+h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title, .hero-copy h1, .brand-text h1, .public-hero h1, .public-panel-header h2, .dashboard-title h2, .sim-neu-stat-val {
   font-family: var(--font-display);
-  letter-spacing: 0.02em;
-  font-weight: 700;
+  letter-spacing: 0.015em;
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
+  line-height: 1.24;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body, input, select, textarea, button {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 .top-navbar, .left-sidebar, .public-header {
   background: linear-gradient(180deg, #064e3b 0%, #065f46 100%) !important;

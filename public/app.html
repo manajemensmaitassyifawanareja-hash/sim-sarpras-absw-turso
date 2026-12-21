@@ -1514,10 +1514,10 @@
   }
 </style>
 
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --font-display: 'Chakra Petch', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Boldonse', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --campus-emerald: #065f46;
   --campus-emerald-dark: #022c22;
@@ -1531,10 +1531,18 @@ body {
 body, button, input, select, textarea, table, .card, .btn, .badge {
   font-family: var(--font-body);
 }
-h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title {
+h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title, .hero-copy h1, .brand-text h1, .public-hero h1, .public-panel-header h2, .dashboard-title h2, .sim-neu-stat-val {
   font-family: var(--font-display);
-  letter-spacing: 0.02em;
-  font-weight: 700;
+  letter-spacing: 0.015em;
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
+  line-height: 1.24;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body, input, select, textarea, button {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 .top-navbar, .left-sidebar, .public-header {
   background: linear-gradient(180deg, #064e3b 0%, #065f46 100%) !important;
@@ -6055,9 +6063,9 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
 
         '<h4 style="margin:14px 0 8px;border-top:1px solid #cbd5e1;padding-top:12px;">🔤 Pengaturan Font &amp; Warna Font (Menu Umum &amp; Menu Internal)</h4>',
         '<div class="form-grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">',
-        '  <div class="form-field"><label>Font Menu Umum</label><select id="d_pub_font"><option value="Plus Jakarta Sans" ' + ((draft.publicFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Chakra Petch" ' + (draft.publicFontFamily === 'Chakra Petch' ? 'selected' : '') + '>Chakra Petch (MotoGP)</option><option value="Inter" ' + (draft.publicFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.publicFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
+        '  <div class="form-field"><label>Font Menu Umum</label><select id="d_pub_font"><option value="Plus Jakarta Sans" ' + ((draft.publicFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Boldonse" ' + (draft.publicFontFamily === 'Boldonse' ? 'selected' : '') + '>Boldonse (Display Bold)</option><option value="Inter" ' + (draft.publicFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.publicFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
         '  <div class="form-field"><label>Warna Font Menu Umum</label><input type="color" id="d_pub_fcol" value="' + escapeHTML(draft.publicFontColor || '#334155') + '" style="height:38px;padding:2px;"></div>',
-        '  <div class="form-field"><label>Font Menu Internal</label><select id="d_int_font"><option value="Plus Jakarta Sans" ' + ((draft.internalFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Chakra Petch" ' + (draft.internalFontFamily === 'Chakra Petch' ? 'selected' : '') + '>Chakra Petch (MotoGP)</option><option value="Inter" ' + (draft.internalFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.internalFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
+        '  <div class="form-field"><label>Font Menu Internal</label><select id="d_int_font"><option value="Plus Jakarta Sans" ' + ((draft.internalFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Boldonse" ' + (draft.internalFontFamily === 'Boldonse' ? 'selected' : '') + '>Boldonse (Display Bold)</option><option value="Inter" ' + (draft.internalFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.internalFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
         '  <div class="form-field"><label>Warna Font Menu Internal</label><input type="color" id="d_int_fcol" value="' + escapeHTML(draft.internalFontColor || '#f8fafc') + '" style="height:38px;padding:2px;"></div>',
         '</div>',
 
@@ -12598,7 +12606,7 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
         '  <div>',
         '    <span class="sn-eyebrow">SMAIT AS-SYIFA WANAREJA · SMA UNGGUL GARUDA TRANSFORMASI</span>',
         '    <h2 class="sn-hero-h1">Kelola sarana sekolah lebih cepat &amp; transparan.</h2>',
-        '    <p class="sn-hero-p">Satu pintu layanan untuk pelaporan kerusakan, reservasi ruangan &amp; barang, kebersihan K3, hingga agenda SEJATI. Setiap menu terbuka di halaman fokus tersendiri.</p>',
+        '    <p class="sn-hero-p">Satu pintu layanan untuk pelaporan kerusakan, reservasi ruangan &amp; barang, kebersihan K3, hingga agenda SEJATI.</p>',
         '    <div class="sn-hero-ctas">',
         '      <button type="button" class="sn-cta-dark" id="snCtaPrimary">Ajukan Layanan</button>',
         '      <button type="button" class="sn-cta-soft" id="snCtaExplore">Jelajahi Fitur</button>',
