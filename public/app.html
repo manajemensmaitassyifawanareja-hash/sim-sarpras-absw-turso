@@ -1514,10 +1514,10 @@
   }
 </style>
 
-<link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --font-display: 'Boldonse', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Cariles', 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --campus-emerald: #065f46;
   --campus-emerald-dark: #022c22;
@@ -1531,12 +1531,11 @@ body {
 body, button, input, select, textarea, table, .card, .btn, .badge {
   font-family: var(--font-body);
 }
-h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title, .hero-copy h1, .brand-text h1, .public-hero h1, .public-panel-header h2, .dashboard-title h2, .sim-neu-stat-val {
+h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title, .hero-copy h1, .brand-text h1, .public-hero h1, .public-panel-header h2, .dashboard-title h2, .sn-hero-h1 {
   font-family: var(--font-display);
-  letter-spacing: 0.015em;
-  font-weight: 400 !important;
-  font-synthesis-weight: none;
-  line-height: 1.24;
+  letter-spacing: 0.01em;
+  font-weight: 700 !important;
+  line-height: 1.2;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -5131,7 +5130,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
   function printKartuAcA5List(unitDataArray) {
     const list = Array.isArray(unitDataArray) ? unitDataArray : [unitDataArray]; if (!list.length) return;
     const w = window.open('', '_blank', 'width=640,height=860'); if (!w) return alert('Izinkan pop-up untuk mencetak Kartu AC.');
-    const cssText = '@page{size:A5 portrait;margin:7mm 8mm;}*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;}body{margin:0;padding:0;background:#fff;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.sheet{width:100%;page-break-after:always;break-after:page;}.sheet:last-child{page-break-after:auto;break-after:auto;}.ac-card{border:1.5px solid #334155;border-radius:8px;overflow:hidden;background:#ffffff;}.ac-head{background:linear-gradient(90deg,#1d4ed8 0%,#7e22ce 50%,#dc2626 100%);color:#fff;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;}.ac-logos-left,.ac-logos-right{display:flex;align-items:center;gap:5px;flex-shrink:0;}.ac-logo-box{height:28px;min-width:26px;width:auto;background:#fff;border-radius:6px;padding:2px 4px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;}.ac-logo-box img{height:100%;width:auto;object-fit:contain;display:block;}.ac-head-center{text-align:center;flex:1;}.ac-title{font-size:13px;font-weight:800;}.ac-sub{font-size:8px;font-weight:700;opacity:0.95;margin-top:1px;}.ac-tagline{text-align:center;font-size:8.5px;font-weight:800;padding:3px 6px;background:#fff;border-bottom:1px solid #cbd5e1;}.ac-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:6px 10px;font-size:8.5px;font-weight:700;border-bottom:1px solid #94a3b8;background:#f8fafc;}.ac-table{width:100%;border-collapse:collapse;font-size:8.5px;}.ac-table th{background:linear-gradient(90deg,#1e3a8a 0%,#7e22ce 50%,#dc2626 100%);color:#fff;padding:4px 3px;border:1px solid #94a3b8;font-size:8px;text-align:center;}.ac-table td{border:1px solid #94a3b8;padding:4px 5px;vertical-align:middle;height:48px;}.chk-cell div{line-height:1.35;font-size:8px;white-space:nowrap;}.ac-next-row{padding:5px 10px;font-size:8.5px;font-weight:700;border-top:1px solid #cbd5e1;background:#f8fafc;}.ac-foot{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;font-size:8px;background:#ffffff;border-top:1px solid #cbd5e1;}';
+    const cssText = '@page{size:A5 portrait;margin:7mm 8mm;}*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;}body{margin:0;padding:0;background:#fff;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.sheet{width:100%;page-break-after:always;break-after:page;}.sheet:last-child{page-break-after:auto;break-after:auto;}.ac-card{border:1.5px solid #334155;border-radius:8px;overflow:hidden;background:#ffffff;color:#0f172a;}.ac-head{background:linear-gradient(90deg,#1d4ed8 0%,#7e22ce 50%,#dc2626 100%);color:#fff;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;}.ac-logos-left,.ac-logos-right{display:flex;align-items:center;gap:5px;flex-shrink:0;}.ac-logo-box{height:28px;min-width:26px;width:auto;background:#fff;border-radius:6px;padding:2px 4px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;}.ac-logo-box img{height:100%;width:auto;object-fit:contain;display:block;}.ac-head-center{text-align:center;flex:1;}.ac-title{font-size:13px;font-weight:800;}.ac-sub{font-size:8px;font-weight:700;opacity:0.95;margin-top:1px;}.ac-tagline{text-align:center;font-size:8.5px;font-weight:800;padding:3px 6px;background:#fff;border-bottom:1px solid #cbd5e1;}.ac-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:6px 10px;font-size:8.5px;font-weight:700;border-bottom:1px solid #94a3b8;background:#f8fafc;}.ac-table{width:100%;border-collapse:collapse;font-size:8.5px;}.ac-table th{background:linear-gradient(90deg,#1e3a8a 0%,#7e22ce 50%,#dc2626 100%);color:#fff;padding:4px 3px;border:1px solid #94a3b8;font-size:8px;text-align:center;}.ac-table td{border:1px solid #94a3b8;padding:4px 5px;vertical-align:middle;height:48px;}.chk-cell div{line-height:1.35;font-size:8px;white-space:nowrap;}.ac-next-row{padding:5px 10px;font-size:8.5px;font-weight:700;border-top:1px solid #cbd5e1;background:#f8fafc;}.ac-foot{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;font-size:8px;background:#ffffff;border-top:1px solid #cbd5e1;}';
     w.document.open(); w.document.write('<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Kartu Perawatan AC (A5)</title><style>' + cssText + '</style></head><body>' + list.map(function(u) { return '<div class="sheet">' + buildSingleAcCardHtml(u) + '</div>'; }).join('') + '</body></html>'); w.document.close(); setTimeout(function() { w.focus(); w.print(); }, 400);
   }
 
@@ -6063,9 +6062,9 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
 
         '<h4 style="margin:14px 0 8px;border-top:1px solid #cbd5e1;padding-top:12px;">🔤 Pengaturan Font &amp; Warna Font (Menu Umum &amp; Menu Internal)</h4>',
         '<div class="form-grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">',
-        '  <div class="form-field"><label>Font Menu Umum</label><select id="d_pub_font"><option value="Plus Jakarta Sans" ' + ((draft.publicFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Boldonse" ' + (draft.publicFontFamily === 'Boldonse' ? 'selected' : '') + '>Boldonse (Display Bold)</option><option value="Inter" ' + (draft.publicFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.publicFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
+        '  <div class="form-field"><label>Font Menu Umum</label><select id="d_pub_font"><option value="Plus Jakarta Sans" ' + ((draft.publicFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Cormorant Garamond" ' + (draft.publicFontFamily === 'Cormorant Garamond' ? 'selected' : '') + '>Cariles Style (Cormorant Garamond)</option><option value="Inter" ' + (draft.publicFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.publicFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
         '  <div class="form-field"><label>Warna Font Menu Umum</label><input type="color" id="d_pub_fcol" value="' + escapeHTML(draft.publicFontColor || '#334155') + '" style="height:38px;padding:2px;"></div>',
-        '  <div class="form-field"><label>Font Menu Internal</label><select id="d_int_font"><option value="Plus Jakarta Sans" ' + ((draft.internalFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Boldonse" ' + (draft.internalFontFamily === 'Boldonse' ? 'selected' : '') + '>Boldonse (Display Bold)</option><option value="Inter" ' + (draft.internalFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.internalFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
+        '  <div class="form-field"><label>Font Menu Internal</label><select id="d_int_font"><option value="Plus Jakarta Sans" ' + ((draft.internalFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Cormorant Garamond" ' + (draft.internalFontFamily === 'Cormorant Garamond' ? 'selected' : '') + '>Cariles Style (Cormorant Garamond)</option><option value="Inter" ' + (draft.internalFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.internalFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
         '  <div class="form-field"><label>Warna Font Menu Internal</label><input type="color" id="d_int_fcol" value="' + escapeHTML(draft.internalFontColor || '#f8fafc') + '" style="height:38px;padding:2px;"></div>',
         '</div>',
 
@@ -12669,5 +12668,232 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   });
 })();
 </script>
+
+<style id="sim-universal-contrast-css">
+  /* ===== SIM SARPRAS V20: Cariles-Inspired Editorial Serif + Universal High-Contrast ===== */
+  :root {
+    --font-display: 'Cariles', 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Smooth typography across entire app */
+  body, button, input, select, textarea, table, th, td, label, p, span, a, div {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .sn-hero-h1,
+  .public-panel-header h2,
+  .dashboard-title h2,
+  .brand-text h1,
+  .brand-title,
+  .login-title,
+  .modal-card h2,
+  .modal-card h3,
+  #simQrTitle,
+  .sim-focus-title {
+    font-family: var(--font-display) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+  }
+
+  /* LIGHT MODE: Ensure crisp dark text on ALL light surfaces (Public & Internal) */
+  body.sn-enabled:not(.sn-dark) .public-panel,
+  body.sn-enabled:not(.sn-dark) .module-panel,
+  body.sn-enabled:not(.sn-dark) .card,
+  body.sn-enabled:not(.sn-dark) .stat-card,
+  body.sn-enabled:not(.sn-dark) .kpi-card,
+  body.sn-enabled:not(.sn-dark) .modal-card,
+  body.sn-enabled:not(.sn-dark) .modal-content,
+  body.sn-enabled:not(.sn-dark) .table-wrap,
+  body.sn-enabled:not(.sn-dark) .form-field,
+  body.sn-enabled:not(.sn-dark) .room-card,
+  body.sn-enabled:not(.sn-dark) .dir-card,
+  body.sn-enabled:not(.sn-dark) .empty-state {
+    color: #0f172a !important;
+  }
+  body.sn-enabled:not(.sn-dark) .public-panel h1,
+  body.sn-enabled:not(.sn-dark) .public-panel h2,
+  body.sn-enabled:not(.sn-dark) .public-panel h3,
+  body.sn-enabled:not(.sn-dark) .public-panel h4,
+  body.sn-enabled:not(.sn-dark) .module-panel h1,
+  body.sn-enabled:not(.sn-dark) .module-panel h2,
+  body.sn-enabled:not(.sn-dark) .module-panel h3,
+  body.sn-enabled:not(.sn-dark) .module-panel h4,
+  body.sn-enabled:not(.sn-dark) .card h1,
+  body.sn-enabled:not(.sn-dark) .card h2,
+  body.sn-enabled:not(.sn-dark) .card h3,
+  body.sn-enabled:not(.sn-dark) .dashboard-title h2,
+  body.sn-enabled:not(.sn-dark) .public-panel-header h2,
+  body.sn-enabled:not(.sn-dark) .form-field label,
+  body.sn-enabled:not(.sn-dark) label,
+  body.sn-enabled:not(.sn-dark) table td,
+  body.sn-enabled:not(.sn-dark) .modal-card h2,
+  body.sn-enabled:not(.sn-dark) .modal-card h3,
+  body.sn-enabled:not(.sn-dark) .modal-card p,
+  body.sn-enabled:not(.sn-dark) .modal-card label {
+    color: #0f172a !important;
+  }
+  body.sn-enabled:not(.sn-dark) .dashboard-title p,
+  body.sn-enabled:not(.sn-dark) .public-panel-header p,
+  body.sn-enabled:not(.sn-dark) .muted,
+  body.sn-enabled:not(.sn-dark) small {
+    color: #334155 !important;
+  }
+  body.sn-enabled:not(.sn-dark) input,
+  body.sn-enabled:not(.sn-dark) select,
+  body.sn-enabled:not(.sn-dark) textarea {
+    color: #0f172a !important;
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+  }
+  body.sn-enabled:not(.sn-dark) input::placeholder,
+  body.sn-enabled:not(.sn-dark) textarea::placeholder {
+    color: #64748b !important;
+  }
+  body.sn-enabled:not(.sn-dark) .sidebar-section-lbl {
+    color: #0f766e !important;
+  }
+  body.sn-enabled:not(.sn-dark) .sub-tabs .sub-tab:not(.active) {
+    color: #0f172a !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  body.sn-enabled:not(.sn-dark) .sub-tabs .sub-tab.active {
+    color: #ffffff !important;
+    background: #0f766e !important;
+    border-color: #0f766e !important;
+  }
+
+  /* DARK MODE: Crisp light text on dark surfaces */
+  body.sn-enabled.sn-dark .public-panel,
+  body.sn-enabled.sn-dark .module-panel,
+  body.sn-enabled.sn-dark .dashboard-title,
+  body.sn-enabled.sn-dark .public-panel-header,
+  body.sn-enabled.sn-dark .form-field label,
+  body.sn-enabled.sn-dark .sidebar-section-lbl,
+  body.sn-enabled.sn-dark .sim-focus-title {
+    color: #f1f5f9 !important;
+  }
+  body.sn-enabled.sn-dark .dashboard-title p,
+  body.sn-enabled.sn-dark .public-panel-header p {
+    color: #cbd5e1 !important;
+  }
+  body.sn-enabled.sn-dark input,
+  body.sn-enabled.sn-dark select,
+  body.sn-enabled.sn-dark textarea {
+    color: #f8fafc !important;
+    background-color: #0f1c21 !important;
+    border-color: #334155 !important;
+  }
+  body.sn-enabled.sn-dark input::placeholder,
+  body.sn-enabled.sn-dark textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+  body.sn-enabled.sn-dark select option {
+    color: #0f172a !important;
+    background-color: #ffffff !important;
+  }
+  body.sn-enabled.sn-dark .sub-tabs .sub-tab:not(.active) {
+    color: #f1f5f9 !important;
+    background: #182c34 !important;
+    border: 1px solid rgba(94, 234, 212, 0.25) !important;
+  }
+  body.sn-enabled.sn-dark .sub-tabs .sub-tab.active {
+    color: #042f2e !important;
+    background: #2dd4bf !important;
+    border-color: #2dd4bf !important;
+  }
+
+  /* CRITICAL: Any explicit WHITE card, table, modal, or print/QR card preview MUST keep dark readable text even in Dark Mode! */
+  body.sn-enabled .card:not(.sn-hero-card):not([style*="background:linear-gradient"]):not([style*="background:#0"]):not([style*="background: #0"]):not([style*="background:#1"]):not([style*="background: #1"]),
+  body.sn-enabled .modal-card:not(.sim-qr-modal-card),
+  body.sn-enabled .modal-content,
+  body.sn-enabled .public-panel,
+  body.sn-enabled .module-panel,
+  body.sn-enabled .table-wrap,
+  body.sn-enabled .inv-card-wrap,
+  body.sn-enabled .ac-card,
+  body.sn-enabled .dir-card,
+  body.sn-enabled .card-preview,
+  body.sn-enabled [style*="background:#fff"],
+  body.sn-enabled [style*="background: #fff"],
+  body.sn-enabled [style*="background:#ffffff"],
+  body.sn-enabled [style*="background: #ffffff"],
+  body.sn-enabled [style*="background:white"],
+  body.sn-enabled [style*="background: white"],
+  body.sn-enabled [style*="background:#f8fafc"],
+  body.sn-enabled [style*="background: #f8fafc"] {
+    color: #0f172a;
+  }
+  body.sn-enabled.sn-dark .card:not(.sn-hero-card):not([style*="background:linear-gradient"]):not([style*="background:#0"]):not([style*="background:#1"]) h1,
+  body.sn-enabled.sn-dark .card:not(.sn-hero-card):not([style*="background:linear-gradient"]):not([style*="background:#0"]):not([style*="background:#1"]) h2,
+  body.sn-enabled.sn-dark .card:not(.sn-hero-card):not([style*="background:linear-gradient"]):not([style*="background:#0"]):not([style*="background:#1"]) h3,
+  body.sn-enabled.sn-dark .card:not(.sn-hero-card):not([style*="background:linear-gradient"]):not([style*="background:#0"]):not([style*="background:#1"]) p,
+  body.sn-enabled.sn-dark .card:not(.sn-hero-card):not([style*="background:linear-gradient"]):not([style*="background:#0"]):not([style*="background:#1"]) td,
+  body.sn-enabled.sn-dark .card:not(.sn-hero-card):not([style*="background:linear-gradient"]):not([style*="background:#0"]):not([style*="background:#1"]) label,
+  body.sn-enabled.sn-dark .modal-card:not(.sim-qr-modal-card) h2,
+  body.sn-enabled.sn-dark .modal-card:not(.sim-qr-modal-card) h3,
+  body.sn-enabled.sn-dark .modal-card:not(.sim-qr-modal-card) p,
+  body.sn-enabled.sn-dark .modal-card:not(.sim-qr-modal-card) label,
+  body.sn-enabled.sn-dark .modal-card:not(.sim-qr-modal-card) span:not(.badge),
+  body.sn-enabled.sn-dark .table-wrap td,
+  body.sn-enabled.sn-dark .table-wrap th {
+    color: #0f172a !important;
+  }
+  body.sn-enabled.sn-dark .modal-card:not(.sim-qr-modal-card) input,
+  body.sn-enabled.sn-dark .modal-card:not(.sim-qr-modal-card) select,
+  body.sn-enabled.sn-dark .modal-card:not(.sim-qr-modal-card) textarea,
+  body.sn-enabled.sn-dark .card input,
+  body.sn-enabled.sn-dark .card select,
+  body.sn-enabled.sn-dark .card textarea {
+    color: #0f172a !important;
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+  }
+  body.sn-enabled.sn-dark .inv-card-wrap *,
+  body.sn-enabled.sn-dark .ac-card *,
+  body.sn-enabled.sn-dark .dir-card *,
+  body.sn-enabled.sn-dark .card-preview * {
+    color: #0f172a;
+  }
+  body.sn-enabled .table-wrap th {
+    background-color: #0f766e !important;
+    color: #ffffff !important;
+  }
+
+  /* Ensure header & primary colored buttons ALWAYS have crisp readable text */
+  body.sn-enabled .top-navbar,
+  body.sn-enabled .top-navbar h1,
+  body.sn-enabled .top-navbar .brand-title,
+  body.sn-enabled .top-navbar .brand-text,
+  body.sn-enabled .top-navbar .brand-text span,
+  body.sn-enabled .top-navbar .brand-text small,
+  body.sn-enabled .public-header,
+  body.sn-enabled .public-header h1,
+  body.sn-enabled .public-header .brand-title,
+  body.sn-enabled .public-header .brand-text,
+  body.sn-enabled .public-header .brand-text span,
+  body.sn-enabled .public-header .brand-text small {
+    color: #fefce8 !important;
+  }
+  body.sn-enabled .btn-primary,
+  body.sn-enabled .btn-info,
+  body.sn-enabled .btn-success,
+  body.sn-enabled .btn-danger {
+    color: #ffffff !important;
+  }
+  body.sn-enabled .btn-warning {
+    color: #0f172a !important;
+  }
+  body.sn-enabled .top-navbar button[style*="background:#fff"],
+  body.sn-enabled .top-navbar button[style*="background: #fff"],
+  body.sn-enabled .public-header button[style*="background:#fff"],
+  body.sn-enabled .public-header button[style*="background: #fff"],
+  body.sn-enabled .public-header .btn-login-portal,
+  body.sn-enabled #btnOpenLogin {
+    color: #0f172a !important;
+  }
+</style>
+
 </body>
 </html>
