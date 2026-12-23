@@ -1514,10 +1514,10 @@
   }
 </style>
 
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --font-display: 'Cariles', 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-display: 'Horizon Drift', 'Racing Sans One', 'Orbitron', 'Space Grotesk', sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --campus-emerald: #065f46;
   --campus-emerald-dark: #022c22;
@@ -2558,6 +2558,188 @@ body.dark-mode .theme-toggle-btn {
   }
   tr.sim-row-ontime td:first-child {
     border-left: 4px solid #2dd4bf !important;
+  }
+</style>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Racing+Sans+One&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style id="sim-v22-neo-editorial-css">
+  :root {
+    --font-display: 'Horizon Drift', 'Racing Sans One', 'Orbitron', 'Space Grotesk', sans-serif;
+    --font-sans: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --neo-bg: #f5f4f1;
+    --neo-surface: #ffffff;
+    --neo-lilac: #f0d6f5;
+    --neo-lilac-strong: #e7c2f0;
+    --neo-mint: #d8efe8;
+    --neo-ink: #0b0b0d;
+    --neo-muted: #4b4b52;
+    --neo-border: 1.5px solid #0b0b0d;
+    --neo-radius-card: 26px;
+    --neo-radius-pill: 9999px;
+  }
+
+  html, body {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background-color: var(--neo-bg) !important;
+    color: var(--neo-ink) !important;
+  }
+
+  html.dark body,
+  body.dark-mode,
+  [data-theme="dark"] body {
+    background-color: #0e0e11 !important;
+    color: #f4f4f6 !important;
+  }
+
+  /* Sporty Futuristic Display Typography (Horizon Drift equivalent) */
+  h1, h2, .hero-title, .brand-title, .page-title, .display-font, .font-display {
+    font-family: 'Horizon Drift', 'Racing Sans One', 'Orbitron', 'Space Grotesk', sans-serif !important;
+    letter-spacing: 0.02em;
+    font-style: italic;
+  }
+
+  h3, h4, .card-title, .section-title {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Pill-shaped navigation, chips, search & buttons */
+  button,
+  .btn,
+  .pill,
+  .chip,
+  .tab-btn,
+  .nav-pill,
+  .filter-pill,
+  .badge,
+  .status-badge,
+  [class*="rounded-full"] {
+    border-radius: var(--neo-radius-pill);
+  }
+
+  /* Primary solid black pills (MENU / Active Category / Time Badge look) */
+  .btn-primary,
+  .tab-btn.active,
+  .nav-pill.active,
+  .filter-pill.active,
+  .menu-btn,
+  .pill-active {
+    background-color: #0b0b0d !important;
+    color: #ffffff !important;
+    border: 1.5px solid #0b0b0d !important;
+    box-shadow: none !important;
+  }
+  .btn-primary:hover,
+  .menu-btn:hover {
+    background-color: #232328 !important;
+    color: #f0d6f5 !important;
+  }
+
+  /* Outlined crisp pill inputs & search bars */
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="password"],
+  input[type="date"],
+  input[type="number"],
+  select {
+    border: 1.5px solid #0b0b0d !important;
+    border-radius: 9999px !important;
+    background-color: #ffffff !important;
+    color: #0b0b0d !important;
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  }
+  textarea {
+    border: 1.5px solid #0b0b0d !important;
+    border-radius: 20px !important;
+    background-color: #ffffff !important;
+    color: #0b0b0d !important;
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  }
+  html.dark input,
+  html.dark select,
+  html.dark textarea,
+  [data-theme="dark"] input,
+  [data-theme="dark"] select,
+  [data-theme="dark"] textarea {
+    background-color: #19191f !important;
+    color: #f4f4f6 !important;
+    border-color: rgba(240, 214, 245, 0.45) !important;
+  }
+
+  /* Soft Pastel & Crisp Editorial Cards */
+  .card,
+  .glass-card,
+  .panel,
+  .module-card,
+  .stat-card,
+  .hero-card,
+  .sejati-card,
+  .surface-card {
+    border-radius: var(--neo-radius-card) !important;
+    border: 1.5px solid rgba(11, 11, 13, 0.14) !important;
+    box-shadow: 0 2px 0 rgba(11, 11, 13, 0.05) !important;
+  }
+
+  /* Featured lavender hero/banner accent */
+  .hero-banner,
+  .hero-card,
+  .featured-card {
+    background: linear-gradient(155deg, #f0d6f5 0%, #f7e9fa 65%, #ffffff 100%) !important;
+    color: #0b0b0d !important;
+    border: 1.5px solid #0b0b0d !important;
+  }
+  .hero-banner *,
+  .hero-card *,
+  .featured-card * {
+    color: #0b0b0d;
+  }
+
+  /* Subtle mint secondary surface */
+  .mint-card,
+  .completed-strip {
+    background-color: var(--neo-mint) !important;
+    color: #0b0b0d !important;
+    border: 1.5px solid #0b0b0d !important;
+  }
+
+  /* Universal readability inside dark mode cards */
+  html.dark .card,
+  html.dark .glass-card,
+  html.dark .panel,
+  html.dark .module-card,
+  html.dark .stat-card,
+  [data-theme="dark"] .card,
+  [data-theme="dark"] .glass-card,
+  [data-theme="dark"] .panel {
+    background-color: #18181d !important;
+    color: #f4f4f6 !important;
+    border-color: rgba(240, 214, 245, 0.25) !important;
+  }
+
+  /* Crisp print contrast for Cetak Kartu & Cetak List (PDF) */
+  @media print {
+    html, body, *, *::before, *::after {
+      color: #0b0b0d !important;
+      background-image: none !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      background: #ffffff !important;
+    }
+    h1, h2, .hero-title, .brand-title, .display-font {
+      font-family: 'Horizon Drift', 'Racing Sans One', 'Orbitron', 'Space Grotesk', sans-serif !important;
+      color: #0b0b0d !important;
+    }
   }
 </style>
 
@@ -6062,9 +6244,9 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
 
         '<h4 style="margin:14px 0 8px;border-top:1px solid #cbd5e1;padding-top:12px;">🔤 Pengaturan Font &amp; Warna Font (Menu Umum &amp; Menu Internal)</h4>',
         '<div class="form-grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">',
-        '  <div class="form-field"><label>Font Menu Umum</label><select id="d_pub_font"><option value="Plus Jakarta Sans" ' + ((draft.publicFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Cormorant Garamond" ' + (draft.publicFontFamily === 'Cormorant Garamond' ? 'selected' : '') + '>Cariles Style (Cormorant Garamond)</option><option value="Inter" ' + (draft.publicFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.publicFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
+        '  <div class="form-field"><label>Font Menu Umum</label><select id="d_pub_font"><option value="Plus Jakarta Sans" ' + ((draft.publicFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Orbitron" ' + (draft.publicFontFamily === 'Orbitron' ? 'selected' : '') + '>Cariles Style (Orbitron)</option><option value="Inter" ' + (draft.publicFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.publicFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
         '  <div class="form-field"><label>Warna Font Menu Umum</label><input type="color" id="d_pub_fcol" value="' + escapeHTML(draft.publicFontColor || '#334155') + '" style="height:38px;padding:2px;"></div>',
-        '  <div class="form-field"><label>Font Menu Internal</label><select id="d_int_font"><option value="Plus Jakarta Sans" ' + ((draft.internalFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Cormorant Garamond" ' + (draft.internalFontFamily === 'Cormorant Garamond' ? 'selected' : '') + '>Cariles Style (Cormorant Garamond)</option><option value="Inter" ' + (draft.internalFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.internalFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
+        '  <div class="form-field"><label>Font Menu Internal</label><select id="d_int_font"><option value="Plus Jakarta Sans" ' + ((draft.internalFontFamily || 'Plus Jakarta Sans') === 'Plus Jakarta Sans' ? 'selected' : '') + '>Plus Jakarta Sans (Default)</option><option value="Orbitron" ' + (draft.internalFontFamily === 'Orbitron' ? 'selected' : '') + '>Cariles Style (Orbitron)</option><option value="Inter" ' + (draft.internalFontFamily === 'Inter' ? 'selected' : '') + '>Inter</option><option value="system-ui" ' + (draft.internalFontFamily === 'system-ui' ? 'selected' : '') + '>System Clean</option></select></div>',
         '  <div class="form-field"><label>Warna Font Menu Internal</label><input type="color" id="d_int_fcol" value="' + escapeHTML(draft.internalFontColor || '#f8fafc') + '" style="height:38px;padding:2px;"></div>',
         '</div>',
 
@@ -12672,7 +12854,7 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 <style id="sim-universal-contrast-css">
   /* ===== SIM SARPRAS V20: Cariles-Inspired Editorial Serif + Universal High-Contrast ===== */
   :root {
-    --font-display: 'Cariles', 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --font-display: 'Horizon Drift', 'Racing Sans One', 'Orbitron', 'Space Grotesk', sans-serif;
     --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 

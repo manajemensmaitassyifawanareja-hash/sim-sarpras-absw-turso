@@ -243,21 +243,90 @@
       font-weight: 800;
       line-height: 1.25;
     }
-    .done-room-box-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 14px;
+    .done-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .done-room-box {
-      border: 1.5px solid #86efac;
-      border-radius: 18px;
-      padding: 14px 16px;
-      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
-      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.08);
+    .done-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .done-summary-pill.ok { background: #ecfdf5; border-color: #86efac; color: #065f46; }
+    .done-summary-pill.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .done-summary-pill.danger { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+    .done-room-list {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 8px;
+    }
+    .done-room-list-head,
+    .done-room-row {
+      display: grid;
+      grid-template-columns: minmax(210px, 1.85fr) minmax(165px, 1.45fr) 74px 74px 132px minmax(220px, 1.35fr);
       gap: 10px;
+      align-items: center;
+    }
+    .done-room-list-head {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #065f46;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .done-room-list-head div.ta-c,
+    .done-room-row div.ta-c {
+      text-align: center;
+    }
+    .done-room-row {
+      border: 1.5px solid #bbf7d0;
+      border-left: 4px solid #059669;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, #ffffff 0%, #f0fdf4 100%);
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.06);
+      color: #0f172a;
+      font-size: 0.8rem;
+    }
+    .done-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+    .done-count-pill.done { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .done-count-pill.todo-zero { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .done-count-pill.todo-pos { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .done-row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: flex-end;
+    }
+    @media (max-width: 960px) {
+      .done-room-list-head { display: none; }
+      .done-room-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .done-room-row div.ta-c { text-align: left; }
+      .done-row-actions { justify-content: flex-start; }
     }
 
     /* BUILDING & ROOM + PER-ROOM TASK CHECKBOXES (ANTI-SCROLL-JUMP) */
@@ -609,10 +678,10 @@
       .btn { width: 100%; justify-content: center; border-radius: 999px; padding: 10px 16px; }
     }
   </style>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --font-display: 'Cariles', 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-display: 'Horizon Drift', 'Racing Sans One', 'Orbitron', 'Space Grotesk', sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --campus-emerald: #065f46;
   --campus-emerald-dark: #022c22;
@@ -923,6 +992,188 @@ body.dark-mode .theme-toggle-btn {
   }
 </style>
 
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Racing+Sans+One&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style id="sim-v22-neo-editorial-css">
+  :root {
+    --font-display: 'Horizon Drift', 'Racing Sans One', 'Orbitron', 'Space Grotesk', sans-serif;
+    --font-sans: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --neo-bg: #f5f4f1;
+    --neo-surface: #ffffff;
+    --neo-lilac: #f0d6f5;
+    --neo-lilac-strong: #e7c2f0;
+    --neo-mint: #d8efe8;
+    --neo-ink: #0b0b0d;
+    --neo-muted: #4b4b52;
+    --neo-border: 1.5px solid #0b0b0d;
+    --neo-radius-card: 26px;
+    --neo-radius-pill: 9999px;
+  }
+
+  html, body {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background-color: var(--neo-bg) !important;
+    color: var(--neo-ink) !important;
+  }
+
+  html.dark body,
+  body.dark-mode,
+  [data-theme="dark"] body {
+    background-color: #0e0e11 !important;
+    color: #f4f4f6 !important;
+  }
+
+  /* Sporty Futuristic Display Typography (Horizon Drift equivalent) */
+  h1, h2, .hero-title, .brand-title, .page-title, .display-font, .font-display {
+    font-family: 'Horizon Drift', 'Racing Sans One', 'Orbitron', 'Space Grotesk', sans-serif !important;
+    letter-spacing: 0.02em;
+    font-style: italic;
+  }
+
+  h3, h4, .card-title, .section-title {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Pill-shaped navigation, chips, search & buttons */
+  button,
+  .btn,
+  .pill,
+  .chip,
+  .tab-btn,
+  .nav-pill,
+  .filter-pill,
+  .badge,
+  .status-badge,
+  [class*="rounded-full"] {
+    border-radius: var(--neo-radius-pill);
+  }
+
+  /* Primary solid black pills (MENU / Active Category / Time Badge look) */
+  .btn-primary,
+  .tab-btn.active,
+  .nav-pill.active,
+  .filter-pill.active,
+  .menu-btn,
+  .pill-active {
+    background-color: #0b0b0d !important;
+    color: #ffffff !important;
+    border: 1.5px solid #0b0b0d !important;
+    box-shadow: none !important;
+  }
+  .btn-primary:hover,
+  .menu-btn:hover {
+    background-color: #232328 !important;
+    color: #f0d6f5 !important;
+  }
+
+  /* Outlined crisp pill inputs & search bars */
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="password"],
+  input[type="date"],
+  input[type="number"],
+  select {
+    border: 1.5px solid #0b0b0d !important;
+    border-radius: 9999px !important;
+    background-color: #ffffff !important;
+    color: #0b0b0d !important;
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  }
+  textarea {
+    border: 1.5px solid #0b0b0d !important;
+    border-radius: 20px !important;
+    background-color: #ffffff !important;
+    color: #0b0b0d !important;
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  }
+  html.dark input,
+  html.dark select,
+  html.dark textarea,
+  [data-theme="dark"] input,
+  [data-theme="dark"] select,
+  [data-theme="dark"] textarea {
+    background-color: #19191f !important;
+    color: #f4f4f6 !important;
+    border-color: rgba(240, 214, 245, 0.45) !important;
+  }
+
+  /* Soft Pastel & Crisp Editorial Cards */
+  .card,
+  .glass-card,
+  .panel,
+  .module-card,
+  .stat-card,
+  .hero-card,
+  .sejati-card,
+  .surface-card {
+    border-radius: var(--neo-radius-card) !important;
+    border: 1.5px solid rgba(11, 11, 13, 0.14) !important;
+    box-shadow: 0 2px 0 rgba(11, 11, 13, 0.05) !important;
+  }
+
+  /* Featured lavender hero/banner accent */
+  .hero-banner,
+  .hero-card,
+  .featured-card {
+    background: linear-gradient(155deg, #f0d6f5 0%, #f7e9fa 65%, #ffffff 100%) !important;
+    color: #0b0b0d !important;
+    border: 1.5px solid #0b0b0d !important;
+  }
+  .hero-banner *,
+  .hero-card *,
+  .featured-card * {
+    color: #0b0b0d;
+  }
+
+  /* Subtle mint secondary surface */
+  .mint-card,
+  .completed-strip {
+    background-color: var(--neo-mint) !important;
+    color: #0b0b0d !important;
+    border: 1.5px solid #0b0b0d !important;
+  }
+
+  /* Universal readability inside dark mode cards */
+  html.dark .card,
+  html.dark .glass-card,
+  html.dark .panel,
+  html.dark .module-card,
+  html.dark .stat-card,
+  [data-theme="dark"] .card,
+  [data-theme="dark"] .glass-card,
+  [data-theme="dark"] .panel {
+    background-color: #18181d !important;
+    color: #f4f4f6 !important;
+    border-color: rgba(240, 214, 245, 0.25) !important;
+  }
+
+  /* Crisp print contrast for Cetak Kartu & Cetak List (PDF) */
+  @media print {
+    html, body, *, *::before, *::after {
+      color: #0b0b0d !important;
+      background-image: none !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      background: #ffffff !important;
+    }
+    h1, h2, .hero-title, .brand-title, .display-font {
+      font-family: 'Horizon Drift', 'Racing Sans One', 'Orbitron', 'Space Grotesk', sans-serif !important;
+      color: #0b0b0d !important;
+    }
+  }
+</style>
+
 </head>
 <body>
 
@@ -1226,6 +1477,7 @@ body.dark-mode .theme-toggle-btn {
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-outline btn-sm" onclick="refreshCompletedRoomsPage5()">🔄 Muat Ulang Status Selesai</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrintCompletedList" style="border-color:#0f766e;color:#0f766e;font-weight:800;" onclick="printCompletedRoomsListPdf()">🧾 Cetak List (PDF)</button>
             <button type="button" class="btn btn-dark btn-sm" id="btnPrintAllCompletedRooms" onclick="printCompletedRoomsPdf('ALL')">🖨️ Cetak PDF Semua Ruangan Selesai</button>
           </div>
         </div>
@@ -2666,60 +2918,192 @@ body.dark-mode .theme-toggle-btn {
         }
       });
 
+      const topPrintListBtn = document.getElementById('btnPrintCompletedList');
       if (topPrintAllBtn) {
         topPrintAllBtn.textContent = `🖨️ Cetak PDF Semua Ruangan Selesai (${doneEntries.length} Ruangan)`;
         topPrintAllBtn.disabled = doneEntries.length === 0;
       }
+      if (topPrintListBtn) {
+        topPrintListBtn.textContent = `🧾 Cetak List (${doneEntries.length} Ruangan)`;
+        topPrintListBtn.disabled = doneEntries.length === 0;
+      }
+
+      window.__lastDoneSejatiEntries = doneEntries;
 
       if (!doneEntries.length) {
         boxWrap.innerHTML = `<div style="padding:22px;text-align:center;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:18px;color:#475569;font-size:0.86rem;">
           <strong>Belum ada ruangan yang selesai diperiksa &amp; dibersihkan.</strong><br/>
-          Setelah petugas lapangan mengisi dan menyimpan checklist ruangan di <strong>Portal Petugas Lapangan</strong> (atau upload CSV di Halaman 4), box ruangan selesai akan otomatis muncul di sini untuk dicetak ke PDF.
+          Setelah petugas lapangan mengisi dan menyimpan checklist ruangan di <strong>Portal Petugas Lapangan</strong> (atau upload CSV di Halaman 4), daftar ruangan selesai akan otomatis muncul di sini untuk dicetak ke PDF.
         </div>`;
         return;
       }
 
-      boxWrap.innerHTML = `<div class="done-room-box-grid">` + doneEntries.map((entry) => {
+      let sumDone = 0;
+      let sumTodo = 0;
+      let sumWithPhoto = 0;
+      let sumNoPhoto = 0;
+      const rowsHtml = doneEntries.map((entry) => {
         const r = entry.row;
         const totalAssigned = r.assigned_tasks.filter(Boolean).length;
         const totalChecked = r.assigned_tasks.reduce((acc, on, sIdx) => acc + (on && r.checked_tasks[sIdx] ? 1 : 0), 0);
+        const totalPending = Math.max(0, totalAssigned - totalChecked);
         const checkerName = r.checked_by || (entry.workers.join(', ') || r.assigned_pj_name || '-');
         const checkedTime = r.checked_at ? new Date(r.checked_at).toLocaleString('id-ID') : '-';
+        const hasPhoto = Boolean(r.evidence_data_url);
+        sumDone += totalChecked;
+        sumTodo += totalPending;
+        if (hasPhoto) sumWithPhoto += 1; else sumNoPhoto += 1;
+        const cleanRoom = String(r.room_name || 'Ruangan').replace(/[\\/:*?"<>|]+/g, ' ').trim();
+        const cleanPj = String(checkerName || 'PJ').replace(/^\[PJ Gedung:[^\]]*\]\s*/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim();
+        const ext = (String(r.evidence_file_name || '').match(/\.([a-zA-Z0-9]{2,5})$/) || ['', 'jpg'])[1];
 
         return `
-          <div class="done-room-box">
+          <div class="done-room-row">
             <div>
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
-                <div>
-                  <div style="font-size:0.72rem;font-weight:700;color:#475569;">${r.building}</div>
-                  <div style="font-size:1.05rem;font-weight:800;color:#064e3b;">🚪 ${r.room_name}</div>
-                </div>
-                <span class="badge-ok">✅ Selesai Dicek</span>
-              </div>
-              <div style="font-size:0.8rem;color:#334155;display:grid;gap:3px;margin-top:8px;">
-                <div><strong>Pemeriksa:</strong> ${checkerName}</div>
-                <div><strong>Progres Tugas:</strong> ${totalChecked}/${totalAssigned} kegiatan selesai ☑</div>
-                <div><strong>Waktu Selesai:</strong> ${checkedTime}</div>
-                <div><strong>Temuan / Catatan:</strong> ${r.chk_7_temuan_kerusakan || 'Aman (tidak ada kerusakan)'}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">
-                ${r.evidence_data_url
-                  ? `<a href="${r.evidence_data_url}" download="${String(r.room_name || 'Ruangan').replace(/[\\/:*?"<>|]+/g, ' ').trim()} - ${String(checkerName || 'PJ').replace(/^\[PJ Gedung:[^\]]*\]\s*/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim()}.${(String(r.evidence_file_name || '').match(/\.([a-zA-Z0-9]{2,5})$/) || ['', 'jpg'])[1]}" class="btn btn-outline btn-sm">📎 Unduh Foto Bukti</a>`
-                  : `<span style="font-size:0.73rem;font-weight:700;padding:4px 9px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">⚠️ Tanpa Foto Bukti</span>`}
-                ${r.chk_7_temuan_kerusakan ? `<button type="button" class="btn btn-outline btn-sm" onclick="syncDamageFromInternal(${entry.origIdx})">🚨 Jadikan Tiket SRP</button>` : ''}
-              </div>
+              <div style="font-size:0.7rem;font-weight:700;color:#475569;text-transform:uppercase;">${r.building || '-'}</div>
+              <div style="font-size:0.92rem;font-weight:800;color:#064e3b;">🚪 ${r.room_name || '-'}</div>
+              <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">🕒 ${checkedTime} · ${r.chk_7_temuan_kerusakan ? '⚠️ ' + r.chk_7_temuan_kerusakan : 'Aman (tidak ada kerusakan)'}</div>
             </div>
-            <div style="padding-top:8px;border-top:1px dashed #a7f3d0;display:grid;gap:6px;">
-              <button type="button" class="btn btn-success btn-sm" style="width:100%;justify-content:center;" onclick="printCompletedRoomsPdf('${r.id}')">
-                🖨️ Cetak / Simpan PDF Hasil Pemeriksaan
-              </button>
-              <button type="button" class="btn btn-sm" data-room-id="${r.id}" style="width:100%;justify-content:center;background:#fff1f2;color:#be123c;border:1px solid #fda4af;font-weight:700;" onclick="revertCompletedSejatiRoom(this.dataset.roomId)">
-                ↩️ Kembalikan ke Umum (Belum Selesai)
-              </button>
+            <div style="font-size:0.79rem;color:#1e293b;line-height:1.35;">
+              ${checkerName}
+            </div>
+            <div class="ta-c">
+              <span class="done-count-pill done" title="Tugas selesai">${totalChecked}</span>
+            </div>
+            <div class="ta-c">
+              <span class="done-count-pill ${totalPending > 0 ? 'todo-pos' : 'todo-zero'}" title="Tugas belum selesai">${totalPending}</span>
+            </div>
+            <div class="ta-c">
+              ${hasPhoto
+                ? `<a href="${r.evidence_data_url}" download="${cleanRoom} - ${cleanPj}.${ext}" class="btn btn-outline btn-sm" style="white-space:nowrap;">📎 Unduh Foto</a>`
+                : `<span style="display:inline-block;font-size:0.71rem;font-weight:700;padding:4px 8px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;white-space:nowrap;">⚠️ Tanpa Foto</span>`}
+            </div>
+            <div class="done-row-actions">
+              <button type="button" class="btn btn-success btn-sm" style="white-space:nowrap;" onclick="printCompletedRoomsPdf('${r.id}')">🖨️ Cetak PDF</button>
+              <button type="button" class="btn btn-sm" data-room-id="${r.id}" style="background:#fff1f2;color:#be123c;border:1px solid #fda4af;font-weight:700;white-space:nowrap;" onclick="revertCompletedSejatiRoom(this.dataset.roomId)">↩️ Kembalikan</button>
+              ${r.chk_7_temuan_kerusakan ? `<button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="syncDamageFromInternal(${entry.origIdx})">🚨 Tiket SRP</button>` : ''}
             </div>
           </div>
         `;
-      }).join('') + `</div>`;
+      }).join('');
+
+      boxWrap.innerHTML = `
+        <div class="done-summary-strip">
+          <span class="done-summary-pill ok">✅ ${doneEntries.length} Ruangan Selesai</span>
+          <span class="done-summary-pill ok">☑ ${sumDone} Tugas Selesai</span>
+          <span class="done-summary-pill ${sumTodo > 0 ? 'danger' : ''}">⏳ ${sumTodo} Tugas Belum</span>
+          <span class="done-summary-pill ok">📎 ${sumWithPhoto} Ada Foto</span>
+          <span class="done-summary-pill ${sumNoPhoto > 0 ? 'warn' : ''}">⚠️ ${sumNoPhoto} Tanpa Foto</span>
+        </div>
+        <div class="done-room-list">
+          <div class="done-room-list-head">
+            <div>Kamar / Ruangan</div>
+            <div>PJ / Pemeriksa</div>
+            <div class="ta-c">Selesai</div>
+            <div class="ta-c">Belum</div>
+            <div class="ta-c">Bukti Foto</div>
+            <div style="text-align:right;">Menu Aksi</div>
+          </div>
+          ${rowsHtml}
+        </div>
+      `;
+    }
+
+    function printCompletedRoomsListPdf() {
+      const doneEntries = Array.isArray(window.__lastDoneSejatiEntries) ? window.__lastDoneSejatiEntries : [];
+      if (!doneEntries.length) {
+        alert('Belum ada ruangan selesai untuk dicetak.');
+        return;
+      }
+      const w = window.open('', '_blank', 'width=1120,height=760');
+      if (!w) {
+        alert('Izinkan pop-up di browser Anda untuk mencetak rekap list SEJATI.');
+        return;
+      }
+      const esc = (s) => String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      let sumDone = 0, sumTodo = 0, sumWithPhoto = 0, sumNoPhoto = 0;
+      const bodyRows = doneEntries.map((entry, idx) => {
+        const r = entry.row;
+        const totalAssigned = r.assigned_tasks.filter(Boolean).length;
+        const totalChecked = r.assigned_tasks.reduce((acc, on, sIdx) => acc + (on && r.checked_tasks[sIdx] ? 1 : 0), 0);
+        const totalPending = Math.max(0, totalAssigned - totalChecked);
+        const checkerName = r.checked_by || (entry.workers.join(', ') || r.assigned_pj_name || '-');
+        const checkedTime = r.checked_at ? new Date(r.checked_at).toLocaleString('id-ID') : '-';
+        const hasPhoto = Boolean(r.evidence_data_url);
+        sumDone += totalChecked;
+        sumTodo += totalPending;
+        if (hasPhoto) sumWithPhoto += 1; else sumNoPhoto += 1;
+        return `<tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${esc(r.building || '-')}</td>
+          <td><strong>${esc(r.room_name || '-')}</strong></td>
+          <td>${esc(checkerName)}</td>
+          <td style="text-align:center;font-weight:700;color:#166534;">${totalChecked}</td>
+          <td style="text-align:center;font-weight:700;color:${totalPending > 0 ? '#b91c1c' : '#475569'};">${totalPending}</td>
+          <td style="text-align:center;">${hasPhoto ? 'Ada Foto' : 'Tanpa Foto'}</td>
+          <td style="font-size:10px;">${esc(checkedTime)}</td>
+          <td style="font-size:10px;">${esc(r.chk_7_temuan_kerusakan || 'Aman')}</td>
+        </tr>`;
+      }).join('');
+      const printedAt = new Date().toLocaleString('id-ID');
+      const html = `<!doctype html>
+      <html lang="id">
+      <head>
+        <meta charset="utf-8"/>
+        <title>Rekap List Ruangan Selesai SEJATI</title>
+        <style>
+          @page { size: A4 landscape; margin: 10mm; }
+          * { box-sizing: border-box; }
+          body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 12px; background: #fff; }
+          h1 { font-size: 16px; margin: 0 0 4px; color: #064e3b; }
+          .meta { font-size: 11px; color: #475569; margin-bottom: 10px; }
+          .summary { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-size: 11px; font-weight: 700; }
+          .summary span { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 10px; background: #f8fafc; }
+          table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+          th { background: #065f46; color: #fff; padding: 6px 6px; border: 1px solid #064e3b; text-align: left; }
+          td { padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: top; }
+          tr:nth-child(even) td { background: #f8fafc; }
+          .no-print { margin-bottom: 10px; }
+          @media print { .no-print { display: none; } body { padding: 0; } }
+        </style>
+      </head>
+      <body>
+        <div class="no-print">
+          <button onclick="window.print()" style="padding:6px 14px;background:#065f46;color:#fff;border:0;border-radius:6px;font-weight:700;cursor:pointer;">🖨️ Cetak / Simpan PDF</button>
+        </div>
+        <h1>REKAPITULASI LIST RUANGAN SELESAI KERJA BAKTI "SEJATI"</h1>
+        <div class="meta">SMAIT As-Syifa Boarding School Wanareja – Subang · Dicetak: ${esc(printedAt)}</div>
+        <div class="summary">
+          <span>Total Ruangan Selesai: ${doneEntries.length}</span>
+          <span>Total Tugas Selesai: ${sumDone}</span>
+          <span>Total Tugas Belum: ${sumTodo}</span>
+          <span>Ada Foto: ${sumWithPhoto}</span>
+          <span>Tanpa Foto: ${sumNoPhoto}</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32px;text-align:center;">No</th>
+              <th>Gedung</th>
+              <th>Kamar / Ruangan</th>
+              <th>PJ / Pemeriksa</th>
+              <th style="width:58px;text-align:center;">Selesai</th>
+              <th style="width:56px;text-align:center;">Belum</th>
+              <th style="width:74px;text-align:center;">Bukti Foto</th>
+              <th style="width:112px;">Waktu Selesai</th>
+              <th>Temuan / Catatan</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      </body>
+      </html>`;
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      w.focus();
+      setTimeout(() => { try { w.print(); } catch (_) {} }, 350);
     }
 
     async function revertCompletedSejatiRoom(roomChecklistId) {
