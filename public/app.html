@@ -1951,11 +1951,11 @@ body.dark-mode .theme-toggle-btn {
 })();
 </script>
 
-<style id="sim-dark-teal-glass-theme">/* Cleared cleanly for Mint Studio V29 */</style>
+<style id="sim-dark-teal-glass-theme">/* Cleared for Simple Clean V30 */</style>
 
-<style id="sim-dark-teal-hero-css">/* Cleared cleanly for Mint Studio V29 */</style>
+<style id="sim-dark-teal-hero-css">/* Cleared for Simple Clean V30 */</style>
 
-<style id="sim-dark-teal-contrast-fix">/* Cleared cleanly for Mint Studio V29 */</style>
+<style id="sim-dark-teal-contrast-fix">/* Cleared for Simple Clean V30 */</style>
 
 <style id="sim-urgent-qr-css">
   #simPersistentQrOverlay {
@@ -2372,6 +2372,15 @@ body.dark-mode .theme-toggle-btn {
   }
 
   /* ===== MODUL 1: LAYANAN TEKNIS, WORK ORDER & RESERVASI ===== */
+  
+  function autoAssignWorkerByBuilding(buildingName) {
+    const b = String(buildingName || '').toUpperCase();
+    if (b.includes('MASJID')) return 'BIMO ADI PRADANA & YUDI RAHMAN';
+    if (b.includes('ASRAMA')) return 'YUDI RAHMAN';
+    return 'BIMO ADI PRADANA';
+  }
+  window.autoAssignWorkerByBuilding = autoAssignWorkerByBuilding;
+
   function renderPelaporanPeminjamanModule(tab) {
     if (tab) activePpTab = tab;
     const validTabs = ['reports', 'operational', 'borrow_sarana', 'borrow_ruangan', 'workorders', 'wo_done'];
@@ -10979,9 +10988,9 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   }
 })();
 </script>
-<script id="sim-dark-teal-glass-js">/* Cleared cleanly for Mint Studio V29 */</script>
+<script id="sim-dark-teal-glass-js">/* Cleared for Simple Clean V30 */</script>
 
-<script id="sim-dark-teal-contrast-js">/* Cleared cleanly for Mint Studio V29 */</script>
+<script id="sim-dark-teal-contrast-js">/* Cleared for Simple Clean V30 */</script>
 
 <script id="sim-urgent-qr-js">
 (function() {
@@ -11136,21 +11145,22 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 </script>
 
 
-<style id="sim-focus-page-css">/* Cleared cleanly for Mint Studio V29 */</style>
+<style id="sim-focus-page-css">/* Cleared for Simple Clean V30 */</style>
 
-<script id="sim-focus-page-js">/* Cleared cleanly for Mint Studio V29 */</script>
+<script id="sim-focus-page-js">/* Cleared for Simple Clean V30 */</script>
 
-<style id="sim-neu-bento-surface-css">/* Cleared cleanly for Mint Studio V29 */</style>
+<style id="sim-neu-bento-surface-css">/* Cleared for Simple Clean V30 */</style>
 
-<script id="sim-neu-bento-surface-js">/* Cleared cleanly for Mint Studio V29 */</script>
+<script id="sim-neu-bento-surface-js">/* Cleared for Simple Clean V30 */</script>
 
-<style id="mint-studio-v29-css">
+<style id="sim-simple-clean-v30-css">
   /* =====================================================================
-     SIM SARPRAS V29 — MINT STUDIO CLEAN & PROPORTIONAL
-     - Clean base (zero leftover dark-teal / neumorph / focus-overlay conflicts)
-     - Fixed proportional Left Vertical Sidebar for BOTH Public & Internal
-     - Plus Jakarta Sans ONLY (zero serif, zero italic)
-     - Complete Light (Cerah) & Dark (Gelap) theme across ALL 13 modules
+     SIM SARPRAS V30 — SIMPLE & CLEAN (INSPIRED BY SIM PEMBINAAN PUTRA)
+     - Clean outline SVG icons (no cluttered emojis)
+     - Tiny icon-only Light/Dark toggle (Sun / Moon)
+     - Real 2-column proportional sidebar for Public & Internal
+     - Plus Jakarta Sans ONLY
+     - Fixed autoAssignWorkerByBuilding() & fixed <select> rendering
      ===================================================================== */
   :root, html, body {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
@@ -11158,11 +11168,19 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
     --primary: #0d9488;
     --primary-dark: #0f766e;
-    --mint-grad: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
-    --mint-border: rgba(13, 148, 136, 0.16);
-    --mint-border-dark: rgba(94, 234, 212, 0.18);
-    --mint-shadow: 0 8px 24px -10px rgba(13, 148, 136, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
-    --mint-shadow-dark: 0 12px 30px -12px rgba(0, 0, 0, 0.52);
+    --mint-grad: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+    --line-light: #e2e8f0;
+    --line-dark: rgba(148, 163, 184, 0.18);
+    --surface-light: #ffffff;
+    --surface-dark: #0f1b1d;
+    --canvas-light: #f4f7f7;
+    --canvas-dark: #081113;
+    --text-light: #0f172a;
+    --muted-light: #64748b;
+    --text-dark: #f1f5f9;
+    --muted-dark: #94a3b8;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+    --shadow-dark: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -11174,19 +11192,15 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     font-style: normal !important;
   }
 
-  /* Subtle thin scrollbars */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(13, 148, 136, 0.25) transparent;
-  }
-  ::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
+  /* Thin subtle scrollbar */
+  * { scrollbar-width: thin; scrollbar-color: rgba(100, 116, 139, 0.28) transparent; }
+  ::-webkit-scrollbar { width: 5px !important; height: 5px !important; }
   ::-webkit-scrollbar-track { background: transparent !important; }
-  ::-webkit-scrollbar-thumb { background: rgba(13, 148, 136, 0.26) !important; border-radius: 999px !important; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(13, 148, 136, 0.48) !important; }
-  body.ms-dark * { scrollbar-color: rgba(94, 234, 212, 0.25) transparent; }
-  body.ms-dark ::-webkit-scrollbar-thumb { background: rgba(94, 234, 212, 0.25) !important; }
+  ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.28) !important; border-radius: 999px !important; }
+  body.ms-dark * { scrollbar-color: rgba(148, 163, 184, 0.26) transparent; }
+  body.ms-dark ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.26) !important; }
 
-  /* Canvas Background */
+  /* Canvas */
   html, body {
     margin: 0 !important;
     padding: 0 !important;
@@ -11195,129 +11209,137 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   }
   body,
   body:not(.ms-dark):not([data-theme="dark"]) {
-    background:
-      radial-gradient(circle at 4% 6%, rgba(45, 212, 191, 0.16), transparent 34%),
-      radial-gradient(circle at 96% 8%, rgba(56, 189, 248, 0.12), transparent 32%),
-      #f1fbf9 !important;
-    color: #0f172a !important;
+    background: var(--canvas-light) !important;
+    color: var(--text-light) !important;
     -webkit-font-smoothing: antialiased;
   }
   body.ms-dark,
   body.sn-dark,
   body[data-theme="dark"] {
-    background:
-      radial-gradient(circle at 4% 6%, rgba(20, 184, 166, 0.16), transparent 34%),
-      radial-gradient(circle at 96% 8%, rgba(14, 165, 233, 0.12), transparent 32%),
-      #071314 !important;
-    color: #f0fdfa !important;
+    background: var(--canvas-dark) !important;
+    color: var(--text-dark) !important;
   }
 
-  /* Kill any stray old banners */
-  .sn-hero-card, .sn-toolbar, #simFocusNavBar, #simTealHeroBanner {
-    display: none !important;
+  /* Hide any stray old hero/focus overlays */
+  .sn-hero-card, .sn-toolbar, #simFocusNavBar, #simTealHeroBanner { display: none !important; }
+
+  /* Minimalist SVG icon helper */
+  .sp-ico {
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px !important;
+    min-height: 17px !important;
+    display: inline-block !important;
+    flex: 0 0 17px !important;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+  }
+  .sp-ico-sm {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    min-height: 15px !important;
+    flex: 0 0 15px !important;
   }
 
-  /* ---- PUBLIC PORTAL LAYOUT ---- */
+  /* ---- PUBLIC PORTAL ---- */
   body .public-header-wrap {
-    max-width: 1480px !important;
+    max-width: 1460px !important;
     margin: 0 auto !important;
-    padding: 16px 20px 0 !important;
+    padding: 14px 18px 0 !important;
   }
   body .public-body-shell {
-    max-width: 1480px !important;
+    max-width: 1460px !important;
     margin: 0 auto !important;
-    padding: 16px 20px 40px !important;
+    padding: 14px 18px 36px !important;
   }
   @media (min-width: 901px) {
     body .public-body-shell {
       display: grid !important;
-      grid-template-columns: 268px minmax(0, 1fr) !important;
-      gap: 20px !important;
+      grid-template-columns: 256px minmax(0, 1fr) !important;
+      gap: 18px !important;
       align-items: start !important;
     }
     body #pubSidebar {
       grid-column: 1 !important;
       grid-row: 1 / span 12 !important;
       position: sticky !important;
-      top: 16px !important;
+      top: 14px !important;
       display: flex !important;
       flex-direction: column !important;
-      gap: 6px !important;
-      width: 268px !important;
-      max-height: calc(100vh - 32px) !important;
+      gap: 4px !important;
+      width: 256px !important;
+      max-height: calc(100vh - 28px) !important;
       overflow-y: auto !important;
-      padding: 16px 14px !important;
+      padding: 14px 12px !important;
       margin: 0 !important;
-      border-radius: 22px !important;
-      background: #ffffff !important;
-      border: 1px solid var(--mint-border) !important;
-      box-shadow: var(--mint-shadow) !important;
+      border-radius: 16px !important;
+      background: var(--surface-light) !important;
+      border: 1px solid var(--line-light) !important;
+      box-shadow: var(--shadow-sm) !important;
     }
-    body.ms-dark #pubSidebar,
-    body[data-theme="dark"] #pubSidebar {
-      background: #0e1f21 !important;
-      border-color: var(--mint-border-dark) !important;
-      box-shadow: var(--mint-shadow-dark) !important;
+    body.ms-dark #pubSidebar {
+      background: var(--surface-dark) !important;
+      border-color: var(--line-dark) !important;
+      box-shadow: var(--shadow-dark) !important;
     }
     body .public-body-shell > *:not(#pubSidebar) {
       grid-column: 2 !important;
       width: 100% !important;
       min-width: 0 !important;
     }
-    body #publicPageViewport {
-      display: block !important;
-      width: 100% !important;
-      min-width: 0 !important;
-    }
   }
 
-  /* ---- INTERNAL DASHBOARD LAYOUT ---- */
+  /* ---- INTERNAL DASHBOARD ---- */
   @media (min-width: 901px) {
     body .internal-shell {
       display: grid !important;
-      grid-template-columns: 270px minmax(0, 1fr) !important;
-      gap: 20px !important;
+      grid-template-columns: 260px minmax(0, 1fr) !important;
+      gap: 18px !important;
       align-items: start !important;
-      max-width: 1580px !important;
+      max-width: 1560px !important;
       width: 100% !important;
       margin: 0 auto !important;
-      padding: 16px 20px 36px !important;
+      padding: 14px 18px 32px !important;
       min-height: 100vh !important;
       background: transparent !important;
     }
     body #leftSidebar {
       grid-column: 1 !important;
       position: sticky !important;
-      top: 16px !important;
+      top: 14px !important;
       transform: none !important;
       display: flex !important;
       flex-direction: column !important;
-      gap: 10px !important;
-      width: 270px !important;
-      min-width: 270px !important;
-      max-width: 270px !important;
-      height: calc(100vh - 32px) !important;
-      max-height: calc(100vh - 32px) !important;
+      gap: 8px !important;
+      width: 260px !important;
+      min-width: 260px !important;
+      max-width: 260px !important;
+      height: calc(100vh - 28px) !important;
+      max-height: calc(100vh - 28px) !important;
       overflow: hidden !important;
-      padding: 16px 14px !important;
+      padding: 14px 12px !important;
       margin: 0 !important;
-      border-radius: 22px !important;
-      background: #ffffff !important;
-      border: 1px solid var(--mint-border) !important;
-      box-shadow: var(--mint-shadow) !important;
+      border-radius: 16px !important;
+      background: var(--surface-light) !important;
+      border: 1px solid var(--line-light) !important;
+      box-shadow: var(--shadow-sm) !important;
       z-index: 20 !important;
     }
-    body.ms-dark #leftSidebar,
-    body[data-theme="dark"] #leftSidebar {
-      background: #0e1f21 !important;
-      border-color: var(--mint-border-dark) !important;
-      box-shadow: var(--mint-shadow-dark) !important;
+    body.ms-dark #leftSidebar {
+      background: var(--surface-dark) !important;
+      border-color: var(--line-dark) !important;
+      box-shadow: var(--shadow-dark) !important;
     }
     body .internal-main {
       grid-column: 2 !important;
       display: flex !important;
       flex-direction: column !important;
-      gap: 16px !important;
+      gap: 14px !important;
       width: 100% !important;
       min-width: 0 !important;
       margin: 0 !important;
@@ -11326,87 +11348,105 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     body #btnToggleSidebar { display: none !important; }
   }
 
-  /* ---- Sidebar Internals ---- */
+  /* ---- Sidebar Brand / Logos / User / Nav / Footer ---- */
   #leftSidebar .sidebar-brand {
     flex: 0 0 auto !important;
-    padding: 4px 6px 12px !important;
-    border-bottom: 1px solid rgba(13, 148, 136, 0.14) !important;
+    padding: 4px 4px 10px !important;
+    border-bottom: 1px solid var(--line-light) !important;
     text-align: left !important;
     background: transparent !important;
   }
+  body.ms-dark #leftSidebar .sidebar-brand { border-bottom-color: var(--line-dark) !important; }
+  /* Clean logo row without harsh dark navy box */
+  #leftSidebar .sidebar-brand > div:first-child,
+  #leftSidebar .official-logos-row,
+  #leftSidebar .logo-strip {
+    background: transparent !important;
+    padding: 2px 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
   #leftSidebar .sidebar-brand h1 {
-    font-size: 16px !important;
+    font-size: 14.5px !important;
     font-weight: 800 !important;
     line-height: 1.25 !important;
-    margin: 8px 0 2px !important;
-    color: #0d9488 !important;
+    margin: 6px 0 2px !important;
+    color: var(--primary-dark) !important;
   }
   body.ms-dark #leftSidebar .sidebar-brand h1 { color: #2dd4bf !important; }
   #leftSidebar .sidebar-brand p {
     font-size: 11px !important;
     font-weight: 500 !important;
-    line-height: 1.35 !important;
+    line-height: 1.3 !important;
     margin: 0 !important;
-    color: #64748b !important;
+    color: var(--muted-light) !important;
   }
-  body.ms-dark #leftSidebar .sidebar-brand p { color: #94b5b2 !important; }
+  body.ms-dark #leftSidebar .sidebar-brand p { color: var(--muted-dark) !important; }
 
   #leftSidebar .sidebar-user-box {
     flex: 0 0 auto !important;
-    padding: 10px 12px !important;
-    border-radius: 14px !important;
-    background: #f0fdfa !important;
-    border: 1px solid rgba(13, 148, 136, 0.16) !important;
-    color: #0f172a !important;
-    font-size: 12.5px !important;
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
+    background: #f8fafc !important;
+    border: 1px solid var(--line-light) !important;
+    color: var(--text-light) !important;
+    font-size: 12px !important;
   }
   body.ms-dark #leftSidebar .sidebar-user-box {
-    background: rgba(20, 184, 166, 0.10) !important;
-    border-color: rgba(94, 234, 212, 0.22) !important;
-    color: #f0fdfa !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: var(--line-dark) !important;
+    color: var(--text-dark) !important;
   }
 
   #leftSidebar .sidebar-nav {
     display: flex !important;
     flex-direction: column !important;
-    gap: 4px !important;
+    gap: 2px !important;
     width: 100% !important;
     flex: 1 1 auto !important;
     min-height: 0 !important;
     overflow-y: auto !important;
-    padding-right: 4px !important;
+    padding-right: 2px !important;
   }
 
   #leftSidebar .sidebar-footer {
     flex: 0 0 auto !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 7px !important;
-    padding-top: 10px !important;
-    border-top: 1px solid rgba(13, 148, 136, 0.14) !important;
+    gap: 6px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid var(--line-light) !important;
   }
+  body.ms-dark #leftSidebar .sidebar-footer { border-top-color: var(--line-dark) !important; }
   #leftSidebar .sidebar-footer a,
   #leftSidebar .sidebar-footer button {
     width: 100% !important;
+    min-height: 34px !important;
+    display: inline-flex !important;
+    align-items: center !important;
     justify-content: center !important;
-    min-height: 36px !important;
+    gap: 7px !important;
+    font-size: 12px !important;
+    border-radius: 9px !important;
   }
 
   #pubSidebar::before {
-    content: "SIM Sarpras • Menu Umum";
+    content: "MENU UTAMA";
     display: block;
-    font-size: 13px;
+    font-size: 10.5px;
     font-weight: 800;
-    color: #0d9488;
-    padding: 2px 10px 10px;
-    border-bottom: 1px solid rgba(13, 148, 136, 0.14);
-    margin-bottom: 6px;
+    letter-spacing: 0.06em;
+    color: var(--muted-light);
+    padding: 4px 10px 8px;
+    border-bottom: 1px solid var(--line-light);
+    margin-bottom: 4px;
   }
   body.ms-dark #pubSidebar::before {
-    color: #2dd4bf;
-    border-bottom-color: rgba(94, 234, 212, 0.16);
+    color: var(--muted-dark);
+    border-bottom-color: var(--line-dark);
   }
 
+  /* ---- Sidebar Menu Items (clean SIM Pembinaan style) ---- */
   #pubSidebar .sidebar-item,
   #leftSidebar .sidebar-item {
     display: flex !important;
@@ -11414,20 +11454,20 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     justify-content: space-between !important;
     gap: 8px !important;
     width: 100% !important;
-    min-height: 39px !important;
-    padding: 8px 11px !important;
-    border-radius: 11px !important;
+    min-height: 36px !important;
+    padding: 7px 10px !important;
+    border-radius: 9px !important;
     border: 1px solid transparent !important;
     background: transparent !important;
     box-shadow: none !important;
     color: #334155 !important;
-    font-size: 12.6px !important;
+    font-size: 12.5px !important;
     font-weight: 600 !important;
-    line-height: 1.28 !important;
+    line-height: 1.25 !important;
     text-align: left !important;
     cursor: pointer !important;
     flex-shrink: 0 !important;
-    transition: all 0.15s ease !important;
+    transition: background 0.14s ease, color 0.14s ease !important;
   }
   #pubSidebar .sidebar-item .sidebar-item-left,
   #leftSidebar .sidebar-item .sidebar-item-left {
@@ -11442,50 +11482,49 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   }
   #pubSidebar .sidebar-item:hover,
   #leftSidebar .sidebar-item:hover {
-    background: rgba(13, 148, 136, 0.09) !important;
-    color: #0f766e !important;
+    background: rgba(13, 148, 136, 0.08) !important;
+    color: var(--primary-dark) !important;
   }
   body.ms-dark #pubSidebar .sidebar-item:hover,
   body.ms-dark #leftSidebar .sidebar-item:hover {
-    background: rgba(45, 212, 191, 0.12) !important;
+    background: rgba(45, 212, 191, 0.10) !important;
     color: #5eead4 !important;
   }
   #pubSidebar .sidebar-item.active,
   #leftSidebar .sidebar-item.active {
-    background: var(--mint-grad) !important;
+    background: #0d9488 !important;
     color: #ffffff !important;
     font-weight: 700 !important;
-    box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.5) !important;
   }
   #pubSidebar .sidebar-item.active *,
   #leftSidebar .sidebar-item.active * {
     color: #ffffff !important;
+    stroke: #ffffff !important;
   }
 
-  /* ---- Sleek Single-Row Internal Topbar ---- */
+  /* ---- Sleek Single-Row Topbar (FIXED <select> display!) ---- */
   .internal-topbar {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     flex-wrap: nowrap !important;
-    gap: 12px !important;
+    gap: 10px !important;
     width: 100% !important;
-    min-height: 58px !important;
-    padding: 10px 18px !important;
+    min-height: 52px !important;
+    padding: 8px 14px !important;
     margin: 0 !important;
-    border-radius: 18px !important;
-    background: #ffffff !important;
-    border: 1px solid var(--mint-border) !important;
-    box-shadow: var(--mint-shadow) !important;
+    border-radius: 14px !important;
+    background: var(--surface-light) !important;
+    border: 1px solid var(--line-light) !important;
+    box-shadow: var(--shadow-sm) !important;
     position: sticky !important;
-    top: 16px !important;
+    top: 14px !important;
     z-index: 15 !important;
   }
-  body.ms-dark .internal-topbar,
-  body[data-theme="dark"] .internal-topbar {
-    background: #0e1f21 !important;
-    border-color: var(--mint-border-dark) !important;
-    box-shadow: var(--mint-shadow-dark) !important;
+  body.ms-dark .internal-topbar {
+    background: var(--surface-dark) !important;
+    border-color: var(--line-dark) !important;
+    box-shadow: var(--shadow-dark) !important;
   }
   .internal-topbar > div {
     display: flex !important;
@@ -11495,70 +11534,88 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   }
   .internal-topbar .js-live-clock {
     font-size: 12px !important;
-    font-weight: 700 !important;
-    color: #0f766e !important;
+    font-weight: 600 !important;
+    color: var(--muted-light) !important;
     white-space: nowrap !important;
   }
-  body.ms-dark .internal-topbar .js-live-clock { color: #5eead4 !important; }
+  body.ms-dark .internal-topbar .js-live-clock { color: var(--muted-dark) !important; }
   .internal-topbar button,
-  .internal-topbar select,
   .internal-topbar a {
     white-space: nowrap !important;
     width: auto !important;
     flex: 0 0 auto !important;
-    height: 35px !important;
-    padding: 0 12px !important;
-    border-radius: 10px !important;
+    height: 34px !important;
+    padding: 0 11px !important;
+    border-radius: 9px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 6px !important;
     font-size: 12px !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
     line-height: 1 !important;
   }
+  /* CRITICAL FIX: <select> MUST be display: inline-block (NOT inline-flex) so Chrome never splits/doubles it! */
+  .internal-topbar select,
+  #masterContextSelect {
+    display: inline-block !important;
+    width: auto !important;
+    min-width: 150px !important;
+    height: 34px !important;
+    padding: 0 28px 0 10px !important;
+    border-radius: 9px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 32px !important;
+    cursor: pointer !important;
+    vertical-align: middle !important;
+    flex: 0 0 auto !important;
+  }
 
-  /* ---- Cerah / Gelap Toggle ---- */
+  /* ---- Compact SMALL ICON-ONLY Dark / Light Toggle (Sun & Moon icons only!) ---- */
   #msToneWrap {
     display: inline-flex !important;
     align-items: center !important;
     gap: 2px !important;
     padding: 3px !important;
-    border-radius: 9999px !important;
-    background: #e6f7f5 !important;
-    border: 1px solid rgba(13, 148, 136, 0.18) !important;
+    border-radius: 999px !important;
+    background: #f1f5f9 !important;
+    border: 1px solid var(--line-light) !important;
     flex: 0 0 auto !important;
   }
   body.ms-dark #msToneWrap {
-    background: #0a1b1d !important;
-    border-color: rgba(94, 234, 212, 0.24) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: var(--line-dark) !important;
   }
   #msToneWrap.ms-floating {
     position: fixed !important;
     top: 14px !important;
     right: 16px !important;
     z-index: 9500 !important;
-    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.25) !important;
+    box-shadow: var(--shadow-sm) !important;
   }
   .ms-tone-btn {
     border: none !important;
     background: transparent !important;
-    padding: 0 10px !important;
-    height: 27px !important;
-    border-radius: 9999px !important;
-    font-size: 11.5px !important;
-    font-weight: 700 !important;
-    color: #334155 !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #64748b !important;
     cursor: pointer !important;
-    white-space: nowrap !important;
+    transition: all 0.14s ease !important;
   }
-  body.ms-dark .ms-tone-btn { color: #94b5b2 !important; }
+  body.ms-dark .ms-tone-btn { color: #94a3b8 !important; }
   .ms-tone-btn.active {
-    background: var(--mint-grad) !important;
+    background: #0d9488 !important;
     color: #ffffff !important;
   }
 
-  /* ---- Headings, KPI Cards, Provider Cards, Panels (LIGHT & DARK!) ---- */
+  /* ---- Cards, Titles, KPIs, Provider Cards ---- */
   .dashboard-title,
   .public-panel-header {
     display: flex !important;
@@ -11566,32 +11623,23 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     justify-content: space-between !important;
     flex-wrap: wrap !important;
     gap: 10px !important;
-    margin-bottom: 14px !important;
+    margin-bottom: 12px !important;
   }
   body:not(.ms-dark):not([data-theme="dark"]) .dashboard-title h2,
-  body:not(.ms-dark):not([data-theme="dark"]) .public-panel-header h2 {
-    color: #0f172a !important;
-  }
+  body:not(.ms-dark):not([data-theme="dark"]) .public-panel-header h2 { color: var(--text-light) !important; }
   body:not(.ms-dark):not([data-theme="dark"]) .dashboard-title p,
-  body:not(.ms-dark):not([data-theme="dark"]) .public-panel-header p {
-    color: #475569 !important;
-  }
+  body:not(.ms-dark):not([data-theme="dark"]) .public-panel-header p { color: var(--muted-light) !important; }
   body.ms-dark .dashboard-title h2,
-  body.ms-dark .public-panel-header h2 {
-    color: #f0fdfa !important;
-  }
+  body.ms-dark .public-panel-header h2 { color: var(--text-dark) !important; }
   body.ms-dark .dashboard-title p,
-  body.ms-dark .public-panel-header p {
-    color: #94b5b2 !important;
-  }
+  body.ms-dark .public-panel-header p { color: var(--muted-dark) !important; }
 
   .card, .stat-card, .kpi-card, .pub-stat-card,
   .provider-card, .wo-card, .area-filter-wrap,
-  .public-panel, .module-panel, .inline-form-box,
-  .modal-card, .modal-content {
-    border-radius: 18px !important;
-    border: 1px solid var(--mint-border) !important;
-    box-shadow: var(--mint-shadow) !important;
+  .public-panel, .module-panel, .modal-card, .modal-content {
+    border-radius: 14px !important;
+    border: 1px solid var(--line-light) !important;
+    box-shadow: var(--shadow-sm) !important;
   }
   body:not(.ms-dark):not([data-theme="dark"]) .card,
   body:not(.ms-dark):not([data-theme="dark"]) .stat-card,
@@ -11604,23 +11652,19 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   body:not(.ms-dark):not([data-theme="dark"]) .module-panel,
   body:not(.ms-dark):not([data-theme="dark"]) .modal-card,
   body:not(.ms-dark):not([data-theme="dark"]) .modal-content {
-    background: #ffffff !important;
-    color: #0f172a !important;
+    background: var(--surface-light) !important;
+    color: var(--text-light) !important;
   }
   body:not(.ms-dark):not([data-theme="dark"]) .stat-card h3,
   body:not(.ms-dark):not([data-theme="dark"]) .pub-stat-card strong,
   body:not(.ms-dark):not([data-theme="dark"]) .provider-card h3,
   body:not(.ms-dark):not([data-theme="dark"]) .provider-card h3 span {
-    color: #0f172a !important;
+    color: var(--text-light) !important;
   }
   body:not(.ms-dark):not([data-theme="dark"]) .stat-card p,
   body:not(.ms-dark):not([data-theme="dark"]) .stat-sub,
-  body:not(.ms-dark):not([data-theme="dark"]) .meter-label {
-    color: #475569 !important;
-  }
-  body:not(.ms-dark):not([data-theme="dark"]) .meter-track {
-    background: #e2e8f0 !important;
-  }
+  body:not(.ms-dark):not([data-theme="dark"]) .meter-label { color: var(--muted-light) !important; }
+  body:not(.ms-dark):not([data-theme="dark"]) .meter-track { background: #e2e8f0 !important; }
 
   body.ms-dark .card,
   body.ms-dark .stat-card,
@@ -11633,96 +11677,80 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   body.ms-dark .module-panel,
   body.ms-dark .modal-card,
   body.ms-dark .modal-content {
-    background: #0e1f21 !important;
-    border-color: var(--mint-border-dark) !important;
-    color: #f0fdfa !important;
-    box-shadow: var(--mint-shadow-dark) !important;
+    background: var(--surface-dark) !important;
+    border-color: var(--line-dark) !important;
+    color: var(--text-dark) !important;
+    box-shadow: var(--shadow-dark) !important;
   }
   body.ms-dark .stat-card h3,
   body.ms-dark .pub-stat-card strong,
   body.ms-dark .provider-card h3,
-  body.ms-dark .provider-card h3 span {
-    color: #f0fdfa !important;
-  }
+  body.ms-dark .provider-card h3 span { color: var(--text-dark) !important; }
   body.ms-dark .stat-card p,
   body.ms-dark .stat-sub,
-  body.ms-dark .meter-label {
-    color: #94b5b2 !important;
-  }
-  body.ms-dark .meter-track {
-    background: rgba(255, 255, 255, 0.12) !important;
-  }
+  body.ms-dark .meter-label { color: var(--muted-dark) !important; }
+  body.ms-dark .meter-track { background: rgba(255, 255, 255, 0.12) !important; }
 
-  /* ---- Stats Grid Proportions ---- */
   .stats-grid {
     display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
-    gap: 14px !important;
-    margin-bottom: 16px !important;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+    gap: 12px !important;
+    margin-bottom: 14px !important;
   }
-  .stat-card {
-    padding: 16px 18px !important;
-  }
-  .stat-card h3 {
-    font-size: 28px !important;
-    font-weight: 800 !important;
-    margin: 8px 0 4px !important;
-    line-height: 1.1 !important;
-  }
-  .stat-card-top {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-  }
+  .stat-card { padding: 14px 16px !important; }
+  .stat-card h3 { font-size: 26px !important; font-weight: 800 !important; margin: 6px 0 2px !important; }
   .stat-icon {
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 11px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: #ecfdf5 !important;
-    font-size: 16px !important;
+    width: 32px !important; height: 32px !important;
+    border-radius: 9px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    background: #f0fdfa !important; color: #0d9488 !important;
   }
-  body.ms-dark .stat-icon {
-    background: rgba(20, 184, 166, 0.16) !important;
-  }
+  body.ms-dark .stat-icon { background: rgba(20, 184, 166, 0.14) !important; color: #2dd4bf !important; }
 
-  /* ---- Sub-tabs ---- */
+  /* ---- Sub-tabs (clean horizontal pill tabs) ---- */
   .sub-tabs {
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: center !important;
-    gap: 8px !important;
-    padding: 8px !important;
-    border-radius: 14px !important;
-    background: #ecfdf5 !important;
-    border: 1px solid rgba(13, 148, 136, 0.16) !important;
-    margin-bottom: 16px !important;
+    gap: 6px !important;
+    padding: 6px !important;
+    border-radius: 12px !important;
+    background: #f1f5f9 !important;
+    border: 1px solid var(--line-light) !important;
+    margin-bottom: 14px !important;
   }
   body.ms-dark .sub-tabs {
-    background: #0a1b1d !important;
-    border-color: rgba(94, 234, 212, 0.2) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: var(--line-dark) !important;
   }
   .sub-tabs .sub-tab {
-    padding: 9px 14px !important;
-    border-radius: 10px !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
-    border: 1px solid rgba(13, 148, 136, 0.18) !important;
-    font-size: 12.5px !important;
-    font-weight: 700 !important;
+    padding: 7px 12px !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: #334155 !important;
+    border: 1px solid transparent !important;
+    font-size: 12.2px !important;
+    font-weight: 600 !important;
     white-space: nowrap !important;
     cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
   }
-  body.ms-dark .sub-tabs .sub-tab {
-    background: #132a2e !important;
-    color: #e6fffb !important;
-    border-color: rgba(94, 234, 212, 0.22) !important;
+  body.ms-dark .sub-tabs .sub-tab { color: #cbd5e1 !important; }
+  .sub-tabs .sub-tab:hover {
+    background: rgba(13, 148, 136, 0.08) !important;
+    color: var(--primary-dark) !important;
   }
   .sub-tabs .sub-tab.active {
-    background: var(--mint-grad) !important;
+    background: var(--surface-light) !important;
+    color: var(--primary-dark) !important;
+    border-color: var(--line-light) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+    font-weight: 700 !important;
+  }
+  body.ms-dark .sub-tabs .sub-tab.active {
+    background: #0d9488 !important;
     color: #ffffff !important;
     border-color: #0d9488 !important;
   }
@@ -11734,48 +11762,46 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     background: #ffffff !important;
     color: #0f172a !important;
     border: 1px solid #cbd5e1 !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
   }
   body.ms-dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
   body.ms-dark select,
   body.ms-dark textarea {
-    background: #102427 !important;
-    color: #f0fdfa !important;
-    border: 1px solid rgba(94, 234, 212, 0.24) !important;
-    border-radius: 10px !important;
+    background: #132225 !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 9px !important;
   }
+  body.ms-dark select option { background: #132225 !important; color: #f1f5f9 !important; }
   input:focus, select:focus, textarea:focus {
     outline: none !important;
     border-color: #0d9488 !important;
-    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16) !important;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14) !important;
   }
 
   /* ---- Buttons ---- */
-  button, .btn, .btn-sm, .btn-xs {
-    border-radius: 10px !important;
-    font-weight: 700 !important;
-  }
+  button, .btn, .btn-sm, .btn-xs { border-radius: 9px !important; font-weight: 600 !important; }
   body:not(.ms-dark):not([data-theme="dark"]) .btn-outline,
   body:not(.ms-dark):not([data-theme="dark"]) button.outline,
   body:not(.ms-dark):not([data-theme="dark"]) .btn-secondary {
     background: #ffffff !important;
-    color: #0f766e !important;
-    border: 1px solid rgba(13, 148, 136, 0.35) !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
   }
   body.ms-dark .btn-outline,
   body.ms-dark button.outline,
   body.ms-dark .btn-secondary {
-    background: rgba(255, 255, 255, 0.06) !important;
-    color: #e6fffb !important;
-    border: 1px solid rgba(94, 234, 212, 0.28) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
   }
   body:not(.ms-dark):not([data-theme="dark"]) .btn-primary,
   body:not(.ms-dark):not([data-theme="dark"]) button.primary {
-    background: var(--mint-grad) !important;
+    background: #0d9488 !important;
     color: #ffffff !important;
     border: 1px solid #0d9488 !important;
   }
-  .btn-info { background: #2563eb !important; color: #ffffff !important; border: 1px solid #1d4ed8 !important; }
+  .btn-info { background: #0f766e !important; color: #ffffff !important; border: 1px solid #0f766e !important; }
   .btn-danger { background: #dc2626 !important; color: #ffffff !important; border: 1px solid #b91c1c !important; }
   .btn-warning { background: #d97706 !important; color: #ffffff !important; border: 1px solid #b45309 !important; }
   .btn-success { background: #059669 !important; color: #ffffff !important; border: 1px solid #047857 !important; }
@@ -11783,39 +11809,40 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   /* ---- Tables ---- */
   .table-wrap {
     overflow-x: auto !important;
-    border-radius: 12px !important;
-    border: 1px solid rgba(13, 148, 136, 0.14) !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--line-light) !important;
   }
+  body.ms-dark .table-wrap { border-color: var(--line-dark) !important; }
   body:not(.ms-dark):not([data-theme="dark"]) table th {
-    background: #f0fdfa !important;
-    color: #0f766e !important;
-    border-bottom: 1px solid rgba(13, 148, 136, 0.18) !important;
+    background: #f8fafc !important;
+    color: #475569 !important;
+    border-bottom: 1px solid var(--line-light) !important;
   }
   body:not(.ms-dark):not([data-theme="dark"]) table td {
     color: #1e293b !important;
     border-bottom: 1px solid #e2e8f0 !important;
   }
   body.ms-dark table th {
-    background: rgba(20, 184, 166, 0.12) !important;
-    color: #5eead4 !important;
-    border-bottom: 1px solid rgba(94, 234, 212, 0.18) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    color: #cbd5e1 !important;
+    border-bottom: 1px solid var(--line-dark) !important;
   }
   body.ms-dark table td {
-    color: #e6f3f5 !important;
-    border-bottom: 1px solid rgba(94, 234, 212, 0.1) !important;
+    color: #e2e8f0 !important;
+    border-bottom: 1px solid var(--line-dark) !important;
   }
 
   /* ---- Mobile / Tablet ---- */
   @media (max-width: 900px) {
-    body .public-header-wrap { padding: 12px 12px 0 !important; }
-    body .public-body-shell { display: block !important; padding: 12px 12px 32px !important; }
+    body .public-header-wrap { padding: 10px 12px 0 !important; }
+    body .public-body-shell { display: block !important; padding: 10px 12px 28px !important; }
     #pubSidebar {
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
-      gap: 8px !important;
-      padding: 6px 2px 12px !important;
+      gap: 6px !important;
+      padding: 6px 2px 10px !important;
       background: transparent !important;
       border: 0 !important;
       box-shadow: none !important;
@@ -11825,41 +11852,119 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       flex: 0 0 auto !important;
       width: auto !important;
       white-space: nowrap !important;
-      background: #ffffff !important;
-      border: 1px solid var(--mint-border) !important;
+      background: var(--surface-light) !important;
+      border: 1px solid var(--line-light) !important;
     }
     body.ms-dark #pubSidebar .sidebar-item {
-      background: #0e1f21 !important;
-      border-color: var(--mint-border-dark) !important;
+      background: var(--surface-dark) !important;
+      border-color: var(--line-dark) !important;
     }
 
-    body .internal-shell { display: block !important; padding: 12px !important; }
+    body .internal-shell { display: block !important; padding: 10px !important; }
     body #leftSidebar {
       position: fixed !important;
       top: 0 !important; left: 0 !important; bottom: 0 !important;
-      width: 280px !important; max-width: 85vw !important;
+      width: 270px !important; max-width: 85vw !important;
       z-index: 9000 !important;
-      background: #ffffff !important;
-      border-right: 1px solid var(--mint-border) !important;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25) !important;
+      background: var(--surface-light) !important;
+      border-right: 1px solid var(--line-light) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22) !important;
       transform: translateX(-105%) !important;
-      transition: transform 0.22s ease !important;
+      transition: transform 0.2s ease !important;
       display: flex !important;
       flex-direction: column !important;
-      padding: 16px 14px !important;
+      padding: 14px 12px !important;
     }
-    body.ms-dark #leftSidebar { background: #0e1f21 !important; }
+    body.ms-dark #leftSidebar { background: var(--surface-dark) !important; border-right-color: var(--line-dark) !important; }
     body #leftSidebar.open { transform: translateX(0) !important; }
     body #btnToggleSidebar { display: inline-flex !important; }
-    .internal-topbar { flex-wrap: wrap !important; padding: 10px 12px !important; top: 8px !important; }
+    .internal-topbar { flex-wrap: wrap !important; padding: 8px 10px !important; top: 8px !important; }
     .internal-topbar > div { flex-wrap: wrap !important; }
   }
 </style>
 
 
-<script id="mint-studio-v29-js">
+<script id="sim-simple-clean-v30-js">
 (function() {
   var TONE_KEY = 'sim_sarpras_surface_tone_v1';
+
+  // Crisp Lucide-style outline SVG icons (like SIM Pembinaan Putra)
+  var ICONS = {
+    sun: '<svg class="sp-ico sp-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    moon: '<svg class="sp-ico sp-ico-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+    grid: '<svg class="sp-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+    wrench: '<svg class="sp-ico" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+    box: '<svg class="sp-ico" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
+    droplet: '<svg class="sp-ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+    layers: '<svg class="sp-ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    calendar: '<svg class="sp-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    file: '<svg class="sp-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+    settings: '<svg class="sp-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    archive: '<svg class="sp-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" rx="2"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>',
+    clipcheck: '<svg class="sp-ico" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+    users: '<svg class="sp-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    send: '<svg class="sp-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+    spark: '<svg class="sp-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>',
+    home: '<svg class="sp-ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+    search: '<svg class="sp-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    download: '<svg class="sp-ico sp-ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    refresh: '<svg class="sp-ico sp-ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
+    db: '<svg class="sp-ico sp-ico-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    logout: '<svg class="sp-ico sp-ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
+  };
+
+  var MOD_ICONS = {
+    '0': 'grid', '1': 'wrench', '2': 'box', '3': 'droplet', '4': 'layers',
+    '5': 'calendar', '6': 'file', '7': 'settings', '8': 'archive', '9': 'clipcheck',
+    '10': 'users', '11': 'send', '12': 'spark'
+  };
+
+  function replaceWithSvgIcons() {
+    // Internal sidebar items
+    document.querySelectorAll('#leftSidebar .sidebar-item').forEach(function(btn) {
+      var mod = btn.getAttribute('data-mod');
+      var iconKey = MOD_ICONS[mod] || 'grid';
+      var left = btn.querySelector('.sidebar-item-left');
+      if (left && left.children.length >= 2 && !left.querySelector('svg.sp-ico')) {
+        left.children[0].innerHTML = ICONS[iconKey];
+      }
+    });
+    // Public sidebar items
+    document.querySelectorAll('#pubSidebar .sidebar-item').forEach(function(btn) {
+      var left = btn.querySelector('.sidebar-item-left');
+      if (left && left.children.length >= 2 && !left.querySelector('svg.sp-ico')) {
+        var pg = (btn.getAttribute('data-pubpage') || btn.textContent || '').toLowerCase();
+        var key = 'grid';
+        if (pg.indexOf('lapor') !== -1 || pg.indexOf('pengajuan') !== -1) key = 'wrench';
+        else if (pg.indexOf('ruang') !== -1) key = 'home';
+        else if (pg.indexOf('barang') !== -1 || pg.indexOf('reservasi') !== -1) key = 'box';
+        else if (pg.indexOf('bersih') !== -1 || pg.indexOf('k3') !== -1) key = 'droplet';
+        else if (pg.indexOf('sejati') !== -1) key = 'users';
+        else if (pg.indexOf('tiket') !== -1 || pg.indexOf('track') !== -1) key = 'search';
+        else if (pg.indexOf('sop') !== -1 || pg.indexOf('panduan') !== -1) key = 'file';
+        left.children[0].innerHTML = ICONS[key];
+      }
+    });
+    // Topbar buttons (clean icon + label without emoji clutter)
+    var btnRef = document.getElementById('btnRefreshData');
+    if (btnRef && !btnRef.querySelector('svg.sp-ico')) {
+      btnRef.innerHTML = ICONS.refresh + '<span>Sinkronkan</span>';
+    }
+    var btnInst = document.querySelector('.internal-topbar button[onclick*="triggerInstallSarprasApp"]');
+    if (btnInst && !btnInst.querySelector('svg.sp-ico')) {
+      btnInst.innerHTML = ICONS.download + '<span>Pasang di HP</span>';
+    }
+    // Footer buttons
+    var btnOut = document.getElementById('logoutButton');
+    if (btnOut && !btnOut.querySelector('svg.sp-ico')) {
+      btnOut.innerHTML = ICONS.logout + '<span>Keluar</span>';
+    }
+    document.querySelectorAll('#leftSidebar .sidebar-footer a').forEach(function(a) {
+      if (!a.querySelector('svg.sp-ico') && /database|sheets/i.test(a.textContent || '')) {
+        a.innerHTML = ICONS.db + '<span>Database Sheets</span>';
+      }
+    });
+  }
 
   function getSavedTone() {
     var t = localStorage.getItem(TONE_KEY);
@@ -11884,15 +11989,15 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       wrap = document.createElement('div');
       wrap.id = 'msToneWrap';
       wrap.innerHTML =
-        '<button type="button" class="ms-tone-btn" id="msToneLight">☀️ Cerah</button>' +
-        '<button type="button" class="ms-tone-btn" id="msToneDark">🌙 Gelap</button>';
+        '<button type="button" class="ms-tone-btn" id="msToneLight" title="Mode Cerah" aria-label="Mode Cerah">' + ICONS.sun + '</button>' +
+        '<button type="button" class="ms-tone-btn" id="msToneDark" title="Mode Gelap" aria-label="Mode Gelap">' + ICONS.moon + '</button>';
       wrap.querySelector('#msToneLight').onclick = function() { applyTone('light'); };
       wrap.querySelector('#msToneDark').onclick = function() { applyTone('dark'); };
     }
     return wrap;
   }
 
-  function dockToneControl() {
+  function syncUI() {
     var wrap = buildToneControl();
     var topbar = document.querySelector('.internal-topbar');
     if (topbar) {
@@ -11906,26 +12011,22 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       document.body.appendChild(wrap);
     }
     applyTone();
+    replaceWithSvgIcons();
   }
 
   function init() {
-    // Clean up any legacy sn-hero-card / sn-toolbar if injected from cache
-    document.querySelectorAll('.sn-hero-card, .sn-toolbar, #simFocusNavBar, #simTealHeroBanner').forEach(function(el) {
-      el.remove();
-    });
-    applyTone();
-    dockToneControl();
+    document.querySelectorAll('.sn-hero-card, .sn-toolbar, #simFocusNavBar, #simTealHeroBanner').forEach(function(el) { el.remove(); });
+    syncUI();
     var appRoot = document.getElementById('app') || document.body;
+    var raf = null;
     var mo = new MutationObserver(function() {
-      var topbar = document.querySelector('.internal-topbar');
-      var wrap = document.getElementById('msToneWrap');
-      if (topbar && (!wrap || !topbar.contains(wrap))) {
-        dockToneControl();
-      } else if (!topbar && wrap && wrap.parentElement !== document.body) {
-        dockToneControl();
-      }
+      if (raf) return;
+      raf = requestAnimationFrame(function() {
+        raf = null;
+        syncUI();
+      });
     });
-    mo.observe(appRoot, { childList: true, subtree: false });
+    mo.observe(appRoot, { childList: true, subtree: true });
   }
 
   if (document.readyState === 'loading') {
