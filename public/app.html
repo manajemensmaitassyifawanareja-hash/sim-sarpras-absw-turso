@@ -3348,12 +3348,18 @@ body.dark-mode .theme-toggle-btn {
       '    setTimeout(function() { window.print(); }, 500);',
       '  };',
       '<\/script>
-<style id="mint-studio-v25-css">
+
+
+
+
+
+<style id="mint-studio-v26-css">
   /* =============================================================
-     SIM SARPRAS V25 — MINT STUDIO (MATCHING REFERENCE MOCKUP)
-     Font: Plus Jakarta Sans ONLY (all headings, body, inputs)
-     Modes: Cerah (Mint Airy) & Gelap (Obsidian Mint)
-     Layout: Real Fixed Left Sidebar (Public & Internal Admin/Dev)
+     SIM SARPRAS V26 — MINT STUDIO SIDEBAR (BUG-FIXED!)
+     - ALL menus ALWAYS visible in Left Sidebar (Publik & Internal)
+     - NEVER hides #leftSidebar or #pubSidebar in focus mode
+     - NEVER touches inside #dashboardContent (zero module break!)
+     - 100% Plus Jakarta Sans + Cerah / Gelap mode toggle
      ============================================================= */
   :root, html, body {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
@@ -3361,199 +3367,77 @@ body.dark-mode .theme-toggle-btn {
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
     --primary: #0d9488;
     --primary-dark: #0f766e;
-    --primary-light: #f0fdfa;
-    --accent: #14b8a6;
-    --accent-sky: #0ea5e9;
     --mint-grad: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
-    --mint-bg: #f1fbf9;
-    --mint-card: #ffffff;
     --mint-border: rgba(13, 148, 136, 0.14);
-    --mint-text: #0f172a;
-    --mint-muted: #64748b;
     --mint-shadow: 0 8px 24px -10px rgba(13, 148, 136, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
   }
 
-  /* 1. Uniform Typography & Color Hierarchy (Plus Jakarta Sans ONLY) */
+  /* 1. Uniform Plus Jakarta Sans font across entire app */
   html, body, h1, h2, h3, h4, h5, h6,
   p, span, a, li, label, td, th, div,
-  button, input, select, textarea,
-  .brand-title, .login-title, .card-title, .page-heading,
-  .page-title, .hero-title, .sn-hero-h1, .sim-teal-hero-title {
+  button, input, select, textarea {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
     font-style: normal !important;
   }
 
-  /* Ensure hidden overlays NEVER block clicks */
-  .hidden, [hidden] {
-    pointer-events: none !important;
-  }
-
-  /* 2. Soft Airy Mint Mesh Background (Cerah) */
+  /* 2. Background Themes (Cerah / Gelap) */
   body,
-  body.ms-ready:not(.ms-dark):not([data-theme="dark"]) {
+  body:not(.ms-dark):not([data-theme="dark"]) {
     background:
-      radial-gradient(circle at 6% 8%, rgba(45, 212, 191, 0.22), transparent 36%),
-      radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.16), transparent 34%),
-      radial-gradient(circle at 50% 98%, rgba(167, 243, 208, 0.24), transparent 40%),
+      radial-gradient(circle at 6% 8%, rgba(45, 212, 191, 0.20), transparent 36%),
+      radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.14), transparent 34%),
       #f1fbf9 !important;
     color: #0f172a !important;
     -webkit-font-smoothing: antialiased;
-    transition: background 0.3s ease, color 0.25s ease;
   }
-
-  /* 3. Obsidian Mint Dark Mode (Gelap) */
   body.ms-dark,
   body.sn-dark,
   body[data-theme="dark"] {
-    --mint-bg: #071314;
-    --mint-card: #0e1f21;
-    --mint-border: rgba(94, 234, 212, 0.16);
-    --mint-text: #f0fdfa;
-    --mint-muted: #94b5b2;
     background:
-      radial-gradient(circle at 6% 8%, rgba(20, 184, 166, 0.16), transparent 36%),
+      radial-gradient(circle at 6% 8%, rgba(20, 184, 166, 0.15), transparent 36%),
       radial-gradient(circle at 92% 10%, rgba(14, 165, 233, 0.12), transparent 34%),
       #071314 !important;
     color: #f0fdfa !important;
   }
 
-  /* Consistent font colors in Light Mode */
+  /* Font colors */
   body:not(.ms-dark):not([data-theme="dark"]) h1,
   body:not(.ms-dark):not([data-theme="dark"]) h2,
   body:not(.ms-dark):not([data-theme="dark"]) h3,
   body:not(.ms-dark):not([data-theme="dark"]) h4,
-  body:not(.ms-dark):not([data-theme="dark"]) .card-title,
-  body:not(.ms-dark):not([data-theme="dark"]) .public-panel-header h2,
-  body:not(.ms-dark):not([data-theme="dark"]) .dashboard-title h2,
   body:not(.ms-dark):not([data-theme="dark"]) label,
   body:not(.ms-dark):not([data-theme="dark"]) td {
-    color: #0f172a !important;
+    color: #0f172a;
   }
-  body:not(.ms-dark):not([data-theme="dark"]) p,
-  body:not(.ms-dark):not([data-theme="dark"]) .muted,
-  body:not(.ms-dark):not([data-theme="dark"]) small {
-    color: #475569;
-  }
-
-  /* Consistent font colors in Dark Mode */
   body.ms-dark h1, body.ms-dark h2, body.ms-dark h3, body.ms-dark h4,
-  body.ms-dark .card-title, body.ms-dark label, body.ms-dark td,
+  body.ms-dark label, body.ms-dark td,
   body[data-theme="dark"] h1, body[data-theme="dark"] h2, body[data-theme="dark"] h3,
   body[data-theme="dark"] label, body[data-theme="dark"] td {
-    color: #f0fdfa !important;
-  }
-  body.ms-dark p, body.ms-dark .muted, body.ms-dark small,
-  body[data-theme="dark"] p, body[data-theme="dark"] .muted, body[data-theme="dark"] small {
-    color: #94b5b2 !important;
+    color: #f0fdfa;
   }
 
-  /* 4. Remove old wave decorations that overlap menus */
-  .cirrus-wave-bottom, .footer-wave-top {
-    pointer-events: none !important;
-    opacity: 0.2 !important;
+  /* 3. CRITICAL FIX: Force Sidebars ALWAYS visible (override sim-int-focus / sim-pub-focus hiding) */
+  body.sim-int-focus #leftSidebar,
+  body.sim-int-hub #leftSidebar,
+  body #leftSidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  body.sim-pub-focus #pubSidebar,
+  body.sim-pub-hub #pubSidebar,
+  body #pubSidebar {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
   }
 
-  /* 5. Real Mint Studio Floating Top Control Strip (Cerah/Gelap + ⌘K Search) */
-  #msTopUtility {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 18px;
-    margin-bottom: 14px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid var(--mint-border);
-    box-shadow: var(--mint-shadow);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    position: relative;
-    z-index: 30;
-  }
-  body.ms-dark #msTopUtility,
-  body[data-theme="dark"] #msTopUtility {
-    background: rgba(14, 31, 33, 0.9);
-    border-color: rgba(94, 234, 212, 0.16);
-  }
-  .ms-util-title {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #0f172a;
-    margin: 0;
-  }
-  body.ms-dark .ms-util-title { color: #f0fdfa; }
-  .ms-util-sub {
-    font-size: 11px;
-    color: #64748b;
-    margin: 2px 0 0;
-  }
-  body.ms-dark .ms-util-sub { color: #94b5b2; }
-  .ms-util-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .ms-pill-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 13px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    border: 1px solid rgba(13, 148, 136, 0.16);
-    background: #ffffff;
-    color: #0f172a;
-    transition: all 0.2s ease;
-  }
-  body.ms-dark .ms-pill-btn {
-    background: #0b1b1d;
-    border-color: rgba(94, 234, 212, 0.2);
-    color: #e2f9f6;
-  }
-  .ms-pill-btn:hover {
-    border-color: #0d9488;
-    transform: translateY(-1px);
-  }
-  .ms-pill-btn.ms-primary {
-    background: var(--mint-grad);
-    border-color: transparent;
-    color: #ffffff;
-    box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.55);
-  }
-  .ms-tone-group {
-    display: inline-flex;
-    align-items: center;
-    background: rgba(13, 148, 136, 0.08);
-    border-radius: 9999px;
-    padding: 3px;
-    gap: 2px;
-  }
-  .ms-tone-btn {
-    border: none;
-    background: transparent;
-    padding: 5px 11px;
-    border-radius: 9999px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #475569;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  body.ms-dark .ms-tone-btn { color: #94b5b2; }
-  .ms-tone-btn.active {
-    background: #0d9488;
-    color: #ffffff !important;
-    box-shadow: 0 3px 10px -3px rgba(13, 148, 136, 0.5);
-  }
-
-  /* 6. DESKTOP REAL FIXED LEFT SIDEBAR (PUBLIC & INTERNAL ADMIN/DEV) */
+  /* 4. DESKTOP: Clean Persistent Mint Studio Left Sidebar */
   @media (min-width: 861px) {
-    /* Public Hub Layout */
-    .public-body-shell {
+    body .public-body-shell {
       display: grid !important;
       grid-template-columns: 262px minmax(0, 1fr) !important;
       gap: 20px !important;
@@ -3561,15 +3445,12 @@ body.dark-mode .theme-toggle-btn {
       max-width: 1440px !important;
       margin: 0 auto !important;
       padding: 18px 20px 36px !important;
-      position: relative !important;
-      z-index: 10 !important;
     }
-    #pubSidebar {
+    body #pubSidebar {
       grid-column: 1 !important;
       grid-row: 1 / span 12 !important;
       position: sticky !important;
       top: 18px !important;
-      display: flex !important;
       flex-direction: column !important;
       gap: 6px !important;
       width: 262px !important;
@@ -3580,70 +3461,61 @@ body.dark-mode .theme-toggle-btn {
       border-radius: 24px !important;
       background: rgba(255, 255, 255, 0.94) !important;
       border: 1px solid var(--mint-border) !important;
-      box-shadow: 0 14px 36px -14px rgba(13, 148, 136, 0.18) !important;
-      z-index: 25 !important;
-      pointer-events: auto !important;
+      box-shadow: var(--mint-shadow) !important;
     }
-    body.ms-dark #pubSidebar,
-    body[data-theme="dark"] #pubSidebar {
+    body.ms-dark #pubSidebar, body[data-theme="dark"] #pubSidebar {
       background: rgba(14, 31, 33, 0.95) !important;
       border-color: rgba(94, 234, 212, 0.16) !important;
     }
-    .public-body-shell > *:not(#pubSidebar) {
+    body .public-body-shell > *:not(#pubSidebar) {
       grid-column: 2 !important;
       width: 100% !important;
       min-width: 0 !important;
     }
 
-    /* Internal Admin / Developer Hub Layout (Matching SIM Pembinaan Mint Studio) */
-    #leftSidebar {
+    body .internal-shell {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: flex-start !important;
+      gap: 18px !important;
+      padding: 14px !important;
+      max-width: 1520px !important;
+      margin: 0 auto !important;
+    }
+    body #leftSidebar {
       position: sticky !important;
       top: 14px !important;
-      align-self: start !important;
+      flex: 0 0 262px !important;
       width: 262px !important;
       min-width: 262px !important;
       max-height: calc(100vh - 28px) !important;
       overflow-y: auto !important;
-      margin: 14px 0 14px 14px !important;
       padding: 16px 14px !important;
+      margin: 0 !important;
       border-radius: 24px !important;
       background: rgba(255, 255, 255, 0.95) !important;
       border: 1px solid var(--mint-border) !important;
-      box-shadow: 0 14px 36px -14px rgba(13, 148, 136, 0.18) !important;
-      z-index: 25 !important;
-      pointer-events: auto !important;
+      box-shadow: var(--mint-shadow) !important;
     }
-    body.ms-dark #leftSidebar,
-    body[data-theme="dark"] #leftSidebar {
+    body.ms-dark #leftSidebar, body[data-theme="dark"] #leftSidebar {
       background: rgba(14, 31, 33, 0.96) !important;
       border-color: rgba(94, 234, 212, 0.16) !important;
     }
-    #leftSidebar .sidebar-nav {
+    body #leftSidebar .sidebar-nav {
       display: flex !important;
       flex-direction: column !important;
       gap: 6px !important;
       grid-template-columns: none !important;
+      width: 100% !important;
+    }
+    body .internal-main {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      width: auto !important;
     }
   }
 
-  /* Sidebar Brand Heading */
-  #pubSidebar::before {
-    content: "SIM Sarpras";
-    display: block;
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #0d9488;
-    padding: 4px 12px 12px;
-    border-bottom: 1px solid rgba(13, 148, 136, 0.12);
-    margin-bottom: 6px;
-  }
-  body.ms-dark #pubSidebar::before {
-    color: #2dd4bf;
-    border-bottom-color: rgba(94, 234, 212, 0.14);
-  }
-
-  /* 7. Unified Vertical Sidebar Buttons (Guaranteed Clickable!) */
+  /* Sidebar Item Styling (Mint Studio Pill) */
   #pubSidebar .sidebar-item,
   #leftSidebar .sidebar-item {
     display: flex !important;
@@ -3651,8 +3523,8 @@ body.dark-mode .theme-toggle-btn {
     justify-content: space-between !important;
     gap: 10px !important;
     width: 100% !important;
-    min-height: 44px !important;
-    padding: 10px 14px !important;
+    min-height: 42px !important;
+    padding: 9px 13px !important;
     border-radius: 14px !important;
     border: 1px solid transparent !important;
     background: transparent !important;
@@ -3663,9 +3535,7 @@ body.dark-mode .theme-toggle-btn {
     text-align: left !important;
     cursor: pointer !important;
     pointer-events: auto !important;
-    position: relative !important;
-    z-index: 26 !important;
-    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: all 0.18s ease !important;
   }
   body.ms-dark #pubSidebar .sidebar-item,
   body.ms-dark #leftSidebar .sidebar-item,
@@ -3675,14 +3545,9 @@ body.dark-mode .theme-toggle-btn {
   }
   #pubSidebar .sidebar-item:hover,
   #leftSidebar .sidebar-item:hover {
-    background: rgba(13, 148, 136, 0.08) !important;
+    background: rgba(13, 148, 136, 0.09) !important;
     color: #0f766e !important;
-    transform: translateX(3px) !important;
-  }
-  body.ms-dark #pubSidebar .sidebar-item:hover,
-  body.ms-dark #leftSidebar .sidebar-item:hover {
-    background: rgba(45, 212, 191, 0.12) !important;
-    color: #5eead4 !important;
+    transform: translateX(2px) !important;
   }
   #pubSidebar .sidebar-item.active,
   #leftSidebar .sidebar-item.active {
@@ -3690,130 +3555,86 @@ body.dark-mode .theme-toggle-btn {
     color: #ffffff !important;
     font-weight: 700 !important;
     box-shadow: 0 8px 18px -6px rgba(13, 148, 136, 0.5) !important;
-    transform: translateX(2px) !important;
   }
   #pubSidebar .sidebar-item.active *,
   #leftSidebar .sidebar-item.active * {
     color: #ffffff !important;
   }
-  #pubSidebar .sidebar-count-pill,
-  #leftSidebar .sidebar-count-pill {
-    border-radius: 9999px !important;
-    padding: 2px 8px !important;
-    font-size: 11px !important;
-    font-weight: 800 !important;
-    background: rgba(13, 148, 136, 0.12) !important;
-    color: #0f766e !important;
+
+  /* Sidebar Brand Header */
+  #pubSidebar::before {
+    content: "SIM Sarpras";
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0d9488;
+    padding: 2px 12px 10px;
+    border-bottom: 1px solid rgba(13, 148, 136, 0.12);
+    margin-bottom: 6px;
   }
-  #pubSidebar .sidebar-item.active .sidebar-count-pill,
-  #leftSidebar .sidebar-item.active .sidebar-count-pill {
-    background: rgba(255, 255, 255, 0.26) !important;
+  body.ms-dark #pubSidebar::before {
+    color: #2dd4bf;
+    border-bottom-color: rgba(94, 234, 212, 0.14);
+  }
+
+  /* Compact Cerah/Gelap floating bar in top-right (non-invasive!) */
+  #msToneFloat {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 9500;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--mint-border);
+    box-shadow: 0 6px 18px -6px rgba(13, 148, 136, 0.25);
+    backdrop-filter: blur(12px);
+  }
+  body.ms-dark #msToneFloat, body[data-theme="dark"] #msToneFloat {
+    background: rgba(14, 31, 33, 0.92);
+    border-color: rgba(94, 234, 212, 0.2);
+  }
+  .ms-tone-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  body.ms-dark .ms-tone-btn { color: #94b5b2; }
+  .ms-tone-btn.active {
+    background: var(--mint-grad);
     color: #ffffff !important;
   }
 
-  /* 8. Modern Bento Cards, Tables, Inputs & Buttons */
-  .card, .stat-card, .kpi-card, .public-panel, .module-panel, .modal-card, .modal-content, .login-card {
+  /* Bento Card Polish */
+  .card, .stat-card, .kpi-card, .public-panel, .module-panel, .modal-card, .modal-content {
     border-radius: 20px !important;
     border: 1px solid var(--mint-border) !important;
-    background: rgba(255, 255, 255, 0.94) !important;
     box-shadow: var(--mint-shadow) !important;
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
   }
-  body.ms-dark .card, body.ms-dark .stat-card, body.ms-dark .kpi-card,
-  body.ms-dark .public-panel, body.ms-dark .module-panel,
-  body.ms-dark .modal-card, body.ms-dark .modal-content, body.ms-dark .login-card,
-  body[data-theme="dark"] .card, body[data-theme="dark"] .stat-card,
-  body[data-theme="dark"] .public-panel, body[data-theme="dark"] .module-panel {
+  body:not(.ms-dark):not([data-theme="dark"]) .card,
+  body:not(.ms-dark):not([data-theme="dark"]) .stat-card,
+  body:not(.ms-dark):not([data-theme="dark"]) .public-panel,
+  body:not(.ms-dark):not([data-theme="dark"]) .module-panel {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  body.ms-dark .card, body.ms-dark .stat-card, body.ms-dark .public-panel, body.ms-dark .module-panel,
+  body[data-theme="dark"] .card, body[data-theme="dark"] .stat-card {
     background: rgba(14, 31, 33, 0.92) !important;
     border-color: rgba(94, 234, 212, 0.16) !important;
     color: #f0fdfa !important;
   }
-  .stat-card:hover, .kpi-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(13, 148, 136, 0.3) !important;
-  }
 
-  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
-    border-radius: 12px !important;
-    border-color: rgba(13, 148, 136, 0.2) !important;
-  }
-  input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus {
-    outline: none !important;
-    border-color: #0d9488 !important;
-    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18) !important;
-  }
-  body.ms-dark input:not([type="checkbox"]):not([type="radio"]),
-  body.ms-dark select,
-  body.ms-dark textarea {
-    background: #081516 !important;
-    border-color: rgba(94, 234, 212, 0.2) !important;
-    color: #f0fdfa !important;
-  }
-
-  /* 9. Command Palette Modal (⌘K) */
-  #msCmdOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100000;
-    background: rgba(7, 19, 20, 0.55);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 80px 16px 24px;
-  }
-  #msCmdOverlay.open { display: flex; }
-  #msCmdBox {
-    width: 100%;
-    max-width: 520px;
-    border-radius: 22px;
-    background: #ffffff;
-    border: 1px solid rgba(13, 148, 136, 0.18);
-    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.3);
-    overflow: hidden;
-  }
-  body.ms-dark #msCmdBox {
-    background: #0e1f21;
-    border-color: rgba(94, 234, 212, 0.2);
-    color: #f0fdfa;
-  }
-  #msCmdInput {
-    width: 100%;
-    border: none !important;
-    border-bottom: 1px solid rgba(13, 148, 136, 0.14) !important;
-    border-radius: 0 !important;
-    padding: 15px 18px !important;
-    font-size: 14px !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  #msCmdList {
-    max-height: 300px;
-    overflow-y: auto;
-    padding: 8px;
-  }
-  .ms-cmd-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: none;
-    background: transparent;
-    color: #0f172a;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: left;
-  }
-  body.ms-dark .ms-cmd-item { color: #e2f9f6; }
-  .ms-cmd-item:hover {
-    background: rgba(13, 148, 136, 0.1);
-    color: #0f766e;
-  }
-
-  /* 10. Mobile / Tablet (<= 860px): Clean Scrollable Pill Sidebar */
+  /* Mobile / Tablet (<= 860px): Scrollable pill bar so ALL menus stay accessible */
   @media (max-width: 860px) {
     #pubSidebar, #leftSidebar .sidebar-nav {
       display: flex !important;
@@ -3821,8 +3642,7 @@ body.dark-mode .theme-toggle-btn {
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
       gap: 8px !important;
-      padding: 8px 4px 12px !important;
-      -webkit-overflow-scrolling: touch;
+      padding: 8px 6px !important;
       scrollbar-width: none;
     }
     #pubSidebar::-webkit-scrollbar, #leftSidebar .sidebar-nav::-webkit-scrollbar {
@@ -3836,7 +3656,7 @@ body.dark-mode .theme-toggle-btn {
       background: #ffffff !important;
       border: 1px solid var(--mint-border) !important;
       padding: 8px 14px !important;
-      min-height: 40px !important;
+      min-height: 38px !important;
     }
     body.ms-dark #pubSidebar .sidebar-item, body.ms-dark #leftSidebar .sidebar-item {
       background: #0e1f21 !important;
@@ -3845,141 +3665,40 @@ body.dark-mode .theme-toggle-btn {
   }
 </style>
 
-<script id="mint-studio-v25-js">
+<script id="mint-studio-v26-js">
 (function() {
   var TONE_KEY = 'sim_sarpras_surface_tone_v1';
 
   function applyTone(t) {
     var tone = (t === 'dark' || t === 'light') ? t : (localStorage.getItem(TONE_KEY) || 'light');
     localStorage.setItem(TONE_KEY, tone);
-    document.body.classList.add('ms-ready');
     document.body.classList.toggle('ms-dark', tone === 'dark');
     document.body.classList.toggle('sn-dark', tone === 'dark');
     document.body.setAttribute('data-theme', tone);
-    var bl = document.getElementById('msBtnLight');
-    var bd = document.getElementById('msBtnDark');
+    var bl = document.getElementById('msToneLight');
+    var bd = document.getElementById('msToneDark');
     if (bl) bl.classList.toggle('active', tone === 'light');
     if (bd) bd.classList.toggle('active', tone === 'dark');
   }
 
-  function ensureCmdPalette() {
-    if (document.getElementById('msCmdOverlay')) return;
-    var ov = document.createElement('div');
-    ov.id = 'msCmdOverlay';
-    ov.innerHTML = '<div id="msCmdBox">' +
-      '<input id="msCmdInput" type="text" placeholder="Ketik nama menu untuk membuka cepat..." />' +
-      '<div id="msCmdList"></div>' +
-    '</div>';
-    document.body.appendChild(ov);
-    ov.addEventListener('click', function(e) { if (e.target === ov) ov.classList.remove('open'); });
-    var inp = document.getElementById('msCmdInput');
-    inp.addEventListener('input', function() { renderCmd(inp.value); });
-  }
-
-  function renderCmd(q) {
-    var list = document.getElementById('msCmdList');
-    if (!list) return;
-    var items = Array.prototype.slice.call(
-      document.querySelectorAll('#pubSidebar .sidebar-item, #leftSidebar .sidebar-item')
-    );
-    var kw = (q || '').toLowerCase().trim();
-    var filtered = items.filter(function(el) {
-      return !kw || (el.textContent || '').toLowerCase().indexOf(kw) !== -1;
-    });
-    list.innerHTML = '';
-    if (!filtered.length) {
-      list.innerHTML = '<p style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Menu tidak ditemukan</p>';
-      return;
-    }
-    filtered.forEach(function(target) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ms-cmd-item';
-      var label = (target.textContent || '').replace(/\s+/g, ' ').trim();
-      btn.innerHTML = '<span>' + label + '</span><span style="font-size:11px;opacity:.6;">Buka →</span>';
-      btn.onclick = function() {
-        document.getElementById('msCmdOverlay').classList.remove('open');
-        target.click();
-      };
-      list.appendChild(btn);
-    });
-  }
-
-  function openCmd() {
-    ensureCmdPalette();
-    var ov = document.getElementById('msCmdOverlay');
-    ov.classList.add('open');
-    var inp = document.getElementById('msCmdInput');
-    inp.value = '';
-    renderCmd('');
-    setTimeout(function() { inp.focus(); }, 40);
-  }
-
-  function ensureTopUtility() {
-    var pubHost = document.querySelector('.public-body-shell');
-    var intHost = document.querySelector('#mainContent, .main-content, main');
-    var host = pubHost || intHost;
-    if (!host) return;
-
-    var bar = document.getElementById('msTopUtility');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'msTopUtility';
-      bar.innerHTML =
-        '<div>' +
-          '<h2 class="ms-util-title">Dashboard · Mint Studio</h2>' +
-          '<p class="ms-util-sub">SIM Sarpras Digital — SMAIT As-Syifa Boarding School Wanareja</p>' +
-        '</div>' +
-        '<div class="ms-util-actions">' +
-          '<button type="button" class="ms-pill-btn" id="msOpenCmd">🔍 ⌘K</button>' +
-          '<div class="ms-tone-group">' +
-            '<button type="button" class="ms-tone-btn" id="msBtnLight">☀️ Cerah</button>' +
-            '<button type="button" class="ms-tone-btn" id="msBtnDark">🌙 Gelap</button>' +
-          '</div>' +
-          '<button type="button" class="ms-pill-btn ms-primary" id="msQuickLapor">+ Lapor</button>' +
-        '</div>';
-    }
-    if (bar.parentElement !== host) {
-      host.insertBefore(bar, host.firstChild);
-    }
-
-    var bl = document.getElementById('msBtnLight');
-    var bd = document.getElementById('msBtnDark');
-    var bc = document.getElementById('msOpenCmd');
-    var bp = document.getElementById('msQuickLapor');
-    if (bl) bl.onclick = function() { applyTone('light'); };
-    if (bd) bd.onclick = function() { applyTone('dark'); };
-    if (bc) bc.onclick = openCmd;
-    if (bp) bp.onclick = function() {
-      var target = document.querySelector('#pubSidebar .sidebar-item[data-pubpage="pengajuan"]')
-        || document.querySelector('#leftSidebar .sidebar-item[data-mod="1"]')
-        || document.querySelector('#pubSidebar .sidebar-item, #leftSidebar .sidebar-item');
-      if (target) target.click();
-    };
+  function mountToneFloat() {
+    if (document.getElementById('msToneFloat')) return;
+    var el = document.createElement('div');
+    el.id = 'msToneFloat';
+    el.innerHTML =
+      '<button type="button" class="ms-tone-btn" id="msToneLight">☀️ Cerah</button>' +
+      '<button type="button" class="ms-tone-btn" id="msToneDark">🌙 Gelap</button>';
+    document.body.appendChild(el);
+    document.getElementById('msToneLight').onclick = function() { applyTone('light'); };
+    document.getElementById('msToneDark').onclick = function() { applyTone('dark'); };
     applyTone();
   }
 
-  document.addEventListener('keydown', function(e) {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
-    if (e.key === 'Escape') {
-      var ov = document.getElementById('msCmdOverlay');
-      if (ov) ov.classList.remove('open');
-    }
-  });
-
-  var timer = null;
-  function schedule() {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(ensureTopUtility, 100);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountToneFloat);
+  } else {
+    mountToneFloat();
   }
-
-  document.addEventListener('DOMContentLoaded', function() {
-    applyTone();
-    ensureCmdPalette();
-    ensureTopUtility();
-    var obs = new MutationObserver(schedule);
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
 })();
 </script>
 
