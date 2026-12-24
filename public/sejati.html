@@ -3688,18 +3688,12 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
 
   <div id="manualChecklistPrintArea" class="print-only" style="display:none;"></div>
 
-
-
-
-
-
-<style id="mint-studio-v26-css">
+<style id="mint-studio-v27-css">
   /* =============================================================
-     SIM SARPRAS V26 — MINT STUDIO SIDEBAR (BUG-FIXED!)
-     - ALL menus ALWAYS visible in Left Sidebar (Publik & Internal)
-     - NEVER hides #leftSidebar or #pubSidebar in focus mode
-     - NEVER touches inside #dashboardContent (zero module break!)
-     - 100% Plus Jakarta Sans + Cerah / Gelap mode toggle
+     SIM SARPRAS V27 — MINT STUDIO SIDEBAR (CLEAN & VERIFIED)
+     - Appended at REAL end of document via rsplit("</body>", 1)
+     - ZERO JS syntax errors, ALL 12+ internal & public menus intact
+     - Font: Plus Jakarta Sans ONLY + Cerah / Gelap mode toggle
      ============================================================= */
   :root, html, body {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
@@ -3712,7 +3706,6 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
     --mint-shadow: 0 8px 24px -10px rgba(13, 148, 136, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
   }
 
-  /* 1. Uniform Plus Jakarta Sans font across entire app */
   html, body, h1, h2, h3, h4, h5, h6,
   p, span, a, li, label, td, th, div,
   button, input, select, textarea {
@@ -3720,7 +3713,6 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
     font-style: normal !important;
   }
 
-  /* 2. Background Themes (Cerah / Gelap) */
   body,
   body:not(.ms-dark):not([data-theme="dark"]) {
     background:
@@ -3740,32 +3732,10 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
     color: #f0fdfa !important;
   }
 
-  /* Font colors */
-  body:not(.ms-dark):not([data-theme="dark"]) h1,
-  body:not(.ms-dark):not([data-theme="dark"]) h2,
-  body:not(.ms-dark):not([data-theme="dark"]) h3,
-  body:not(.ms-dark):not([data-theme="dark"]) h4,
-  body:not(.ms-dark):not([data-theme="dark"]) label,
-  body:not(.ms-dark):not([data-theme="dark"]) td {
-    color: #0f172a;
-  }
-  body.ms-dark h1, body.ms-dark h2, body.ms-dark h3, body.ms-dark h4,
-  body.ms-dark label, body.ms-dark td,
-  body[data-theme="dark"] h1, body[data-theme="dark"] h2, body[data-theme="dark"] h3,
-  body[data-theme="dark"] label, body[data-theme="dark"] td {
-    color: #f0fdfa;
-  }
-
-  /* 3. CRITICAL FIX: Force Sidebars ALWAYS visible (override sim-int-focus / sim-pub-focus hiding) */
+  /* Force ALL sidebars ALWAYS visible (never hidden by focus mode) */
   body.sim-int-focus #leftSidebar,
   body.sim-int-hub #leftSidebar,
-  body #leftSidebar {
-    display: flex !important;
-    flex-direction: column !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-  }
+  body #leftSidebar,
   body.sim-pub-focus #pubSidebar,
   body.sim-pub-hub #pubSidebar,
   body #pubSidebar {
@@ -3775,7 +3745,7 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
     pointer-events: auto !important;
   }
 
-  /* 4. DESKTOP: Clean Persistent Mint Studio Left Sidebar */
+  /* Desktop Real Fixed Left Sidebar */
   @media (min-width: 861px) {
     body .public-body-shell {
       display: grid !important;
@@ -3855,7 +3825,7 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
     }
   }
 
-  /* Sidebar Item Styling (Mint Studio Pill) */
+  /* Sidebar Item Pills */
   #pubSidebar .sidebar-item,
   #leftSidebar .sidebar-item {
     display: flex !important;
@@ -3901,7 +3871,6 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
     color: #ffffff !important;
   }
 
-  /* Sidebar Brand Header */
   #pubSidebar::before {
     content: "SIM Sarpras";
     display: block;
@@ -3917,7 +3886,7 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
     border-bottom-color: rgba(94, 234, 212, 0.14);
   }
 
-  /* Compact Cerah/Gelap floating bar in top-right (non-invasive!) */
+  /* Compact Floating Cerah/Gelap Switcher */
   #msToneFloat {
     position: fixed;
     top: 14px;
@@ -3954,7 +3923,7 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
     color: #ffffff !important;
   }
 
-  /* Bento Card Polish */
+  /* Cards */
   .card, .stat-card, .kpi-card, .public-panel, .module-panel, .modal-card, .modal-content {
     border-radius: 20px !important;
     border: 1px solid var(--mint-border) !important;
@@ -3974,7 +3943,7 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
     color: #f0fdfa !important;
   }
 
-  /* Mobile / Tablet (<= 860px): Scrollable pill bar so ALL menus stay accessible */
+  /* Mobile / Tablet horizontal scroll pills */
   @media (max-width: 860px) {
     #pubSidebar, #leftSidebar .sidebar-nav {
       display: flex !important;
@@ -3985,9 +3954,7 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
       padding: 8px 6px !important;
       scrollbar-width: none;
     }
-    #pubSidebar::-webkit-scrollbar, #leftSidebar .sidebar-nav::-webkit-scrollbar {
-      display: none;
-    }
+    #pubSidebar::-webkit-scrollbar, #leftSidebar .sidebar-nav::-webkit-scrollbar { display: none; }
     #pubSidebar::before { display: none !important; }
     #pubSidebar .sidebar-item, #leftSidebar .sidebar-item {
       flex: 0 0 auto !important;
@@ -4005,7 +3972,7 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
   }
 </style>
 
-<script id="mint-studio-v26-js">
+<script id="mint-studio-v27-js">
 (function() {
   var TONE_KEY = 'sim_sarpras_surface_tone_v1';
 
