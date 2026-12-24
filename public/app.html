@@ -11759,428 +11759,9 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 </script>
 
 
-<style id="sim-focus-page-css">
-  /* Sticky Focus Top Bar (Menu & Submenu back navigation) */
-  #simFocusNavBar {
-    position: sticky;
-    top: 0;
-    z-index: 900;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    margin-bottom: 14px;
-    background: linear-gradient(135deg, rgba(9, 28, 34, 0.96) 0%, rgba(15, 48, 57, 0.95) 100%) !important;
-    border: 1px solid rgba(45, 212, 191, 0.42) !important;
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  #simFocusNavBar.active {
-    display: flex;
-  }
-  .sim-focus-back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 16px;
-    border-radius: 999px;
-    background: #14b8a6 !important;
-    color: #042f2e !important;
-    border: 1px solid #5eead4 !important;
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-    white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
-    transition: transform .12s ease, background .15s ease;
-  }
-  .sim-focus-back-btn:hover {
-    background: #2dd4bf !important;
-    transform: translateX(-2px);
-  }
-  .sim-focus-title-wrap {
-    flex: 1;
-    min-width: 0;
-    text-align: right;
-  }
-  .sim-focus-crumb {
-    display: block;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: #5eead4 !important;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sim-focus-title {
-    display: block;
-    font-size: 15px;
-    font-weight: 800;
-    color: #ffffff !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+<style id="sim-focus-page-css">/* Replaced by Mint Studio V28 proportional sidebar layout */</style>
 
-  /* High-Contrast Menu Launcher Grid (Public & Internal Hub) */
-  body.sim-pub-hub .public-body-shell {
-    display: block !important;
-    max-width: 1120px;
-    margin: 0 auto;
-  }
-  body.sim-pub-hub #pubSidebar {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)) !important;
-    gap: 14px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    background: transparent !important;
-    border: 0 !important;
-    padding: 8px 0 24px !important;
-    box-shadow: none !important;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-section-lbl {
-    grid-column: 1 / -1;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    color: #5eead4 !important;
-    letter-spacing: .08em !important;
-    padding: 4px 4px 6px !important;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 18px 18px !important;
-    min-height: 76px;
-    border-radius: 18px !important;
-    background: linear-gradient(155deg, rgba(12, 38, 46, 0.94) 0%, rgba(7, 23, 28, 0.95) 100%) !important;
-    border: 1px solid rgba(94, 234, 212, 0.34) !important;
-    color: #f8fafc !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    text-align: left !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
-    transition: transform .15s ease, border-color .15s ease, background .15s ease;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-item:hover {
-    transform: translateY(-2px);
-    border-color: #2dd4bf !important;
-    background: linear-gradient(155deg, rgba(18, 56, 67, 0.98) 0%, rgba(10, 32, 39, 0.98) 100%) !important;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-item span {
-    color: #f8fafc !important;
-  }
-  body.sim-pub-hub #pubSidebar .sidebar-count-pill {
-    background: #14b8a6 !important;
-    color: #042f2e !important;
-    font-weight: 800 !important;
-  }
-  body.sim-pub-hub #publicPageViewport {
-    display: none !important;
-  }
-
-  /* Public Focused Menu Mode */
-  body.sim-pub-focus #pubSidebar,
-  body.sim-pub-focus .public-header-wrap .cirrus-wave-bottom,
-  body.sim-pub-focus #simTealHeroBanner,
-  body.sim-pub-focus #btnTogglePubMenu {
-    display: none !important;
-  }
-  body.sim-pub-focus .public-body-shell {
-    display: block !important;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 12px 14px 28px !important;
-  }
-  body.sim-pub-focus #publicPageViewport {
-    display: block !important;
-    width: 100% !important;
-  }
-
-  /* Internal Menu Launcher Hub */
-  body.sim-int-hub #leftSidebar {
-    position: static !important;
-    transform: none !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    min-height: 100vh !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    padding: 20px 18px 36px !important;
-    max-width: 1180px !important;
-    margin: 0 auto !important;
-  }
-  body.sim-int-hub .internal-shell {
-    display: block !important;
-  }
-  body.sim-int-hub .internal-main {
-    display: none !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-nav {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)) !important;
-    gap: 14px !important;
-    margin-top: 16px !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 18px 18px !important;
-    min-height: 76px;
-    border-radius: 18px !important;
-    background: linear-gradient(155deg, rgba(12, 38, 46, 0.94) 0%, rgba(7, 23, 28, 0.95) 100%) !important;
-    border: 1px solid rgba(94, 234, 212, 0.34) !important;
-    color: #f8fafc !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    text-align: left !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-item:hover {
-    transform: translateY(-2px);
-    border-color: #2dd4bf !important;
-    background: linear-gradient(155deg, rgba(18, 56, 67, 0.98) 0%, rgba(10, 32, 39, 0.98) 100%) !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-item span {
-    color: #f8fafc !important;
-  }
-  body.sim-int-hub #leftSidebar .sidebar-brand,
-  body.sim-int-hub #leftSidebar .sidebar-user-box {
-    background: rgba(9, 28, 34, 0.86) !important;
-    border: 1px solid rgba(94, 234, 212, 0.25) !important;
-    border-radius: 16px !important;
-    padding: 14px 16px !important;
-    color: #f8fafc !important;
-  }
-
-  /* Internal Focused Menu Mode */
-  body.sim-int-focus .internal-shell {
-    display: block !important;
-  }
-  body.sim-int-focus #leftSidebar,
-  body.sim-int-focus #btnToggleSidebar {
-    display: none !important;
-  }
-  body.sim-int-focus .internal-main {
-    display: block !important;
-    width: 100% !important;
-    margin-left: 0 !important;
-  }
-
-  /* High-Contrast Submenu Cards when browsing a menu's sub-tabs */
-  .sub-tabs {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
-    gap: 10px !important;
-    padding: 10px !important;
-    border-radius: 16px !important;
-    background: rgba(7, 22, 27, 0.72) !important;
-    border: 1px solid rgba(94, 234, 212, 0.24) !important;
-    margin-bottom: 16px !important;
-  }
-  .sub-tabs .sub-tab {
-    padding: 12px 14px !important;
-    border-radius: 12px !important;
-    background: rgba(13, 40, 49, 0.92) !important;
-    color: #e6fffb !important;
-    border: 1px solid rgba(94, 234, 212, 0.30) !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    text-align: left !important;
-    transition: all .15s ease;
-  }
-  .sub-tabs .sub-tab:hover,
-  .sub-tabs .sub-tab.active {
-    background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%) !important;
-    color: #042f2e !important;
-    border-color: #5eead4 !important;
-    font-weight: 800 !important;
-  }
-
-  /* Focused Submenu Mode: hide all other sub-tabs so active sub-page has full space */
-  body.sim-sub-focus .sub-tabs {
-    display: none !important;
-  }
-
-  @media (max-width: 640px) {
-    #simFocusNavBar { padding: 10px 12px; border-radius: 12px; }
-    .sim-focus-title { font-size: 13.5px; }
-    .sim-focus-back-btn { padding: 8px 13px; font-size: 12px; }
-    body.sim-pub-hub #pubSidebar,
-    body.sim-int-hub #leftSidebar .sidebar-nav {
-      grid-template-columns: 1fr !important;
-    }
-    .sub-tabs {
-      grid-template-columns: 1fr !important;
-    }
-  }
-</style>
-
-<script id="sim-focus-page-js">
-(function() {
-  var state = {
-    mode: '',        // 'public' | 'internal'
-    menuFocused: false,
-    menuTitle: '',
-    subFocused: false,
-    subTitle: ''
-  };
-
-  function getOrCreateFocusBar(hostEl) {
-    if (!hostEl) return null;
-    var bar = document.getElementById('simFocusNavBar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'simFocusNavBar';
-      bar.innerHTML = [
-        '<button type="button" class="sim-focus-back-btn" id="simFocusBackBtn">← Kembali</button>',
-        '<div class="sim-focus-title-wrap">',
-        '  <span class="sim-focus-crumb" id="simFocusCrumb"></span>',
-        '  <span class="sim-focus-title" id="simFocusTitle"></span>',
-        '</div>'
-      ].join('');
-      bar.querySelector('#simFocusBackBtn').addEventListener('click', handleBackClick);
-    }
-    if (bar.parentElement !== hostEl) {
-      hostEl.insertBefore(bar, hostEl.firstChild);
-    }
-    return bar;
-  }
-
-  function detectMode() {
-    if (document.getElementById('publicPageViewport')) return 'public';
-    if (document.getElementById('dashboardContent')) return 'internal';
-    return '';
-  }
-
-  function cleanLabel(txt) {
-    return String(txt || '').replace(/\s+/g, ' ').trim();
-  }
-
-  function syncFocusUI() {
-    var m = detectMode();
-    if (!m) {
-      document.body.classList.remove('sim-pub-hub', 'sim-pub-focus', 'sim-int-hub', 'sim-int-focus', 'sim-sub-focus');
-      var oldBar = document.getElementById('simFocusNavBar');
-      if (oldBar) oldBar.classList.remove('active');
-      return;
-    }
-    if (state.mode !== m) {
-      state.mode = m;
-      // Preserve focus if deep-linked via ?track= or ?urgent_pjm=
-      var qs = window.location.search || '';
-      var hasDeepLink = qs.indexOf('track=') !== -1 || qs.indexOf('urgent_pjm=') !== -1;
-      state.menuFocused = hasDeepLink;
-      state.subFocused = false;
-      state.subTitle = '';
-      if (hasDeepLink && m === 'public') {
-        state.menuTitle = qs.indexOf('urgent_pjm=') !== -1 ? 'Reservasi Khusus (Mendadak)' : 'Tiket Pelayanan & Aset';
-      } else {
-        state.menuTitle = '';
-      }
-    }
-
-    document.body.classList.toggle('sim-pub-hub', m === 'public' && !state.menuFocused);
-    document.body.classList.toggle('sim-pub-focus', m === 'public' && state.menuFocused);
-    document.body.classList.toggle('sim-int-hub', m === 'internal' && !state.menuFocused);
-    document.body.classList.toggle('sim-int-focus', m === 'internal' && state.menuFocused);
-    document.body.classList.toggle('sim-sub-focus', state.menuFocused && state.subFocused);
-
-    var host = (m === 'public')
-      ? document.getElementById('publicPageViewport')
-      : document.getElementById('dashboardContent');
-
-    var bar = getOrCreateFocusBar(host);
-    if (bar) {
-      if (state.menuFocused) {
-        bar.classList.add('active');
-        var crumb = document.getElementById('simFocusCrumb');
-        var title = document.getElementById('simFocusTitle');
-        var backBtn = document.getElementById('simFocusBackBtn');
-        if (state.subFocused && state.subTitle) {
-          crumb.textContent = state.menuTitle || (m === 'public' ? 'Layanan Sarpras' : 'Menu Utama');
-          title.textContent = state.subTitle;
-          backBtn.textContent = '← Kembali';
-        } else {
-          crumb.textContent = (m === 'public') ? 'Portal Layanan Sarpras' : 'Panel Internal Sarpras';
-          title.textContent = state.menuTitle || 'Halaman Menu';
-          backBtn.textContent = '← Menu Utama';
-        }
-      } else {
-        bar.classList.remove('active');
-      }
-    }
-  }
-
-  function handleBackClick() {
-    if (state.subFocused) {
-      state.subFocused = false;
-      state.subTitle = '';
-    } else if (state.menuFocused) {
-      state.menuFocused = false;
-      state.menuTitle = '';
-      state.subFocused = false;
-      state.subTitle = '';
-    }
-    syncFocusUI();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  document.addEventListener('click', function(ev) {
-    var pubBtn = ev.target.closest && ev.target.closest('#pubSidebar .sidebar-item');
-    if (pubBtn) {
-      state.mode = 'public';
-      state.menuFocused = true;
-      state.subFocused = false;
-      state.subTitle = '';
-      state.menuTitle = cleanLabel(pubBtn.textContent);
-      setTimeout(function() { syncFocusUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 20);
-      return;
-    }
-
-    var intBtn = ev.target.closest && ev.target.closest('#leftSidebar .sidebar-item');
-    if (intBtn) {
-      state.mode = 'internal';
-      state.menuFocused = true;
-      state.subFocused = false;
-      state.subTitle = '';
-      state.menuTitle = cleanLabel(intBtn.textContent);
-      setTimeout(function() { syncFocusUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 20);
-      return;
-    }
-
-    var subBtn = ev.target.closest && ev.target.closest('.sub-tabs .sub-tab');
-    if (subBtn && state.menuFocused) {
-      state.subFocused = true;
-      state.subTitle = cleanLabel(subBtn.textContent);
-      setTimeout(function() { syncFocusUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 30);
-      return;
-    }
-  }, true);
-
-  var _focusTimer = null;
-  function scheduleSync() {
-    if (_focusTimer) clearTimeout(_focusTimer);
-    _focusTimer = setTimeout(syncFocusUI, 60);
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
-    syncFocusUI();
-    var appRoot = document.getElementById('app') || document.body;
-    var fObs = new MutationObserver(scheduleSync);
-    fObs.observe(appRoot, { childList: true, subtree: true });
-  });
-})();
-</script>
+<script id="sim-focus-page-js">/* Focus-mode overlay disabled in Mint Studio V28 so sidebars stay proportional */</script>
 
 <style id="sim-neu-bento-surface-css">
   /* ===== SIM SARPRAS V15: Proportional, Refined Soft Neumorphism + Liquid Bento ===== */
@@ -12670,13 +12251,15 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 })();
 </script>
 
-<style id="mint-studio-v27-css">
-  /* =============================================================
-     SIM SARPRAS V27 — MINT STUDIO SIDEBAR (CLEAN & VERIFIED)
-     - Appended at REAL end of document via rsplit("</body>", 1)
-     - ZERO JS syntax errors, ALL 12+ internal & public menus intact
-     - Font: Plus Jakarta Sans ONLY + Cerah / Gelap mode toggle
-     ============================================================= */
+<style id="mint-studio-v28-css">
+  /* =====================================================================
+     SIM SARPRAS V28 — MINT STUDIO PROPORTIONAL (UMUM & INTERNAL)
+     - Fixed Left Vertical Sidebar for BOTH Public & Internal views
+     - Plus Jakarta Sans ONLY (no serif, no italic)
+     - Full Light (Cerah) & Dark (Gelap) contrast for ALL inputs, buttons,
+       sub-tabs, tables, cards, modals, and scrollbars
+     - Zero overlap, zero clipped headings, zero giant circular buttons
+     ===================================================================== */
   :root, html, body {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
     --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
@@ -12684,22 +12267,47 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     --primary: #0d9488;
     --primary-dark: #0f766e;
     --mint-grad: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
-    --mint-border: rgba(13, 148, 136, 0.14);
-    --mint-shadow: 0 8px 24px -10px rgba(13, 148, 136, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    --mint-border: rgba(13, 148, 136, 0.16);
+    --mint-border-dark: rgba(94, 234, 212, 0.18);
+    --mint-shadow: 0 8px 24px -10px rgba(13, 148, 136, 0.14), 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+    --mint-shadow-dark: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
   }
 
   html, body, h1, h2, h3, h4, h5, h6,
   p, span, a, li, label, td, th, div,
-  button, input, select, textarea {
+  button, input, select, textarea, code, pre {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
     font-style: normal !important;
   }
 
+  /* ---- Subtle proportional scrollbars (kills ugly #071317 black stripe!) ---- */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(13, 148, 136, 0.28) transparent;
+  }
+  ::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
+  ::-webkit-scrollbar-track { background: transparent !important; }
+  ::-webkit-scrollbar-thumb { background: rgba(13, 148, 136, 0.28) !important; border-radius: 999px !important; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(13, 148, 136, 0.5) !important; }
+  body.ms-dark * { scrollbar-color: rgba(94, 234, 212, 0.28) transparent; }
+  body.ms-dark ::-webkit-scrollbar-thumb { background: rgba(94, 234, 212, 0.26) !important; }
+
+  /* ---- Canvas background (Cerah / Gelap) ---- */
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 100vh !important;
+    overflow-x: hidden !important;
+  }
   body,
   body:not(.ms-dark):not([data-theme="dark"]) {
     background:
-      radial-gradient(circle at 6% 8%, rgba(45, 212, 191, 0.20), transparent 36%),
-      radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.14), transparent 34%),
+      radial-gradient(circle at 4% 6%, rgba(45, 212, 191, 0.16), transparent 34%),
+      radial-gradient(circle at 96% 8%, rgba(56, 189, 248, 0.12), transparent 32%),
       #f1fbf9 !important;
     color: #0f172a !important;
     -webkit-font-smoothing: antialiased;
@@ -12708,126 +12316,231 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   body.sn-dark,
   body[data-theme="dark"] {
     background:
-      radial-gradient(circle at 6% 8%, rgba(20, 184, 166, 0.15), transparent 36%),
-      radial-gradient(circle at 92% 10%, rgba(14, 165, 233, 0.12), transparent 34%),
+      radial-gradient(circle at 4% 6%, rgba(20, 184, 166, 0.16), transparent 34%),
+      radial-gradient(circle at 96% 8%, rgba(14, 165, 233, 0.12), transparent 32%),
       #071314 !important;
     color: #f0fdfa !important;
   }
 
-  /* Force ALL sidebars ALWAYS visible (never hidden by focus mode) */
-  body.sim-int-focus #leftSidebar,
-  body.sim-int-hub #leftSidebar,
-  body #leftSidebar,
-  body.sim-pub-focus #pubSidebar,
-  body.sim-pub-hub #pubSidebar,
-  body #pubSidebar {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-  }
+  /* ---- Force both sidebars cleanly visible & never overlapped ---- */
+  #simFocusNavBar { display: none !important; }
 
-  /* Desktop Real Fixed Left Sidebar */
-  @media (min-width: 861px) {
+  /* ---- PUBLIC PORTAL PROPORTIONAL LAYOUT ---- */
+  body .public-header-wrap {
+    max-width: 1480px !important;
+    margin: 0 auto !important;
+    padding: 16px 20px 0 !important;
+  }
+  body .public-body-shell {
+    max-width: 1480px !important;
+    margin: 0 auto !important;
+    padding: 16px 20px 40px !important;
+  }
+  @media (min-width: 901px) {
     body .public-body-shell {
       display: grid !important;
-      grid-template-columns: 262px minmax(0, 1fr) !important;
+      grid-template-columns: 268px minmax(0, 1fr) !important;
       gap: 20px !important;
       align-items: start !important;
-      max-width: 1440px !important;
-      margin: 0 auto !important;
-      padding: 18px 20px 36px !important;
     }
     body #pubSidebar {
       grid-column: 1 !important;
       grid-row: 1 / span 12 !important;
       position: sticky !important;
-      top: 18px !important;
+      top: 16px !important;
+      display: flex !important;
       flex-direction: column !important;
       gap: 6px !important;
-      width: 262px !important;
-      max-height: calc(100vh - 36px) !important;
+      width: 268px !important;
+      max-height: calc(100vh - 32px) !important;
       overflow-y: auto !important;
       padding: 16px 14px !important;
       margin: 0 !important;
-      border-radius: 24px !important;
-      background: rgba(255, 255, 255, 0.94) !important;
+      border-radius: 22px !important;
+      background: rgba(255, 255, 255, 0.96) !important;
       border: 1px solid var(--mint-border) !important;
       box-shadow: var(--mint-shadow) !important;
     }
-    body.ms-dark #pubSidebar, body[data-theme="dark"] #pubSidebar {
-      background: rgba(14, 31, 33, 0.95) !important;
-      border-color: rgba(94, 234, 212, 0.16) !important;
+    body.ms-dark #pubSidebar,
+    body[data-theme="dark"] #pubSidebar {
+      background: rgba(14, 31, 33, 0.96) !important;
+      border-color: var(--mint-border-dark) !important;
+      box-shadow: var(--mint-shadow-dark) !important;
     }
     body .public-body-shell > *:not(#pubSidebar) {
       grid-column: 2 !important;
       width: 100% !important;
       min-width: 0 !important;
     }
-
-    body .internal-shell {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: flex-start !important;
-      gap: 18px !important;
-      padding: 14px !important;
-      max-width: 1520px !important;
-      margin: 0 auto !important;
-    }
-    body #leftSidebar {
-      position: sticky !important;
-      top: 14px !important;
-      flex: 0 0 262px !important;
-      width: 262px !important;
-      min-width: 262px !important;
-      max-height: calc(100vh - 28px) !important;
-      overflow-y: auto !important;
-      padding: 16px 14px !important;
-      margin: 0 !important;
-      border-radius: 24px !important;
-      background: rgba(255, 255, 255, 0.95) !important;
-      border: 1px solid var(--mint-border) !important;
-      box-shadow: var(--mint-shadow) !important;
-    }
-    body.ms-dark #leftSidebar, body[data-theme="dark"] #leftSidebar {
-      background: rgba(14, 31, 33, 0.96) !important;
-      border-color: rgba(94, 234, 212, 0.16) !important;
-    }
-    body #leftSidebar .sidebar-nav {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 6px !important;
-      grid-template-columns: none !important;
+    body #publicPageViewport {
+      display: block !important;
       width: 100% !important;
-    }
-    body .internal-main {
-      flex: 1 1 auto !important;
       min-width: 0 !important;
-      width: auto !important;
     }
   }
 
-  /* Sidebar Item Pills */
+  /* ---- INTERNAL DASHBOARD PROPORTIONAL LAYOUT ---- */
+  @media (min-width: 901px) {
+    body .internal-shell {
+      display: grid !important;
+      grid-template-columns: 268px minmax(0, 1fr) !important;
+      gap: 20px !important;
+      align-items: start !important;
+      max-width: 1560px !important;
+      width: 100% !important;
+      margin: 0 auto !important;
+      padding: 16px 20px 36px !important;
+      min-height: 100vh !important;
+      background: transparent !important;
+    }
+    body #leftSidebar {
+      grid-column: 1 !important;
+      position: sticky !important;
+      top: 16px !important;
+      transform: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      width: 268px !important;
+      min-width: 268px !important;
+      max-width: 268px !important;
+      height: calc(100vh - 32px) !important;
+      max-height: calc(100vh - 32px) !important;
+      overflow-y: auto !important;
+      padding: 16px 14px !important;
+      margin: 0 !important;
+      border-radius: 22px !important;
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid var(--mint-border) !important;
+      box-shadow: var(--mint-shadow) !important;
+      z-index: 20 !important;
+    }
+    body.ms-dark #leftSidebar,
+    body[data-theme="dark"] #leftSidebar {
+      background: rgba(14, 31, 33, 0.96) !important;
+      border-color: var(--mint-border-dark) !important;
+      box-shadow: var(--mint-shadow-dark) !important;
+    }
+    body .internal-main {
+      grid-column: 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 16px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    body #btnToggleSidebar {
+      display: none !important;
+    }
+  }
+
+  /* ---- Sidebar Brand / User / Nav / Footer ---- */
+  #leftSidebar .sidebar-brand {
+    padding: 4px 6px 12px !important;
+    border-bottom: 1px solid rgba(13, 148, 136, 0.14) !important;
+    text-align: left !important;
+    background: transparent !important;
+  }
+  #leftSidebar .sidebar-brand h1 {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    margin: 6px 0 2px !important;
+    color: #0d9488 !important;
+  }
+  body.ms-dark #leftSidebar .sidebar-brand h1 { color: #2dd4bf !important; }
+  #leftSidebar .sidebar-brand p {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+    color: #64748b !important;
+  }
+  body.ms-dark #leftSidebar .sidebar-brand p { color: #94b5b2 !important; }
+
+  #leftSidebar .sidebar-user-box {
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+    background: #f0fdfa !important;
+    border: 1px solid rgba(13, 148, 136, 0.16) !important;
+    color: #0f172a !important;
+    font-size: 12.5px !important;
+  }
+  body.ms-dark #leftSidebar .sidebar-user-box {
+    background: rgba(20, 184, 166, 0.10) !important;
+    border-color: rgba(94, 234, 212, 0.22) !important;
+    color: #f0fdfa !important;
+  }
+
+  #leftSidebar .sidebar-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    padding-right: 2px !important;
+  }
+
+  #leftSidebar .sidebar-footer {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding-top: 10px !important;
+    border-top: 1px solid rgba(13, 148, 136, 0.14) !important;
+    margin-top: auto !important;
+  }
+  #leftSidebar .sidebar-footer a,
+  #leftSidebar .sidebar-footer button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* ---- Sidebar Menu Pills ---- */
+  #pubSidebar::before {
+    content: "SIM Sarpras • Menu Umum";
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0d9488;
+    padding: 2px 10px 10px;
+    border-bottom: 1px solid rgba(13, 148, 136, 0.14);
+    margin-bottom: 6px;
+  }
+  body.ms-dark #pubSidebar::before {
+    color: #2dd4bf;
+    border-bottom-color: rgba(94, 234, 212, 0.16);
+  }
+
   #pubSidebar .sidebar-item,
   #leftSidebar .sidebar-item {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 10px !important;
+    gap: 8px !important;
     width: 100% !important;
-    min-height: 42px !important;
-    padding: 9px 13px !important;
-    border-radius: 14px !important;
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    border-radius: 12px !important;
     border: 1px solid transparent !important;
     background: transparent !important;
     box-shadow: none !important;
     color: #334155 !important;
-    font-size: 13px !important;
+    font-size: 12.8px !important;
     font-weight: 600 !important;
+    line-height: 1.3 !important;
     text-align: left !important;
     cursor: pointer !important;
-    pointer-events: auto !important;
-    transition: all 0.18s ease !important;
+    transition: all 0.16s ease !important;
+  }
+  #pubSidebar .sidebar-item .sidebar-item-left,
+  #leftSidebar .sidebar-item .sidebar-item-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    min-width: 0 !important;
   }
   body.ms-dark #pubSidebar .sidebar-item,
   body.ms-dark #leftSidebar .sidebar-item,
@@ -12839,127 +12552,425 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   #leftSidebar .sidebar-item:hover {
     background: rgba(13, 148, 136, 0.09) !important;
     color: #0f766e !important;
-    transform: translateX(2px) !important;
+  }
+  body.ms-dark #pubSidebar .sidebar-item:hover,
+  body.ms-dark #leftSidebar .sidebar-item:hover {
+    background: rgba(45, 212, 191, 0.12) !important;
+    color: #5eead4 !important;
   }
   #pubSidebar .sidebar-item.active,
   #leftSidebar .sidebar-item.active {
     background: var(--mint-grad) !important;
     color: #ffffff !important;
     font-weight: 700 !important;
-    box-shadow: 0 8px 18px -6px rgba(13, 148, 136, 0.5) !important;
+    box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.5) !important;
   }
   #pubSidebar .sidebar-item.active *,
   #leftSidebar .sidebar-item.active * {
     color: #ffffff !important;
   }
 
-  #pubSidebar::before {
-    content: "SIM Sarpras";
-    display: block;
-    font-size: 16px;
-    font-weight: 800;
-    color: #0d9488;
-    padding: 2px 12px 10px;
-    border-bottom: 1px solid rgba(13, 148, 136, 0.12);
-    margin-bottom: 6px;
-  }
-  body.ms-dark #pubSidebar::before {
-    color: #2dd4bf;
-    border-bottom-color: rgba(94, 234, 212, 0.14);
-  }
-
-  /* Compact Floating Cerah/Gelap Switcher */
-  #msToneFloat {
-    position: fixed;
-    top: 14px;
-    right: 16px;
-    z-index: 9500;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 4px;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid var(--mint-border);
-    box-shadow: 0 6px 18px -6px rgba(13, 148, 136, 0.25);
-    backdrop-filter: blur(12px);
-  }
-  body.ms-dark #msToneFloat, body[data-theme="dark"] #msToneFloat {
-    background: rgba(14, 31, 33, 0.92);
-    border-color: rgba(94, 234, 212, 0.2);
-  }
-  .ms-tone-btn {
-    border: none;
-    background: transparent;
-    padding: 5px 11px;
-    border-radius: 9999px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #475569;
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-  body.ms-dark .ms-tone-btn { color: #94b5b2; }
-  .ms-tone-btn.active {
-    background: var(--mint-grad);
-    color: #ffffff !important;
-  }
-
-  /* Cards */
-  .card, .stat-card, .kpi-card, .public-panel, .module-panel, .modal-card, .modal-content {
-    border-radius: 20px !important;
+  /* ---- Proportional Internal Topbar (fixes giant circle button & white-on-white!) ---- */
+  .internal-topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px 14px !important;
+    width: 100% !important;
+    padding: 12px 18px !important;
+    margin: 0 !important;
+    border-radius: 18px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
     border: 1px solid var(--mint-border) !important;
     box-shadow: var(--mint-shadow) !important;
+    position: sticky !important;
+    top: 16px !important;
+    z-index: 15 !important;
+    backdrop-filter: blur(12px) !important;
+  }
+  body.ms-dark .internal-topbar,
+  body[data-theme="dark"] .internal-topbar {
+    background: rgba(14, 31, 33, 0.96) !important;
+    border-color: var(--mint-border-dark) !important;
+    box-shadow: var(--mint-shadow-dark) !important;
+  }
+  .internal-topbar > div {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .internal-topbar .js-live-clock {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #0f766e !important;
+    white-space: nowrap !important;
+  }
+  body.ms-dark .internal-topbar .js-live-clock {
+    color: #5eead4 !important;
+  }
+  .internal-topbar button,
+  .internal-topbar select,
+  .internal-topbar a {
+    white-space: nowrap !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    border-radius: 10px !important;
+    height: 36px !important;
+    padding: 0 13px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+  }
+
+  /* ---- Cerah / Gelap Switcher (Docked cleanly in topbar, floating neatly only on public/login) ---- */
+  #msToneWrap {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    padding: 3px !important;
+    border-radius: 9999px !important;
+    background: #e6f7f5 !important;
+    border: 1px solid rgba(13, 148, 136, 0.18) !important;
+    flex: 0 0 auto !important;
+  }
+  body.ms-dark #msToneWrap,
+  body[data-theme="dark"] #msToneWrap {
+    background: #0a1b1d !important;
+    border-color: rgba(94, 234, 212, 0.24) !important;
+  }
+  #msToneWrap.ms-floating {
+    position: fixed !important;
+    top: 14px !important;
+    right: 16px !important;
+    z-index: 9500 !important;
+    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.28) !important;
+  }
+  .ms-tone-btn {
+    border: none !important;
+    background: transparent !important;
+    padding: 5px 11px !important;
+    height: 28px !important;
+    border-radius: 9999px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: all 0.16s ease !important;
+  }
+  body.ms-dark .ms-tone-btn { color: #94b5b2 !important; }
+  .ms-tone-btn.active {
+    background: var(--mint-grad) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px -3px rgba(13, 148, 136, 0.45) !important;
+  }
+
+  /* ---- Cards & Module Panels ---- */
+  .card, .stat-card, .kpi-card, .public-panel, .module-panel, .modal-card, .modal-content {
+    border-radius: 18px !important;
+    border: 1px solid var(--mint-border) !important;
+    box-shadow: var(--mint-shadow) !important;
+    overflow: hidden;
   }
   body:not(.ms-dark):not([data-theme="dark"]) .card,
   body:not(.ms-dark):not([data-theme="dark"]) .stat-card,
+  body:not(.ms-dark):not([data-theme="dark"]) .kpi-card,
   body:not(.ms-dark):not([data-theme="dark"]) .public-panel,
-  body:not(.ms-dark):not([data-theme="dark"]) .module-panel {
+  body:not(.ms-dark):not([data-theme="dark"]) .module-panel,
+  body:not(.ms-dark):not([data-theme="dark"]) .modal-card,
+  body:not(.ms-dark):not([data-theme="dark"]) .modal-content {
     background: #ffffff !important;
     color: #0f172a !important;
   }
-  body.ms-dark .card, body.ms-dark .stat-card, body.ms-dark .public-panel, body.ms-dark .module-panel,
-  body[data-theme="dark"] .card, body[data-theme="dark"] .stat-card {
-    background: rgba(14, 31, 33, 0.92) !important;
-    border-color: rgba(94, 234, 212, 0.16) !important;
+  body.ms-dark .card,
+  body.ms-dark .stat-card,
+  body.ms-dark .kpi-card,
+  body.ms-dark .public-panel,
+  body.ms-dark .module-panel,
+  body.ms-dark .modal-card,
+  body.ms-dark .modal-content,
+  body[data-theme="dark"] .card,
+  body[data-theme="dark"] .stat-card {
+    background: rgba(14, 31, 33, 0.95) !important;
+    border-color: var(--mint-border-dark) !important;
     color: #f0fdfa !important;
   }
 
-  /* Mobile / Tablet horizontal scroll pills */
-  @media (max-width: 860px) {
-    #pubSidebar, #leftSidebar .sidebar-nav {
+  /* ---- Sub-tabs (fixes dark charcoal bar in Light Mode!) ---- */
+  .sub-tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    border-radius: 14px !important;
+    background: #ecfdf5 !important;
+    border: 1px solid rgba(13, 148, 136, 0.16) !important;
+    margin-bottom: 16px !important;
+  }
+  body.ms-dark .sub-tabs,
+  body[data-theme="dark"] .sub-tabs {
+    background: #0a1b1d !important;
+    border-color: rgba(94, 234, 212, 0.20) !important;
+  }
+  .sub-tabs .sub-tab {
+    padding: 9px 14px !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(13, 148, 136, 0.18) !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: all 0.16s ease !important;
+  }
+  body.ms-dark .sub-tabs .sub-tab,
+  body[data-theme="dark"] .sub-tabs .sub-tab {
+    background: #132a2e !important;
+    color: #e6fffb !important;
+    border-color: rgba(94, 234, 212, 0.24) !important;
+  }
+  .sub-tabs .sub-tab:hover {
+    border-color: #0d9488 !important;
+    color: #0f766e !important;
+  }
+  .sub-tabs .sub-tab.active {
+    background: var(--mint-grad) !important;
+    color: #ffffff !important;
+    border-color: #0d9488 !important;
+    box-shadow: 0 5px 14px -5px rgba(13, 148, 136, 0.5) !important;
+  }
+
+  /* ---- Form Controls (fixes black inputs in Light Mode!) ---- */
+  body:not(.ms-dark):not([data-theme="dark"]) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  body:not(.ms-dark):not([data-theme="dark"]) select,
+  body:not(.ms-dark):not([data-theme="dark"]) textarea {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) input::placeholder,
+  body:not(.ms-dark):not([data-theme="dark"]) textarea::placeholder {
+    color: #64748b !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) select option {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  body.ms-dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  body.ms-dark select,
+  body.ms-dark textarea,
+  body[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  body[data-theme="dark"] select,
+  body[data-theme="dark"] textarea {
+    background: #102427 !important;
+    color: #f0fdfa !important;
+    border: 1px solid rgba(94, 234, 212, 0.25) !important;
+    border-radius: 10px !important;
+  }
+  body.ms-dark select option {
+    background: #102427 !important;
+    color: #f0fdfa !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none !important;
+    border-color: #0d9488 !important;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16) !important;
+  }
+
+  /* ---- Buttons (fixes invisible white-on-white .btn-outline!) ---- */
+  button, .btn, .btn-sm, .btn-xs {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) button.outline,
+  body:not(.ms-dark):not([data-theme="dark"]) .btn-outline,
+  body:not(.ms-dark):not([data-theme="dark"]) button.secondary,
+  body:not(.ms-dark):not([data-theme="dark"]) .btn-secondary {
+    background: #ffffff !important;
+    color: #0f766e !important;
+    border: 1px solid rgba(13, 148, 136, 0.35) !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) button.outline:hover,
+  body:not(.ms-dark):not([data-theme="dark"]) .btn-outline:hover,
+  body:not(.ms-dark):not([data-theme="dark"]) button.secondary:hover,
+  body:not(.ms-dark):not([data-theme="dark"]) .btn-secondary:hover {
+    background: #f0fdfa !important;
+    border-color: #0d9488 !important;
+    color: #0d9488 !important;
+  }
+  body.ms-dark button.outline,
+  body.ms-dark .btn-outline,
+  body.ms-dark button.secondary,
+  body.ms-dark .btn-secondary {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #e6fffb !important;
+    border: 1px solid rgba(94, 234, 212, 0.28) !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) button.primary,
+  body:not(.ms-dark):not([data-theme="dark"]) .btn-primary,
+  body:not(.ms-dark):not([data-theme="dark"]) button[type="submit"].btn-primary {
+    background: var(--mint-grad) !important;
+    color: #ffffff !important;
+    border: 1px solid #0d9488 !important;
+    box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.45) !important;
+  }
+  .btn-info {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: 1px solid #1d4ed8 !important;
+  }
+  .btn-danger {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border: 1px solid #b91c1c !important;
+  }
+  .btn-warning {
+    background: #d97706 !important;
+    color: #ffffff !important;
+    border: 1px solid #b45309 !important;
+  }
+  .btn-success {
+    background: #059669 !important;
+    color: #ffffff !important;
+    border: 1px solid #047857 !important;
+  }
+
+  /* ---- Tables (fixes invisible light text in Light Mode!) ---- */
+  .table-wrap {
+    overflow-x: auto !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(13, 148, 136, 0.14) !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) table.data-table,
+  body:not(.ms-dark):not([data-theme="dark"]) table {
+    color: #0f172a !important;
+    background: #ffffff !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) table.data-table th,
+  body:not(.ms-dark):not([data-theme="dark"]) table th {
+    background: #f0fdfa !important;
+    color: #0f766e !important;
+    border-bottom: 1px solid rgba(13, 148, 136, 0.18) !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) table.data-table td,
+  body:not(.ms-dark):not([data-theme="dark"]) table td {
+    background: transparent !important;
+    color: #1e293b !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) table.data-table tr:hover td,
+  body:not(.ms-dark):not([data-theme="dark"]) table tr:hover td {
+    background: #f0fdfa !important;
+  }
+  body.ms-dark table.data-table,
+  body.ms-dark table {
+    color: #e6f3f5 !important;
+    background: transparent !important;
+  }
+  body.ms-dark table.data-table th,
+  body.ms-dark table th {
+    background: rgba(20, 184, 166, 0.12) !important;
+    color: #5eead4 !important;
+    border-bottom: 1px solid rgba(94, 234, 212, 0.18) !important;
+  }
+  body.ms-dark table.data-table td,
+  body.ms-dark table td {
+    color: #e6f3f5 !important;
+    border-bottom: 1px solid rgba(94, 234, 212, 0.10) !important;
+  }
+
+  /* ---- Responsive Mobile / Tablet (<= 900px) ---- */
+  @media (max-width: 900px) {
+    body .public-header-wrap { padding: 12px 12px 0 !important; }
+    body .public-body-shell { padding: 12px 12px 32px !important; display: block !important; }
+    #pubSidebar {
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
       gap: 8px !important;
-      padding: 8px 6px !important;
-      scrollbar-width: none;
+      padding: 8px 4px 12px !important;
+      margin-bottom: 12px !important;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
     }
-    #pubSidebar::-webkit-scrollbar, #leftSidebar .sidebar-nav::-webkit-scrollbar { display: none; }
     #pubSidebar::before { display: none !important; }
-    #pubSidebar .sidebar-item, #leftSidebar .sidebar-item {
+    #pubSidebar .sidebar-item {
       flex: 0 0 auto !important;
       width: auto !important;
       white-space: nowrap !important;
       background: #ffffff !important;
       border: 1px solid var(--mint-border) !important;
-      padding: 8px 14px !important;
-      min-height: 38px !important;
     }
-    body.ms-dark #pubSidebar .sidebar-item, body.ms-dark #leftSidebar .sidebar-item {
+    body.ms-dark #pubSidebar .sidebar-item {
       background: #0e1f21 !important;
-      border-color: rgba(94, 234, 212, 0.18) !important;
+      border-color: var(--mint-border-dark) !important;
+    }
+
+    body .internal-shell {
+      display: block !important;
+      padding: 12px !important;
+    }
+    body #leftSidebar {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      width: 280px !important;
+      max-width: 85vw !important;
+      z-index: 9000 !important;
+      background: #ffffff !important;
+      border-right: 1px solid var(--mint-border) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25) !important;
+      transform: translateX(-105%) !important;
+      transition: transform 0.22s ease !important;
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 16px 14px !important;
+    }
+    body.ms-dark #leftSidebar {
+      background: #0e1f21 !important;
+      border-right-color: var(--mint-border-dark) !important;
+    }
+    body #leftSidebar.open {
+      transform: translateX(0) !important;
+    }
+    body #btnToggleSidebar {
+      display: inline-flex !important;
+    }
+    .internal-topbar {
+      position: sticky !important;
+      top: 8px !important;
+      padding: 10px 12px !important;
+      margin-bottom: 12px !important;
     }
   }
 </style>
 
-<script id="mint-studio-v27-js">
+
+<script id="mint-studio-v28-js">
 (function() {
   var TONE_KEY = 'sim_sarpras_surface_tone_v1';
 
+  function getSavedTone() {
+    var t = localStorage.getItem(TONE_KEY);
+    return (t === 'dark' || t === 'light') ? t : 'light';
+  }
+
   function applyTone(t) {
-    var tone = (t === 'dark' || t === 'light') ? t : (localStorage.getItem(TONE_KEY) || 'light');
+    var tone = (t === 'dark' || t === 'light') ? t : getSavedTone();
     localStorage.setItem(TONE_KEY, tone);
     document.body.classList.toggle('ms-dark', tone === 'dark');
     document.body.classList.toggle('sn-dark', tone === 'dark');
@@ -12970,23 +12981,58 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     if (bd) bd.classList.toggle('active', tone === 'dark');
   }
 
-  function mountToneFloat() {
-    if (document.getElementById('msToneFloat')) return;
-    var el = document.createElement('div');
-    el.id = 'msToneFloat';
-    el.innerHTML =
-      '<button type="button" class="ms-tone-btn" id="msToneLight">☀️ Cerah</button>' +
-      '<button type="button" class="ms-tone-btn" id="msToneDark">🌙 Gelap</button>';
-    document.body.appendChild(el);
-    document.getElementById('msToneLight').onclick = function() { applyTone('light'); };
-    document.getElementById('msToneDark').onclick = function() { applyTone('dark'); };
+  function buildToneControl() {
+    var wrap = document.getElementById('msToneWrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'msToneWrap';
+      wrap.innerHTML =
+        '<button type="button" class="ms-tone-btn" id="msToneLight">☀️ Cerah</button>' +
+        '<button type="button" class="ms-tone-btn" id="msToneDark">🌙 Gelap</button>';
+      wrap.querySelector('#msToneLight').onclick = function() { applyTone('light'); };
+      wrap.querySelector('#msToneDark').onclick = function() { applyTone('dark'); };
+    }
+    return wrap;
+  }
+
+  function dockToneControl() {
+    var wrap = buildToneControl();
+    // Dock cleanly inside internal topbar when present; float neatly otherwise (public/login)
+    var topbar = document.querySelector('.internal-topbar');
+    if (topbar) {
+      var rightBox = topbar.lastElementChild;
+      if (rightBox && wrap.parentElement !== rightBox) {
+        wrap.classList.remove('ms-floating');
+        rightBox.insertBefore(wrap, rightBox.firstChild);
+      }
+    } else if (wrap.parentElement !== document.body) {
+      wrap.classList.add('ms-floating');
+      document.body.appendChild(wrap);
+    }
     applyTone();
   }
 
+  function init() {
+    applyTone();
+    dockToneControl();
+    // Watch only for internal shell mount/unmount to dock toggle inside topbar
+    var mo = new MutationObserver(function() {
+      var topbar = document.querySelector('.internal-topbar');
+      var wrap = document.getElementById('msToneWrap');
+      if (topbar && (!wrap || !topbar.contains(wrap))) {
+        dockToneControl();
+      } else if (!topbar && wrap && wrap.parentElement !== document.body) {
+        dockToneControl();
+      }
+    });
+    var appRoot = document.getElementById('app') || document.body;
+    mo.observe(appRoot, { childList: true, subtree: false });
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountToneFloat);
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    mountToneFloat();
+    init();
   }
 })();
 </script>
