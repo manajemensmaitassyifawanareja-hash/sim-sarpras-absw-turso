@@ -2081,6 +2081,7 @@ body.dark-mode .theme-toggle-btn {
   }
 </style>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 </head>
 <body>
   <div id="app">
@@ -2149,10 +2150,10 @@ body.dark-mode .theme-toggle-btn {
       { idx: 8, icon: ico.m8 || '📈', label: 'Rekapitulasi & Arsip WO' },
       { idx: 9, icon: ico.m9 || '📋', label: 'Evaluasi & Audit Sarana' },
       { idx: 6, icon: ico.m6 || '📄', label: 'Dokumen SOP' },
-      { idx: 7, icon: ico.m7 || '⚙️', label: isAnyDeveloper() ? 'Pengaturan & Data Induk' : 'Data Induk Ruang & Guru' },
       { idx: 10, icon: ico.m10 || '🧹', label: 'Penugasan SEJATI' },
       { idx: 12, icon: ico.m12 || '✨', label: 'Jadwal & Tiket K3' },
-      { idx: 11, icon: ico.m11 || '✈️', label: 'Notifikasi & Broadcast TG' }
+      { idx: 11, icon: ico.m11 || '✈️', label: 'Notifikasi & Broadcast TG' },
+      { idx: 7, icon: ico.m7 || '⚙️', label: isAnyDeveloper() ? 'Pengaturan & Data Induk' : 'Data Induk Ruang & Guru' }
     ];
     const allowedIdxs = getAllowedModuleIndexesForUser();
     const menuDefs = allCatalog.filter(function(m) { return allowedIdxs.indexOf(m.idx) !== -1; });
@@ -4166,9 +4167,17 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     content.innerHTML = [
       '<section class="module-panel">',
       '  <div class="dashboard-title"><div><h2>' + (isChem ? 'Persediaan Bahan &amp; Alat Kebersihan' : 'Persediaan Suku Cadang (FIFO) &amp; Pengajuan BHP') + '</h2><p>' + (isChem ? 'Pengambilan bahan kimia &amp; alat kebersihan (list 1–7 barang) sesuai stok satuan &amp; persetujuan Admin via Telegram.' : 'Metode First-In First-Out (FIFO), Stock Opname &amp; Format Pengajuan Suku Cadang.') + '</p></div></div>',
-      canEdit && !isCs ? [
-        '<div class="import-bar"><span>1. Upload Excel / CSV ' + (isChem ? 'Bahan &amp; Alat Kebersihan' : 'Suku Cadang') + ':</span><button class="btn-sm btn-outline" id="btnDlTplFifo">Template (.xlsx)</button><button class="btn-sm btn-outline" id="btnExpFifoXlsx">Export (.xlsx)</button>' + (canResetAndAutoProc() ? '<button type="button" class="btn-sm btn-danger" id="btnResetZeroFifo">⚠️ Reset Jadi Nol</button><button type="button" class="btn-sm btn-warning" id="btnDedupFifo">🧹 Hapus Data Ganda</button><button type="button" class="btn-sm btn-danger" id="btnClearAllFifo">🗑️ Kosongkan Semua Barang</button>' : '') + '<label for="fileImpFifo" class="btn-sm btn-info" style="cursor:pointer;margin:0;color:white;">Upload Excel/CSV</label><input type="file" id="fileImpFifo" accept=".xlsx,.xls,.csv" class="hidden"></div>',
-        '<div class="link-gen-bar"><strong style="font-size:12px;color:#1e3a8a;">2. 🔗 Generate dari Link Google Sheets:</strong><input type="text" id="fifoSheetUrlInp" placeholder="Tempel URL Google Sheets..."><input type="text" id="fifoSheetTabInp" placeholder="Nama Tab (opsional)" style="max-width:150px;"><button type="button" class="btn-sm btn-info" id="btnFetchFifoLink">Tarik &amp; Generate</button></div>',
+      canEdit && !isCs && currentSubTab === 'opname' ? [
+        '<div class="import-bar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;border-radius:12px;margin-bottom:12px;">' +
+          '<span style="font-size:12.5px;font-weight:700;">Kelola Data ' + (isChem ? 'Kebersihan' : 'Suku Cadang') + ':</span>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<button type="button" class="btn-sm btn-outline" id="btnDlTplFifo">Download Template</button>' +
+            '<label for="fileImpFifo" class="btn-sm btn-info" style="cursor:pointer;margin:0;color:white;display:inline-flex;align-items:center;">Import Data</label>' +
+            '<input type="file" id="fileImpFifo" accept=".xlsx,.xls,.csv" class="hidden">' +
+            (canResetAndAutoProc() ? '<button type="button" class="btn-sm btn-danger" id="btnClearAllFifo">Hapus Semua</button>' : '') +
+            '<button type="button" class="btn-sm btn-outline" id="btnExpFifoXlsx">Export Rekapan Sirkulasi Bulanan</button>' +
+          '</div>' +
+        '</div>',
         '<div id="fifoPrevBox" class="inline-form-box hidden"><h4>Preview Import</h4><p id="fifoPrevSum" style="font-size:12px;"></p><div class="table-wrap" style="max-height:200px;overflow-y:auto;margin-bottom:10px;"><table class="data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Stok</th><th>Satuan</th><th>Batch</th><th>Exp</th></tr></thead><tbody id="fifoPrevBody"></tbody></table></div><button type="button" class="btn-sm" id="btnSaveImpFifo">Simpan Semua</button> <button type="button" class="btn-sm btn-secondary" id="btnCancelImpFifo">Batal</button></div>'
       ].join('') : '',
       '  <div class="sub-tabs">' +
@@ -4587,14 +4596,14 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       }
       renderAjuanTable();
     } else {
-      body.innerHTML = '<div class="import-bar"><span>Export &amp; Ajuan Pengadaan Otomatis:</span>' + (canResetAndAutoProc() ? '<button type="button" class="btn-sm btn-info" id="btnAutoProcFifo">🛒 Ajuan Otomatis (Stok &le; Min)</button> ' : '') + '<button class="btn-sm btn-outline" id="btnExpSoXlsx">Download Kertas Kerja (.xlsx)</button></div><div id="autoProcBox" class="hidden inline-form-box" style="background:#eff6ff;border-color:#93c5fd;"></div>' +
+      body.innerHTML = '<div id="autoProcBox" class="hidden inline-form-box" style="background:#eff6ff;border-color:#93c5fd;"></div>' +
         (canEdit ? '<div class="inline-form-box"><h4>Input Stock Opname Fisik</h4><div class="table-wrap" style="margin-bottom:12px;"><table class="data-table"><thead><tr><th>Kode</th><th>Barang</th><th>Satuan</th><th>Sistem</th><th>Fisik Aktual *</th><th>Selisih</th><th>Catatan</th></tr></thead><tbody id="opnameInputBody">' +
           (displayItems.map(function(it) { return '<tr data-itemid="' + it.id + '" data-sysqty="' + Number(it.quantity || 0) + '"><td><strong>' + escapeHTML(it.code) + '</strong></td><td><strong>' + escapeHTML(it.name) + '</strong></td><td>' + escapeHTML(it.unit) + '</td><td><strong>' + Number(it.quantity || 0) + '</strong></td><td><input type="number" class="so-phys-inp" min="0" value="' + Number(it.quantity || 0) + '" style="width:90px;padding:6px;"></td><td class="so-diff-cell"><strong>0</strong></td><td><input type="text" class="so-note-inp" placeholder="Catatan..." style="width:100%;min-width:150px;padding:6px;"></td></tr>'; }).join('') || '<tr><td colspan="7" style="text-align:center;">Belum ada item.</td></tr>') + '</tbody></table></div><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;"><label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;"><input type="checkbox" id="soAutoAdjustChk" checked style="width:auto;"><span>Otomatis sesuaikan saldo stok sistem</span></label><button type="button" class="btn-sm" id="btnSubmitOpname">Simpan Berita Acara Opname</button></div></div>' : '') +
         '<h3>Riwayat Stock Opname</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode SO</th><th>Tanggal</th><th>Barang</th><th>Sistem</th><th>Fisik</th><th>Selisih</th><th>Penyesuaian</th><th>Catatan</th></tr></thead><tbody>' +
         (opnames.map(function(o) { return '<tr><td><strong>' + escapeHTML(o.opname_code) + '</strong></td><td>' + escapeHTML(o.opname_date) + '</td><td>' + escapeHTML(o.item_name) + '</td><td>' + o.system_qty + '</td><td><strong>' + o.physical_qty + '</strong></td><td>' + o.difference_qty + '</td><td>' + escapeHTML(o.adjusted) + '</td><td>' + escapeHTML(o.notes || '-') + '</td></tr>'; }).join('') || '<tr><td colspan="8" style="text-align:center;">Belum ada riwayat opname.</td></tr>') + '</tbody></table></div>';
 
       const bAuto = document.getElementById('btnAutoProcFifo'); if (bAuto) bAuto.addEventListener('click', async function() { const sendTg = confirm('Kirim daftar ajuan pengadaan ke Telegram juga?'); try { const res = await runGas('generateAutoProcurementServer', sessionToken, mode, sendTg); const box = document.getElementById('autoProcBox'); box.classList.remove('hidden'); if (!res.items.length) { box.innerHTML = '<strong>✅ Semua stok aman di atas minimum.</strong>'; return; } box.innerHTML = '<strong>🛒 Daftar Ajuan (' + res.items.length + ' Item)</strong><div class="table-wrap" style="margin-top:8px;"><table class="data-table"><thead><tr><th>Kode</th><th>Barang</th><th>Sisa</th><th>Min</th><th>Ajuan</th></tr></thead><tbody>' + res.items.map(function(x) { return '<tr><td>' + escapeHTML(x.code) + '</td><td>' + escapeHTML(x.name) + '</td><td>' + x.currentQty + '</td><td>' + x.minStock + '</td><td>+' + x.neededQty + ' ' + escapeHTML(x.unit) + '</td></tr>'; }).join('') + '</tbody></table></div>'; } catch (e) { alert(e.message); } });
-      document.getElementById('btnExpSoXlsx').addEventListener('click', function() { downloadExcelWorkbook('Kertas_Kerja_Opname_' + mode + '.xlsx', 'Opname', displayItems); });
+      const _bExpSo = document.getElementById('btnExpSoXlsx'); if (_bExpSo) _bExpSo.addEventListener('click', function() { downloadExcelWorkbook('Kertas_Kerja_Opname_' + mode + '.xlsx', 'Opname', displayItems); });
       document.querySelectorAll('#opnameInputBody tr').forEach(function(tr) { const inp = tr.querySelector('.so-phys-inp'); if (!inp) return; const dc = tr.querySelector('.so-diff-cell'); inp.addEventListener('input', function() { const d = Number(inp.value || 0) - Number(tr.dataset.sysqty || 0); dc.innerHTML = '<strong>' + (d > 0 ? '+' : '') + d + '</strong>'; }); });
       const subSo = document.getElementById('btnSubmitOpname'); if (subSo) subSo.addEventListener('click', async function() { const rows = []; document.querySelectorAll('#opnameInputBody tr[data-itemid]').forEach(function(tr) { rows.push({ item_id: tr.dataset.itemid, physical_qty: Number(tr.querySelector('.so-phys-inp').value || 0), notes: tr.querySelector('.so-note-inp').value.trim() }); }); if (!rows.length) return; subSo.disabled = true; try { const r = await runGas('submitStockOpnameBatchServer', sessionToken, mode, rows, document.getElementById('soAutoAdjustChk').checked, getContextLabel()); alert('Opname ' + r.opname_code + ' tersimpan!'); await reloadAllDataAndRender(modIdx); } catch (e) { alert(e.message); subSo.disabled = false; } });
     }
@@ -7361,7 +7370,8 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
 
       '  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:12px;">',
       '    <a href="' + escapeHTML(pdfDownloadUrl) + '" target="_blank" class="btn-sm" style="background:#facc15;color:#0f172a;font-weight:800;text-decoration:none;border-radius:999px;display:inline-flex;align-items:center;gap:6px;">⬇️ Unduh File PDF Resmi (.pdf)</a>',
-      '    <button type="button" class="btn-sm btn-info" id="dm_btn_print_now" style="border-radius:999px;">🖨️ Cetak Kartu Sekarang (Anti-Blank)</button>',
+      '    <button type="button" class="btn-sm btn-success" id="dm_btn_download_png" style="border-radius:999px;">Unduh Kartu (.png)</button>',
+      '    <button type="button" class="btn-sm btn-info" id="dm_btn_print_now" style="border-radius:999px;">Cetak Kartu</button>',
       '  </div>',
       '</div>',
 
@@ -12034,6 +12044,275 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   } else {
     init();
   }
+})();
+</script>
+
+
+<style id="sim-v31-polish-css">
+  /* ---- FIX 3: Clean Print Mode for Kartu DIR (NO menus, NO form clutter!) ---- */
+  @media print {
+    #leftSidebar, #pubSidebar, .internal-topbar, #msToneWrap,
+    .dir-modal-no-print, .sub-tabs, .import-bar, .sidebar-footer {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    body, html, .internal-shell, .internal-main, #appModal, .modal-card {
+      background: #ffffff !important;
+      box-shadow: none !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      max-width: 100% !important;
+      position: static !important;
+    }
+    #dirDesignerPreviewMount {
+      display: block !important;
+      width: 100% !important;
+      margin: 0 auto !important;
+      page-break-inside: avoid !important;
+    }
+  }
+
+  /* ---- FIX 1: Prevent duplicate/ugly native select chrome inside topbar ---- */
+  #masterContextSelect {
+    -webkit-appearance: menulist !important;
+    appearance: menulist !important;
+    max-width: 190px !important;
+  }
+
+  /* ---- FIX 7: AC Monthly Calendar Day-Box Grid (like K3) ---- */
+  .ac-cal-panel {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line-light, #e2e8f0);
+    background: var(--surface-light, #ffffff);
+  }
+  body.ms-dark .ac-cal-panel {
+    background: var(--surface-dark, #0f1b1d);
+    border-color: var(--line-dark, rgba(148,163,184,0.18));
+  }
+  .ac-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .ac-cal-day {
+    min-height: 54px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--line-light, #e2e8f0);
+    background: #f8fafc;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 11px;
+    transition: all 0.14s ease;
+  }
+  body.ms-dark .ac-cal-day {
+    background: rgba(255,255,255,0.03);
+    border-color: var(--line-dark, rgba(148,163,184,0.18));
+    color: #e2e8f0;
+  }
+  .ac-cal-day.has-sched {
+    background: #ccfbf1;
+    border-color: #0d9488;
+    color: #0f766e;
+    font-weight: 700;
+  }
+  body.ms-dark .ac-cal-day.has-sched {
+    background: rgba(13,148,136,0.28);
+    border-color: #2dd4bf;
+    color: #5eead4;
+  }
+  .ac-cal-day:hover { border-color: #0d9488; }
+
+  /* ---- FIX 8b: Live Design Preview Frame (HP / Tablet / PC) ---- */
+  .design-live-preview-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line-light, #e2e8f0);
+    background: #f8fafc;
+  }
+  body.ms-dark .design-live-preview-box {
+    background: rgba(255,255,255,0.03);
+    border-color: var(--line-dark, rgba(148,163,184,0.18));
+  }
+  .design-preview-stage {
+    display: flex;
+    justify-content: center;
+    padding: 14px;
+    border-radius: 12px;
+    background: repeating-linear-gradient(45deg, rgba(148,163,184,0.06), rgba(148,163,184,0.06) 10px, transparent 10px, transparent 20px);
+    overflow-x: auto;
+  }
+  .design-preview-stage iframe {
+    height: 460px;
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    background: #ffffff;
+    transition: width 0.25s ease;
+    box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.25);
+  }
+</style>
+
+
+<script id="sim-v31-polish-js">
+(function() {
+  // 1. Direct PNG Download handler for Kartu DIR modal
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target && ev.target.closest && ev.target.closest('#dm_btn_download_png');
+    if (!btn) return;
+    var mount = document.getElementById('dirDesignerPreviewMount');
+    if (!mount) return;
+    if (typeof window.html2canvas !== 'function') {
+      alert('Modul PNG sedang dimuat. Silakan coba klik lagi 2 detik kemudian atau gunakan tombol Cetak.');
+      return;
+    }
+    var orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Membuat PNG...';
+    window.html2canvas(mount, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(function(canvas) {
+      var a = document.createElement('a');
+      a.download = 'Kartu_DIR_Sarpras.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }).catch(function(err) {
+      alert('Gagal membuat PNG: ' + (err && err.message ? err.message : err));
+    }).finally(function() {
+      btn.disabled = false;
+      btn.textContent = orig;
+    });
+  });
+
+  // 2. AC Monthly Interactive Day-Box Calendar (persistent via localStorage)
+  var AC_CAL_KEY = 'sim_sarpras_ac_manual_sched_v1';
+  function getAcSched() {
+    try { return JSON.parse(localStorage.getItem(AC_CAL_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveAcSched(obj) {
+    try { localStorage.setItem(AC_CAL_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  var acCurDate = new Date();
+  function mountAcCalendar() {
+    var dash = document.getElementById('dashboardContent');
+    if (!dash) return;
+    var isAcTab = dash.innerHTML.indexOf('Jadwal Pemeriksaan AC') !== -1 || dash.innerHTML.indexOf('Perawatan dan Pemeriksaan') !== -1;
+    var activeTab = dash.querySelector('.sub-tab.active');
+    var onAcSub = activeTab && /AC/i.test(activeTab.textContent || '');
+    var existing = document.getElementById('acMonthlyCalPanel');
+    if (!isAcTab || !onAcSub) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (!existing) {
+      existing = document.createElement('div');
+      existing.id = 'acMonthlyCalPanel';
+      existing.className = 'ac-cal-panel';
+      dash.appendChild(existing);
+    }
+    renderAcCal(existing);
+  }
+
+  function renderAcCal(panel) {
+    var y = acCurDate.getFullYear();
+    var m = acCurDate.getMonth();
+    var monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var sched = getAcSched();
+    var ymKey = y + '-' + String(m + 1).padStart(2, '0');
+    var html =
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+        '<div><strong style="font-size:13.5px;">Jadwal Manual Pemeriksaan AC — ' + monthNames[m] + ' ' + y + '</strong><br><small style="color:#64748b;">Klik kotak tanggal untuk menambah / mengubah catatan jadwal pemeriksaan AC.</small></div>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" class="btn-xs btn-outline" id="acCalPrev">← Bulan Sebelumnya</button>' +
+          '<button type="button" class="btn-xs btn-outline" id="acCalNext">Bulan Berikutnya →</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ac-cal-grid">';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dk = ymKey + '-' + String(d).padStart(2, '0');
+      var note = sched[dk] || '';
+      html += '<div class="ac-cal-day ' + (note ? 'has-sched' : '') + '" data-ac-date="' + dk + '">' +
+        '<span>' + d + '</span>' +
+        (note ? '<span style="font-size:10px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;">' + note.replace(/</g,'&lt;') + '</span>' : '<span style="font-size:9.5px;color:#94a3b8;">+ Jadwal</span>') +
+      '</div>';
+    }
+    html += '</div>';
+    panel.innerHTML = html;
+    panel.querySelector('#acCalPrev').onclick = function() { acCurDate.setMonth(acCurDate.getMonth() - 1); renderAcCal(panel); };
+    panel.querySelector('#acCalNext').onclick = function() { acCurDate.setMonth(acCurDate.getMonth() + 1); renderAcCal(panel); };
+    panel.querySelectorAll('.ac-cal-day').forEach(function(cell) {
+      cell.onclick = function() {
+        var dt = cell.getAttribute('data-ac-date');
+        var cur = getAcSched();
+        var next = prompt('Catatan jadwal pemeriksaan AC untuk ' + dt + ' (kosongkan untuk hapus):', cur[dt] || '');
+        if (next === null) return;
+        if (next.trim()) cur[dt] = next.trim();
+        else delete cur[dt];
+        saveAcSched(cur);
+        renderAcCal(panel);
+      };
+    });
+  }
+
+  // 3. Live Design Preview (HP / Tablet / PC) inside Menu Desain (Pengaturan & Data Induk)
+  function mountDesignPreview() {
+    var devBody = document.getElementById('devBody');
+    if (!devBody) return;
+    var activeTab = document.querySelector('#dashboardContent .sub-tab.active');
+    var onDesign = activeTab && /Tema|Identitas Visual|Desain/i.test(activeTab.textContent || '');
+    var existing = document.getElementById('designLivePreviewBox');
+    if (!onDesign) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) return;
+    existing = document.createElement('div');
+    existing.id = 'designLivePreviewBox';
+    existing.className = 'design-live-preview-box';
+    existing.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">' +
+        '<strong style="font-size:13px;">Live Preview Tampilan</strong>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" class="btn-xs btn-outline dp-btn" data-w="390px">HP</button>' +
+          '<button type="button" class="btn-xs btn-outline dp-btn" data-w="768px">Tablet</button>' +
+          '<button type="button" class="btn-xs btn-info dp-btn" data-w="100%">PC</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="design-preview-stage">' +
+        '<iframe id="designPreviewFrame" src="/app.html" style="width:100%;" title="Preview SIM Sarpras"></iframe>' +
+      '</div>';
+    devBody.appendChild(existing);
+    existing.querySelectorAll('.dp-btn').forEach(function(b) {
+      b.onclick = function() {
+        var ifr = document.getElementById('designPreviewFrame');
+        if (ifr) ifr.style.width = b.getAttribute('data-w');
+        existing.querySelectorAll('.dp-btn').forEach(function(x) {
+          x.classList.remove('btn-info');
+          x.classList.add('btn-outline');
+        });
+        b.classList.remove('btn-outline');
+        b.classList.add('btn-info');
+      };
+    });
+  }
+
+  // Watch DOM updates cleanly (throttled)
+  var raf = null;
+  var mo = new MutationObserver(function() {
+    if (raf) return;
+    raf = requestAnimationFrame(function() {
+      raf = null;
+      mountAcCalendar();
+      mountDesignPreview();
+    });
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 

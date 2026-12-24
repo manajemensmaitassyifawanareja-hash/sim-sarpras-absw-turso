@@ -993,6 +993,21 @@ const handlers = {
     const updated = await updateRowById('borrowings', borrowingId, patch);
     if (nextStatus === 'Menunggu Persetujuan WKS') {
       await notifyWksPjmTelegram(updated, originUrl);
+    } else if (nextStatus === 'Disetujui' || nextStatus === 'Ditolak') {
+      try {
+        const topicKey = (updated && updated.booking_type === 'ruangan') ? 'peminjaman_ruangan' : 'peminjaman_barang';
+        const statusIcon = nextStatus === 'Disetujui' ? '✅' : '❌';
+        const statusMsg = `${statusIcon} <b>STATUS PEMINJAMAN: ${escapeHtml(nextStatus.toUpperCase())}</b>\n` +
+          `Kode: <code>${escapeHtml((updated && updated.pjm_code) || borrowingId)}</code>\n` +
+          `Gedung: ${escapeHtml((updated && updated.building) || '-')}\n` +
+          `Tanggal: ${escapeHtml((updated && updated.borrowing_date) || '-')} (${escapeHtml((updated && updated.start_time) || '-')}–${escapeHtml((updated && updated.end_time) || '-')})\n` +
+          `Pemohon: <b>${escapeHtml((updated && updated.borrower_name) || '-')}</b>\n` +
+          `Keperluan: ${escapeHtml((updated && updated.purpose) || '-')}\n` +
+          `Diproses oleh: <b>${escapeHtml(user.full_name || user.role)}</b> (${escapeHtml(wibNowLabel('display'))})`;
+        await sendToGroupTopic(topicKey, statusMsg);
+      } catch (tgErr) {
+        console.error('TG borrowing status notify error:', tgErr);
+      }
     }
     await appendAuditLog(user.id, 'update_borrowing_status', 'borrowings', borrowingId, { new_status: nextStatus, executed_as: contextLabel || user.role });
     return { success: true };
