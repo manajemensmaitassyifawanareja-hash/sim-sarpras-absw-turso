@@ -243,90 +243,21 @@
       font-weight: 800;
       line-height: 1.25;
     }
-    .done-summary-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+    .done-room-box-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
     }
-    .done-summary-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
-    }
-    .done-summary-pill.ok { background: #ecfdf5; border-color: #86efac; color: #065f46; }
-    .done-summary-pill.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
-    .done-summary-pill.danger { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
-    .done-room-list {
+    .done-room-box {
+      border: 1.5px solid #86efac;
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-    .done-room-list-head,
-    .done-room-row {
-      display: grid;
-      grid-template-columns: minmax(210px, 1.85fr) minmax(165px, 1.45fr) 74px 74px 132px minmax(220px, 1.35fr);
+      justify-content: space-between;
       gap: 10px;
-      align-items: center;
-    }
-    .done-room-list-head {
-      padding: 8px 14px;
-      border-radius: 10px;
-      background: #065f46;
-      color: #ffffff;
-      font-size: 0.74rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-    }
-    .done-room-list-head div.ta-c,
-    .done-room-row div.ta-c {
-      text-align: center;
-    }
-    .done-room-row {
-      border: 1.5px solid #bbf7d0;
-      border-left: 4px solid #059669;
-      border-radius: 12px;
-      padding: 10px 14px;
-      background: linear-gradient(90deg, #ffffff 0%, #f0fdf4 100%);
-      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.06);
-      color: #0f172a;
-      font-size: 0.8rem;
-    }
-    .done-count-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 36px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.82rem;
-    }
-    .done-count-pill.done { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .done-count-pill.todo-zero { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-    .done-count-pill.todo-pos { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .done-row-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      justify-content: flex-end;
-    }
-    @media (max-width: 960px) {
-      .done-room-list-head { display: none; }
-      .done-room-row {
-        grid-template-columns: 1fr;
-        gap: 8px;
-      }
-      .done-room-row div.ta-c { text-align: left; }
-      .done-row-actions { justify-content: flex-start; }
     }
 
     /* BUILDING & ROOM + PER-ROOM TASK CHECKBOXES (ANTI-SCROLL-JUMP) */
@@ -678,10 +609,10 @@
       .btn { width: 100%; justify-content: center; border-radius: 999px; padding: 10px 16px; }
     }
   </style>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Boldonse', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --campus-emerald: #065f46;
   --campus-emerald-dark: #022c22;
@@ -695,11 +626,12 @@ body {
 body, button, input, select, textarea, table, .card, .btn, .badge {
   font-family: var(--font-body);
 }
-h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title, .hero-copy h1, .brand-text h1, .public-hero h1, .public-panel-header h2, .dashboard-title h2, .sn-hero-h1 {
+h1, h2, .brand-title, .login-title, .card-title, .page-heading, .motogp-title, .hero-copy h1, .brand-text h1, .public-hero h1, .public-panel-header h2, .dashboard-title h2, .sim-neu-stat-val {
   font-family: var(--font-display);
-  letter-spacing: 0.01em;
-  font-weight: 700 !important;
-  line-height: 1.2;
+  letter-spacing: 0.015em;
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
+  line-height: 1.24;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -988,188 +920,6 @@ body.dark-mode .theme-toggle-btn {
       z-index: 99999;
       padding: 0;
       margin: 0;
-    }
-  }
-</style>
-
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<style id="sim-v22-neo-editorial-css">
-  :root {
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --neo-bg: #f5f4f1;
-    --neo-surface: #ffffff;
-    --neo-lilac: #f0d6f5;
-    --neo-lilac-strong: #e7c2f0;
-    --neo-mint: #d8efe8;
-    --neo-ink: #0b0b0d;
-    --neo-muted: #4b4b52;
-    --neo-border: 1.5px solid #0b0b0d;
-    --neo-radius-card: 26px;
-    --neo-radius-pill: 9999px;
-  }
-
-  html, body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    background-color: var(--neo-bg) !important;
-    color: var(--neo-ink) !important;
-  }
-
-  html.dark body,
-  body.dark-mode,
-  [data-theme="dark"] body {
-    background-color: #0e0e11 !important;
-    color: #f4f4f6 !important;
-  }
-
-  /* Sporty Futuristic Display Typography (Plus Jakarta Sans equivalent) */
-  h1, h2, .hero-title, .brand-title, .page-title, .display-font, .font-display {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    letter-spacing: 0.02em;
-    font-style: italic;
-  }
-
-  h3, h4, .card-title, .section-title {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  /* Pill-shaped navigation, chips, search & buttons */
-  button,
-  .btn,
-  .pill,
-  .chip,
-  .tab-btn,
-  .nav-pill,
-  .filter-pill,
-  .badge,
-  .status-badge,
-  [class*="rounded-full"] {
-    border-radius: var(--neo-radius-pill);
-  }
-
-  /* Primary solid black pills (MENU / Active Category / Time Badge look) */
-  .btn-primary,
-  .tab-btn.active,
-  .nav-pill.active,
-  .filter-pill.active,
-  .menu-btn,
-  .pill-active {
-    background-color: #0b0b0d !important;
-    color: #ffffff !important;
-    border: 1.5px solid #0b0b0d !important;
-    box-shadow: none !important;
-  }
-  .btn-primary:hover,
-  .menu-btn:hover {
-    background-color: #232328 !important;
-    color: #f0d6f5 !important;
-  }
-
-  /* Outlined crisp pill inputs & search bars */
-  input[type="text"],
-  input[type="search"],
-  input[type="email"],
-  input[type="password"],
-  input[type="date"],
-  input[type="number"],
-  select {
-    border: 1.5px solid #0b0b0d !important;
-    border-radius: 9999px !important;
-    background-color: #ffffff !important;
-    color: #0b0b0d !important;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-  }
-  textarea {
-    border: 1.5px solid #0b0b0d !important;
-    border-radius: 20px !important;
-    background-color: #ffffff !important;
-    color: #0b0b0d !important;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-  }
-  html.dark input,
-  html.dark select,
-  html.dark textarea,
-  [data-theme="dark"] input,
-  [data-theme="dark"] select,
-  [data-theme="dark"] textarea {
-    background-color: #19191f !important;
-    color: #f4f4f6 !important;
-    border-color: rgba(240, 214, 245, 0.45) !important;
-  }
-
-  /* Soft Pastel & Crisp Editorial Cards */
-  .card,
-  .glass-card,
-  .panel,
-  .module-card,
-  .stat-card,
-  .hero-card,
-  .sejati-card,
-  .surface-card {
-    border-radius: var(--neo-radius-card) !important;
-    border: 1.5px solid rgba(11, 11, 13, 0.14) !important;
-    box-shadow: 0 2px 0 rgba(11, 11, 13, 0.05) !important;
-  }
-
-  /* Featured lavender hero/banner accent */
-  .hero-banner,
-  .hero-card,
-  .featured-card {
-    background: linear-gradient(155deg, #f0d6f5 0%, #f7e9fa 65%, #ffffff 100%) !important;
-    color: #0b0b0d !important;
-    border: 1.5px solid #0b0b0d !important;
-  }
-  .hero-banner *,
-  .hero-card *,
-  .featured-card * {
-    color: #0b0b0d;
-  }
-
-  /* Subtle mint secondary surface */
-  .mint-card,
-  .completed-strip {
-    background-color: var(--neo-mint) !important;
-    color: #0b0b0d !important;
-    border: 1.5px solid #0b0b0d !important;
-  }
-
-  /* Universal readability inside dark mode cards */
-  html.dark .card,
-  html.dark .glass-card,
-  html.dark .panel,
-  html.dark .module-card,
-  html.dark .stat-card,
-  [data-theme="dark"] .card,
-  [data-theme="dark"] .glass-card,
-  [data-theme="dark"] .panel {
-    background-color: #18181d !important;
-    color: #f4f4f6 !important;
-    border-color: rgba(240, 214, 245, 0.25) !important;
-  }
-
-  /* Crisp print contrast for Cetak Kartu & Cetak List (PDF) */
-  @media print {
-    html, body, *, *::before, *::after {
-      color: #0b0b0d !important;
-      background-image: none !important;
-      text-shadow: none !important;
-      box-shadow: none !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    body {
-      background: #ffffff !important;
-    }
-    h1, h2, .hero-title, .brand-title, .display-font {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-      color: #0b0b0d !important;
     }
   }
 </style>
@@ -1477,7 +1227,6 @@ body.dark-mode .theme-toggle-btn {
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-outline btn-sm" onclick="refreshCompletedRoomsPage5()">🔄 Muat Ulang Status Selesai</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnPrintCompletedList" style="border-color:#0f766e;color:#0f766e;font-weight:800;" onclick="printCompletedRoomsListPdf()">🧾 Cetak List (PDF)</button>
             <button type="button" class="btn btn-dark btn-sm" id="btnPrintAllCompletedRooms" onclick="printCompletedRoomsPdf('ALL')">🖨️ Cetak PDF Semua Ruangan Selesai</button>
           </div>
         </div>
@@ -2918,730 +2667,60 @@ body.dark-mode .theme-toggle-btn {
         }
       });
 
-      const topPrintListBtn = document.getElementById('btnPrintCompletedList');
       if (topPrintAllBtn) {
         topPrintAllBtn.textContent = `🖨️ Cetak PDF Semua Ruangan Selesai (${doneEntries.length} Ruangan)`;
         topPrintAllBtn.disabled = doneEntries.length === 0;
       }
-      if (topPrintListBtn) {
-        topPrintListBtn.textContent = `🧾 Cetak List (${doneEntries.length} Ruangan)`;
-        topPrintListBtn.disabled = doneEntries.length === 0;
-      }
-
-      window.__lastDoneSejatiEntries = doneEntries;
 
       if (!doneEntries.length) {
         boxWrap.innerHTML = `<div style="padding:22px;text-align:center;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:18px;color:#475569;font-size:0.86rem;">
           <strong>Belum ada ruangan yang selesai diperiksa &amp; dibersihkan.</strong><br/>
-          Setelah petugas lapangan mengisi dan menyimpan checklist ruangan di <strong>Portal Petugas Lapangan</strong> (atau upload CSV di Halaman 4), daftar ruangan selesai akan otomatis muncul di sini untuk dicetak ke PDF.
+          Setelah petugas lapangan mengisi dan menyimpan checklist ruangan di <strong>Portal Petugas Lapangan</strong> (atau upload CSV di Halaman 4), box ruangan selesai akan otomatis muncul di sini untuk dicetak ke PDF.
         </div>`;
         return;
       }
 
-      let sumDone = 0;
-      let sumTodo = 0;
-      let sumWithPhoto = 0;
-      let sumNoPhoto = 0;
-      const rowsHtml = doneEntries.map((entry) => {
+      boxWrap.innerHTML = `<div class="done-room-box-grid">` + doneEntries.map((entry) => {
         const r = entry.row;
         const totalAssigned = r.assigned_tasks.filter(Boolean).length;
         const totalChecked = r.assigned_tasks.reduce((acc, on, sIdx) => acc + (on && r.checked_tasks[sIdx] ? 1 : 0), 0);
-        const totalPending = Math.max(0, totalAssigned - totalChecked);
         const checkerName = r.checked_by || (entry.workers.join(', ') || r.assigned_pj_name || '-');
         const checkedTime = r.checked_at ? new Date(r.checked_at).toLocaleString('id-ID') : '-';
-        const hasPhoto = Boolean(r.evidence_data_url);
-        sumDone += totalChecked;
-        sumTodo += totalPending;
-        if (hasPhoto) sumWithPhoto += 1; else sumNoPhoto += 1;
-        const cleanRoom = String(r.room_name || 'Ruangan').replace(/[\\/:*?"<>|]+/g, ' ').trim();
-        const cleanPj = String(checkerName || 'PJ').replace(/^\[PJ Gedung:[^\]]*\]\s*/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim();
-        const ext = (String(r.evidence_file_name || '').match(/\.([a-zA-Z0-9]{2,5})$/) || ['', 'jpg'])[1];
 
         return `
-          <div class="done-room-row">
+          <div class="done-room-box">
             <div>
-              <div style="font-size:0.7rem;font-weight:700;color:#475569;text-transform:uppercase;">${r.building || '-'}</div>
-              <div style="font-size:0.92rem;font-weight:800;color:#064e3b;">🚪 ${r.room_name || '-'}</div>
-              <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">🕒 ${checkedTime} · ${r.chk_7_temuan_kerusakan ? '⚠️ ' + r.chk_7_temuan_kerusakan : 'Aman (tidak ada kerusakan)'}</div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                <div>
+                  <div style="font-size:0.72rem;font-weight:700;color:#475569;">${r.building}</div>
+                  <div style="font-size:1.05rem;font-weight:800;color:#064e3b;">🚪 ${r.room_name}</div>
+                </div>
+                <span class="badge-ok">✅ Selesai Dicek</span>
+              </div>
+              <div style="font-size:0.8rem;color:#334155;display:grid;gap:3px;margin-top:8px;">
+                <div><strong>Pemeriksa:</strong> ${checkerName}</div>
+                <div><strong>Progres Tugas:</strong> ${totalChecked}/${totalAssigned} kegiatan selesai ☑</div>
+                <div><strong>Waktu Selesai:</strong> ${checkedTime}</div>
+                <div><strong>Temuan / Catatan:</strong> ${r.chk_7_temuan_kerusakan || 'Aman (tidak ada kerusakan)'}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">
+                ${r.evidence_data_url
+                  ? `<a href="${r.evidence_data_url}" download="${String(r.room_name || 'Ruangan').replace(/[\\/:*?"<>|]+/g, ' ').trim()} - ${String(checkerName || 'PJ').replace(/^\[PJ Gedung:[^\]]*\]\s*/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim()}.${(String(r.evidence_file_name || '').match(/\.([a-zA-Z0-9]{2,5})$/) || ['', 'jpg'])[1]}" class="btn btn-outline btn-sm">📎 Unduh Foto Bukti</a>`
+                  : `<span style="font-size:0.73rem;font-weight:700;padding:4px 9px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">⚠️ Tanpa Foto Bukti</span>`}
+                ${r.chk_7_temuan_kerusakan ? `<button type="button" class="btn btn-outline btn-sm" onclick="syncDamageFromInternal(${entry.origIdx})">🚨 Jadikan Tiket SRP</button>` : ''}
+              </div>
             </div>
-            <div style="font-size:0.79rem;color:#1e293b;line-height:1.35;">
-              ${checkerName}
-            </div>
-            <div class="ta-c">
-              <span class="done-count-pill done" title="Tugas selesai">${totalChecked}</span>
-            </div>
-            <div class="ta-c">
-              <span class="done-count-pill ${totalPending > 0 ? 'todo-pos' : 'todo-zero'}" title="Tugas belum selesai">${totalPending}</span>
-            </div>
-            <div class="ta-c">
-              ${hasPhoto
-                ? `<a href="${r.evidence_data_url}" download="${cleanRoom} - ${cleanPj}.${ext}" class="btn btn-outline btn-sm" style="white-space:nowrap;">📎 Unduh Foto</a>`
-                : `<span style="display:inline-block;font-size:0.71rem;font-weight:700;padding:4px 8px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;white-space:nowrap;">⚠️ Tanpa Foto</span>`}
-            </div>
-            <div class="done-row-actions">
-              <button type="button" class="btn btn-success btn-sm" style="white-space:nowrap;" onclick="printCompletedRoomsPdf('${r.id}')">🖨️ Cetak PDF</button>
-              <button type="button" class="btn btn-sm" data-room-id="${r.id}" style="background:#fff1f2;color:#be123c;border:1px solid #fda4af;font-weight:700;white-space:nowrap;" onclick="revertCompletedSejatiRoom(this.dataset.roomId)">↩️ Kembalikan</button>
-              ${r.chk_7_temuan_kerusakan ? `<button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="syncDamageFromInternal(${entry.origIdx})">🚨 Tiket SRP</button>` : ''}
+            <div style="padding-top:8px;border-top:1px dashed #a7f3d0;display:grid;gap:6px;">
+              <button type="button" class="btn btn-success btn-sm" style="width:100%;justify-content:center;" onclick="printCompletedRoomsPdf('${r.id}')">
+                🖨️ Cetak / Simpan PDF Hasil Pemeriksaan
+              </button>
+              <button type="button" class="btn btn-sm" data-room-id="${r.id}" style="width:100%;justify-content:center;background:#fff1f2;color:#be123c;border:1px solid #fda4af;font-weight:700;" onclick="revertCompletedSejatiRoom(this.dataset.roomId)">
+                ↩️ Kembalikan ke Umum (Belum Selesai)
+              </button>
             </div>
           </div>
         `;
-      }).join('');
-
-      boxWrap.innerHTML = `
-        <div class="done-summary-strip">
-          <span class="done-summary-pill ok">✅ ${doneEntries.length} Ruangan Selesai</span>
-          <span class="done-summary-pill ok">☑ ${sumDone} Tugas Selesai</span>
-          <span class="done-summary-pill ${sumTodo > 0 ? 'danger' : ''}">⏳ ${sumTodo} Tugas Belum</span>
-          <span class="done-summary-pill ok">📎 ${sumWithPhoto} Ada Foto</span>
-          <span class="done-summary-pill ${sumNoPhoto > 0 ? 'warn' : ''}">⚠️ ${sumNoPhoto} Tanpa Foto</span>
-        </div>
-        <div class="done-room-list">
-          <div class="done-room-list-head">
-            <div>Kamar / Ruangan</div>
-            <div>PJ / Pemeriksa</div>
-            <div class="ta-c">Selesai</div>
-            <div class="ta-c">Belum</div>
-            <div class="ta-c">Bukti Foto</div>
-            <div style="text-align:right;">Menu Aksi</div>
-          </div>
-          ${rowsHtml}
-        </div>
-      `;
-    }
-
-    function printCompletedRoomsListPdf() {
-      const doneEntries = Array.isArray(window.__lastDoneSejatiEntries) ? window.__lastDoneSejatiEntries : [];
-      if (!doneEntries.length) {
-        alert('Belum ada ruangan selesai untuk dicetak.');
-        return;
-      }
-      const w = window.open('', '_blank', 'width=1120,height=760');
-      if (!w) {
-        alert('Izinkan pop-up di browser Anda untuk mencetak rekap list SEJATI.');
-        return;
-      }
-      const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      let sumDone = 0, sumTodo = 0, sumWithPhoto = 0, sumNoPhoto = 0;
-      const bodyRows = doneEntries.map((entry, idx) => {
-        const r = entry.row;
-        const totalAssigned = r.assigned_tasks.filter(Boolean).length;
-        const totalChecked = r.assigned_tasks.reduce((acc, on, sIdx) => acc + (on && r.checked_tasks[sIdx] ? 1 : 0), 0);
-        const totalPending = Math.max(0, totalAssigned - totalChecked);
-        const checkerName = r.checked_by || (entry.workers.join(', ') || r.assigned_pj_name || '-');
-        const checkedTime = r.checked_at ? new Date(r.checked_at).toLocaleString('id-ID') : '-';
-        const hasPhoto = Boolean(r.evidence_data_url);
-        sumDone += totalChecked;
-        sumTodo += totalPending;
-        if (hasPhoto) sumWithPhoto += 1; else sumNoPhoto += 1;
-        return `<tr>
-          <td style="text-align:center;">${idx + 1}</td>
-          <td>${esc(r.building || '-')}</td>
-          <td><strong>${esc(r.room_name || '-')}</strong></td>
-          <td>${esc(checkerName)}</td>
-          <td style="text-align:center;font-weight:700;color:#166534;">${totalChecked}</td>
-          <td style="text-align:center;font-weight:700;color:${totalPending > 0 ? '#b91c1c' : '#475569'};">${totalPending}</td>
-          <td style="text-align:center;">${hasPhoto ? 'Ada Foto' : 'Tanpa Foto'}</td>
-          <td style="font-size:10px;">${esc(checkedTime)}</td>
-          <td style="font-size:10px;">${esc(r.chk_7_temuan_kerusakan || 'Aman')}</td>
-        </tr>`;
-      }).join('');
-      const printedAt = new Date().toLocaleString('id-ID');
-      const html = `<!doctype html>
-      <html lang="id">
-      <head>
-        <meta charset="utf-8"/>
-        <title>Rekap List Ruangan Selesai SEJATI</title>
-        <style>
-          @page { size: A4 landscape; margin: 10mm; }
-          * { box-sizing: border-box; }
-          body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 12px; background: #fff; }
-          h1 { font-size: 16px; margin: 0 0 4px; color: #064e3b; }
-          .meta { font-size: 11px; color: #475569; margin-bottom: 10px; }
-          .summary { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-size: 11px; font-weight: 700; }
-          .summary span { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 10px; background: #f8fafc; }
-          table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
-          th { background: #065f46; color: #fff; padding: 6px 6px; border: 1px solid #064e3b; text-align: left; }
-          td { padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: top; }
-          tr:nth-child(even) td { background: #f8fafc; }
-          .no-print { margin-bottom: 10px; }
-          @media print { .no-print { display: none; } body { padding: 0; } }
-        </style>
-      </head>
-      <body>
-        <div class="no-print">
-          <button onclick="window.print()" style="padding:6px 14px;background:#065f46;color:#fff;border:0;border-radius:6px;font-weight:700;cursor:pointer;">🖨️ Cetak / Simpan PDF</button>
-        </div>
-        <h1>REKAPITULASI LIST RUANGAN SELESAI KERJA BAKTI "SEJATI"</h1>
-        <div class="meta">SMAIT As-Syifa Boarding School Wanareja – Subang · Dicetak: ${esc(printedAt)}</div>
-        <div class="summary">
-          <span>Total Ruangan Selesai: ${doneEntries.length}</span>
-          <span>Total Tugas Selesai: ${sumDone}</span>
-          <span>Total Tugas Belum: ${sumTodo}</span>
-          <span>Ada Foto: ${sumWithPhoto}</span>
-          <span>Tanpa Foto: ${sumNoPhoto}</span>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width:32px;text-align:center;">No</th>
-              <th>Gedung</th>
-              <th>Kamar / Ruangan</th>
-              <th>PJ / Pemeriksa</th>
-              <th style="width:58px;text-align:center;">Selesai</th>
-              <th style="width:56px;text-align:center;">Belum</th>
-              <th style="width:74px;text-align:center;">Bukti Foto</th>
-              <th style="width:112px;">Waktu Selesai</th>
-              <th>Temuan / Catatan</th>
-            </tr>
-          </thead>
-          <tbody>${bodyRows}</tbody>
-        </table>
-      
-<style id="mint-studio-v23">
-  /* === MINT STUDIO DESIGN SYSTEM (v23) === */
-  /* Single clean font: Plus Jakarta Sans ONLY */
-  :root, html, body {
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    --pub-menu-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    --int-menu-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-
-    /* Mint Studio Light Palette */
-    --primary: #0d9488;
-    --primary-dark: #0f766e;
-    --primary-light: #f0fdfa;
-    --accent-blue: #0ea5e9;
-    --background: #f2fbf9;
-    --surface: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: rgba(13, 148, 136, 0.14);
-    --card-radius: 20px;
-    --btn-radius: 12px;
-    --mint-grad: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
-    --mint-shadow: 0 8px 24px -8px rgba(13, 148, 136, 0.16), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
-    --mint-shadow-hover: 0 14px 30px -10px rgba(13, 148, 136, 0.24), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
-  }
-
-  /* Enforce Plus Jakarta Sans across headings, body, inputs, buttons, nav */
-  html, body, h1, h2, h3, h4, h5, h6,
-  p, span, a, li, label, td, th, div,
-  button, input, select, textarea,
-  .brand-title, .login-title, .card-title, .page-heading,
-  .page-title, .hero-title, .motogp-title, .display-font, .font-display {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-  }
-
-  /* Preserve monospace ONLY for explicit code/pre tags if present */
-  code, pre {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
-  }
-
-  /* Smooth Airy Mint Background (Light Mode) */
-  body {
-    background:
-      radial-gradient(circle at 12% 8%, rgba(45, 212, 191, 0.18), transparent 36%),
-      radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14), transparent 34%),
-      radial-gradient(circle at 50% 96%, rgba(167, 243, 208, 0.22), transparent 40%),
-      #f2fbf9 !important;
-    color: #0f172a !important;
-    transition: background 0.35s ease, color 0.25s ease;
-    -webkit-font-smoothing: antialiased;
-    letter-spacing: -0.005em;
-  }
-
-  /* Crisp Dark Mint Mode (when [data-theme="dark"] is toggled) */
-  body[data-theme="dark"],
-  [data-theme="dark"] body {
-    --primary: #14b8a6;
-    --primary-dark: #0d9488;
-    --primary-light: rgba(20, 184, 166, 0.12);
-    --background: #071314;
-    --surface: #0e1f21;
-    --text: #f0fdfa;
-    --muted: #94b5b2;
-    --border: rgba(94, 234, 212, 0.14);
-    --mint-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.55);
-    --mint-shadow-hover: 0 16px 36px -10px rgba(20, 184, 166, 0.22);
-
-    background:
-      radial-gradient(circle at 10% 6%, rgba(20, 184, 166, 0.16), transparent 36%),
-      radial-gradient(circle at 88% 10%, rgba(14, 165, 233, 0.12), transparent 34%),
-      #071314 !important;
-    color: #f0fdfa !important;
-  }
-
-  /* Modern Bento Card Polish */
-  .card, .glass-card, .panel, .stat-card, .kpi-card, .login-card, .modal-card, .modal-content {
-    border-radius: 20px !important;
-    border: 1px solid rgba(13, 148, 136, 0.12) !important;
-    box-shadow: var(--mint-shadow) !important;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, background 0.3s ease !important;
-  }
-  .card:hover, .stat-card:hover, .kpi-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--mint-shadow-hover) !important;
-    border-color: rgba(13, 148, 136, 0.26) !important;
-  }
-
-  [data-theme="dark"] .card,
-  [data-theme="dark"] .glass-card,
-  [data-theme="dark"] .panel,
-  [data-theme="dark"] .stat-card,
-  [data-theme="dark"] .kpi-card,
-  [data-theme="dark"] .login-card,
-  [data-theme="dark"] .modal-card,
-  [data-theme="dark"] .modal-content {
-    background: rgba(14, 31, 33, 0.88) !important;
-    border: 1px solid rgba(94, 234, 212, 0.14) !important;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-
-  /* Modern Headings */
-  h1, h2, h3, .page-title, .brand-title, .card-title {
-    letter-spacing: -0.02em;
-    font-weight: 800;
-  }
-
-  /* Tactile Modern Buttons */
-  button, .btn, a.btn {
-    border-radius: 12px;
-    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease !important;
-  }
-  button:active, .btn:active {
-    transform: scale(0.96);
-  }
-  .btn-primary, button.primary, .btn-success {
-    background: var(--mint-grad) !important;
-    border-color: transparent !important;
-    color: #ffffff !important;
-    box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.45) !important;
-  }
-  .btn-primary:hover, button.primary:hover, .btn-success:hover {
-    filter: brightness(1.06);
-    transform: translateY(-1px);
-  }
-
-  /* Clean Inputs & Focus Ring */
-  input:not([type="checkbox"]):not([type="radio"]),
-  select,
-  textarea {
-    border-radius: 12px !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.25s ease !important;
-  }
-  input:not([type="checkbox"]):not([type="radio"]):focus,
-  select:focus,
-  textarea:focus {
-    outline: none !important;
-    border-color: #0d9488 !important;
-    box-shadow: 0 0 0 3.5px rgba(13, 148, 136, 0.18) !important;
-  }
-  [data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
-  [data-theme="dark"] select,
-  [data-theme="dark"] textarea {
-    background: #0a1819 !important;
-    border-color: rgba(94, 234, 212, 0.18) !important;
-    color: #f0fdfa !important;
-  }
-
-  /* Frosted Header / Sidebar Harmony */
-  header, .topbar, .navbar, .public-header {
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-
-  /* Subtle Spring Entrance for Modals & Toasts */
-  @keyframes mintSpringIn {
-    0% { opacity: 0; transform: scale(0.92) translateY(10px); }
-    70% { opacity: 1; transform: scale(1.015) translateY(-1px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  .modal-card, .modal-content, .toast {
-    animation: mintSpringIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* Smooth Tab & Theme Toggle Button */
-  .theme-toggle-btn {
-    border-radius: 9999px !important;
-    font-weight: 700 !important;
-  }
-</style>
-
-
-<style id="mint-studio-sidebar-v24">
-  /* =========================================================
-     SIM SARPRAS V24 — MINT STUDIO + REAL LEFT SIDEBAR
-     Font: Plus Jakarta Sans ONLY (no serif, no italic titles)
-     Modes: Cerah (Mint Light) & Gelap (Obsidian Mint Dark)
-     ========================================================= */
-  :root, html, body {
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    --mint-p: #0d9488;
-    --mint-p2: #10b981;
-    --mint-grad: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
-    --mint-bg-light: #f2fbf9;
-    --mint-bg-dark: #071314;
-    --mint-card-light: #ffffff;
-    --mint-card-dark: #0e1f21;
-    --mint-border-light: rgba(13, 148, 136, 0.14);
-    --mint-border-dark: rgba(94, 234, 212, 0.14);
-  }
-
-  html, body, h1, h2, h3, h4, h5, h6,
-  p, span, a, li, label, td, th, div,
-  button, input, select, textarea,
-  .sn-hero-h1, .sim-teal-hero-title, .brand-title, .page-title, .card-title {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-    font-style: normal !important;
-  }
-
-  /* Light Mode Canvas */
-  body,
-  body.sn-enabled:not(.sn-dark) {
-    background:
-      radial-gradient(circle at 8% 6%, rgba(45, 212, 191, 0.18), transparent 36%),
-      radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.14), transparent 34%),
-      radial-gradient(circle at 50% 96%, rgba(167, 243, 208, 0.20), transparent 42%),
-      var(--mint-bg-light) !important;
-    color: #0f172a !important;
-  }
-
-  /* Dark Mode Canvas (supports BOTH .sn-dark AND [data-theme="dark"]) */
-  body.sn-dark,
-  body[data-theme="dark"],
-  [data-theme="dark"] body {
-    background:
-      radial-gradient(circle at 8% 6%, rgba(20, 184, 166, 0.16), transparent 36%),
-      radial-gradient(circle at 92% 10%, rgba(14, 165, 233, 0.12), transparent 34%),
-      var(--mint-bg-dark) !important;
-    color: #f0fdfa !important;
-  }
-
-  /* Hide old Neumorph/Liquid style toggle group, keep ONLY Cerah/Gelap */
-  #simSurfaceSwitcher .sn-sw-group:first-child,
-  #snBtnNeu,
-  #snBtnLiq {
-    display: none !important;
-  }
-
-  #simSurfaceSwitcher {
-    background: rgba(255, 255, 255, 0.85) !important;
-    border: 1px solid var(--mint-border-light) !important;
-    border-radius: 9999px !important;
-    padding: 4px !important;
-    box-shadow: 0 6px 18px -6px rgba(13, 148, 136, 0.18) !important;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-  body.sn-dark #simSurfaceSwitcher,
-  body[data-theme="dark"] #simSurfaceSwitcher {
-    background: rgba(14, 31, 33, 0.9) !important;
-    border-color: var(--mint-border-dark) !important;
-  }
-  #simSurfaceSwitcher .sn-sw-btn {
-    border-radius: 9999px !important;
-    padding: 6px 14px !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    border: none !important;
-    box-shadow: none !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-  }
-  #simSurfaceSwitcher .sn-sw-btn.active {
-    background: var(--mint-grad) !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 12px -4px rgba(13, 148, 136, 0.5) !important;
-  }
-
-  /* === DESKTOP: REAL FIXED LEFT SIDEBAR LAYOUT === */
-  @media (min-width: 861px) {
-    /* Public Shell: Left Sidebar + Right Content */
-    body.sn-enabled.sim-pub-hub .public-body-shell {
-      display: grid !important;
-      grid-template-columns: 276px minmax(0, 1fr) !important;
-      gap: 20px !important;
-      align-items: start !important;
-      max-width: 1440px !important;
-      margin: 0 auto !important;
-      padding: 18px 20px !important;
-    }
-    body.sn-enabled.sim-pub-hub #pubSidebar {
-      grid-column: 1 !important;
-      grid-row: 1 / span 10 !important;
-      position: sticky !important;
-      top: 18px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 6px !important;
-      width: 276px !important;
-      max-height: calc(100vh - 36px) !important;
-      overflow-y: auto !important;
-      padding: 14px !important;
-      margin: 0 !important;
-      border-radius: 24px !important;
-      background: rgba(255, 255, 255, 0.92) !important;
-      border: 1px solid var(--mint-border-light) !important;
-      box-shadow: 0 12px 32px -12px rgba(13, 148, 136, 0.16) !important;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-    body.sn-dark.sim-pub-hub #pubSidebar,
-    body[data-theme="dark"].sim-pub-hub #pubSidebar {
-      background: rgba(14, 31, 33, 0.92) !important;
-      border-color: var(--mint-border-dark) !important;
-      box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55) !important;
-    }
-    body.sn-enabled.sim-pub-hub #simBentoHeroWrap {
-      grid-column: 2 !important;
-      grid-row: 1 !important;
-      margin: 0 !important;
-      width: 100% !important;
-    }
-    body.sn-enabled.sim-pub-hub .public-body-shell > *:not(#pubSidebar):not(#simBentoHeroWrap) {
-      grid-column: 2 !important;
-      width: 100% !important;
-      min-width: 0 !important;
-    }
-
-    /* Internal Admin Shell: Real Left Sidebar */
-    body.sn-enabled.sim-int-hub #leftSidebar {
-      position: sticky !important;
-      top: 0 !important;
-      align-self: start !important;
-      width: 268px !important;
-      min-width: 268px !important;
-      min-height: 100vh !important;
-      border-right: 1px solid var(--mint-border-light) !important;
-      background: rgba(255, 255, 255, 0.94) !important;
-      padding: 14px !important;
-    }
-    body.sn-dark.sim-int-hub #leftSidebar,
-    body[data-theme="dark"].sim-int-hub #leftSidebar {
-      background: rgba(11, 24, 26, 0.96) !important;
-      border-right-color: var(--mint-border-dark) !important;
-    }
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 6px !important;
-      grid-template-columns: none !important;
-    }
-    body.sn-enabled.sim-int-hub #leftSidebar #simBentoHeroWrap {
-      display: none !important;
-    }
-  }
-
-  /* Vertical Sidebar Item Styling (Mint Studio Pill) */
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    width: 100% !important;
-    min-height: 46px !important;
-    padding: 10px 14px !important;
-    border-radius: 14px !important;
-    border: 1px solid transparent !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    color: #1e293b !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    text-align: left !important;
-    cursor: pointer !important;
-    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  }
-  body.sn-dark.sim-pub-hub #pubSidebar .sidebar-item,
-  body.sn-dark.sim-int-hub #leftSidebar .sidebar-item,
-  body[data-theme="dark"].sim-pub-hub #pubSidebar .sidebar-item,
-  body[data-theme="dark"].sim-int-hub #leftSidebar .sidebar-item {
-    color: #d1fae5 !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:hover,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:hover {
-    background: rgba(13, 148, 136, 0.09) !important;
-    color: #0f766e !important;
-    transform: translateX(3px) !important;
-  }
-  body.sn-dark.sim-pub-hub #pubSidebar .sidebar-item:hover,
-  body.sn-dark.sim-int-hub #leftSidebar .sidebar-item:hover {
-    background: rgba(45, 212, 191, 0.12) !important;
-    color: #5eead4 !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item.active,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item.active {
-    background: var(--mint-grad) !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.5) !important;
-    transform: translateX(2px) !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item.active *,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item.active * {
-    color: #ffffff !important;
-  }
-
-  /* Sidebar Header Label */
-  body.sn-enabled.sim-pub-hub #pubSidebar::before {
-    content: "MENU SIM SARPRAS";
-    display: block;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: #0d9488;
-    padding: 4px 10px 8px;
-    border-bottom: 1px solid rgba(13, 148, 136, 0.12);
-    margin-bottom: 4px;
-  }
-  body.sn-dark.sim-pub-hub #pubSidebar::before {
-    color: #5eead4;
-    border-bottom-color: rgba(94, 234, 212, 0.14);
-  }
-
-  /* Count pills inside sidebar */
-  #pubSidebar .sidebar-count-pill,
-  #leftSidebar .sidebar-count-pill {
-    border-radius: 9999px !important;
-    padding: 2px 9px !important;
-    font-size: 11px !important;
-    font-weight: 800 !important;
-    background: rgba(13, 148, 136, 0.12) !important;
-    color: #0f766e !important;
-  }
-  #pubSidebar .sidebar-item.active .sidebar-count-pill,
-  #leftSidebar .sidebar-item.active .sidebar-count-pill {
-    background: rgba(255, 255, 255, 0.24) !important;
-    color: #ffffff !important;
-  }
-
-  /* === HERO CARD (Mint Studio Bento, right side of sidebar) === */
-  .sn-hero-card {
-    border-radius: 24px !important;
-    padding: 24px 26px !important;
-    background: rgba(255, 255, 255, 0.92) !important;
-    border: 1px solid var(--mint-border-light) !important;
-    box-shadow: 0 14px 34px -14px rgba(13, 148, 136, 0.18) !important;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-  }
-  body.sn-dark .sn-hero-card,
-  body[data-theme="dark"] .sn-hero-card {
-    background: rgba(14, 31, 33, 0.9) !important;
-    border-color: var(--mint-border-dark) !important;
-    box-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.55) !important;
-  }
-  .sn-eyebrow {
-    background: rgba(13, 148, 136, 0.1) !important;
-    color: #0f766e !important;
-    border: 1px solid rgba(13, 148, 136, 0.18) !important;
-    font-weight: 700 !important;
-    font-size: 11px !important;
-  }
-  body.sn-dark .sn-eyebrow {
-    background: rgba(45, 212, 191, 0.14) !important;
-    color: #5eead4 !important;
-    border-color: rgba(94, 234, 212, 0.22) !important;
-  }
-  .sn-hero-h1 {
-    font-weight: 800 !important;
-    letter-spacing: -0.025em !important;
-    font-style: normal !important;
-    color: #0f172a !important;
-  }
-  body.sn-dark .sn-hero-h1 {
-    color: #f0fdfa !important;
-  }
-  .sn-cta-dark {
-    background: var(--mint-grad) !important;
-    color: #ffffff !important;
-    border: none !important;
-    border-radius: 12px !important;
-    font-weight: 700 !important;
-    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.5) !important;
-  }
-  .sn-cta-soft {
-    background: rgba(13, 148, 136, 0.08) !important;
-    color: #0f766e !important;
-    border: 1px solid rgba(13, 148, 136, 0.18) !important;
-    border-radius: 12px !important;
-    font-weight: 700 !important;
-  }
-  body.sn-dark .sn-cta-soft {
-    background: rgba(45, 212, 191, 0.12) !important;
-    color: #5eead4 !important;
-    border-color: rgba(94, 234, 212, 0.2) !important;
-  }
-  .sn-stat-tile {
-    border-radius: 16px !important;
-    border: 1px solid var(--mint-border-light) !important;
-    background: rgba(240, 253, 250, 0.72) !important;
-    box-shadow: none !important;
-  }
-  body.sn-dark .sn-stat-tile {
-    background: rgba(7, 19, 20, 0.65) !important;
-    border-color: var(--mint-border-dark) !important;
-  }
-  .sn-stat-tile strong {
-    color: #0d9488 !important;
-    font-weight: 800 !important;
-  }
-  body.sn-dark .sn-stat-tile strong {
-    color: #2dd4bf !important;
-  }
-
-  /* === MOBILE / TABLET (<= 860px): Clean Scrollable Sidebar Pill Bar === */
-  @media (max-width: 860px) {
-    body.sn-enabled.sim-pub-hub #pubSidebar,
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
-      display: flex !important;
-      flex-direction: row !important;
-      flex-wrap: nowrap !important;
-      overflow-x: auto !important;
-      gap: 8px !important;
-      padding: 10px 4px 12px !important;
-      grid-template-columns: none !important;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    body.sn-enabled.sim-pub-hub #pubSidebar::-webkit-scrollbar,
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav::-webkit-scrollbar {
-      display: none;
-    }
-    body.sn-enabled.sim-pub-hub #pubSidebar::before {
-      display: none !important;
-    }
-    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item {
-      flex: 0 0 auto !important;
-      width: auto !important;
-      white-space: nowrap !important;
-      background: rgba(255, 255, 255, 0.9) !important;
-      border: 1px solid var(--mint-border-light) !important;
-      padding: 8px 14px !important;
-      min-height: 40px !important;
-    }
-    body.sn-dark.sim-pub-hub #pubSidebar .sidebar-item,
-    body.sn-dark.sim-int-hub #leftSidebar .sidebar-item {
-      background: rgba(14, 31, 33, 0.92) !important;
-      border-color: var(--mint-border-dark) !important;
-    }
-  }
-</style>
-
-</body>
-      </html>`;
-      w.document.open();
-      w.document.write(html);
-      w.document.close();
-      w.focus();
-      setTimeout(() => { try { w.print(); } catch (_) {} }, 350);
+      }).join('') + `</div>`;
     }
 
     async function revertCompletedSejatiRoom(roomChecklistId) {
@@ -4608,6 +3687,641 @@ window.SIM_SEJATI_WALI_KAMAR_PDF = {"205": "Ahmad Maulana", "206": "Ahmad Maulan
 
 
   <div id="manualChecklistPrintArea" class="print-only" style="display:none;"></div>
-<style id="sejati-contrast-css">body{color:#0f172a;}h1,h2,h3,label,td,th,p{color:#0f172a;} .hdr,.header-bar,.btn-primary,.btn-success,.btn-danger,.btn-info{color:#ffffff;}</style>
+
+<style id="mint-studio-v25-css">
+  /* =============================================================
+     SIM SARPRAS V25 — MINT STUDIO (MATCHING REFERENCE MOCKUP)
+     Font: Plus Jakarta Sans ONLY (all headings, body, inputs)
+     Modes: Cerah (Mint Airy) & Gelap (Obsidian Mint)
+     Layout: Real Fixed Left Sidebar (Public & Internal Admin/Dev)
+     ============================================================= */
+  :root, html, body {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    --primary: #0d9488;
+    --primary-dark: #0f766e;
+    --primary-light: #f0fdfa;
+    --accent: #14b8a6;
+    --accent-sky: #0ea5e9;
+    --mint-grad: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
+    --mint-bg: #f1fbf9;
+    --mint-card: #ffffff;
+    --mint-border: rgba(13, 148, 136, 0.14);
+    --mint-text: #0f172a;
+    --mint-muted: #64748b;
+    --mint-shadow: 0 8px 24px -10px rgba(13, 148, 136, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  }
+
+  /* 1. Uniform Typography & Color Hierarchy (Plus Jakarta Sans ONLY) */
+  html, body, h1, h2, h3, h4, h5, h6,
+  p, span, a, li, label, td, th, div,
+  button, input, select, textarea,
+  .brand-title, .login-title, .card-title, .page-heading,
+  .page-title, .hero-title, .sn-hero-h1, .sim-teal-hero-title {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    font-style: normal !important;
+  }
+
+  /* Ensure hidden overlays NEVER block clicks */
+  .hidden, [hidden] {
+    pointer-events: none !important;
+  }
+
+  /* 2. Soft Airy Mint Mesh Background (Cerah) */
+  body,
+  body.ms-ready:not(.ms-dark):not([data-theme="dark"]) {
+    background:
+      radial-gradient(circle at 6% 8%, rgba(45, 212, 191, 0.22), transparent 36%),
+      radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.16), transparent 34%),
+      radial-gradient(circle at 50% 98%, rgba(167, 243, 208, 0.24), transparent 40%),
+      #f1fbf9 !important;
+    color: #0f172a !important;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.3s ease, color 0.25s ease;
+  }
+
+  /* 3. Obsidian Mint Dark Mode (Gelap) */
+  body.ms-dark,
+  body.sn-dark,
+  body[data-theme="dark"] {
+    --mint-bg: #071314;
+    --mint-card: #0e1f21;
+    --mint-border: rgba(94, 234, 212, 0.16);
+    --mint-text: #f0fdfa;
+    --mint-muted: #94b5b2;
+    background:
+      radial-gradient(circle at 6% 8%, rgba(20, 184, 166, 0.16), transparent 36%),
+      radial-gradient(circle at 92% 10%, rgba(14, 165, 233, 0.12), transparent 34%),
+      #071314 !important;
+    color: #f0fdfa !important;
+  }
+
+  /* Consistent font colors in Light Mode */
+  body:not(.ms-dark):not([data-theme="dark"]) h1,
+  body:not(.ms-dark):not([data-theme="dark"]) h2,
+  body:not(.ms-dark):not([data-theme="dark"]) h3,
+  body:not(.ms-dark):not([data-theme="dark"]) h4,
+  body:not(.ms-dark):not([data-theme="dark"]) .card-title,
+  body:not(.ms-dark):not([data-theme="dark"]) .public-panel-header h2,
+  body:not(.ms-dark):not([data-theme="dark"]) .dashboard-title h2,
+  body:not(.ms-dark):not([data-theme="dark"]) label,
+  body:not(.ms-dark):not([data-theme="dark"]) td {
+    color: #0f172a !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) p,
+  body:not(.ms-dark):not([data-theme="dark"]) .muted,
+  body:not(.ms-dark):not([data-theme="dark"]) small {
+    color: #475569;
+  }
+
+  /* Consistent font colors in Dark Mode */
+  body.ms-dark h1, body.ms-dark h2, body.ms-dark h3, body.ms-dark h4,
+  body.ms-dark .card-title, body.ms-dark label, body.ms-dark td,
+  body[data-theme="dark"] h1, body[data-theme="dark"] h2, body[data-theme="dark"] h3,
+  body[data-theme="dark"] label, body[data-theme="dark"] td {
+    color: #f0fdfa !important;
+  }
+  body.ms-dark p, body.ms-dark .muted, body.ms-dark small,
+  body[data-theme="dark"] p, body[data-theme="dark"] .muted, body[data-theme="dark"] small {
+    color: #94b5b2 !important;
+  }
+
+  /* 4. Remove old wave decorations that overlap menus */
+  .cirrus-wave-bottom, .footer-wave-top {
+    pointer-events: none !important;
+    opacity: 0.2 !important;
+  }
+
+  /* 5. Real Mint Studio Floating Top Control Strip (Cerah/Gelap + ⌘K Search) */
+  #msTopUtility {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--mint-border);
+    box-shadow: var(--mint-shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    position: relative;
+    z-index: 30;
+  }
+  body.ms-dark #msTopUtility,
+  body[data-theme="dark"] #msTopUtility {
+    background: rgba(14, 31, 33, 0.9);
+    border-color: rgba(94, 234, 212, 0.16);
+  }
+  .ms-util-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    margin: 0;
+  }
+  body.ms-dark .ms-util-title { color: #f0fdfa; }
+  .ms-util-sub {
+    font-size: 11px;
+    color: #64748b;
+    margin: 2px 0 0;
+  }
+  body.ms-dark .ms-util-sub { color: #94b5b2; }
+  .ms-util-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ms-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(13, 148, 136, 0.16);
+    background: #ffffff;
+    color: #0f172a;
+    transition: all 0.2s ease;
+  }
+  body.ms-dark .ms-pill-btn {
+    background: #0b1b1d;
+    border-color: rgba(94, 234, 212, 0.2);
+    color: #e2f9f6;
+  }
+  .ms-pill-btn:hover {
+    border-color: #0d9488;
+    transform: translateY(-1px);
+  }
+  .ms-pill-btn.ms-primary {
+    background: var(--mint-grad);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.55);
+  }
+  .ms-tone-group {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(13, 148, 136, 0.08);
+    border-radius: 9999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .ms-tone-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  body.ms-dark .ms-tone-btn { color: #94b5b2; }
+  .ms-tone-btn.active {
+    background: #0d9488;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px -3px rgba(13, 148, 136, 0.5);
+  }
+
+  /* 6. DESKTOP REAL FIXED LEFT SIDEBAR (PUBLIC & INTERNAL ADMIN/DEV) */
+  @media (min-width: 861px) {
+    /* Public Hub Layout */
+    .public-body-shell {
+      display: grid !important;
+      grid-template-columns: 262px minmax(0, 1fr) !important;
+      gap: 20px !important;
+      align-items: start !important;
+      max-width: 1440px !important;
+      margin: 0 auto !important;
+      padding: 18px 20px 36px !important;
+      position: relative !important;
+      z-index: 10 !important;
+    }
+    #pubSidebar {
+      grid-column: 1 !important;
+      grid-row: 1 / span 12 !important;
+      position: sticky !important;
+      top: 18px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      width: 262px !important;
+      max-height: calc(100vh - 36px) !important;
+      overflow-y: auto !important;
+      padding: 16px 14px !important;
+      margin: 0 !important;
+      border-radius: 24px !important;
+      background: rgba(255, 255, 255, 0.94) !important;
+      border: 1px solid var(--mint-border) !important;
+      box-shadow: 0 14px 36px -14px rgba(13, 148, 136, 0.18) !important;
+      z-index: 25 !important;
+      pointer-events: auto !important;
+    }
+    body.ms-dark #pubSidebar,
+    body[data-theme="dark"] #pubSidebar {
+      background: rgba(14, 31, 33, 0.95) !important;
+      border-color: rgba(94, 234, 212, 0.16) !important;
+    }
+    .public-body-shell > *:not(#pubSidebar) {
+      grid-column: 2 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* Internal Admin / Developer Hub Layout (Matching SIM Pembinaan Mint Studio) */
+    #leftSidebar {
+      position: sticky !important;
+      top: 14px !important;
+      align-self: start !important;
+      width: 262px !important;
+      min-width: 262px !important;
+      max-height: calc(100vh - 28px) !important;
+      overflow-y: auto !important;
+      margin: 14px 0 14px 14px !important;
+      padding: 16px 14px !important;
+      border-radius: 24px !important;
+      background: rgba(255, 255, 255, 0.95) !important;
+      border: 1px solid var(--mint-border) !important;
+      box-shadow: 0 14px 36px -14px rgba(13, 148, 136, 0.18) !important;
+      z-index: 25 !important;
+      pointer-events: auto !important;
+    }
+    body.ms-dark #leftSidebar,
+    body[data-theme="dark"] #leftSidebar {
+      background: rgba(14, 31, 33, 0.96) !important;
+      border-color: rgba(94, 234, 212, 0.16) !important;
+    }
+    #leftSidebar .sidebar-nav {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      grid-template-columns: none !important;
+    }
+  }
+
+  /* Sidebar Brand Heading */
+  #pubSidebar::before {
+    content: "SIM Sarpras";
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0d9488;
+    padding: 4px 12px 12px;
+    border-bottom: 1px solid rgba(13, 148, 136, 0.12);
+    margin-bottom: 6px;
+  }
+  body.ms-dark #pubSidebar::before {
+    color: #2dd4bf;
+    border-bottom-color: rgba(94, 234, 212, 0.14);
+  }
+
+  /* 7. Unified Vertical Sidebar Buttons (Guaranteed Clickable!) */
+  #pubSidebar .sidebar-item,
+  #leftSidebar .sidebar-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 10px 14px !important;
+    border-radius: 14px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #334155 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 26 !important;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  body.ms-dark #pubSidebar .sidebar-item,
+  body.ms-dark #leftSidebar .sidebar-item,
+  body[data-theme="dark"] #pubSidebar .sidebar-item,
+  body[data-theme="dark"] #leftSidebar .sidebar-item {
+    color: #cbd5e1 !important;
+  }
+  #pubSidebar .sidebar-item:hover,
+  #leftSidebar .sidebar-item:hover {
+    background: rgba(13, 148, 136, 0.08) !important;
+    color: #0f766e !important;
+    transform: translateX(3px) !important;
+  }
+  body.ms-dark #pubSidebar .sidebar-item:hover,
+  body.ms-dark #leftSidebar .sidebar-item:hover {
+    background: rgba(45, 212, 191, 0.12) !important;
+    color: #5eead4 !important;
+  }
+  #pubSidebar .sidebar-item.active,
+  #leftSidebar .sidebar-item.active {
+    background: var(--mint-grad) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 8px 18px -6px rgba(13, 148, 136, 0.5) !important;
+    transform: translateX(2px) !important;
+  }
+  #pubSidebar .sidebar-item.active *,
+  #leftSidebar .sidebar-item.active * {
+    color: #ffffff !important;
+  }
+  #pubSidebar .sidebar-count-pill,
+  #leftSidebar .sidebar-count-pill {
+    border-radius: 9999px !important;
+    padding: 2px 8px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    background: rgba(13, 148, 136, 0.12) !important;
+    color: #0f766e !important;
+  }
+  #pubSidebar .sidebar-item.active .sidebar-count-pill,
+  #leftSidebar .sidebar-item.active .sidebar-count-pill {
+    background: rgba(255, 255, 255, 0.26) !important;
+    color: #ffffff !important;
+  }
+
+  /* 8. Modern Bento Cards, Tables, Inputs & Buttons */
+  .card, .stat-card, .kpi-card, .public-panel, .module-panel, .modal-card, .modal-content, .login-card {
+    border-radius: 20px !important;
+    border: 1px solid var(--mint-border) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    box-shadow: var(--mint-shadow) !important;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+  }
+  body.ms-dark .card, body.ms-dark .stat-card, body.ms-dark .kpi-card,
+  body.ms-dark .public-panel, body.ms-dark .module-panel,
+  body.ms-dark .modal-card, body.ms-dark .modal-content, body.ms-dark .login-card,
+  body[data-theme="dark"] .card, body[data-theme="dark"] .stat-card,
+  body[data-theme="dark"] .public-panel, body[data-theme="dark"] .module-panel {
+    background: rgba(14, 31, 33, 0.92) !important;
+    border-color: rgba(94, 234, 212, 0.16) !important;
+    color: #f0fdfa !important;
+  }
+  .stat-card:hover, .kpi-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(13, 148, 136, 0.3) !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    border-radius: 12px !important;
+    border-color: rgba(13, 148, 136, 0.2) !important;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus {
+    outline: none !important;
+    border-color: #0d9488 !important;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18) !important;
+  }
+  body.ms-dark input:not([type="checkbox"]):not([type="radio"]),
+  body.ms-dark select,
+  body.ms-dark textarea {
+    background: #081516 !important;
+    border-color: rgba(94, 234, 212, 0.2) !important;
+    color: #f0fdfa !important;
+  }
+
+  /* 9. Command Palette Modal (⌘K) */
+  #msCmdOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    background: rgba(7, 19, 20, 0.55);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 80px 16px 24px;
+  }
+  #msCmdOverlay.open { display: flex; }
+  #msCmdBox {
+    width: 100%;
+    max-width: 520px;
+    border-radius: 22px;
+    background: #ffffff;
+    border: 1px solid rgba(13, 148, 136, 0.18);
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+  }
+  body.ms-dark #msCmdBox {
+    background: #0e1f21;
+    border-color: rgba(94, 234, 212, 0.2);
+    color: #f0fdfa;
+  }
+  #msCmdInput {
+    width: 100%;
+    border: none !important;
+    border-bottom: 1px solid rgba(13, 148, 136, 0.14) !important;
+    border-radius: 0 !important;
+    padding: 15px 18px !important;
+    font-size: 14px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #msCmdList {
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .ms-cmd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  body.ms-dark .ms-cmd-item { color: #e2f9f6; }
+  .ms-cmd-item:hover {
+    background: rgba(13, 148, 136, 0.1);
+    color: #0f766e;
+  }
+
+  /* 10. Mobile / Tablet (<= 860px): Clean Scrollable Pill Sidebar */
+  @media (max-width: 860px) {
+    #pubSidebar, #leftSidebar .sidebar-nav {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      gap: 8px !important;
+      padding: 8px 4px 12px !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    #pubSidebar::-webkit-scrollbar, #leftSidebar .sidebar-nav::-webkit-scrollbar {
+      display: none;
+    }
+    #pubSidebar::before { display: none !important; }
+    #pubSidebar .sidebar-item, #leftSidebar .sidebar-item {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      white-space: nowrap !important;
+      background: #ffffff !important;
+      border: 1px solid var(--mint-border) !important;
+      padding: 8px 14px !important;
+      min-height: 40px !important;
+    }
+    body.ms-dark #pubSidebar .sidebar-item, body.ms-dark #leftSidebar .sidebar-item {
+      background: #0e1f21 !important;
+      border-color: rgba(94, 234, 212, 0.18) !important;
+    }
+  }
+</style>
+
+<script id="mint-studio-v25-js">
+(function() {
+  var TONE_KEY = 'sim_sarpras_surface_tone_v1';
+
+  function applyTone(t) {
+    var tone = (t === 'dark' || t === 'light') ? t : (localStorage.getItem(TONE_KEY) || 'light');
+    localStorage.setItem(TONE_KEY, tone);
+    document.body.classList.add('ms-ready');
+    document.body.classList.toggle('ms-dark', tone === 'dark');
+    document.body.classList.toggle('sn-dark', tone === 'dark');
+    document.body.setAttribute('data-theme', tone);
+    var bl = document.getElementById('msBtnLight');
+    var bd = document.getElementById('msBtnDark');
+    if (bl) bl.classList.toggle('active', tone === 'light');
+    if (bd) bd.classList.toggle('active', tone === 'dark');
+  }
+
+  function ensureCmdPalette() {
+    if (document.getElementById('msCmdOverlay')) return;
+    var ov = document.createElement('div');
+    ov.id = 'msCmdOverlay';
+    ov.innerHTML = '<div id="msCmdBox">' +
+      '<input id="msCmdInput" type="text" placeholder="Ketik nama menu untuk membuka cepat..." />' +
+      '<div id="msCmdList"></div>' +
+    '</div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function(e) { if (e.target === ov) ov.classList.remove('open'); });
+    var inp = document.getElementById('msCmdInput');
+    inp.addEventListener('input', function() { renderCmd(inp.value); });
+  }
+
+  function renderCmd(q) {
+    var list = document.getElementById('msCmdList');
+    if (!list) return;
+    var items = Array.prototype.slice.call(
+      document.querySelectorAll('#pubSidebar .sidebar-item, #leftSidebar .sidebar-item')
+    );
+    var kw = (q || '').toLowerCase().trim();
+    var filtered = items.filter(function(el) {
+      return !kw || (el.textContent || '').toLowerCase().indexOf(kw) !== -1;
+    });
+    list.innerHTML = '';
+    if (!filtered.length) {
+      list.innerHTML = '<p style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Menu tidak ditemukan</p>';
+      return;
+    }
+    filtered.forEach(function(target) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ms-cmd-item';
+      var label = (target.textContent || '').replace(/\s+/g, ' ').trim();
+      btn.innerHTML = '<span>' + label + '</span><span style="font-size:11px;opacity:.6;">Buka →</span>';
+      btn.onclick = function() {
+        document.getElementById('msCmdOverlay').classList.remove('open');
+        target.click();
+      };
+      list.appendChild(btn);
+    });
+  }
+
+  function openCmd() {
+    ensureCmdPalette();
+    var ov = document.getElementById('msCmdOverlay');
+    ov.classList.add('open');
+    var inp = document.getElementById('msCmdInput');
+    inp.value = '';
+    renderCmd('');
+    setTimeout(function() { inp.focus(); }, 40);
+  }
+
+  function ensureTopUtility() {
+    var pubHost = document.querySelector('.public-body-shell');
+    var intHost = document.querySelector('#mainContent, .main-content, main');
+    var host = pubHost || intHost;
+    if (!host) return;
+
+    var bar = document.getElementById('msTopUtility');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'msTopUtility';
+      bar.innerHTML =
+        '<div>' +
+          '<h2 class="ms-util-title">Dashboard · Mint Studio</h2>' +
+          '<p class="ms-util-sub">SIM Sarpras Digital — SMAIT As-Syifa Boarding School Wanareja</p>' +
+        '</div>' +
+        '<div class="ms-util-actions">' +
+          '<button type="button" class="ms-pill-btn" id="msOpenCmd">🔍 ⌘K</button>' +
+          '<div class="ms-tone-group">' +
+            '<button type="button" class="ms-tone-btn" id="msBtnLight">☀️ Cerah</button>' +
+            '<button type="button" class="ms-tone-btn" id="msBtnDark">🌙 Gelap</button>' +
+          '</div>' +
+          '<button type="button" class="ms-pill-btn ms-primary" id="msQuickLapor">+ Lapor</button>' +
+        '</div>';
+    }
+    if (bar.parentElement !== host) {
+      host.insertBefore(bar, host.firstChild);
+    }
+
+    var bl = document.getElementById('msBtnLight');
+    var bd = document.getElementById('msBtnDark');
+    var bc = document.getElementById('msOpenCmd');
+    var bp = document.getElementById('msQuickLapor');
+    if (bl) bl.onclick = function() { applyTone('light'); };
+    if (bd) bd.onclick = function() { applyTone('dark'); };
+    if (bc) bc.onclick = openCmd;
+    if (bp) bp.onclick = function() {
+      var target = document.querySelector('#pubSidebar .sidebar-item[data-pubpage="pengajuan"]')
+        || document.querySelector('#leftSidebar .sidebar-item[data-mod="1"]')
+        || document.querySelector('#pubSidebar .sidebar-item, #leftSidebar .sidebar-item');
+      if (target) target.click();
+    };
+    applyTone();
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+    if (e.key === 'Escape') {
+      var ov = document.getElementById('msCmdOverlay');
+      if (ov) ov.classList.remove('open');
+    }
+  });
+
+  var timer = null;
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(ensureTopUtility, 100);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    applyTone();
+    ensureCmdPalette();
+    ensureTopUtility();
+    var obs = new MutationObserver(schedule);
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
 </body>
 </html>
