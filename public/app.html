@@ -3701,6 +3701,371 @@ body.dark-mode .theme-toggle-btn {
   }
 </style>
 
+
+<style id="mint-studio-sidebar-v24">
+  /* =========================================================
+     SIM SARPRAS V24 — MINT STUDIO + REAL LEFT SIDEBAR
+     Font: Plus Jakarta Sans ONLY (no serif, no italic titles)
+     Modes: Cerah (Mint Light) & Gelap (Obsidian Mint Dark)
+     ========================================================= */
+  :root, html, body {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    --mint-p: #0d9488;
+    --mint-p2: #10b981;
+    --mint-grad: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
+    --mint-bg-light: #f2fbf9;
+    --mint-bg-dark: #071314;
+    --mint-card-light: #ffffff;
+    --mint-card-dark: #0e1f21;
+    --mint-border-light: rgba(13, 148, 136, 0.14);
+    --mint-border-dark: rgba(94, 234, 212, 0.14);
+  }
+
+  html, body, h1, h2, h3, h4, h5, h6,
+  p, span, a, li, label, td, th, div,
+  button, input, select, textarea,
+  .sn-hero-h1, .sim-teal-hero-title, .brand-title, .page-title, .card-title {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    font-style: normal !important;
+  }
+
+  /* Light Mode Canvas */
+  body,
+  body.sn-enabled:not(.sn-dark) {
+    background:
+      radial-gradient(circle at 8% 6%, rgba(45, 212, 191, 0.18), transparent 36%),
+      radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.14), transparent 34%),
+      radial-gradient(circle at 50% 96%, rgba(167, 243, 208, 0.20), transparent 42%),
+      var(--mint-bg-light) !important;
+    color: #0f172a !important;
+  }
+
+  /* Dark Mode Canvas (supports BOTH .sn-dark AND [data-theme="dark"]) */
+  body.sn-dark,
+  body[data-theme="dark"],
+  [data-theme="dark"] body {
+    background:
+      radial-gradient(circle at 8% 6%, rgba(20, 184, 166, 0.16), transparent 36%),
+      radial-gradient(circle at 92% 10%, rgba(14, 165, 233, 0.12), transparent 34%),
+      var(--mint-bg-dark) !important;
+    color: #f0fdfa !important;
+  }
+
+  /* Hide old Neumorph/Liquid style toggle group, keep ONLY Cerah/Gelap */
+  #simSurfaceSwitcher .sn-sw-group:first-child,
+  #snBtnNeu,
+  #snBtnLiq {
+    display: none !important;
+  }
+
+  #simSurfaceSwitcher {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid var(--mint-border-light) !important;
+    border-radius: 9999px !important;
+    padding: 4px !important;
+    box-shadow: 0 6px 18px -6px rgba(13, 148, 136, 0.18) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  body.sn-dark #simSurfaceSwitcher,
+  body[data-theme="dark"] #simSurfaceSwitcher {
+    background: rgba(14, 31, 33, 0.9) !important;
+    border-color: var(--mint-border-dark) !important;
+  }
+  #simSurfaceSwitcher .sn-sw-btn {
+    border-radius: 9999px !important;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border: none !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+  }
+  #simSurfaceSwitcher .sn-sw-btn.active {
+    background: var(--mint-grad) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px -4px rgba(13, 148, 136, 0.5) !important;
+  }
+
+  /* === DESKTOP: REAL FIXED LEFT SIDEBAR LAYOUT === */
+  @media (min-width: 861px) {
+    /* Public Shell: Left Sidebar + Right Content */
+    body.sn-enabled.sim-pub-hub .public-body-shell {
+      display: grid !important;
+      grid-template-columns: 276px minmax(0, 1fr) !important;
+      gap: 20px !important;
+      align-items: start !important;
+      max-width: 1440px !important;
+      margin: 0 auto !important;
+      padding: 18px 20px !important;
+    }
+    body.sn-enabled.sim-pub-hub #pubSidebar {
+      grid-column: 1 !important;
+      grid-row: 1 / span 10 !important;
+      position: sticky !important;
+      top: 18px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      width: 276px !important;
+      max-height: calc(100vh - 36px) !important;
+      overflow-y: auto !important;
+      padding: 14px !important;
+      margin: 0 !important;
+      border-radius: 24px !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      border: 1px solid var(--mint-border-light) !important;
+      box-shadow: 0 12px 32px -12px rgba(13, 148, 136, 0.16) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    body.sn-dark.sim-pub-hub #pubSidebar,
+    body[data-theme="dark"].sim-pub-hub #pubSidebar {
+      background: rgba(14, 31, 33, 0.92) !important;
+      border-color: var(--mint-border-dark) !important;
+      box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55) !important;
+    }
+    body.sn-enabled.sim-pub-hub #simBentoHeroWrap {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      margin: 0 !important;
+      width: 100% !important;
+    }
+    body.sn-enabled.sim-pub-hub .public-body-shell > *:not(#pubSidebar):not(#simBentoHeroWrap) {
+      grid-column: 2 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* Internal Admin Shell: Real Left Sidebar */
+    body.sn-enabled.sim-int-hub #leftSidebar {
+      position: sticky !important;
+      top: 0 !important;
+      align-self: start !important;
+      width: 268px !important;
+      min-width: 268px !important;
+      min-height: 100vh !important;
+      border-right: 1px solid var(--mint-border-light) !important;
+      background: rgba(255, 255, 255, 0.94) !important;
+      padding: 14px !important;
+    }
+    body.sn-dark.sim-int-hub #leftSidebar,
+    body[data-theme="dark"].sim-int-hub #leftSidebar {
+      background: rgba(11, 24, 26, 0.96) !important;
+      border-right-color: var(--mint-border-dark) !important;
+    }
+    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      grid-template-columns: none !important;
+    }
+    body.sn-enabled.sim-int-hub #leftSidebar #simBentoHeroWrap {
+      display: none !important;
+    }
+  }
+
+  /* Vertical Sidebar Item Styling (Mint Studio Pill) */
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 10px 14px !important;
+    border-radius: 14px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #1e293b !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  body.sn-dark.sim-pub-hub #pubSidebar .sidebar-item,
+  body.sn-dark.sim-int-hub #leftSidebar .sidebar-item,
+  body[data-theme="dark"].sim-pub-hub #pubSidebar .sidebar-item,
+  body[data-theme="dark"].sim-int-hub #leftSidebar .sidebar-item {
+    color: #d1fae5 !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:hover,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:hover {
+    background: rgba(13, 148, 136, 0.09) !important;
+    color: #0f766e !important;
+    transform: translateX(3px) !important;
+  }
+  body.sn-dark.sim-pub-hub #pubSidebar .sidebar-item:hover,
+  body.sn-dark.sim-int-hub #leftSidebar .sidebar-item:hover {
+    background: rgba(45, 212, 191, 0.12) !important;
+    color: #5eead4 !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item.active,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item.active {
+    background: var(--mint-grad) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.5) !important;
+    transform: translateX(2px) !important;
+  }
+  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item.active *,
+  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item.active * {
+    color: #ffffff !important;
+  }
+
+  /* Sidebar Header Label */
+  body.sn-enabled.sim-pub-hub #pubSidebar::before {
+    content: "MENU SIM SARPRAS";
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #0d9488;
+    padding: 4px 10px 8px;
+    border-bottom: 1px solid rgba(13, 148, 136, 0.12);
+    margin-bottom: 4px;
+  }
+  body.sn-dark.sim-pub-hub #pubSidebar::before {
+    color: #5eead4;
+    border-bottom-color: rgba(94, 234, 212, 0.14);
+  }
+
+  /* Count pills inside sidebar */
+  #pubSidebar .sidebar-count-pill,
+  #leftSidebar .sidebar-count-pill {
+    border-radius: 9999px !important;
+    padding: 2px 9px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    background: rgba(13, 148, 136, 0.12) !important;
+    color: #0f766e !important;
+  }
+  #pubSidebar .sidebar-item.active .sidebar-count-pill,
+  #leftSidebar .sidebar-item.active .sidebar-count-pill {
+    background: rgba(255, 255, 255, 0.24) !important;
+    color: #ffffff !important;
+  }
+
+  /* === HERO CARD (Mint Studio Bento, right side of sidebar) === */
+  .sn-hero-card {
+    border-radius: 24px !important;
+    padding: 24px 26px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid var(--mint-border-light) !important;
+    box-shadow: 0 14px 34px -14px rgba(13, 148, 136, 0.18) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  body.sn-dark .sn-hero-card,
+  body[data-theme="dark"] .sn-hero-card {
+    background: rgba(14, 31, 33, 0.9) !important;
+    border-color: var(--mint-border-dark) !important;
+    box-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.55) !important;
+  }
+  .sn-eyebrow {
+    background: rgba(13, 148, 136, 0.1) !important;
+    color: #0f766e !important;
+    border: 1px solid rgba(13, 148, 136, 0.18) !important;
+    font-weight: 700 !important;
+    font-size: 11px !important;
+  }
+  body.sn-dark .sn-eyebrow {
+    background: rgba(45, 212, 191, 0.14) !important;
+    color: #5eead4 !important;
+    border-color: rgba(94, 234, 212, 0.22) !important;
+  }
+  .sn-hero-h1 {
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    font-style: normal !important;
+    color: #0f172a !important;
+  }
+  body.sn-dark .sn-hero-h1 {
+    color: #f0fdfa !important;
+  }
+  .sn-cta-dark {
+    background: var(--mint-grad) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.5) !important;
+  }
+  .sn-cta-soft {
+    background: rgba(13, 148, 136, 0.08) !important;
+    color: #0f766e !important;
+    border: 1px solid rgba(13, 148, 136, 0.18) !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+  }
+  body.sn-dark .sn-cta-soft {
+    background: rgba(45, 212, 191, 0.12) !important;
+    color: #5eead4 !important;
+    border-color: rgba(94, 234, 212, 0.2) !important;
+  }
+  .sn-stat-tile {
+    border-radius: 16px !important;
+    border: 1px solid var(--mint-border-light) !important;
+    background: rgba(240, 253, 250, 0.72) !important;
+    box-shadow: none !important;
+  }
+  body.sn-dark .sn-stat-tile {
+    background: rgba(7, 19, 20, 0.65) !important;
+    border-color: var(--mint-border-dark) !important;
+  }
+  .sn-stat-tile strong {
+    color: #0d9488 !important;
+    font-weight: 800 !important;
+  }
+  body.sn-dark .sn-stat-tile strong {
+    color: #2dd4bf !important;
+  }
+
+  /* === MOBILE / TABLET (<= 860px): Clean Scrollable Sidebar Pill Bar === */
+  @media (max-width: 860px) {
+    body.sn-enabled.sim-pub-hub #pubSidebar,
+    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      gap: 8px !important;
+      padding: 10px 4px 12px !important;
+      grid-template-columns: none !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    body.sn-enabled.sim-pub-hub #pubSidebar::-webkit-scrollbar,
+    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav::-webkit-scrollbar {
+      display: none;
+    }
+    body.sn-enabled.sim-pub-hub #pubSidebar::before {
+      display: none !important;
+    }
+    body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
+    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      white-space: nowrap !important;
+      background: rgba(255, 255, 255, 0.9) !important;
+      border: 1px solid var(--mint-border-light) !important;
+      padding: 8px 14px !important;
+      min-height: 40px !important;
+    }
+    body.sn-dark.sim-pub-hub #pubSidebar .sidebar-item,
+    body.sn-dark.sim-int-hub #leftSidebar .sidebar-item {
+      background: rgba(14, 31, 33, 0.92) !important;
+      border-color: var(--mint-border-dark) !important;
+    }
+  }
+</style>
+
 </body></html>'
     ].join('');
 
@@ -12918,7 +13283,7 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     var tn = localStorage.getItem(TONE_KEY)  || 'light';
     document.body.classList.add('sn-enabled');
     document.body.classList.toggle('sn-liquid', st === 'liquid');
-    document.body.classList.toggle('sn-dark', tn === 'dark');
+    document.body.classList.toggle('sn-dark', tn === 'dark'); document.body.setAttribute('data-theme', tn === 'dark' ? 'dark' : 'light');
     var bNeu = document.getElementById('snBtnNeu');
     var bLiq = document.getElementById('snBtnLiq');
     var bLgt = document.getElementById('snBtnLight');
@@ -12951,8 +13316,8 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
         '      <button type="button" class="sn-sw-btn" id="snBtnLiq">Liquid</button>',
         '    </div>',
         '    <div class="sn-sw-group">',
-        '      <button type="button" class="sn-sw-btn" id="snBtnLight">☀️</button>',
-        '      <button type="button" class="sn-sw-btn" id="snBtnDark">🌙</button>',
+        '      <button type="button" class="sn-sw-btn" id="snBtnLight">☀️ Cerah</button>',
+        '      <button type="button" class="sn-sw-btn" id="snBtnDark">🌙 Gelap</button>',
         '    </div>',
         '  </div>',
         '</div>',
