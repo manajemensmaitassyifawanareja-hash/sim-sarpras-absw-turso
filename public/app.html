@@ -1951,492 +1951,11 @@ body.dark-mode .theme-toggle-btn {
 })();
 </script>
 
-<style id="sim-dark-teal-glass-theme">
-  /* === ATMOSPHERIC DARK TEAL GLASS — EXACT SELECTOR OVERRIDE (BATCH 6 V2) === */
-  :root {
-    --primary-dark: #0f3842 !important;
-    --primary: #2dd4bf !important;
-    --primary-light: rgba(45, 212, 191, 0.14) !important;
-    --accent-blue: #38bdf8 !important;
-    --background: #071317 !important;
-    --surface: rgba(13, 28, 34, 0.84) !important;
-    --surface-solid: #0f2229 !important;
-    --nav-dark: #08151a !important;
-    --text: #f4f9fa !important;
-    --muted: #9cb7bc !important;
-    --border: rgba(165, 214, 219, 0.16) !important;
-    --card-radius: 18px !important;
-    --btn-radius: 999px !important;
-    --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
-    --shadow-md: 0 20px 48px -18px rgba(0, 0, 0, 0.65) !important;
-  }
+<style id="sim-dark-teal-glass-theme">/* Cleared cleanly for Mint Studio V29 */</style>
 
-  html, body, #app, #publicView, #publicApp, .public-shell, .public-body-shell, .public-viewport, .public-main, .internal-shell, .app-shell, .main-content, .content-area {
-    background:
-      radial-gradient(ellipse 85% 50% at 50% -10%, rgba(72, 169, 184, 0.28), transparent 68%),
-      radial-gradient(ellipse 55% 40% at 85% 15%, rgba(45, 212, 191, 0.14), transparent 65%),
-      linear-gradient(180deg, #16404b 0%, #0d252c 34%, #071317 78%, #050e11 100%) !important;
-    background-attachment: fixed !important;
-    color: #f4f9fa !important;
-  }
+<style id="sim-dark-teal-hero-css">/* Cleared cleanly for Mint Studio V29 */</style>
 
-  /* Neutralize nested wrapper backgrounds so the dark teal gradient shines smoothly */
-  .public-body-shell, .public-viewport, .public-main, .main-content, .content-area, #publicViewport {
-    background: transparent !important;
-  }
-
-  /* Header & Navbar — clean dark teal glass without white SVG wave */
-  header, .topbar, .app-header, .public-header, .public-hero, .nav-header {
-    background: rgba(9, 25, 31, 0.88) !important;
-    border-bottom: 1px solid rgba(165, 214, 219, 0.14) !important;
-    color: #f4f9fa !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
-  }
-  header > svg, .public-header > svg, .public-hero > svg {
-    display: none !important;
-  }
-
-  /* Sidebar — dark translucent teal glass */
-  .public-side-nav, .left-sidebar, .sidebar, aside {
-    background: rgba(10, 25, 31, 0.86) !important;
-    border: 1px solid rgba(165, 214, 219, 0.14) !important;
-    border-radius: 20px !important;
-    color: #d8ecef !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.65) !important;
-  }
-  .sidebar-section-lbl {
-    color: #7ea0a7 !important;
-    letter-spacing: 0.08em !important;
-  }
-  .public-side-nav .sidebar-item, .left-sidebar .sidebar-item, .sidebar-item, .nav-item, .menu-item {
-    color: #c2dade !important;
-    border-radius: 12px !important;
-    background: transparent !important;
-    transition: all 0.2s ease !important;
-  }
-  .public-side-nav .sidebar-item:hover, .left-sidebar .sidebar-item:hover, .sidebar-item:hover {
-    background: rgba(45, 212, 191, 0.12) !important;
-    color: #ffffff !important;
-  }
-  .public-side-nav .sidebar-item.active, .left-sidebar .sidebar-item.active, .sidebar-item.active, .nav-item.active, .menu-item.active {
-    background: #ffffff !important;
-    color: #071317 !important;
-    font-weight: 700 !important;
-    box-shadow: 0 8px 24px rgba(255, 255, 255, 0.14) !important;
-  }
-  .public-side-nav .sidebar-item.active *, .left-sidebar .sidebar-item.active *, .sidebar-item.active * {
-    color: #071317 !important;
-  }
-
-  /* ALL EXACT SIM SARPRAS CARDS -> Dark Teal Glass */
-  .pub-stat-card, .stat-card, .wo-card, .area-filter-wrap, .provider-card,
-  .public-panel, .module-panel, .inline-form-box, .card, .panel, .kpi-card,
-  .box, .widget, .sub-card, .modal-content, .modal-box, .empty-state, .room-card {
-    background: rgba(13, 28, 34, 0.80) !important;
-    color: #f4f9fa !important;
-    border: 1px solid rgba(165, 214, 219, 0.16) !important;
-    border-radius: 18px !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    box-shadow: 0 18px 46px -20px rgba(0, 0, 0, 0.65) !important;
-  }
-
-  /* Typography inside cards — crisp high contrast */
-  .pub-stat-card span, .stat-card p, .muted, .subtitle, .hint, .desc, label, small {
-    color: #9bb8be !important;
-  }
-  .pub-stat-card strong, .stat-card h3, .provider-card h3, .provider-card h3 span,
-  .public-panel-header h2, .dashboard-title h2, .area-filter-wrap strong,
-  h1, h2, h3, h4, .title, .card-title {
-    color: #f4f9fa !important;
-  }
-  .public-panel-header, .dashboard-title {
-    border-bottom: 1px solid rgba(165, 214, 219, 0.12) !important;
-  }
-
-  /* Area filter chips */
-  .area-chip, .sub-tab, .tab-btn, .subtab-btn, .pill-btn {
-    background: rgba(255, 255, 255, 0.06) !important;
-    color: #d2e7ea !important;
-    border: 1px solid rgba(165, 214, 219, 0.18) !important;
-    border-radius: 999px !important;
-  }
-  .area-chip:hover, .sub-tab:hover, .tab-btn:hover {
-    background: rgba(45, 212, 191, 0.14) !important;
-    color: #ffffff !important;
-  }
-  .area-chip.active, .sub-tab.active, .tab-btn.active, .subtab-btn.active, .pill-btn.active {
-    background: #2dd4bf !important;
-    color: #052320 !important;
-    border-color: #2dd4bf !important;
-    font-weight: 700 !important;
-  }
-
-  /* Badges */
-  .badge-blue, .badge-info {
-    background: rgba(56, 189, 248, 0.16) !important;
-    color: #7dd3fc !important;
-    border: 1px solid rgba(56, 189, 248, 0.28) !important;
-  }
-  .badge-green, .badge-success {
-    background: rgba(45, 212, 191, 0.16) !important;
-    color: #5eead4 !important;
-    border: 1px solid rgba(45, 212, 191, 0.28) !important;
-  }
-  .badge-yellow, .badge-amber, .badge-warn {
-    background: rgba(251, 191, 36, 0.16) !important;
-    color: #fcd34d !important;
-    border: 1px solid rgba(251, 191, 36, 0.28) !important;
-  }
-  .badge-red, .badge-danger {
-    background: rgba(251, 113, 133, 0.16) !important;
-    color: #fda4af !important;
-    border: 1px solid rgba(251, 113, 133, 0.28) !important;
-  }
-
-  /* Buttons */
-  button, .btn {
-    border-radius: 999px !important;
-    transition: all 0.2s ease !important;
-  }
-  button.primary, .btn-primary, button[type="submit"], #btnLoginInternal, .btn-login {
-    background: #ffffff !important;
-    color: #071317 !important;
-    font-weight: 700 !important;
-    border: 1px solid rgba(255, 255, 255, 0.85) !important;
-    box-shadow: 0 8px 22px rgba(255, 255, 255, 0.14) !important;
-  }
-  button.primary:hover, .btn-primary:hover, button[type="submit"]:hover {
-    background: #e2f6f8 !important;
-    transform: translateY(-1px);
-  }
-  button.secondary, .btn-secondary, button.outline, .btn-outline {
-    background: rgba(255, 255, 255, 0.06) !important;
-    color: #f4f9fa !important;
-    border: 1px solid rgba(165, 214, 219, 0.22) !important;
-  }
-
-  /* Form controls */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea {
-    background: rgba(7, 19, 23, 0.88) !important;
-    color: #f4f9fa !important;
-    border: 1px solid rgba(165, 214, 219, 0.22) !important;
-    border-radius: 12px !important;
-  }
-  input::placeholder, textarea::placeholder {
-    color: #7d9ba1 !important;
-  }
-  select option {
-    background: #0d2229 !important;
-    color: #f4f9fa !important;
-  }
-
-  /* Tables */
-  .table-wrap {
-    background: transparent !important;
-  }
-  table.data-table, table {
-    color: #e6f3f5 !important;
-    background: transparent !important;
-    border-color: rgba(165, 214, 219, 0.12) !important;
-  }
-  table.data-table th, table th {
-    background: rgba(255, 255, 255, 0.05) !important;
-    color: #9dd4da !important;
-    border-bottom: 1px solid rgba(165, 214, 219, 0.16) !important;
-  }
-  table.data-table td, table td {
-    background: transparent !important;
-    color: #e6f3f5 !important;
-    border-bottom: 1px solid rgba(165, 214, 219, 0.08) !important;
-  }
-  table.data-table tr:hover td, table tr:hover td {
-    background: rgba(45, 212, 191, 0.06) !important;
-  }
-
-  /* Keep Floating FAQ Button crisp white pill */
-  #pubFloatingHelpBtn {
-    background: #ffffff !important;
-    color: #071317 !important;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
-  }
-
-  /* Logo crisp presentation */
-  img[src*="logo-sarpras"] {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    object-fit: contain !important;
-  }
-
-  /* Smooth scrollbars */
-  ::-webkit-scrollbar { width: 7px; height: 7px; }
-  ::-webkit-scrollbar-track { background: #071317; }
-  ::-webkit-scrollbar-thumb { background: rgba(165, 214, 219, 0.28); border-radius: 999px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 191, 0.48); }
-</style>
-
-<style id="sim-dark-teal-hero-css">
-  .sim-teal-hero {
-    position: relative;
-    margin: 0 0 18px 0;
-    padding: 44px 20px 38px;
-    border-radius: 22px;
-    text-align: center;
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(72, 169, 184, 0.38), transparent 70%),
-      radial-gradient(ellipse 55% 45% at 18% 28%, rgba(45, 212, 191, 0.14), transparent 70%),
-      linear-gradient(180deg, #1b505d 0%, #123741 55%, rgba(9, 24, 30, 0.92) 100%);
-    border: 1px solid rgba(165, 214, 219, 0.18);
-    box-shadow: 0 22px 54px -24px rgba(0, 0, 0, 0.65);
-  }
-  .sim-teal-hero-stars {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.48;
-    background-image:
-      radial-gradient(1px 1px at 10% 22%, #e2f6f8 50%, transparent 100%),
-      radial-gradient(1px 1px at 26% 12%, #e2f6f8 50%, transparent 100%),
-      radial-gradient(1.5px 1.5px at 42% 28%, #b5eef2 50%, transparent 100%),
-      radial-gradient(1px 1px at 66% 16%, #e2f6f8 50%, transparent 100%),
-      radial-gradient(1.5px 1.5px at 82% 26%, #b5eef2 50%, transparent 100%),
-      radial-gradient(1px 1px at 92% 14%, #e2f6f8 50%, transparent 100%),
-      radial-gradient(1px 1px at 16% 68%, #e2f6f8 50%, transparent 100%),
-      radial-gradient(1px 1px at 78% 64%, #e2f6f8 50%, transparent 100%);
-  }
-  .sim-teal-hero-inner {
-    position: relative;
-    z-index: 2;
-    max-width: 680px;
-    margin: 0 auto;
-  }
-  .sim-teal-hero-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 14px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #ccf2f5;
-    margin-bottom: 18px;
-  }
-  .sim-teal-hero-title {
-    margin: 0 0 12px;
-    font-size: clamp(26px, 4.2vw, 44px);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    color: #ffffff !important;
-  }
-  .sim-teal-hero-sub {
-    margin: 0 auto 24px;
-    max-width: 540px;
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: #bdd7dc !important;
-  }
-  .sim-teal-hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-  }
-  .sim-teal-btn-white {
-    padding: 10px 22px;
-    border-radius: 999px;
-    border: 1px solid #ffffff;
-    background: #ffffff !important;
-    color: #071317 !important;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 10px 26px rgba(255, 255, 255, 0.16);
-    transition: transform 0.18s ease, background 0.18s ease;
-  }
-  .sim-teal-btn-white:hover {
-    background: #e4f7f8 !important;
-    transform: translateY(-1px);
-  }
-  .sim-teal-btn-ghost {
-    padding: 10px 22px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.07) !important;
-    color: #f4f9fa !important;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.18s ease, background 0.18s ease;
-  }
-  .sim-teal-btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.14) !important;
-    transform: translateY(-1px);
-  }
-  @media (max-width: 640px) {
-    .sim-teal-hero { padding: 30px 14px 26px; border-radius: 18px; }
-    .sim-teal-hero-sub { font-size: 12px; }
-  }
-</style>
-
-<style id="sim-dark-teal-contrast-fix">
-  /* === COMPREHENSIVE CONTRAST FIX FOR DARK TEAL GLASS === */
-
-  /* 1. Convert hardcoded inline dark text colors to crisp light colors */
-  [style*="color:#0f172a"], [style*="color: #0f172a"],
-  [style*="color:#1e293b"], [style*="color: #1e293b"],
-  [style*="color:#111827"], [style*="color: #111827"],
-  [style*="color:#000"],    [style*="color: #000"],
-  [style*="color:black"],   [style*="color: black"] {
-    color: #f4f9fa !important;
-  }
-  [style*="color:#334155"], [style*="color: #334155"],
-  [style*="color:#475569"], [style*="color: #475569"],
-  [style*="color:#64748b"], [style*="color: #64748b"] {
-    color: #b5d1d6 !important;
-  }
-  [style*="color:#064e3b"], [style*="color: #064e3b"],
-  [style*="color:#065f46"], [style*="color: #065f46"],
-  [style*="color:#14532d"], [style*="color: #14532d"],
-  [style*="color:#166534"], [style*="color: #166534"],
-  [style*="color:#047857"], [style*="color: #047857"] {
-    color: #5eead4 !important;
-  }
-  [style*="color:#1e3a8a"], [style*="color: #1e3a8a"],
-  [style*="color:#1d4ed8"], [style*="color: #1d4ed8"],
-  [style*="color:#1e40af"], [style*="color: #1e40af"],
-  [style*="color:#2563eb"], [style*="color: #2563eb"] {
-    color: #7dd3fc !important;
-  }
-  [style*="color:#991b1b"], [style*="color: #991b1b"],
-  [style*="color:#b91c1c"], [style*="color: #b91c1c"],
-  [style*="color:#dc2626"], [style*="color: #dc2626"] {
-    color: #fda4af !important;
-  }
-  [style*="color:#92400e"], [style*="color: #92400e"],
-  [style*="color:#b45309"], [style*="color: #b45309"] {
-    color: #fcd34d !important;
-  }
-
-  /* 2. Convert hardcoded inline white/light box backgrounds to dark teal glass */
-  div[style*="background:#fff"], div[style*="background: #fff"],
-  section[style*="background:#fff"], section[style*="background: #fff"],
-  article[style*="background:#fff"], article[style*="background: #fff"],
-  div[style*="background-color:#fff"], div[style*="background-color: #fff"],
-  div[style*="background:#f8fafc"], div[style*="background: #f8fafc"],
-  section[style*="background:#f8fafc"], section[style*="background: #f8fafc"],
-  div[style*="background:#f1f5f9"], div[style*="background: #f1f5f9"],
-  div[style*="background:#e2e8f0"], div[style*="background: #e2e8f0"] {
-    background: rgba(13, 30, 37, 0.86) !important;
-    border-color: rgba(165, 214, 219, 0.18) !important;
-    color: #f4f9fa !important;
-  }
-  div[style*="background:#ecfdf5"], div[style*="background: #ecfdf5"],
-  div[style*="background:#f0fdf4"], div[style*="background: #f0fdf4"] {
-    background: rgba(16, 185, 129, 0.14) !important;
-    border-color: rgba(45, 212, 191, 0.30) !important;
-    color: #d1fae5 !important;
-  }
-  div[style*="background:#eff6ff"], div[style*="background: #eff6ff"] {
-    background: rgba(56, 189, 248, 0.14) !important;
-    border-color: rgba(56, 189, 248, 0.30) !important;
-    color: #e0f2fe !important;
-  }
-  div[style*="background:#fef3c7"], div[style*="background: #fef3c7"] {
-    background: rgba(251, 191, 36, 0.14) !important;
-    border-color: rgba(251, 191, 36, 0.30) !important;
-    color: #fef3c7 !important;
-  }
-  div[style*="background:#fef2f2"], div[style*="background: #fef2f2"] {
-    background: rgba(244, 63, 94, 0.14) !important;
-    border-color: rgba(251, 113, 133, 0.30) !important;
-    color: #ffe4e6 !important;
-  }
-
-  /* 3. Inline badges & spans on light pastel pills keep legible dark text OR dark glass */
-  span[style*="background:#ecfdf5"], span[style*="background:#f0fdf4"],
-  span[style*="background:#fef3c7"], span[style*="background:#eff6ff"],
-  span[style*="background:#fef2f2"], span[style*="background:#e2e8f0"],
-  span[style*="background:#f1f5f9"] {
-    color: #0f172a !important;
-    font-weight: 700 !important;
-  }
-
-  /* 4. Ensure general text inside dark containers, cards, modals, tables is bright */
-  .pub-stat-card *, .stat-card *, .provider-card *, .public-panel *, .module-panel *,
-  .wo-card *, .inline-form-box *, .room-card *, .modal-content *, .modal-box *,
-  .empty-state, .empty-state * {
-    text-shadow: none;
-  }
-  .pub-stat-card strong, .stat-card h3, .stat-card strong {
-    color: #ffffff !important;
-  }
-  .pub-stat-card small, .stat-card small, .stat-sub {
-    color: #9cbcc2 !important;
-  }
-  .provider-card h3, .provider-card h3 span,
-  .public-panel-header h2, .dashboard-title h2,
-  .area-filter-wrap strong {
-    color: #ffffff !important;
-  }
-  .public-side-nav .sidebar-item.active,
-  .public-side-nav .sidebar-item.active span,
-  .public-side-nav .sidebar-item.active strong,
-  .left-sidebar .sidebar-item.active,
-  .left-sidebar .sidebar-item.active span,
-  .left-sidebar .sidebar-item.active strong,
-  .sidebar-item.active,
-  .sidebar-item.active * {
-    color: #071317 !important;
-  }
-  /* White pill buttons stay crisp dark text */
-  button.primary, button.primary *,
-  .btn-primary, .btn-primary *,
-  button[type="submit"], button[type="submit"] *,
-  .sim-teal-btn-white, .sim-teal-btn-white *,
-  #btnLoginInternal, #btnLoginInternal *,
-  .btn-login, .btn-login * {
-    color: #071317 !important;
-  }
-  /* Active teal filter chips keep crisp dark text */
-  .area-chip.active, .sub-tab.active, .tab-btn.active, .subtab-btn.active, .pill-btn.active {
-    background: #2dd4bf !important;
-    color: #052320 !important;
-    font-weight: 700 !important;
-  }
-  /* Form elements readable */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
-  select, textarea {
-    color: #f4f9fa !important;
-    background: rgba(7, 19, 23, 0.90) !important;
-  }
-  /* Room schedule Ready / Booked cells stay high-contrast */
-  .room-slot-ready, .slot-ready {
-    background: rgba(45, 212, 191, 0.16) !important;
-    color: #5eead4 !important;
-    border-color: rgba(45, 212, 191, 0.35) !important;
-  }
-  /* Ensure badge numbers in dark sidebar remain legible */
-  .sidebar-item .badge, .sidebar-item span.badge {
-    color: #071317 !important;
-    background: #fef3c7 !important;
-  }
-  .sidebar-item.active .badge, .sidebar-item.active span.badge {
-    background: #0f2229 !important;
-    color: #5eead4 !important;
-  }
-</style>
+<style id="sim-dark-teal-contrast-fix">/* Cleared cleanly for Mint Studio V29 */</style>
 
 <style id="sim-urgent-qr-css">
   #simPersistentQrOverlay {
@@ -11460,151 +10979,9 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   }
 })();
 </script>
-<script id="sim-dark-teal-glass-js">
-(function() {
-  function applyDarkTealChartDefaults() {
-    if (window.Chart && window.Chart.defaults) {
-      window.Chart.defaults.color = '#a7c6cb';
-      window.Chart.defaults.borderColor = 'rgba(165, 214, 219, 0.12)';
-      if (window.Chart.defaults.plugins && window.Chart.defaults.plugins.legend && window.Chart.defaults.plugins.legend.labels) {
-        window.Chart.defaults.plugins.legend.labels.color = '#d2e7ea';
-      }
-      if (window.Chart.defaults.scale) {
-        if (window.Chart.defaults.scale.grid) window.Chart.defaults.scale.grid.color = 'rgba(165, 214, 219, 0.10)';
-        if (window.Chart.defaults.scale.ticks) window.Chart.defaults.scale.ticks.color = '#9bb8be';
-      }
-    }
-  }
+<script id="sim-dark-teal-glass-js">/* Cleared cleanly for Mint Studio V29 */</script>
 
-  function ensurePublicHeroBanner() {
-    var statsBar = document.querySelector('.public-stats-bar');
-    if (!statsBar) return;
-    if (statsBar.previousElementSibling && statsBar.previousElementSibling.id === 'simTealHeroBanner') return;
-
-    var hero = document.createElement('section');
-    hero.id = 'simTealHeroBanner';
-    hero.className = 'sim-teal-hero';
-    hero.innerHTML = [
-      '<div class="sim-teal-hero-stars"></div>',
-      '<div class="sim-teal-hero-inner">',
-      '  <div class="sim-teal-hero-pill">SMAIT AS-SYIFA WANAREJA &middot; SMA UNGGUL GARUDA TRANSFORMASI</div>',
-      '  <h1 class="sim-teal-hero-title">Kelola sarana sekolah<br>lebih cepat &amp; transparan.</h1>',
-      '  <p class="sim-teal-hero-sub">Laporkan kerusakan, cek ketersediaan ruangan, pantau tiket pelayanan, dan inspeksi SEJATI dalam satu portal modern yang terhubung ke Telegram.</p>',
-      '  <div class="sim-teal-hero-actions">',
-      '    <button type="button" class="sim-teal-btn-white" id="simHeroBtnLapor">Ajukan Layanan</button>',
-      '    <button type="button" class="sim-teal-btn-ghost" id="simHeroBtnJelajah">&#9673; Jelajahi Fitur</button>',
-      '  </div>',
-      '</div>'
-    ].join('');
-
-    statsBar.parentNode.insertBefore(hero, statsBar);
-
-    var btnLapor = document.getElementById('simHeroBtnLapor');
-    if (btnLapor) {
-      btnLapor.addEventListener('click', function() {
-        var srpBtn = document.querySelector('[data-pubpage="srp"], [data-pubpage="pelaporan"], [data-pubpage="lapor"]')
-          || Array.prototype.find.call(document.querySelectorAll('.public-side-nav .sidebar-item'), function(el) {
-            return /pelaporan/i.test(el.textContent || '');
-          });
-        if (srpBtn) srpBtn.click();
-      });
-    }
-
-    var btnJelajah = document.getElementById('simHeroBtnJelajah');
-    if (btnJelajah) {
-      btnJelajah.addEventListener('click', function() {
-        statsBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    }
-  }
-
-  function refreshEnhancements() {
-    applyDarkTealChartDefaults();
-    document.body.style.removeProperty('background');
-    document.body.style.removeProperty('background-color');
-    document.querySelectorAll('header svg path').forEach(function(p) {
-      p.setAttribute('fill', '#0b2128');
-    });
-    ensurePublicHeroBanner();
-  }
-
-  applyDarkTealChartDefaults();
-  document.addEventListener('DOMContentLoaded', function() {
-    refreshEnhancements();
-    var obs = new MutationObserver(function() {
-      ensurePublicHeroBanner();
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
-  setTimeout(refreshEnhancements, 400);
-  setTimeout(refreshEnhancements, 1200);
-})();
-</script>
-
-<script id="sim-dark-teal-contrast-js">
-(function() {
-  function parseRgb(str) {
-    if (!str) return null;
-    var m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/i);
-    if (!m) return null;
-    return {
-      r: parseInt(m[1], 10),
-      g: parseInt(m[2], 10),
-      b: parseInt(m[3], 10),
-      a: m[4] === undefined ? 1 : parseFloat(m[4])
-    };
-  }
-  function luminance(c) {
-    return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
-  }
-  function getEffectiveBg(el) {
-    var cur = el;
-    while (cur && cur !== document.documentElement) {
-      var bg = parseRgb(window.getComputedStyle(cur).backgroundColor);
-      if (bg && bg.a > 0.45) return bg;
-      cur = cur.parentElement;
-    }
-    return { r: 7, g: 19, b: 23, a: 1 };
-  }
-  function fixContrastOnce() {
-    var els = document.querySelectorAll('h1,h2,h3,h4,h5,p,span,strong,small,label,a,li,td,th,div');
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (!el.textContent || !el.textContent.trim()) continue;
-      if (el.closest('button.primary, .btn-primary, .sim-teal-btn-white, .sidebar-item.active, #pubFloatingHelpBtn, .area-chip.active, .sub-tab.active, .tab-btn.active')) continue;
-      if (el.children.length > 0 && el.tagName === 'DIV') continue;
-
-      var cs = window.getComputedStyle(el);
-      var fg = parseRgb(cs.color);
-      var bg = getEffectiveBg(el);
-      if (!fg || !bg) continue;
-      var lFg = luminance(fg);
-      var lBg = luminance(bg);
-
-      // Dark text on dark bg -> brighten
-      if (lBg < 0.35 && lFg < 0.52) {
-        el.style.setProperty('color', el.tagName === 'SMALL' || el.classList.contains('muted') ? '#a7c6cb' : '#eef8fa', 'important');
-      }
-      // Light text on bright white/pastel bg -> darken
-      if (lBg > 0.72 && lFg > 0.65) {
-        el.style.setProperty('color', '#0f172a', 'important');
-      }
-    }
-  }
-  var timer = null;
-  function scheduleFix() {
-    clearTimeout(timer);
-    timer = setTimeout(fixContrastOnce, 120);
-  }
-  document.addEventListener('DOMContentLoaded', function() {
-    scheduleFix();
-    setTimeout(fixContrastOnce, 600);
-    setTimeout(fixContrastOnce, 1500);
-    var obs = new MutationObserver(scheduleFix);
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
-})();
-</script>
+<script id="sim-dark-teal-contrast-js">/* Cleared cleanly for Mint Studio V29 */</script>
 
 <script id="sim-urgent-qr-js">
 (function() {
@@ -11759,506 +11136,21 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 </script>
 
 
-<style id="sim-focus-page-css">/* Replaced by Mint Studio V28 proportional sidebar layout */</style>
+<style id="sim-focus-page-css">/* Cleared cleanly for Mint Studio V29 */</style>
 
-<script id="sim-focus-page-js">/* Focus-mode overlay disabled in Mint Studio V28 so sidebars stay proportional */</script>
+<script id="sim-focus-page-js">/* Cleared cleanly for Mint Studio V29 */</script>
 
-<style id="sim-neu-bento-surface-css">
-  /* ===== SIM SARPRAS V15: Proportional, Refined Soft Neumorphism + Liquid Bento ===== */
-  :root {
-    --sn-bg: #e8eef0;
-    --sn-surface: #e8eef0;
-    --sn-surface-hover: #eef3f5;
-    --sn-ink: #0f172a;
-    --sn-muted: #475569;
-    --sn-accent: #0d9488;
-    --sn-accent-ink: #0f766e;
-    --sn-shadow: 7px 7px 16px #cbd4d9, -7px -7px 16px #ffffff;
-    --sn-shadow-sm: 4px 4px 10px #cbd4d9, -4px -4px 10px #ffffff;
-    --sn-inset: inset 3px 3px 7px #cbd4d9, inset -3px -3px 7px #ffffff;
-    --sn-border: rgba(255, 255, 255, 0.70);
-    --sn-feat: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #115e59 100%);
-  }
-  body.sn-liquid {
-    --sn-bg: radial-gradient(circle at 12% 4%, rgba(45,212,191,0.18) 0%, transparent 42%),
-             radial-gradient(circle at 90% 10%, rgba(56,189,248,0.14) 0%, transparent 40%),
-             linear-gradient(180deg, #f4f7f8 0%, #eaf1f3 100%);
-    --sn-surface: rgba(255, 255, 255, 0.86);
-    --sn-surface-hover: rgba(255, 255, 255, 0.98);
-    --sn-shadow: 0 12px 28px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
-    --sn-shadow-sm: 0 6px 14px rgba(15, 23, 42, 0.05);
-    --sn-inset: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
-    --sn-border: rgba(15, 23, 42, 0.08);
-  }
-  body.sn-dark {
-    --sn-bg: #0f1c21;
-    --sn-surface: #132329;
-    --sn-surface-hover: #182c34;
-    --sn-ink: #f1f5f9;
-    --sn-muted: #9eb7bd;
-    --sn-accent: #2dd4bf;
-    --sn-accent-ink: #5eead4;
-    --sn-shadow: 6px 6px 14px #081114, -5px -5px 12px #1a3038;
-    --sn-shadow-sm: 4px 4px 9px #081114, -3px -3px 8px #1a3038;
-    --sn-inset: inset 4px 4px 8px #081114, inset -3px -3px 7px #1a3038;
-    --sn-border: rgba(255, 255, 255, 0.06);
-  }
-  body.sn-dark.sn-liquid {
-    --sn-bg: radial-gradient(circle at 12% 4%, rgba(45,212,191,0.18) 0%, transparent 40%),
-             radial-gradient(circle at 88% 12%, rgba(56,189,248,0.12) 0%, transparent 38%),
-             linear-gradient(180deg, #0a181d 0%, #061014 100%);
-    --sn-surface: rgba(18, 38, 45, 0.80);
-    --sn-surface-hover: rgba(24, 52, 62, 0.94);
-    --sn-shadow: 0 12px 28px rgba(0, 0, 0, 0.30);
-    --sn-inset: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
-    --sn-border: rgba(255, 255, 255, 0.11);
-  }
+<style id="sim-neu-bento-surface-css">/* Cleared cleanly for Mint Studio V29 */</style>
 
-  body.sn-enabled,
-  body.sn-enabled #app.public-page,
-  body.sn-enabled #app.internal-shell {
-    background: var(--sn-bg) !important;
-    color: var(--sn-ink) !important;
-  }
+<script id="sim-neu-bento-surface-js">/* Cleared cleanly for Mint Studio V29 */</script>
 
-  body.sn-enabled #simTealHeroBanner { display: none !important; }
-  body.sn-pub-focus #simBentoHeroWrap,
-  body.sn-int-focus #simBentoHeroWrap { display: none !important; }
-
-  /* Subtle Compact Theme Switcher */
-  #simSurfaceSwitcher {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px;
-    border-radius: 999px;
-    background: var(--sn-surface);
-    box-shadow: var(--sn-inset);
-    border: 1px solid var(--sn-border);
-  }
-  .sn-sw-group {
-    display: inline-flex;
-    padding: 2px;
-    border-radius: 999px;
-    background: var(--sn-surface);
-  }
-  .sn-sw-btn {
-    border: none;
-    background: transparent;
-    color: var(--sn-muted);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 5px 11px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all .15s ease;
-  }
-  .sn-sw-btn.active {
-    background: var(--sn-surface);
-    color: var(--sn-ink);
-    box-shadow: var(--sn-shadow-sm);
-  }
-
-  /* Refined Proportional Hero Card */
-  #simBentoHeroWrap {
-    max-width: 1140px;
-    margin: 0 auto 18px;
-    padding: 0 4px;
-  }
-  .sn-hero-card {
-    border-radius: 22px;
-    padding: 22px 26px;
-    background: var(--sn-surface);
-    box-shadow: var(--sn-shadow);
-    border: 1px solid var(--sn-border);
-    display: grid;
-    grid-template-columns: 1.55fr 0.72fr;
-    gap: 22px;
-    align-items: center;
-  }
-  .sn-eyebrow {
-    display: inline-block;
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: .07em;
-    padding: 4px 11px;
-    border-radius: 999px;
-    background: rgba(13, 148, 136, 0.12);
-    color: var(--sn-accent-ink);
-    border: 1px solid rgba(13, 148, 136, 0.22);
-    margin-bottom: 10px;
-  }
-  .sn-hero-h1 {
-    margin: 0 0 8px;
-    font-size: clamp(20px, 2.4vw, 29px);
-    line-height: 1.18;
-    letter-spacing: -0.02em;
-    font-weight: 700;
-    color: var(--sn-ink) !important;
-  }
-  .sn-hero-p {
-    margin: 0 0 16px;
-    font-size: 13px;
-    line-height: 1.55;
-    color: var(--sn-muted) !important;
-    max-width: 520px;
-  }
-  .sn-hero-ctas { display: flex; gap: 8px; flex-wrap: wrap; }
-  .sn-cta-dark {
-    padding: 9px 18px;
-    border-radius: 999px;
-    background: #0f172a;
-    color: #ffffff;
-    border: none;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
-  }
-  body.sn-dark .sn-cta-dark { background: #f8fafc; color: #07171c; }
-  .sn-cta-soft {
-    padding: 9px 18px;
-    border-radius: 999px;
-    background: var(--sn-surface);
-    color: var(--sn-ink);
-    border: 1px solid var(--sn-border);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: var(--sn-shadow-sm);
-  }
-  .sn-stat-stack { display: grid; gap: 8px; }
-  .sn-stat-tile {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 15px;
-    border-radius: 14px;
-    background: var(--sn-surface);
-    box-shadow: var(--sn-inset);
-    border: 1px solid var(--sn-border);
-  }
-  .sn-stat-tile span { font-size: 11.5px; font-weight: 600; color: var(--sn-muted); }
-  .sn-stat-tile strong { font-size: 15px; font-weight: 700; color: var(--sn-accent-ink); letter-spacing: -0.01em; }
-
-  /* Balanced, Proportional 4-Column Menu Grid (Zero Jagged Gaps!) */
-  body.sn-enabled.sim-pub-hub .public-body-shell {
-    max-width: 1140px !important;
-    margin: 0 auto !important;
-    padding: 8px 14px 32px !important;
-  }
-  body.sn-enabled.sim-int-hub #leftSidebar {
-    max-width: 1140px !important;
-    margin: 0 auto !important;
-    padding: 14px 16px 32px !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 13px !important;
-    width: 100% !important;
-    max-width: 1140px !important;
-    margin: 0 auto !important;
-    padding: 4px 0 18px !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-section-lbl {
-    display: none !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item {
-    grid-column: span 1 !important;
-    grid-row: span 1 !important;
-    min-height: 72px !important;
-    height: auto !important;
-    padding: 14px 16px !important;
-    border-radius: 16px !important;
-    background: var(--sn-surface) !important;
-    color: var(--sn-ink) !important;
-    border: 1px solid var(--sn-border) !important;
-    box-shadow: var(--sn-shadow) !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    text-align: left !important;
-    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item-left,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item-left {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    min-width: 0 !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item span,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item span {
-    color: var(--sn-ink) !important;
-    font-weight: 600 !important;
-    font-size: 13px !important;
-    line-height: 1.32 !important;
-    letter-spacing: -0.005em !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item .sidebar-item-left > span:first-child,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item .sidebar-item-left > span:first-child {
-    font-size: 17px !important;
-    flex-shrink: 0 !important;
-  }
-
-  /* Subtle Signature Teal Accent ONLY on primary action tile (no giant stretched box!) */
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item[data-pubpage="pengajuan"],
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item[data-mod="1"] {
-    background: var(--sn-feat) !important;
-    border: 1px solid rgba(255, 255, 255, 0.20) !important;
-    box-shadow: 0 10px 24px rgba(13, 148, 136, 0.26) !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item[data-pubpage="pengajuan"] span,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item[data-mod="1"] span {
-    color: #ffffff !important;
-    font-weight: 700 !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item[data-pubpage="pengajuan"] .sidebar-count-pill {
-    background: rgba(255, 255, 255, 0.22) !important;
-    color: #ffffff !important;
-  }
-
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:hover,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:hover {
-    transform: translateY(-2px) !important;
-    border-color: rgba(45, 212, 191, 0.45) !important;
-    background: var(--sn-surface-hover) !important;
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item[data-pubpage="pengajuan"]:hover,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item[data-mod="1"]:hover {
-    background: var(--sn-feat) !important;
-    filter: brightness(1.06);
-  }
-  body.sn-enabled.sim-pub-hub #pubSidebar .sidebar-item:active,
-  body.sn-enabled.sim-int-hub #leftSidebar .sidebar-item:active {
-    transform: scale(0.985) !important;
-    box-shadow: var(--sn-inset) !important;
-  }
-  body.sn-enabled .sidebar-count-pill {
-    background: rgba(13, 148, 136, 0.16) !important;
-    color: var(--sn-accent-ink) !important;
-    font-weight: 700 !important;
-    padding: 3px 9px !important;
-    border-radius: 999px !important;
-    font-size: 10.5px !important;
-    flex-shrink: 0 !important;
-  }
-
-  /* Refined Compact Focus Top Bar & Submenu Grid */
-  body.sn-enabled #simFocusNavBar {
-    background: var(--sn-surface) !important;
-    border: 1px solid var(--sn-border) !important;
-    box-shadow: var(--sn-shadow-sm) !important;
-    border-radius: 999px !important;
-    padding: 7px 15px 7px 8px !important;
-    margin-bottom: 14px !important;
-  }
-  body.sn-enabled .sim-focus-title {
-    color: var(--sn-ink) !important;
-    font-size: 13.5px !important;
-    font-weight: 700 !important;
-  }
-  body.sn-enabled .sim-focus-crumb {
-    color: var(--sn-accent-ink) !important;
-    font-size: 9.5px !important;
-  }
-  body.sn-enabled .sim-focus-back-btn {
-    background: #0d9488 !important;
-    color: #ffffff !important;
-    border: none !important;
-    padding: 7px 14px !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-  }
-  body.sn-enabled .sub-tabs {
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)) !important;
-    gap: 9px !important;
-    padding: 10px !important;
-    border-radius: 14px !important;
-  }
-  body.sn-enabled .sub-tabs .sub-tab {
-    padding: 10px 13px !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    border-radius: 11px !important;
-  }
-
-  /* Match Persistent Ticket Modal to Light/Dark Soft Theme */
-  body.sn-enabled:not(.sn-dark) .sim-qr-modal-card {
-    background: #e8eef0 !important;
-    color: #0f172a !important;
-    border: 1px solid rgba(15, 118, 110, 0.25) !important;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
-  }
-  body.sn-enabled:not(.sn-dark) #simQrTitle { color: #0f172a !important; font-size: 16.5px !important; }
-  body.sn-enabled:not(.sn-dark) #simQrSubtitle { color: #475569 !important; font-size: 12px !important; }
-  body.sn-enabled:not(.sn-dark) .sim-qr-code-box {
-    background: #e8eef0 !important;
-    box-shadow: inset 3px 3px 7px #cbd4d9, inset -3px -3px 7px #ffffff !important;
-    border: 1px solid rgba(15,23,42,0.05) !important;
-  }
-  body.sn-enabled:not(.sn-dark) .sim-qr-code-val { color: #0f766e !important; }
-  body.sn-enabled:not(.sn-dark) .sim-qr-close-pill,
-  body.sn-enabled:not(.sn-dark) .sim-qr-close-bottom {
-    background: #e8eef0 !important;
-    color: #0f172a !important;
-    box-shadow: 4px 4px 9px #cbd4d9, -4px -4px 9px #ffffff !important;
-    border: 1px solid rgba(255,255,255,0.7) !important;
-  }
-
-  @media (max-width: 1024px) {
-    body.sn-enabled.sim-pub-hub #pubSidebar,
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
-      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    }
-  }
-  @media (max-width: 780px) {
-    .sn-hero-card { grid-template-columns: 1fr; padding: 18px 18px; }
-    body.sn-enabled.sim-pub-hub #pubSidebar,
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-  }
-  @media (max-width: 480px) {
-    body.sn-enabled.sim-pub-hub #pubSidebar,
-    body.sn-enabled.sim-int-hub #leftSidebar .sidebar-nav {
-      grid-template-columns: 1fr !important;
-    }
-  }
-</style>
-
-<script id="sim-neu-bento-surface-js">
-(function() {
-  var STYLE_KEY = 'sim_sarpras_surface_style_v1'; // 'neu' | 'liquid'
-  var TONE_KEY  = 'sim_sarpras_surface_tone_v1';  // 'light' | 'dark'
-
-  function applyPrefs() {
-    var st = localStorage.getItem(STYLE_KEY) || 'neu';
-    var tn = localStorage.getItem(TONE_KEY)  || 'light';
-    document.body.classList.add('sn-enabled');
-    document.body.classList.toggle('sn-liquid', st === 'liquid');
-    document.body.classList.toggle('sn-dark', tn === 'dark');
-    var bNeu = document.getElementById('snBtnNeu');
-    var bLiq = document.getElementById('snBtnLiq');
-    var bLgt = document.getElementById('snBtnLight');
-    var bDrk = document.getElementById('snBtnDark');
-    if (bNeu) bNeu.classList.toggle('active', st === 'neu');
-    if (bLiq) bLiq.classList.toggle('active', st === 'liquid');
-    if (bLgt) bLgt.classList.toggle('active', tn === 'light');
-    if (bDrk) bDrk.classList.toggle('active', tn === 'dark');
-  }
-
-  function ensureHeroSurface() {
-    var isPub = !!document.getElementById('pubSidebar');
-    var isInt = !!document.getElementById('leftSidebar');
-    if (!isPub && !isInt) return;
-
-    var hostParent = isPub
-      ? document.querySelector('.public-body-shell')
-      : document.getElementById('leftSidebar');
-    if (!hostParent) return;
-
-    var existing = document.getElementById('simBentoHeroWrap');
-    if (!existing) {
-      existing = document.createElement('div');
-      existing.id = 'simBentoHeroWrap';
-      existing.innerHTML = [
-        '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">',
-        '  <div id="simSurfaceSwitcher">',
-        '    <div class="sn-sw-group">',
-        '      <button type="button" class="sn-sw-btn" id="snBtnNeu">Neumorph</button>',
-        '      <button type="button" class="sn-sw-btn" id="snBtnLiq">Liquid</button>',
-        '    </div>',
-        '    <div class="sn-sw-group">',
-        '      <button type="button" class="sn-sw-btn" id="snBtnLight">☀️</button>',
-        '      <button type="button" class="sn-sw-btn" id="snBtnDark">🌙</button>',
-        '    </div>',
-        '  </div>',
-        '</div>',
-        '<section class="sn-hero-card">',
-        '  <div>',
-        '    <span class="sn-eyebrow">SMAIT AS-SYIFA WANAREJA · SMA UNGGUL GARUDA TRANSFORMASI</span>',
-        '    <h2 class="sn-hero-h1">Kelola sarana sekolah lebih cepat &amp; transparan.</h2>',
-        '    <p class="sn-hero-p">Satu pintu layanan untuk pelaporan kerusakan, reservasi ruangan &amp; barang, kebersihan K3, hingga agenda SEJATI.</p>',
-        '    <div class="sn-hero-ctas">',
-        '      <button type="button" class="sn-cta-dark" id="snCtaPrimary">Ajukan Layanan</button>',
-        '      <button type="button" class="sn-cta-soft" id="snCtaExplore">Jelajahi Fitur</button>',
-        '    </div>',
-        '  </div>',
-        '  <div class="sn-stat-stack">',
-        '    <div class="sn-stat-tile"><span>Gedung &amp; Area Resmi</span><strong>6</strong></div>',
-        '    <div class="sn-stat-tile"><span>Antrean Aktif</span><strong id="snStatActive">-</strong></div>',
-        '    <div class="sn-stat-tile"><span>Notifikasi</span><strong>Telegram</strong></div>',
-        '  </div>',
-        '</section>'
-      ].join('');
-    }
-    if (existing.parentElement !== hostParent) {
-      hostParent.insertBefore(existing, hostParent.firstChild);
-    }
-
-    var bNeu = document.getElementById('snBtnNeu');
-    var bLiq = document.getElementById('snBtnLiq');
-    var bLgt = document.getElementById('snBtnLight');
-    var bDrk = document.getElementById('snBtnDark');
-    if (bNeu) bNeu.onclick = function() { localStorage.setItem(STYLE_KEY, 'neu'); applyPrefs(); };
-    if (bLiq) bLiq.onclick = function() { localStorage.setItem(STYLE_KEY, 'liquid'); applyPrefs(); };
-    if (bLgt) bLgt.onclick = function() { localStorage.setItem(TONE_KEY, 'light'); applyPrefs(); };
-    if (bDrk) bDrk.onclick = function() { localStorage.setItem(TONE_KEY, 'dark'); applyPrefs(); };
-
-    var ctaP = document.getElementById('snCtaPrimary');
-    if (ctaP) ctaP.onclick = function() {
-      var target = document.querySelector('#pubSidebar .sidebar-item[data-pubpage="pengajuan"]')
-        || document.querySelector('#leftSidebar .sidebar-item[data-mod="1"]')
-        || document.querySelector('#pubSidebar .sidebar-item, #leftSidebar .sidebar-item');
-      if (target) target.click();
-    };
-    var ctaE = document.getElementById('snCtaExplore');
-    if (ctaE) ctaE.onclick = function() {
-      var g = document.querySelector('#pubSidebar, #leftSidebar .sidebar-nav');
-      if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-
-    var stEl = document.getElementById('snStatActive');
-    if (stEl) {
-      var badgeEl = document.querySelector('#pubSidebar .sidebar-count-pill');
-      stEl.textContent = badgeEl ? badgeEl.textContent.trim() : 'Live';
-    }
-    applyPrefs();
-  }
-
-  var _snTimer = null;
-  function scheduleEnsure() {
-    if (_snTimer) clearTimeout(_snTimer);
-    _snTimer = setTimeout(ensureHeroSurface, 90);
-  }
-
-  document.addEventListener('DOMContentLoaded', function() {
-    applyPrefs();
-    ensureHeroSurface();
-    var appRoot = document.getElementById('app') || document.body;
-    var obs = new MutationObserver(scheduleEnsure);
-    obs.observe(appRoot, { childList: true, subtree: true });
-  });
-})();
-</script>
-
-<style id="mint-studio-v28-css">
+<style id="mint-studio-v29-css">
   /* =====================================================================
-     SIM SARPRAS V28 — MINT STUDIO PROPORTIONAL (UMUM & INTERNAL)
-     - Fixed Left Vertical Sidebar for BOTH Public & Internal views
-     - Plus Jakarta Sans ONLY (no serif, no italic)
-     - Full Light (Cerah) & Dark (Gelap) contrast for ALL inputs, buttons,
-       sub-tabs, tables, cards, modals, and scrollbars
-     - Zero overlap, zero clipped headings, zero giant circular buttons
+     SIM SARPRAS V29 — MINT STUDIO CLEAN & PROPORTIONAL
+     - Clean base (zero leftover dark-teal / neumorph / focus-overlay conflicts)
+     - Fixed proportional Left Vertical Sidebar for BOTH Public & Internal
+     - Plus Jakarta Sans ONLY (zero serif, zero italic)
+     - Complete Light (Cerah) & Dark (Gelap) theme across ALL 13 modules
      ===================================================================== */
   :root, html, body {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
@@ -12269,13 +11161,11 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     --mint-grad: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
     --mint-border: rgba(13, 148, 136, 0.16);
     --mint-border-dark: rgba(94, 234, 212, 0.18);
-    --mint-shadow: 0 8px 24px -10px rgba(13, 148, 136, 0.14), 0 2px 8px -2px rgba(15, 23, 42, 0.05);
-    --mint-shadow-dark: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+    --mint-shadow: 0 8px 24px -10px rgba(13, 148, 136, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    --mint-shadow-dark: 0 12px 30px -12px rgba(0, 0, 0, 0.52);
   }
 
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
+  *, *::before, *::after { box-sizing: border-box; }
 
   html, body, h1, h2, h3, h4, h5, h6,
   p, span, a, li, label, td, th, div,
@@ -12284,19 +11174,19 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     font-style: normal !important;
   }
 
-  /* ---- Subtle proportional scrollbars (kills ugly #071317 black stripe!) ---- */
+  /* Subtle thin scrollbars */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(13, 148, 136, 0.28) transparent;
+    scrollbar-color: rgba(13, 148, 136, 0.25) transparent;
   }
   ::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
   ::-webkit-scrollbar-track { background: transparent !important; }
-  ::-webkit-scrollbar-thumb { background: rgba(13, 148, 136, 0.28) !important; border-radius: 999px !important; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(13, 148, 136, 0.5) !important; }
-  body.ms-dark * { scrollbar-color: rgba(94, 234, 212, 0.28) transparent; }
-  body.ms-dark ::-webkit-scrollbar-thumb { background: rgba(94, 234, 212, 0.26) !important; }
+  ::-webkit-scrollbar-thumb { background: rgba(13, 148, 136, 0.26) !important; border-radius: 999px !important; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(13, 148, 136, 0.48) !important; }
+  body.ms-dark * { scrollbar-color: rgba(94, 234, 212, 0.25) transparent; }
+  body.ms-dark ::-webkit-scrollbar-thumb { background: rgba(94, 234, 212, 0.25) !important; }
 
-  /* ---- Canvas background (Cerah / Gelap) ---- */
+  /* Canvas Background */
   html, body {
     margin: 0 !important;
     padding: 0 !important;
@@ -12322,10 +11212,12 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     color: #f0fdfa !important;
   }
 
-  /* ---- Force both sidebars cleanly visible & never overlapped ---- */
-  #simFocusNavBar { display: none !important; }
+  /* Kill any stray old banners */
+  .sn-hero-card, .sn-toolbar, #simFocusNavBar, #simTealHeroBanner {
+    display: none !important;
+  }
 
-  /* ---- PUBLIC PORTAL PROPORTIONAL LAYOUT ---- */
+  /* ---- PUBLIC PORTAL LAYOUT ---- */
   body .public-header-wrap {
     max-width: 1480px !important;
     margin: 0 auto !important;
@@ -12357,13 +11249,13 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       padding: 16px 14px !important;
       margin: 0 !important;
       border-radius: 22px !important;
-      background: rgba(255, 255, 255, 0.96) !important;
+      background: #ffffff !important;
       border: 1px solid var(--mint-border) !important;
       box-shadow: var(--mint-shadow) !important;
     }
     body.ms-dark #pubSidebar,
     body[data-theme="dark"] #pubSidebar {
-      background: rgba(14, 31, 33, 0.96) !important;
+      background: #0e1f21 !important;
       border-color: var(--mint-border-dark) !important;
       box-shadow: var(--mint-shadow-dark) !important;
     }
@@ -12379,14 +11271,14 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     }
   }
 
-  /* ---- INTERNAL DASHBOARD PROPORTIONAL LAYOUT ---- */
+  /* ---- INTERNAL DASHBOARD LAYOUT ---- */
   @media (min-width: 901px) {
     body .internal-shell {
       display: grid !important;
-      grid-template-columns: 268px minmax(0, 1fr) !important;
+      grid-template-columns: 270px minmax(0, 1fr) !important;
       gap: 20px !important;
       align-items: start !important;
-      max-width: 1560px !important;
+      max-width: 1580px !important;
       width: 100% !important;
       margin: 0 auto !important;
       padding: 16px 20px 36px !important;
@@ -12401,23 +11293,23 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       display: flex !important;
       flex-direction: column !important;
       gap: 10px !important;
-      width: 268px !important;
-      min-width: 268px !important;
-      max-width: 268px !important;
+      width: 270px !important;
+      min-width: 270px !important;
+      max-width: 270px !important;
       height: calc(100vh - 32px) !important;
       max-height: calc(100vh - 32px) !important;
-      overflow-y: auto !important;
+      overflow: hidden !important;
       padding: 16px 14px !important;
       margin: 0 !important;
       border-radius: 22px !important;
-      background: rgba(255, 255, 255, 0.96) !important;
+      background: #ffffff !important;
       border: 1px solid var(--mint-border) !important;
       box-shadow: var(--mint-shadow) !important;
       z-index: 20 !important;
     }
     body.ms-dark #leftSidebar,
     body[data-theme="dark"] #leftSidebar {
-      background: rgba(14, 31, 33, 0.96) !important;
+      background: #0e1f21 !important;
       border-color: var(--mint-border-dark) !important;
       box-shadow: var(--mint-shadow-dark) !important;
     }
@@ -12431,13 +11323,12 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       margin: 0 !important;
       padding: 0 !important;
     }
-    body #btnToggleSidebar {
-      display: none !important;
-    }
+    body #btnToggleSidebar { display: none !important; }
   }
 
-  /* ---- Sidebar Brand / User / Nav / Footer ---- */
+  /* ---- Sidebar Internals ---- */
   #leftSidebar .sidebar-brand {
+    flex: 0 0 auto !important;
     padding: 4px 6px 12px !important;
     border-bottom: 1px solid rgba(13, 148, 136, 0.14) !important;
     text-align: left !important;
@@ -12447,7 +11338,7 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     font-size: 16px !important;
     font-weight: 800 !important;
     line-height: 1.25 !important;
-    margin: 6px 0 2px !important;
+    margin: 8px 0 2px !important;
     color: #0d9488 !important;
   }
   body.ms-dark #leftSidebar .sidebar-brand h1 { color: #2dd4bf !important; }
@@ -12461,6 +11352,7 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   body.ms-dark #leftSidebar .sidebar-brand p { color: #94b5b2 !important; }
 
   #leftSidebar .sidebar-user-box {
+    flex: 0 0 auto !important;
     padding: 10px 12px !important;
     border-radius: 14px !important;
     background: #f0fdfa !important;
@@ -12480,25 +11372,26 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     gap: 4px !important;
     width: 100% !important;
     flex: 1 1 auto !important;
+    min-height: 0 !important;
     overflow-y: auto !important;
-    padding-right: 2px !important;
+    padding-right: 4px !important;
   }
 
   #leftSidebar .sidebar-footer {
+    flex: 0 0 auto !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 8px !important;
+    gap: 7px !important;
     padding-top: 10px !important;
     border-top: 1px solid rgba(13, 148, 136, 0.14) !important;
-    margin-top: auto !important;
   }
   #leftSidebar .sidebar-footer a,
   #leftSidebar .sidebar-footer button {
     width: 100% !important;
     justify-content: center !important;
+    min-height: 36px !important;
   }
 
-  /* ---- Sidebar Menu Pills ---- */
   #pubSidebar::before {
     content: "SIM Sarpras • Menu Umum";
     display: block;
@@ -12521,19 +11414,20 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     justify-content: space-between !important;
     gap: 8px !important;
     width: 100% !important;
-    min-height: 40px !important;
-    padding: 8px 12px !important;
-    border-radius: 12px !important;
+    min-height: 39px !important;
+    padding: 8px 11px !important;
+    border-radius: 11px !important;
     border: 1px solid transparent !important;
     background: transparent !important;
     box-shadow: none !important;
     color: #334155 !important;
-    font-size: 12.8px !important;
+    font-size: 12.6px !important;
     font-weight: 600 !important;
-    line-height: 1.3 !important;
+    line-height: 1.28 !important;
     text-align: left !important;
     cursor: pointer !important;
-    transition: all 0.16s ease !important;
+    flex-shrink: 0 !important;
+    transition: all 0.15s ease !important;
   }
   #pubSidebar .sidebar-item .sidebar-item-left,
   #leftSidebar .sidebar-item .sidebar-item-left {
@@ -12543,9 +11437,7 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     min-width: 0 !important;
   }
   body.ms-dark #pubSidebar .sidebar-item,
-  body.ms-dark #leftSidebar .sidebar-item,
-  body[data-theme="dark"] #pubSidebar .sidebar-item,
-  body[data-theme="dark"] #leftSidebar .sidebar-item {
+  body.ms-dark #leftSidebar .sidebar-item {
     color: #cbd5e1 !important;
   }
   #pubSidebar .sidebar-item:hover,
@@ -12570,35 +11462,35 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     color: #ffffff !important;
   }
 
-  /* ---- Proportional Internal Topbar (fixes giant circle button & white-on-white!) ---- */
+  /* ---- Sleek Single-Row Internal Topbar ---- */
   .internal-topbar {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    flex-wrap: wrap !important;
-    gap: 10px 14px !important;
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
     width: 100% !important;
-    padding: 12px 18px !important;
+    min-height: 58px !important;
+    padding: 10px 18px !important;
     margin: 0 !important;
     border-radius: 18px !important;
-    background: rgba(255, 255, 255, 0.96) !important;
+    background: #ffffff !important;
     border: 1px solid var(--mint-border) !important;
     box-shadow: var(--mint-shadow) !important;
     position: sticky !important;
     top: 16px !important;
     z-index: 15 !important;
-    backdrop-filter: blur(12px) !important;
   }
   body.ms-dark .internal-topbar,
   body[data-theme="dark"] .internal-topbar {
-    background: rgba(14, 31, 33, 0.96) !important;
+    background: #0e1f21 !important;
     border-color: var(--mint-border-dark) !important;
     box-shadow: var(--mint-shadow-dark) !important;
   }
   .internal-topbar > div {
     display: flex !important;
     align-items: center !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     gap: 8px !important;
   }
   .internal-topbar .js-live-clock {
@@ -12607,18 +11499,16 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     color: #0f766e !important;
     white-space: nowrap !important;
   }
-  body.ms-dark .internal-topbar .js-live-clock {
-    color: #5eead4 !important;
-  }
+  body.ms-dark .internal-topbar .js-live-clock { color: #5eead4 !important; }
   .internal-topbar button,
   .internal-topbar select,
   .internal-topbar a {
     white-space: nowrap !important;
     width: auto !important;
     flex: 0 0 auto !important;
+    height: 35px !important;
+    padding: 0 12px !important;
     border-radius: 10px !important;
-    height: 36px !important;
-    padding: 0 13px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -12628,19 +11518,18 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     line-height: 1 !important;
   }
 
-  /* ---- Cerah / Gelap Switcher (Docked cleanly in topbar, floating neatly only on public/login) ---- */
+  /* ---- Cerah / Gelap Toggle ---- */
   #msToneWrap {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 3px !important;
+    gap: 2px !important;
     padding: 3px !important;
     border-radius: 9999px !important;
     background: #e6f7f5 !important;
     border: 1px solid rgba(13, 148, 136, 0.18) !important;
     flex: 0 0 auto !important;
   }
-  body.ms-dark #msToneWrap,
-  body[data-theme="dark"] #msToneWrap {
+  body.ms-dark #msToneWrap {
     background: #0a1b1d !important;
     border-color: rgba(94, 234, 212, 0.24) !important;
   }
@@ -12649,38 +11538,68 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     top: 14px !important;
     right: 16px !important;
     z-index: 9500 !important;
-    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.28) !important;
+    box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.25) !important;
   }
   .ms-tone-btn {
     border: none !important;
     background: transparent !important;
-    padding: 5px 11px !important;
-    height: 28px !important;
+    padding: 0 10px !important;
+    height: 27px !important;
     border-radius: 9999px !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
     color: #334155 !important;
     cursor: pointer !important;
     white-space: nowrap !important;
-    transition: all 0.16s ease !important;
   }
   body.ms-dark .ms-tone-btn { color: #94b5b2 !important; }
   .ms-tone-btn.active {
     background: var(--mint-grad) !important;
     color: #ffffff !important;
-    box-shadow: 0 3px 10px -3px rgba(13, 148, 136, 0.45) !important;
   }
 
-  /* ---- Cards & Module Panels ---- */
-  .card, .stat-card, .kpi-card, .public-panel, .module-panel, .modal-card, .modal-content {
+  /* ---- Headings, KPI Cards, Provider Cards, Panels (LIGHT & DARK!) ---- */
+  .dashboard-title,
+  .public-panel-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) .dashboard-title h2,
+  body:not(.ms-dark):not([data-theme="dark"]) .public-panel-header h2 {
+    color: #0f172a !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) .dashboard-title p,
+  body:not(.ms-dark):not([data-theme="dark"]) .public-panel-header p {
+    color: #475569 !important;
+  }
+  body.ms-dark .dashboard-title h2,
+  body.ms-dark .public-panel-header h2 {
+    color: #f0fdfa !important;
+  }
+  body.ms-dark .dashboard-title p,
+  body.ms-dark .public-panel-header p {
+    color: #94b5b2 !important;
+  }
+
+  .card, .stat-card, .kpi-card, .pub-stat-card,
+  .provider-card, .wo-card, .area-filter-wrap,
+  .public-panel, .module-panel, .inline-form-box,
+  .modal-card, .modal-content {
     border-radius: 18px !important;
     border: 1px solid var(--mint-border) !important;
     box-shadow: var(--mint-shadow) !important;
-    overflow: hidden;
   }
   body:not(.ms-dark):not([data-theme="dark"]) .card,
   body:not(.ms-dark):not([data-theme="dark"]) .stat-card,
   body:not(.ms-dark):not([data-theme="dark"]) .kpi-card,
+  body:not(.ms-dark):not([data-theme="dark"]) .pub-stat-card,
+  body:not(.ms-dark):not([data-theme="dark"]) .provider-card,
+  body:not(.ms-dark):not([data-theme="dark"]) .wo-card,
+  body:not(.ms-dark):not([data-theme="dark"]) .area-filter-wrap,
   body:not(.ms-dark):not([data-theme="dark"]) .public-panel,
   body:not(.ms-dark):not([data-theme="dark"]) .module-panel,
   body:not(.ms-dark):not([data-theme="dark"]) .modal-card,
@@ -12688,21 +11607,89 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     background: #ffffff !important;
     color: #0f172a !important;
   }
+  body:not(.ms-dark):not([data-theme="dark"]) .stat-card h3,
+  body:not(.ms-dark):not([data-theme="dark"]) .pub-stat-card strong,
+  body:not(.ms-dark):not([data-theme="dark"]) .provider-card h3,
+  body:not(.ms-dark):not([data-theme="dark"]) .provider-card h3 span {
+    color: #0f172a !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) .stat-card p,
+  body:not(.ms-dark):not([data-theme="dark"]) .stat-sub,
+  body:not(.ms-dark):not([data-theme="dark"]) .meter-label {
+    color: #475569 !important;
+  }
+  body:not(.ms-dark):not([data-theme="dark"]) .meter-track {
+    background: #e2e8f0 !important;
+  }
+
   body.ms-dark .card,
   body.ms-dark .stat-card,
   body.ms-dark .kpi-card,
+  body.ms-dark .pub-stat-card,
+  body.ms-dark .provider-card,
+  body.ms-dark .wo-card,
+  body.ms-dark .area-filter-wrap,
   body.ms-dark .public-panel,
   body.ms-dark .module-panel,
   body.ms-dark .modal-card,
-  body.ms-dark .modal-content,
-  body[data-theme="dark"] .card,
-  body[data-theme="dark"] .stat-card {
-    background: rgba(14, 31, 33, 0.95) !important;
+  body.ms-dark .modal-content {
+    background: #0e1f21 !important;
     border-color: var(--mint-border-dark) !important;
     color: #f0fdfa !important;
+    box-shadow: var(--mint-shadow-dark) !important;
+  }
+  body.ms-dark .stat-card h3,
+  body.ms-dark .pub-stat-card strong,
+  body.ms-dark .provider-card h3,
+  body.ms-dark .provider-card h3 span {
+    color: #f0fdfa !important;
+  }
+  body.ms-dark .stat-card p,
+  body.ms-dark .stat-sub,
+  body.ms-dark .meter-label {
+    color: #94b5b2 !important;
+  }
+  body.ms-dark .meter-track {
+    background: rgba(255, 255, 255, 0.12) !important;
   }
 
-  /* ---- Sub-tabs (fixes dark charcoal bar in Light Mode!) ---- */
+  /* ---- Stats Grid Proportions ---- */
+  .stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+    gap: 14px !important;
+    margin-bottom: 16px !important;
+  }
+  .stat-card {
+    padding: 16px 18px !important;
+  }
+  .stat-card h3 {
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    margin: 8px 0 4px !important;
+    line-height: 1.1 !important;
+  }
+  .stat-card-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .stat-icon {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 11px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #ecfdf5 !important;
+    font-size: 16px !important;
+  }
+  body.ms-dark .stat-icon {
+    background: rgba(20, 184, 166, 0.16) !important;
+  }
+
+  /* ---- Sub-tabs ---- */
   .sub-tabs {
     display: flex !important;
     flex-wrap: wrap !important;
@@ -12714,10 +11701,9 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     border: 1px solid rgba(13, 148, 136, 0.16) !important;
     margin-bottom: 16px !important;
   }
-  body.ms-dark .sub-tabs,
-  body[data-theme="dark"] .sub-tabs {
+  body.ms-dark .sub-tabs {
     background: #0a1b1d !important;
-    border-color: rgba(94, 234, 212, 0.20) !important;
+    border-color: rgba(94, 234, 212, 0.2) !important;
   }
   .sub-tabs .sub-tab {
     padding: 9px 14px !important;
@@ -12729,26 +11715,19 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     font-weight: 700 !important;
     white-space: nowrap !important;
     cursor: pointer !important;
-    transition: all 0.16s ease !important;
   }
-  body.ms-dark .sub-tabs .sub-tab,
-  body[data-theme="dark"] .sub-tabs .sub-tab {
+  body.ms-dark .sub-tabs .sub-tab {
     background: #132a2e !important;
     color: #e6fffb !important;
-    border-color: rgba(94, 234, 212, 0.24) !important;
-  }
-  .sub-tabs .sub-tab:hover {
-    border-color: #0d9488 !important;
-    color: #0f766e !important;
+    border-color: rgba(94, 234, 212, 0.22) !important;
   }
   .sub-tabs .sub-tab.active {
     background: var(--mint-grad) !important;
     color: #ffffff !important;
     border-color: #0d9488 !important;
-    box-shadow: 0 5px 14px -5px rgba(13, 148, 136, 0.5) !important;
   }
 
-  /* ---- Form Controls (fixes black inputs in Light Mode!) ---- */
+  /* ---- Form Controls ---- */
   body:not(.ms-dark):not([data-theme="dark"]) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
   body:not(.ms-dark):not([data-theme="dark"]) select,
   body:not(.ms-dark):not([data-theme="dark"]) textarea {
@@ -12757,28 +11736,13 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     border: 1px solid #cbd5e1 !important;
     border-radius: 10px !important;
   }
-  body:not(.ms-dark):not([data-theme="dark"]) input::placeholder,
-  body:not(.ms-dark):not([data-theme="dark"]) textarea::placeholder {
-    color: #64748b !important;
-  }
-  body:not(.ms-dark):not([data-theme="dark"]) select option {
-    background: #ffffff !important;
-    color: #0f172a !important;
-  }
   body.ms-dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
   body.ms-dark select,
-  body.ms-dark textarea,
-  body[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
-  body[data-theme="dark"] select,
-  body[data-theme="dark"] textarea {
+  body.ms-dark textarea {
     background: #102427 !important;
     color: #f0fdfa !important;
-    border: 1px solid rgba(94, 234, 212, 0.25) !important;
+    border: 1px solid rgba(94, 234, 212, 0.24) !important;
     border-radius: 10px !important;
-  }
-  body.ms-dark select option {
-    background: #102427 !important;
-    color: #f0fdfa !important;
   }
   input:focus, select:focus, textarea:focus {
     outline: none !important;
@@ -12786,122 +11750,72 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
     box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16) !important;
   }
 
-  /* ---- Buttons (fixes invisible white-on-white .btn-outline!) ---- */
+  /* ---- Buttons ---- */
   button, .btn, .btn-sm, .btn-xs {
     border-radius: 10px !important;
     font-weight: 700 !important;
-    cursor: pointer;
-    transition: all 0.16s ease;
   }
-  body:not(.ms-dark):not([data-theme="dark"]) button.outline,
   body:not(.ms-dark):not([data-theme="dark"]) .btn-outline,
-  body:not(.ms-dark):not([data-theme="dark"]) button.secondary,
+  body:not(.ms-dark):not([data-theme="dark"]) button.outline,
   body:not(.ms-dark):not([data-theme="dark"]) .btn-secondary {
     background: #ffffff !important;
     color: #0f766e !important;
     border: 1px solid rgba(13, 148, 136, 0.35) !important;
   }
-  body:not(.ms-dark):not([data-theme="dark"]) button.outline:hover,
-  body:not(.ms-dark):not([data-theme="dark"]) .btn-outline:hover,
-  body:not(.ms-dark):not([data-theme="dark"]) button.secondary:hover,
-  body:not(.ms-dark):not([data-theme="dark"]) .btn-secondary:hover {
-    background: #f0fdfa !important;
-    border-color: #0d9488 !important;
-    color: #0d9488 !important;
-  }
-  body.ms-dark button.outline,
   body.ms-dark .btn-outline,
-  body.ms-dark button.secondary,
+  body.ms-dark button.outline,
   body.ms-dark .btn-secondary {
     background: rgba(255, 255, 255, 0.06) !important;
     color: #e6fffb !important;
     border: 1px solid rgba(94, 234, 212, 0.28) !important;
   }
-  body:not(.ms-dark):not([data-theme="dark"]) button.primary,
   body:not(.ms-dark):not([data-theme="dark"]) .btn-primary,
-  body:not(.ms-dark):not([data-theme="dark"]) button[type="submit"].btn-primary {
+  body:not(.ms-dark):not([data-theme="dark"]) button.primary {
     background: var(--mint-grad) !important;
     color: #ffffff !important;
     border: 1px solid #0d9488 !important;
-    box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.45) !important;
   }
-  .btn-info {
-    background: #2563eb !important;
-    color: #ffffff !important;
-    border: 1px solid #1d4ed8 !important;
-  }
-  .btn-danger {
-    background: #dc2626 !important;
-    color: #ffffff !important;
-    border: 1px solid #b91c1c !important;
-  }
-  .btn-warning {
-    background: #d97706 !important;
-    color: #ffffff !important;
-    border: 1px solid #b45309 !important;
-  }
-  .btn-success {
-    background: #059669 !important;
-    color: #ffffff !important;
-    border: 1px solid #047857 !important;
-  }
+  .btn-info { background: #2563eb !important; color: #ffffff !important; border: 1px solid #1d4ed8 !important; }
+  .btn-danger { background: #dc2626 !important; color: #ffffff !important; border: 1px solid #b91c1c !important; }
+  .btn-warning { background: #d97706 !important; color: #ffffff !important; border: 1px solid #b45309 !important; }
+  .btn-success { background: #059669 !important; color: #ffffff !important; border: 1px solid #047857 !important; }
 
-  /* ---- Tables (fixes invisible light text in Light Mode!) ---- */
+  /* ---- Tables ---- */
   .table-wrap {
     overflow-x: auto !important;
     border-radius: 12px !important;
     border: 1px solid rgba(13, 148, 136, 0.14) !important;
   }
-  body:not(.ms-dark):not([data-theme="dark"]) table.data-table,
-  body:not(.ms-dark):not([data-theme="dark"]) table {
-    color: #0f172a !important;
-    background: #ffffff !important;
-  }
-  body:not(.ms-dark):not([data-theme="dark"]) table.data-table th,
   body:not(.ms-dark):not([data-theme="dark"]) table th {
     background: #f0fdfa !important;
     color: #0f766e !important;
     border-bottom: 1px solid rgba(13, 148, 136, 0.18) !important;
   }
-  body:not(.ms-dark):not([data-theme="dark"]) table.data-table td,
   body:not(.ms-dark):not([data-theme="dark"]) table td {
-    background: transparent !important;
     color: #1e293b !important;
     border-bottom: 1px solid #e2e8f0 !important;
   }
-  body:not(.ms-dark):not([data-theme="dark"]) table.data-table tr:hover td,
-  body:not(.ms-dark):not([data-theme="dark"]) table tr:hover td {
-    background: #f0fdfa !important;
-  }
-  body.ms-dark table.data-table,
-  body.ms-dark table {
-    color: #e6f3f5 !important;
-    background: transparent !important;
-  }
-  body.ms-dark table.data-table th,
   body.ms-dark table th {
     background: rgba(20, 184, 166, 0.12) !important;
     color: #5eead4 !important;
     border-bottom: 1px solid rgba(94, 234, 212, 0.18) !important;
   }
-  body.ms-dark table.data-table td,
   body.ms-dark table td {
     color: #e6f3f5 !important;
-    border-bottom: 1px solid rgba(94, 234, 212, 0.10) !important;
+    border-bottom: 1px solid rgba(94, 234, 212, 0.1) !important;
   }
 
-  /* ---- Responsive Mobile / Tablet (<= 900px) ---- */
+  /* ---- Mobile / Tablet ---- */
   @media (max-width: 900px) {
     body .public-header-wrap { padding: 12px 12px 0 !important; }
-    body .public-body-shell { padding: 12px 12px 32px !important; display: block !important; }
+    body .public-body-shell { display: block !important; padding: 12px 12px 32px !important; }
     #pubSidebar {
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
       gap: 8px !important;
-      padding: 8px 4px 12px !important;
-      margin-bottom: 12px !important;
+      padding: 6px 2px 12px !important;
       background: transparent !important;
       border: 0 !important;
       box-shadow: none !important;
@@ -12919,17 +11833,11 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       border-color: var(--mint-border-dark) !important;
     }
 
-    body .internal-shell {
-      display: block !important;
-      padding: 12px !important;
-    }
+    body .internal-shell { display: block !important; padding: 12px !important; }
     body #leftSidebar {
       position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      bottom: 0 !important;
-      width: 280px !important;
-      max-width: 85vw !important;
+      top: 0 !important; left: 0 !important; bottom: 0 !important;
+      width: 280px !important; max-width: 85vw !important;
       z-index: 9000 !important;
       background: #ffffff !important;
       border-right: 1px solid var(--mint-border) !important;
@@ -12940,27 +11848,16 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
       flex-direction: column !important;
       padding: 16px 14px !important;
     }
-    body.ms-dark #leftSidebar {
-      background: #0e1f21 !important;
-      border-right-color: var(--mint-border-dark) !important;
-    }
-    body #leftSidebar.open {
-      transform: translateX(0) !important;
-    }
-    body #btnToggleSidebar {
-      display: inline-flex !important;
-    }
-    .internal-topbar {
-      position: sticky !important;
-      top: 8px !important;
-      padding: 10px 12px !important;
-      margin-bottom: 12px !important;
-    }
+    body.ms-dark #leftSidebar { background: #0e1f21 !important; }
+    body #leftSidebar.open { transform: translateX(0) !important; }
+    body #btnToggleSidebar { display: inline-flex !important; }
+    .internal-topbar { flex-wrap: wrap !important; padding: 10px 12px !important; top: 8px !important; }
+    .internal-topbar > div { flex-wrap: wrap !important; }
   }
 </style>
 
 
-<script id="mint-studio-v28-js">
+<script id="mint-studio-v29-js">
 (function() {
   var TONE_KEY = 'sim_sarpras_surface_tone_v1';
 
@@ -12997,7 +11894,6 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 
   function dockToneControl() {
     var wrap = buildToneControl();
-    // Dock cleanly inside internal topbar when present; float neatly otherwise (public/login)
     var topbar = document.querySelector('.internal-topbar');
     if (topbar) {
       var rightBox = topbar.lastElementChild;
@@ -13013,9 +11909,13 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
   }
 
   function init() {
+    // Clean up any legacy sn-hero-card / sn-toolbar if injected from cache
+    document.querySelectorAll('.sn-hero-card, .sn-toolbar, #simFocusNavBar, #simTealHeroBanner').forEach(function(el) {
+      el.remove();
+    });
     applyTone();
     dockToneControl();
-    // Watch only for internal shell mount/unmount to dock toggle inside topbar
+    var appRoot = document.getElementById('app') || document.body;
     var mo = new MutationObserver(function() {
       var topbar = document.querySelector('.internal-topbar');
       var wrap = document.getElementById('msToneWrap');
@@ -13025,7 +11925,6 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
         dockToneControl();
       }
     });
-    var appRoot = document.getElementById('app') || document.body;
     mo.observe(appRoot, { childList: true, subtree: false });
   }
 
