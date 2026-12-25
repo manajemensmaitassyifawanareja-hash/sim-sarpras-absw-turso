@@ -2326,22 +2326,457 @@ body.dark-mode .theme-toggle-btn {
   body.dark-mode .taskly-tag-chip { background: #0f172a; border-color: #334155; color: #cbd5e1; }
   body.dark-mode .taskly-btn-cancel { background: #1e293b; border-color: #334155; color: #e2e8f0; }
 </style>
+<style id="s3d-loader-css">
+
+  /* ===== 3D LOGO LOADING SCREEN (SIM SARPRAS DIGITAL) ===== */
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  .s3d-splash {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 22% 18%, rgba(193, 39, 45, 0.24), transparent 46%),
+      radial-gradient(circle at 78% 22%, rgba(241, 183, 14, 0.16), transparent 44%),
+      radial-gradient(circle at 50% 88%, rgba(20, 184, 166, 0.20), transparent 52%),
+      linear-gradient(145deg, #070d1b 0%, #0f172a 48%, #101f2d 100%);
+    color: #f8fafc;
+    box-sizing: border-box;
+  }
+  .s3d-splash.is-light {
+    background:
+      radial-gradient(circle at 18% 15%, rgba(193, 39, 45, 0.08), transparent 45%),
+      radial-gradient(circle at 82% 20%, rgba(241, 183, 14, 0.12), transparent 42%),
+      radial-gradient(circle at 50% 90%, rgba(15, 118, 110, 0.09), transparent 52%),
+      linear-gradient(145deg, #f8fafc 0%, #f1f5f9 55%, #eef2ff 100%);
+    color: #0f172a;
+  }
+
+  /* Subtle ambient grid & floating orbs */
+  .s3d-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(circle at 50% 48%, rgba(0,0,0,0.85) 0%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at 50% 48%, rgba(0,0,0,0.85) 0%, transparent 72%);
+    pointer-events: none;
+  }
+  .s3d-splash.is-light .s3d-grid-bg {
+    background-image:
+      linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  }
+  .s3d-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.45;
+    pointer-events: none;
+    animation: s3dOrbFloat 9s ease-in-out infinite;
+  }
+  .s3d-orb.o1 { width: 280px; height: 280px; background: #9f1239; top: -60px; left: -50px; }
+  .s3d-orb.o2 { width: 240px; height: 240px; background: #0f766e; bottom: -70px; right: -40px; animation-delay: -3.5s; }
+  .s3d-orb.o3 { width: 180px; height: 180px; background: #d97706; top: 38%; right: 12%; opacity: 0.22; animation-delay: -6s; }
+  @keyframes s3dOrbFloat {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(16px, -22px, 0) scale(1.08); }
+  }
+
+  /* Main glass card container */
+  .s3d-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    animation: s3dEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes s3dEnter {
+    from { opacity: 0; transform: translateY(20px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* 3D PERSPECTIVE STAGE */
+  .s3d-stage {
+    position: relative;
+    width: 248px;
+    height: 248px;
+    perspective: 1100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .s3d-rig {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    transform-style: preserve-3d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: s3dFloatTilt 5.2s ease-in-out infinite;
+  }
+  @keyframes s3dFloatTilt {
+    0%   { transform: translateY(0px) rotateX(6deg) rotateY(-12deg); }
+    25%  { transform: translateY(-9px) rotateX(-5deg) rotateY(10deg); }
+    50%  { transform: translateY(-3px) rotateX(8deg) rotateY(14deg); }
+    75%  { transform: translateY(-10px) rotateX(-6deg) rotateY(-8deg); }
+    100% { transform: translateY(0px) rotateX(6deg) rotateY(-12deg); }
+  }
+
+  /* Counter-rotating 3D gyroscopic orbital rings */
+  .s3d-ring {
+    position: absolute;
+    border-radius: 50%;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+  .s3d-ring.r1 {
+    width: 214px;
+    height: 214px;
+    border: 2px solid transparent;
+    border-top-color: #f1b70e;
+    border-right-color: rgba(241, 183, 14, 0.45);
+    box-shadow: 0 0 18px rgba(241, 183, 14, 0.25);
+    animation: s3dOrbitA 4.6s linear infinite;
+  }
+  .s3d-ring.r2 {
+    width: 184px;
+    height: 184px;
+    border: 2px solid transparent;
+    border-bottom-color: #14b8a6;
+    border-left-color: rgba(20, 184, 166, 0.5);
+    box-shadow: 0 0 16px rgba(20, 184, 166, 0.25);
+    animation: s3dOrbitB 3.8s linear infinite;
+  }
+  .s3d-ring.r3 {
+    width: 158px;
+    height: 158px;
+    border: 1.8px dashed rgba(225, 29, 72, 0.65);
+    animation: s3dOrbitC 7.5s linear infinite;
+  }
+  .s3d-ring::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .s3d-ring.r1::after { background: #fde047; box-shadow: 0 0 14px #f1b70e, 0 0 24px #fde047; }
+  .s3d-ring.r2::after { background: #5eead4; box-shadow: 0 0 14px #14b8a6, 0 0 24px #5eead4; top: auto; bottom: -4px; }
+  .s3d-ring.r3::after { display: none; }
+
+  @keyframes s3dOrbitA {
+    0%   { transform: rotateX(68deg) rotateY(18deg) rotateZ(0deg); }
+    100% { transform: rotateX(68deg) rotateY(18deg) rotateZ(360deg); }
+  }
+  @keyframes s3dOrbitB {
+    0%   { transform: rotateX(62deg) rotateY(-28deg) rotateZ(360deg); }
+    100% { transform: rotateX(62deg) rotateY(-28deg) rotateZ(0deg); }
+  }
+  @keyframes s3dOrbitC {
+    0%   { transform: rotateX(76deg) rotateY(0deg) rotateZ(0deg); }
+    100% { transform: rotateX(76deg) rotateY(0deg) rotateZ(-360deg); }
+  }
+
+  /* 3D Emblem Disc (Logo 6 floating with specular sweep) */
+  .s3d-core-back {
+    position: absolute;
+    width: 138px;
+    height: 138px;
+    border-radius: 36px;
+    background: linear-gradient(145deg, rgba(126, 15, 38, 0.55), rgba(15, 58, 82, 0.55));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transform: translateZ(-22px);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.5);
+  }
+  .s3d-core-disc {
+    position: relative;
+    width: 144px;
+    height: 144px;
+    border-radius: 36px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.92) 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 22px 50px rgba(0, 0, 0, 0.42),
+      0 0 36px rgba(241, 183, 14, 0.22),
+      inset 0 2px 4px rgba(255, 255, 255, 0.95),
+      inset 0 -8px 18px rgba(15, 23, 42, 0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    transform: translateZ(18px);
+    overflow: hidden;
+  }
+  .s3d-core-disc img {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.18));
+    animation: s3dLogoBreathe 2.8s ease-in-out infinite;
+  }
+  @keyframes s3dLogoBreathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.055); }
+  }
+  /* Diagonal gleaming light sweep across the 3D emblem */
+  .s3d-shimmer {
+    position: absolute;
+    inset: -30%;
+    background: linear-gradient(
+      115deg,
+      transparent 36%,
+      rgba(255, 255, 255, 0.78) 49%,
+      rgba(253, 224, 71, 0.25) 54%,
+      transparent 66%
+    );
+    transform: translateX(-110%) rotate(8deg);
+    animation: s3dSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    z-index: 3;
+    pointer-events: none;
+  }
+  @keyframes s3dSweep {
+    0%, 18% { transform: translateX(-115%) rotate(8deg); }
+    56%, 100% { transform: translateX(115%) rotate(8deg); }
+  }
+
+  /* Floor shadow pulsing under the floating 3D emblem */
+  .s3d-floor-shadow {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    width: 128px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.52) 0%, transparent 72%);
+    transform: translateX(-50%);
+    animation: s3dShadowPulse 5.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .s3d-splash.is-light .s3d-floor-shadow {
+    background: radial-gradient(circle, rgba(15, 23, 42, 0.22) 0%, transparent 72%);
+  }
+  @keyframes s3dShadowPulse {
+    0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.72; }
+    50% { transform: translateX(-50%) scale(0.8); opacity: 0.45; }
+  }
+
+  /* Floating spark particles */
+  .s3d-particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    animation: s3dRise linear infinite;
+  }
+  .s3d-particle.p1 { width: 5px; height: 5px; background: #fde047; left: 18%; bottom: 18%; animation-duration: 3.6s; }
+  .s3d-particle.p2 { width: 4px; height: 4px; background: #5eead4; left: 82%; bottom: 22%; animation-duration: 4.1s; animation-delay: 0.8s; }
+  .s3d-particle.p3 { width: 6px; height: 6px; background: #fb7185; left: 30%; bottom: 12%; animation-duration: 4.6s; animation-delay: 1.4s; }
+  .s3d-particle.p4 { width: 4px; height: 4px; background: #ffffff; left: 70%; bottom: 15%; animation-duration: 3.4s; animation-delay: 0.3s; }
+  @keyframes s3dRise {
+    0%   { transform: translateY(0) scale(0.5); opacity: 0; }
+    20%  { opacity: 0.9; }
+    85%  { opacity: 0.4; }
+    100% { transform: translateY(-130px) scale(1.1); opacity: 0; }
+  }
+
+  /* Typography */
+  .s3d-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fde047;
+    margin-bottom: 4px;
+  }
+  .s3d-splash.is-light .s3d-badge {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #9f1239;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  .s3d-dot-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 10px #10b981;
+    animation: s3dPulseDot 1.4s ease-in-out infinite;
+  }
+  @keyframes s3dPulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.65; }
+  }
+  .s3d-title {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: clamp(24px, 4.4vw, 34px);
+    font-weight: 800 !important;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    background: linear-gradient(90deg, #ffffff 0%, #fde68a 42%, #ffffff 78%, #5eead4 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: s3dTextShine 4.5s linear infinite;
+  }
+  .s3d-splash.is-light .s3d-title {
+    background: linear-gradient(90deg, #0f172a 0%, #7e0f26 45%, #0f3a52 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @keyframes s3dTextShine {
+    0% { background-position: 0% center; }
+    100% { background-position: 220% center; }
+  }
+  .s3d-subtitle {
+    margin: 2px 0 18px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: rgba(226, 232, 240, 0.8);
+    line-height: 1.45;
+  }
+  .s3d-splash.is-light .s3d-subtitle { color: #475569; }
+
+  /* Progress bar */
+  .s3d-progress-wrap {
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 8px;
+  }
+  .s3d-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    position: relative;
+  }
+  .s3d-splash.is-light .s3d-progress-track { background: #e2e8f0; }
+  .s3d-progress-bar {
+    height: 100%;
+    width: 38%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #c1272d 0%, #f1b70e 50%, #14b8a6 100%);
+    box-shadow: 0 0 14px rgba(241, 183, 14, 0.55);
+    animation: s3dIndeterminate 2.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  @keyframes s3dIndeterminate {
+    0%   { transform: translateX(-110%); width: 32%; }
+    50%  { width: 58%; }
+    100% { transform: translateX(260%); width: 32%; }
+  }
+  .s3d-status-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(203, 213, 225, 0.88);
+    letter-spacing: 0.01em;
+    min-height: 18px;
+  }
+  .s3d-splash.is-light .s3d-status-text { color: #64748b; }
+
+  /* 3 Official Transparent Logos Footer */
+  .s3d-official-row {
+    margin-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+  }
+  .s3d-splash.is-light .s3d-official-row {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: #e2e8f0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+  .s3d-official-row img {
+    height: 30px;
+    width: auto;
+    display: block;
+    background: transparent !important;
+  }
+
+</style>
 </head>
 <body>
   <div id="app">
-    <div class="splash-screen">
-  <div class="splash-card">
-    <div class="official-logos-row" style="justify-content:center;margin-bottom:14px;">
-      <div class="logo-slot"><img src="/logo-yayasan.png" alt="Logo Yayasan"></div>
-      <div class="logo-slot"><img src="/logo-sekolah.png" alt="Logo Sekolah"></div>
-      <div class="logo-slot"><img src="/logo-garuda.png" alt="Logo Garuda"></div>
+    <div class="s3d-splash" id="s3dSplashRoot">
+  <div class="s3d-grid-bg"></div>
+  <div class="s3d-orb o1"></div>
+  <div class="s3d-orb o2"></div>
+  <div class="s3d-orb o3"></div>
+
+  <div class="s3d-content">
+    <div class="s3d-stage">
+      <span class="s3d-particle p1"></span>
+      <span class="s3d-particle p2"></span>
+      <span class="s3d-particle p3"></span>
+      <span class="s3d-particle p4"></span>
+      <div class="s3d-rig">
+        <div class="s3d-ring r1"></div>
+        <div class="s3d-ring r2"></div>
+        <div class="s3d-ring r3"></div>
+        <div class="s3d-core-back"></div>
+        <div class="s3d-core-disc">
+          <div class="s3d-shimmer"></div>
+          <img src="/logo-sarpras.png" alt="Logo SIM Sarpras Digital">
+        </div>
+      </div>
+      <div class="s3d-floor-shadow"></div>
     </div>
-    <div class="splash-unit-badge">SMAIT AS-SYIFA BOARDING SCHOOL WANAREJA</div>
-    <div class="splash-greeting">Assalamu'alaikum Wr. Wb. · Ahlan wa Sahlan</div>
-    <h1 class="splash-title">SIM SARPRAS DIGITAL</h1>
-    <div class="splash-spinner-lg"></div>
-    <p class="splash-subtitle" style="margin-bottom:8px;">Memuat sistem sarana &amp; prasarana, work order, peminjaman, dan jadwal pemeliharaan...</p>
-    <div class="splash-status">Menghubungkan ke server Turso...</div>
+
+    <div class="s3d-badge"><span class="s3d-dot-live"></span>SMAIT As-Syifa Boarding School</div>
+    <h1 class="s3d-title">SIM SARPRAS DIGITAL</h1>
+    <p class="s3d-subtitle">Wanareja – Subang · Sarana, Prasarana, K3 &amp; Peminjaman Terpadu</p>
+
+    <div class="s3d-progress-wrap">
+      <div class="s3d-progress-track">
+        <div class="s3d-progress-bar" id="s3dProgressBar"></div>
+      </div>
+    </div>
+    <div class="s3d-status-text" id="s3dStatusText">Menyiapkan ruang kerja digital…</div>
+
+    <div class="s3d-official-row">
+      <img src="/logo-yayasan.png" alt="Logo Yayasan As-Syifa">
+      <img src="/logo-sekolah.png" alt="Logo SMAIT As-Syifa">
+      <img src="/logo-garuda.png" alt="Logo Garuda">
+    </div>
   </div>
 </div>
   </div>
