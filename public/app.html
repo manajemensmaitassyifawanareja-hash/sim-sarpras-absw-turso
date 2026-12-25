@@ -2082,110 +2082,85 @@ body.dark-mode .theme-toggle-btn {
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-
-<style id="taskly-header-override">
-  /* Taskly-style Sampul / Header Override (V33) */
-  header.public-header-wrap.taskly-header-shell {
-    background: transparent !important;
-    padding: 16px 4% 10px !important;
-    overflow: visible !important;
-    color: #0f172a !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  .public-header-inner.taskly-header-pill {
-    max-width: 1320px !important;
-    margin: 0 auto !important;
+<style id="taskly-full-override">
+  /* ===== TASKLY HEADER (Logo 6 LEFT -> Text -> Divider -> 3 Logos RIGHT) ===== */
+  .public-header-wrap.taskly-header-shell {
     background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 20px !important;
-    padding: 10px 18px !important;
-    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 14px !important;
-    flex-wrap: wrap !important;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04) !important;
+    padding: 0 !important;
   }
-  .taskly-header-brand {
+  .taskly-header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .taskly-brand-cluster {
     display: flex;
     align-items: center;
     gap: 12px;
-    flex-wrap: wrap;
     min-width: 0;
   }
-  .taskly-sarpras-logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    padding: 2px 4px;
-    border-radius: 10px;
-    background: transparent;
+  .taskly-brand-cluster .sarpras-unit-logo-wrap,
+  .taskly-brand-cluster .sarpras-unit-logo-wrap img {
+    height: 44px !important;
+    width: auto !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
   }
-  .taskly-sarpras-logo img {
-    height: 38px;
-    width: auto;
-    max-width: 72px;
-    object-fit: contain;
-    display: block;
-  }
-  .public-brand-text.taskly-brand-text h1 {
-    margin: 0 0 2px !important;
-    font-size: 16px !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.02em !important;
-    color: #0f172a !important;
-    line-height: 1.15 !important;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-  }
-  .public-brand-text.taskly-brand-text p {
+  .taskly-brand-text h1 {
     margin: 0 !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 16.5px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.015em !important;
+  }
+  .taskly-brand-text p {
+    margin: 2px 0 0 !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: 11.5px !important;
     font-weight: 500 !important;
     color: #64748b !important;
     line-height: 1.25 !important;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
   }
-  .taskly-brand-divider {
+  .taskly-header-divider {
     width: 1px;
     height: 30px;
     background: #e2e8f0;
     flex-shrink: 0;
     margin: 0 2px;
   }
-  .taskly-official-logos {
-    display: flex;
-    align-items: center;
-  }
-  .taskly-official-logos .logo-row,
   .taskly-official-logos .official-logos-row,
-  .taskly-official-logos > div {
+  .taskly-official-logos .logo-row {
     display: flex !important;
     align-items: center !important;
     gap: 8px !important;
-    flex-wrap: nowrap !important;
-    margin: 0 !important;
-    padding: 0 !important;
     background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  .taskly-official-logos img {
-    height: 32px !important;
-    width: auto !important;
-    max-width: 38px !important;
-    object-fit: contain !important;
-    border-radius: 6px !important;
+    padding: 0 !important;
   }
   .taskly-official-logos .logo-slot {
-    height: 32px !important;
-    min-width: 32px !important;
+    height: 34px !important;
+    width: auto !important;
     background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
     padding: 0 !important;
+    border-radius: 0 !important;
+  }
+  .taskly-official-logos img {
+    height: 34px !important;
+    width: auto !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: block;
   }
   .taskly-header-actions {
     display: flex;
@@ -2193,117 +2168,55 @@ body.dark-mode .theme-toggle-btn {
     gap: 8px;
     flex-wrap: wrap;
   }
-  .live-clock-pill.taskly-clock-pill {
+  .taskly-clock-pill {
     display: inline-flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    background: #f1f5f9 !important;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc !important;
     border: 1px solid #e2e8f0 !important;
     color: #334155 !important;
-    font-size: 11.5px !important;
-    font-weight: 600 !important;
-    padding: 7px 12px !important;
     border-radius: 999px !important;
-    white-space: nowrap !important;
-  }
-  .taskly-header-actions .login-top-button {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    padding: 6px 12px !important;
     font-size: 12px !important;
-    font-weight: 700 !important;
-    padding: 8px 13px !important;
-    border-radius: 999px !important;
-    cursor: pointer !important;
-    transition: all 0.15s ease !important;
-    box-shadow: none !important;
-    border: 1px solid transparent !important;
-    white-space: nowrap !important;
-  }
-  .taskly-btn-ghost {
-    background: #f8fafc !important;
-    color: #0f172a !important;
-    border-color: #e2e8f0 !important;
-  }
-  .taskly-btn-ghost:hover {
-    background: #f1f5f9 !important;
-    border-color: #cbd5e1 !important;
+    font-weight: 600 !important;
   }
   .taskly-btn-accent {
     background: #eff6ff !important;
     color: #1d4ed8 !important;
-    border-color: #bfdbfe !important;
-  }
-  .taskly-btn-accent:hover {
-    background: #dbeafe !important;
+    border: 1px solid #bfdbfe !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
   }
   .taskly-btn-primary {
     background: #0f172a !important;
     color: #ffffff !important;
-    border-color: #0f172a !important;
+    border: 1px solid #0f172a !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
   }
-  .taskly-btn-primary:hover {
-    background: #1e293b !important;
+
+  /* ===== HIDE PUBLIC SIDEBAR & MENU LAYANAN COMPLETELY ===== */
+  #pubSidebar,
+  .public-side-nav,
+  #btnTogglePubMenu {
+    display: none !important;
   }
-  /* Dark mode support matching SIM Pembinaan / Taskly */
-  html[data-theme="dark"] .public-header-inner.taskly-header-pill,
-  body.theme-dark .public-header-inner.taskly-header-pill,
-  body.dark .public-header-inner.taskly-header-pill {
-    background: #0f172a !important;
-    border-color: #1e293b !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+  .public-body-shell {
+    display: block !important;
+    grid-template-columns: 1fr !important;
+    max-width: 1220px !important;
+    margin: 0 auto !important;
+    padding: 20px 20px 36px !important;
   }
-  html[data-theme="dark"] .public-brand-text.taskly-brand-text h1,
-  body.theme-dark .public-brand-text.taskly-brand-text h1,
-  body.dark .public-brand-text.taskly-brand-text h1 {
-    color: #f8fafc !important;
+  .public-side-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
   }
-  html[data-theme="dark"] .public-brand-text.taskly-brand-text p,
-  body.theme-dark .public-brand-text.taskly-brand-text p,
-  body.dark .public-brand-text.taskly-brand-text p {
-    color: #94a3b8 !important;
-  }
-  html[data-theme="dark"] .taskly-brand-divider,
-  body.theme-dark .taskly-brand-divider,
-  body.dark .taskly-brand-divider {
-    background: #1e293b !important;
-  }
-  html[data-theme="dark"] .live-clock-pill.taskly-clock-pill,
-  body.theme-dark .live-clock-pill.taskly-clock-pill,
-  body.dark .live-clock-pill.taskly-clock-pill {
-    background: #1e293b !important;
-    border-color: #334155 !important;
-    color: #cbd5e1 !important;
-  }
-  html[data-theme="dark"] .taskly-btn-ghost,
-  body.theme-dark .taskly-btn-ghost,
-  body.dark .taskly-btn-ghost {
-    background: #1e293b !important;
-    color: #f8fafc !important;
-    border-color: #334155 !important;
-  }
-  html[data-theme="dark"] .taskly-btn-accent,
-  body.theme-dark .taskly-btn-accent,
-  body.dark .taskly-btn-accent {
-    background: rgba(37, 99, 235, 0.18) !important;
-    color: #93c5fd !important;
-    border-color: rgba(59, 130, 246, 0.35) !important;
-  }
-  html[data-theme="dark"] .taskly-btn-primary,
-  body.theme-dark .taskly-btn-primary,
-  body.dark .taskly-btn-primary {
-    background: #2563eb !important;
-    border-color: #2563eb !important;
-    color: #ffffff !important;
-  }
-  @media (max-width: 900px) {
-    .taskly-brand-divider { display: none !important; }
-    .public-header-inner.taskly-header-pill { padding: 12px 14px !important; border-radius: 16px !important; }
-    .taskly-header-actions { width: 100%; justify-content: flex-start; }
-  }
-</style>
-<style id="taskly-public-hub-css">
+
+  /* ===== TASKLY 2 HERO CARDS + 6 QUICK TILES ===== */
   .taskly-hub-wrap { margin-bottom: 22px; }
   .taskly-hero-grid {
     display: grid;
@@ -2313,9 +2226,9 @@ body.dark-mode .theme-toggle-btn {
   }
   @media (max-width: 780px) {
     .taskly-hero-grid { grid-template-columns: 1fr; }
+    .taskly-header-divider { display: none; }
   }
   .taskly-hero-card {
-    position: relative;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 22px;
@@ -2334,188 +2247,80 @@ body.dark-mode .theme-toggle-btn {
   }
   .taskly-hero-card.is-tugas:hover { border-color: #0d9488; }
   .taskly-hero-card.is-lapor:hover { border-color: #e11d48; }
-  .taskly-hero-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
+  .taskly-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .taskly-hero-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    width: 46px; height: 46px; border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .is-tugas .taskly-hero-icon { background: #ecfdf5; color: #0f766e; }
   .is-lapor .taskly-hero-icon { background: #fff1f2; color: #be123c; }
-  .taskly-hero-pill {
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-  }
+  .taskly-hero-pill { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
   .is-tugas .taskly-hero-pill { background: #ecfdf5; color: #0f766e; }
   .is-lapor .taskly-hero-pill { background: #fff1f2; color: #be123c; }
   .taskly-hero-card h3 {
-    margin: 0;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 21px;
-    font-weight: 800 !important;
-    color: #0f172a;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
+    margin: 0; font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 21px; font-weight: 800 !important; color: #0f172a; line-height: 1.25;
   }
-  .taskly-hero-card p {
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: #475569;
-  }
-  .taskly-tag-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 2px;
-  }
+  .taskly-hero-card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #475569; }
+  .taskly-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .taskly-tag-chip {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    color: #334155;
-    font-size: 11.5px;
-    font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; background: #f8fafc;
+    border: 1px solid #e2e8f0; color: #334155; font-size: 11.5px; font-weight: 600;
   }
   .taskly-hero-cta {
-    margin-top: 6px;
-    width: 100%;
-    border: none;
-    border-radius: 13px;
-    padding: 13px 16px;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 14px;
-    font-weight: 700;
-    color: #ffffff;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: filter 0.15s ease;
+    margin-top: 6px; width: 100%; border: none; border-radius: 13px; padding: 13px 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 14px; font-weight: 700;
+    color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   }
   .is-tugas .taskly-hero-cta { background: #0f766e; }
   .is-lapor .taskly-hero-cta { background: #e11d48; }
   .taskly-hero-cta:hover { filter: brightness(0.94); }
 
-  .taskly-quick-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
-  }
-  @media (max-width: 980px) {
-    .taskly-quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (max-width: 560px) {
-    .taskly-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
+  .taskly-quick-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 1080px) { .taskly-quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .taskly-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .taskly-quick-tile {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 13px;
-    font-weight: 700;
-    color: #0f172a;
-    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-    text-align: left;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px 13px;
+    display: flex; align-items: center; gap: 9px; cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 12.5px; font-weight: 700;
+    color: #0f172a; transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease; text-align: left;
   }
-  .taskly-quick-tile:hover {
-    border-color: #2563eb;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
-  }
+  .taskly-quick-tile:hover { border-color: #2563eb; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08); }
   .taskly-quick-ico {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: #eff6ff;
-    color: #2563eb;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    width: 32px; height: 32px; border-radius: 10px; background: #eff6ff; color: #2563eb;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
 
   .taskly-back-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
   }
   .taskly-btn-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    border-radius: 999px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #0f172a;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
+    font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
-  .taskly-btn-back:hover { background: #f8fafc; border-color: #94a3b8; }
+  .taskly-btn-back:hover { background: #f8fafc; }
   .taskly-btn-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 13px;
-    border-radius: 999px;
-    border: 1px solid #99f6e4;
-    background: #f0fdfa;
-    color: #0f766e;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px;
+    border: 1px solid #99f6e4; background: #f0fdfa; color: #0f766e;
+    font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .taskly-btn-switch:hover { background: #ccfbf1; }
   .taskly-btn-cancel {
-    padding: 10px 18px;
-    border-radius: 11px;
-    border: 1px solid #cbd5e1;
-    background: #f8fafc;
-    color: #334155;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
+    padding: 10px 18px; border-radius: 11px; border: 1px solid #cbd5e1; background: #f8fafc;
+    color: #334155; font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 13px; font-weight: 700; cursor: pointer;
   }
   .taskly-btn-cancel:hover { background: #e2e8f0; }
 
-  /* Dark mode support */
+  /* Dark Mode */
+  body.dark-mode .public-header-wrap.taskly-header-shell { background: #0f172a !important; border-bottom-color: #1e293b !important; }
+  body.dark-mode .taskly-brand-text h1 { color: #f8fafc !important; }
+  body.dark-mode .taskly-brand-text p { color: #94a3b8 !important; }
+  body.dark-mode .taskly-header-divider { background: #334155; }
+  body.dark-mode .taskly-clock-pill { background: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+  body.dark-mode .taskly-btn-primary { background: #2563eb !important; border-color: #2563eb !important; }
   body.dark-mode .taskly-hero-card,
   body.dark-mode .taskly-quick-tile,
-  body.dark-mode .taskly-btn-back {
-    background: #1e293b;
-    border-color: #334155;
-    color: #f1f5f9;
-  }
+  body.dark-mode .taskly-btn-back { background: #1e293b; border-color: #334155; color: #f1f5f9; }
   body.dark-mode .taskly-hero-card h3 { color: #f8fafc; }
   body.dark-mode .taskly-hero-card p { color: #cbd5e1; }
   body.dark-mode .taskly-tag-chip { background: #0f172a; border-color: #334155; color: #cbd5e1; }
@@ -8236,7 +8041,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
   }
 
   function renderSarprasUnitLogoSVG() {
-    return '<span class="taskly-sarpras-logo" title="Logo Resmi SIM SARPRAS"><img src="/logo-sarpras.png" alt="Logo SIM SARPRAS"></span>';
+    return '<span class="unit-logo-pill" title="Identitas Unit SIM SARPRAS"><img src="/logo-sarpras.png" alt="Logo SIM SARPRAS" style="width:auto;height:24px;max-width:44px;object-fit:contain;border-radius:4px;background:rgba(255,255,255,0.92);padding:1px;"></span>';
   }
 
   function normalizeImgSrc(val) {
@@ -8306,16 +8111,15 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
 
     app.innerHTML = [
       '<header class="public-header-wrap taskly-header-shell">',
-      '  <div class="public-header-inner taskly-header-pill">',
-      '    <div class="taskly-header-brand">',
+      '  <div class="taskly-header-inner">',
+      '    <div class="taskly-brand-cluster">',
       renderSarprasUnitLogoSVG(),
-      '      <div class="public-brand-text taskly-brand-text"><h1>' + escapeHTML(cfg.appName) + '</h1><p>' + escapeHTML(cfg.schoolName) + '</p></div>',
-      '      <span class="taskly-brand-divider" aria-hidden="true"></span>',
+      '      <div class="taskly-brand-text"><h1>' + escapeHTML(cfg.appName) + '</h1><p>' + escapeHTML(cfg.schoolName) + '</p></div>',
+      '      <span class="taskly-header-divider" aria-hidden="true"></span>',
       '      <div class="taskly-official-logos">' + renderThreeOfficialLogos(cfg) + '</div>',
       '    </div>',
       '    <div class="taskly-header-actions">',
-      '      <span class="live-clock-pill taskly-clock-pill js-live-clock"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Memuat waktu...</span></span>',
-      '      <button type="button" class="login-top-button taskly-btn-ghost" id="btnTogglePubMenu"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span>Menu Layanan</span></button>',
+      '      <span class="live-clock-pill taskly-clock-pill js-live-clock">Memuat waktu...</span>',
       '      <button type="button" class="login-top-button taskly-btn-accent" onclick="triggerInstallSarprasApp()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Pasang di HP</span></button>',
       '      <button type="button" class="login-top-button taskly-btn-primary" id="openLogin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Login Internal</span></button>',
       '    </div>',
@@ -8365,8 +8169,8 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
 
   function navigatePublicTo(pageKey) {
     activePublicPage = pageKey || 'dashboard';
-    document.querySelectorAll('#publicSidebar .sidebar-item').forEach(function(b) {
-      b.classList.toggle('active', b.dataset.pub === activePublicPage);
+    document.querySelectorAll('#pubSidebar .sidebar-item').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.pubpage === activePublicPage);
     });
     renderActivePublicPage();
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
@@ -8402,7 +8206,6 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     else if (activePublicPage === 'lacak') renderPublicLacakPage(vp);
     else if (activePublicPage === 'sop') renderSopPdfViewer(vp, true);
 
-    // Ensure every non-dashboard public page has a top Back button
     if (activePublicPage !== 'dashboard' && !vp.querySelector('.taskly-back-bar')) {
       const wrap = document.createElement('div');
       wrap.innerHTML = buildPublicBackBarHtml('');
@@ -8458,11 +8261,12 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       '    </div>',
       '  </div>',
       '  <div class="taskly-quick-grid">',
-      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'peminjaman\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Reservasi Ruang</span></button>',
-      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'peminjaman_barang\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span><span>Pinjam Barang</span></button>',
-      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'k3_pub\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg></span><span>Layanan K3</span></button>',
-      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'sejati_pub\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Agenda SEJATI</span></button>',
-      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'lacak\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Lacak Tiket</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'peminjaman\')"><span class="taskly-quick-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Reservasi Ruang</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'peminjaman_barang\')"><span class="taskly-quick-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span><span>Pinjam Barang</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'k3_pub\')"><span class="taskly-quick-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg></span><span>Layanan K3</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'sejati_pub\')"><span class="taskly-quick-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Agenda SEJATI</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'lacak\')"><span class="taskly-quick-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Lacak Tiket</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'sop\')"><span class="taskly-quick-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span>SOP &amp; Panduan</span></button>',
       '  </div>',
       '</section>'
     ].join('');
