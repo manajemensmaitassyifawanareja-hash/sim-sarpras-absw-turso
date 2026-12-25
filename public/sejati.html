@@ -464,23 +464,102 @@
       color: #ffffff;
     }
 
-    .table-wrap { overflow-x: auto; border-radius: 14px; }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
     table.checklist-table {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 0.78rem;
-      background: #fff;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.81rem;
+      background: #ffffff;
     }
     table.checklist-table th, table.checklist-table td {
-      border: 1px solid #334155;
-      padding: 5px 6px;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 12px 14px;
       vertical-align: middle;
     }
+    table.checklist-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    table.checklist-table tbody tr {
+      transition: background-color 0.15s ease;
+    }
+    table.checklist-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
     table.checklist-table th {
-      background: #e2e8f0;
-      text-align: center;
+      background: #f8fafc;
+      text-align: left;
       font-weight: 700;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+      padding: 13px 14px;
+    }
+    table.checklist-table th.center, table.checklist-table td.center {
+      text-align: center;
+    }
+    table.checklist-table select {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.79rem;
       color: #0f172a;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    table.checklist-table select:hover {
+      border-color: #cbd5e1;
+      background-color: #ffffff;
+    }
+    table.checklist-table select:focus {
+      outline: none;
+      border-color: #2563eb;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .task-chip-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      max-width: 150px;
+    }
+    .task-chip-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #dbeafe;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .task-chip-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.68rem;
+      font-weight: 700;
     }
     .center { text-align: center; }
     .na-cell { background: #f1f5f9; color: #94a3b8; text-align: center; font-weight: 700; font-size: 0.75rem; }
@@ -561,6 +640,15 @@
       body.printing-completed-pdfs #sejatiPage_4 { display: none !important; }
       body.printing-completed-pdfs #completedPdfPrintArea { display: block !important; }
       body.printing-pj-list #sejatiPage_5 { display: none !important; }
+      table.checklist-table { border-collapse: collapse !important; }
+      table.checklist-table th, table.checklist-table td {
+        border: 1px solid #334155 !important;
+        padding: 5px 6px !important;
+        background: transparent !important;
+        color: #000 !important;
+      }
+      table.checklist-table th { background: #e2e8f0 !important; text-align: center !important; }
+      .table-wrap { border: none !important; box-shadow: none !important; border-radius: 0 !important; }
       .per-room-sheet-card {
         border: 1.5px solid #0f172a !important;
         border-radius: 8px !important;
@@ -2308,13 +2396,13 @@ body.dark-mode .theme-toggle-btn {
           <table class="checklist-table" style="min-width:960px;">
             <thead>
               <tr>
-                <th style="width:34px;">No</th>
-                <th style="width:205px;">Gedung &amp; Ruangan Terpilih</th>
-                <th style="width:150px;">PJ Gedung</th>
-                <th style="width:215px;">PJ Ruangan (Otomatis Wali Kelas / Asrama)</th>
-                <th style="width:180px;">Petugas Tambahan 1 (Opsional)</th>
-                <th style="width:180px;">Petugas Tambahan 2 (Opsional)</th>
-                <th style="width:100px;">Tugas Aktif</th>
+                <th class="center" style="width:44px;">No</th>
+                <th style="min-width:215px;">Gedung &amp; Ruangan</th>
+                <th style="min-width:160px;">PJ Gedung</th>
+                <th style="min-width:210px;">PJ Ruangan</th>
+                <th style="min-width:175px;">Tambahan 1</th>
+                <th style="min-width:175px;">Tambahan 2</th>
+                <th class="center" style="min-width:120px;">Tugas Aktif</th>
               </tr>
             </thead>
             <tbody>
@@ -2362,7 +2450,7 @@ body.dark-mode .theme-toggle-btn {
 
           return `
             <td>
-              <select onchange="onSelectRoomWorker(${idx}, ${slotIdx}, this.value)" style="padding:5px 7px;font-size:0.78rem;width:100%;border-radius:10px;">
+              <select onchange="onSelectRoomWorker(${idx}, ${slotIdx}, this.value)" style="width:100%;">
                 ${opts}
               </select>
               ${waliBadge}
@@ -2379,8 +2467,10 @@ body.dark-mode .theme-toggle-btn {
             </td>
             <td style="font-size:0.78rem;color:#065f46;"><strong>${pjGedungName}</strong></td>
             ${dropdownCellsHtml}
-            <td class="center" style="font-size:0.74rem;font-weight:700;color:#15579d;">
-              ${activeNums.length ? activeNums.join(', ') : '-'}
+            <td class="center">
+              ${activeNums.length
+                ? `<div class="task-chip-wrap" title="Tugas aktif: ${activeNums.join(', ')}"><span class="task-chip-count">${activeNums.length} Tugas</span></div>`
+                : '<span style="color:#94a3b8;font-size:0.76rem;">-</span>'}
             </td>
           </tr>
         `;
