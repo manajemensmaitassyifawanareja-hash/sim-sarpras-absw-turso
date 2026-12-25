@@ -2303,6 +2303,224 @@ body.dark-mode .theme-toggle-btn {
     .taskly-header-actions { width: 100%; justify-content: flex-start; }
   }
 </style>
+<style id="taskly-public-hub-css">
+  .taskly-hub-wrap { margin-bottom: 22px; }
+  .taskly-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 780px) {
+    .taskly-hero-grid { grid-template-columns: 1fr; }
+  }
+  .taskly-hero-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    padding: 24px 24px 20px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    cursor: pointer;
+    text-align: left;
+  }
+  .taskly-hero-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  .taskly-hero-card.is-tugas:hover { border-color: #0d9488; }
+  .taskly-hero-card.is-lapor:hover { border-color: #e11d48; }
+  .taskly-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .taskly-hero-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .is-tugas .taskly-hero-icon { background: #ecfdf5; color: #0f766e; }
+  .is-lapor .taskly-hero-icon { background: #fff1f2; color: #be123c; }
+  .taskly-hero-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .is-tugas .taskly-hero-pill { background: #ecfdf5; color: #0f766e; }
+  .is-lapor .taskly-hero-pill { background: #fff1f2; color: #be123c; }
+  .taskly-hero-card h3 {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 21px;
+    font-weight: 800 !important;
+    color: #0f172a;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .taskly-hero-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #475569;
+  }
+  .taskly-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .taskly-tag-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .taskly-hero-cta {
+    margin-top: 6px;
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    padding: 13px 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: filter 0.15s ease;
+  }
+  .is-tugas .taskly-hero-cta { background: #0f766e; }
+  .is-lapor .taskly-hero-cta { background: #e11d48; }
+  .taskly-hero-cta:hover { filter: brightness(0.94); }
+
+  .taskly-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 980px) {
+    .taskly-quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .taskly-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .taskly-quick-tile {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    text-align: left;
+  }
+  .taskly-quick-tile:hover {
+    border-color: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+  }
+  .taskly-quick-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .taskly-back-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .taskly-btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .taskly-btn-back:hover { background: #f8fafc; border-color: #94a3b8; }
+  .taskly-btn-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid #99f6e4;
+    background: #f0fdfa;
+    color: #0f766e;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .taskly-btn-switch:hover { background: #ccfbf1; }
+  .taskly-btn-cancel {
+    padding: 10px 18px;
+    border-radius: 11px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .taskly-btn-cancel:hover { background: #e2e8f0; }
+
+  /* Dark mode support */
+  body.dark-mode .taskly-hero-card,
+  body.dark-mode .taskly-quick-tile,
+  body.dark-mode .taskly-btn-back {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+  }
+  body.dark-mode .taskly-hero-card h3 { color: #f8fafc; }
+  body.dark-mode .taskly-hero-card p { color: #cbd5e1; }
+  body.dark-mode .taskly-tag-chip { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+  body.dark-mode .taskly-btn-cancel { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+</style>
 </head>
 <body>
   <div id="app">
@@ -8145,6 +8363,25 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     renderActivePublicPage();
   }
 
+  function navigatePublicTo(pageKey) {
+    activePublicPage = pageKey || 'dashboard';
+    document.querySelectorAll('#publicSidebar .sidebar-item').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.pub === activePublicPage);
+    });
+    renderActivePublicPage();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  window.navigatePublicTo = navigatePublicTo;
+
+  function buildPublicBackBarHtml(extraRightHtml) {
+    return '<div class="taskly-back-bar">' +
+      '<button type="button" class="taskly-btn-back" onclick="navigatePublicTo(\'dashboard\')">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>' +
+      ' Kembali ke Beranda</button>' +
+      (extraRightHtml || '') +
+      '</div>';
+  }
+
   function renderActivePublicPage() {
     const vp = document.getElementById('publicPageViewport');
     if (!vp) return;
@@ -8154,15 +8391,23 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
 
     if (activePublicPage === 'dashboard') renderPublicDashboardPage(vp);
     else if (activePublicPage === 'dir_ruang_pub' || activePublicPage === 'ruang_detail') renderPublicRoomDetailPage(vp);
-    else if (activePublicPage === 'pengajuan') renderPublicPengajuanPage(vp);
+    else if (activePublicPage === 'pengajuan') renderPublicPengajuanPage(vp, 'srp');
+    else if (activePublicPage === 'tugas_pub') renderPublicPengajuanPage(vp, 'tgs');
     else if (activePublicPage === 'peminjaman') { activeBorrowSubTab = 'ruangan'; renderPublicPeminjamanPage(vp); }
     else if (activePublicPage === 'peminjaman_barang') { activeBorrowSubTab = 'sarana'; renderPublicPeminjamanPage(vp); }
     else if (activePublicPage === 'k3_pub') renderPublicK3Page(vp);
     else if (activePublicPage === 'sejati_pub') {
-      vp.innerHTML = '<section class="public-panel" style="padding:8px;"><div class="public-panel-header" style="margin-bottom:8px;padding-bottom:8px;"><h2>🧹 Update Hasil Pengecekan Kerja Bakti "SEJATI" (Berdasarkan Ruangan)</h2></div><iframe src="/sejati.html?mode=public&embed=1" style="width:100%;height:calc(100vh - 110px);min-height:760px;border:0;border-radius:12px;background:#f8fafc;"></iframe></section>';
+      vp.innerHTML = buildPublicBackBarHtml() + '<section class="public-panel" style="padding:8px;"><div class="public-panel-header" style="margin-bottom:8px;padding-bottom:8px;"><h2>Update Hasil Pengecekan Kerja Bakti "SEJATI" (Berdasarkan Ruangan)</h2></div><iframe src="/sejati.html?mode=public&embed=1" style="width:100%;height:calc(100vh - 140px);min-height:760px;border:0;border-radius:12px;background:#f8fafc;"></iframe></section>';
     }
     else if (activePublicPage === 'lacak') renderPublicLacakPage(vp);
     else if (activePublicPage === 'sop') renderSopPdfViewer(vp, true);
+
+    // Ensure every non-dashboard public page has a top Back button
+    if (activePublicPage !== 'dashboard' && !vp.querySelector('.taskly-back-bar')) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = buildPublicBackBarHtml('');
+      if (wrap.firstChild) vp.insertBefore(wrap.firstChild, vp.firstChild);
+    }
   }
 
   function renderPublicDashboardPage(vp) {
@@ -8176,7 +8421,54 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     const areaTitle = selectedPublicArea === 'PUTRA' ? 'Area Putra' : (selectedPublicArea === 'PUTRI' ? 'Area Putri' : 'Semua Area');
     const st = publicStatsCache || {};
 
+    const tasklyHubHtml = [
+      '<section class="taskly-hub-wrap">',
+      '  <div class="taskly-hero-grid">',
+      '    <div class="taskly-hero-card is-tugas" onclick="navigatePublicTo(\'tugas_pub\')">',
+      '      <div class="taskly-hero-top">',
+      '        <span class="taskly-hero-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>',
+      '        <span class="taskly-hero-pill">TGS &amp; K3</span>',
+      '      </div>',
+      '      <h3>Tugas &amp; Layanan Operasional</h3>',
+      '      <p>Permintaan bantuan kegiatan, penataan ruang, pasang spanduk, sound system, hingga kebersihan &amp; kerapihan K3.</p>',
+      '      <div class="taskly-tag-row">',
+      '        <span class="taskly-tag-chip">Setup Acara</span>',
+      '        <span class="taskly-tag-chip">Pindah Meja/Kursi</span>',
+      '        <span class="taskly-tag-chip">Kebersihan</span>',
+      '        <span class="taskly-tag-chip">Keindahan</span>',
+      '        <span class="taskly-tag-chip">Kerapihan</span>',
+      '      </div>',
+      '      <button type="button" class="taskly-hero-cta" onclick="event.stopPropagation();navigatePublicTo(\'tugas_pub\')">Buat Permintaan Tugas →</button>',
+      '    </div>',
+      '    <div class="taskly-hero-card is-lapor" onclick="navigatePublicTo(\'pengajuan\')">',
+      '      <div class="taskly-hero-top">',
+      '        <span class="taskly-hero-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>',
+      '        <span class="taskly-hero-pill">SRP</span>',
+      '      </div>',
+      '      <h3>Laporan Kerusakan Fasilitas</h3>',
+      '      <p>Laporkan sarana/prasarana rusak agar langsung masuk antrean Work Order teknisi &amp; diteruskan ke Telegram.</p>',
+      '      <div class="taskly-tag-row">',
+      '        <span class="taskly-tag-chip">AC Bocor / Panas</span>',
+      '        <span class="taskly-tag-chip">Lampu Mati</span>',
+      '        <span class="taskly-tag-chip">Kran Rusak</span>',
+      '        <span class="taskly-tag-chip">Pintu / Kunci</span>',
+      '        <span class="taskly-tag-chip">Listrik</span>',
+      '      </div>',
+      '      <button type="button" class="taskly-hero-cta" onclick="event.stopPropagation();navigatePublicTo(\'pengajuan\')">Laporkan Kerusakan →</button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="taskly-quick-grid">',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'peminjaman\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Reservasi Ruang</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'peminjaman_barang\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span><span>Pinjam Barang</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'k3_pub\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg></span><span>Layanan K3</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'sejati_pub\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Agenda SEJATI</span></button>',
+      '    <button type="button" class="taskly-quick-tile" onclick="navigatePublicTo(\'lacak\')"><span class="taskly-quick-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Lacak Tiket</span></button>',
+      '  </div>',
+      '</section>'
+    ].join('');
+
     vp.innerHTML = [
+      tasklyHubHtml,
       '<section class="public-stats-bar">',
       '  <div class="pub-stat-card"><span>Laporan Kerusakan (SRP)</span><strong>' + (st.srpQueue || 0) + ' / ' + (st.srpTotal || 0) + '</strong><small style="color:#64748b;">' + (st.srpQueue || 0) + ' aktif · ' + (st.srpDone || 0) + ' selesai</small></div>',
       '  <div class="pub-stat-card"><span>Layanan Operasional (TGS)</span><strong>' + (st.tgsQueue || 0) + ' / ' + (st.tgsTotal || 0) + '</strong><small style="color:#64748b;">' + (st.tgsQueue || 0) + ' diproses · ' + (st.tgsDone || 0) + ' selesai</small></div>',
@@ -8481,7 +8773,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     });
   }
 
-  function renderPublicPengajuanPage(vp) {
+  function renderPublicPengajuanPage(vp, forcedKind) {
     const areaOpts = '<option value="">-- Pilih Gedung / Area --</option>' +
       SIX_OFFICIAL_AREAS.map(function(a) { return '<option value="' + escapeHTML(a) + '">' + escapeHTML(a) + '</option>'; }).join('');
     const teacherOpts = buildTeacherSelectOptionsHtml('');
@@ -8489,27 +8781,37 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       return '<option value="' + escapeHTML(t) + '">' + escapeHTML(t) + '</option>';
     }).join('');
 
-    let currentKind = 'srp';
+    let currentKind = (forcedKind === 'tgs') ? 'tgs' : 'srp';
+    const isTgsMode = currentKind === 'tgs';
+    const switchBtnHtml = isTgsMode
+      ? '<button type="button" class="taskly-btn-switch" onclick="navigatePublicTo(\'k3_pub\')">Pindah ke Form K3 (Kebersihan / Keindahan / Kerapihan) →</button>'
+      : '';
+    const panelTitle = isTgsMode ? 'Tugas &amp; Layanan Operasional (TGS)' : 'Laporan Kerusakan Fasilitas (SRP)';
+    const panelBadge = isTgsMode ? '<span class="badge badge-green">TGS · Notifikasi Telegram</span>' : '<span class="badge badge-red">SRP · Work Order Teknisi</span>';
+    const panelClue = isTgsMode
+      ? 'Isi formulir ini untuk permintaan <strong>Layanan Operasional (TGS)</strong> seperti setup acara, pemasangan spanduk, pemindahan meja/kursi, atau sound system.'
+      : 'Isi formulir ini untuk <strong>Pelaporan Kerusakan (SRP)</strong> seperti AC bocor/tidak dingin, lampu mati, kran rusak, pintu, atau listrik.';
 
     vp.innerHTML = [
+      buildPublicBackBarHtml(switchBtnHtml),
       '<section class="public-panel">',
-      '  <div class="public-panel-header"><h2>Pengajuan Layanan &amp; Pelaporan Kerusakan</h2><span class="badge badge-blue">Notifikasi Telegram Real-Time</span></div>',
-      '  <div class="clue-banner">Pilih jenis layanan: <strong>Pelaporan Kerusakan (SRP)</strong> untuk sarana/fasilitas rusak, atau <strong>Layanan Operasional (TGS)</strong> untuk bantuan pemasangan, pemindahan, pengecatan, sound system, &amp; dukungan acara.</div>',
-      '  <div class="wo-kind-grid">',
-      '    <button type="button" class="wo-kind-box active" data-kind="srp"><strong>🔧 Pelaporan Kerusakan (SRP)</strong><small>Lampu mati, AC bocor, keran rusak, pintu, meja/kursi, dll.</small></button>',
-      '    <button type="button" class="wo-kind-box" data-kind="tgs"><strong>🛠️ Layanan Operasional (TGS)</strong><small>Pasang spanduk, pindah meja/kursi, setup ruangan acara, sound system.</small></button>',
+      '  <div class="public-panel-header"><h2>' + panelTitle + '</h2>' + panelBadge + '</div>',
+      '  <div class="clue-banner">' + panelClue + '</div>',
+      '  <div class="wo-kind-grid hidden" style="display:none;">',
+      '    <button type="button" class="wo-kind-box ' + (isTgsMode ? '' : 'active') + '" data-kind="srp">SRP</button>',
+      '    <button type="button" class="wo-kind-box ' + (isTgsMode ? 'active' : '') + '" data-kind="tgs">TGS</button>',
       '  </div>',
       '  <form id="publicWoForm">',
       '    <div class="form-grid">',
       '      <div class="form-field"><label>Nama Pelapor / Pemohon (Data Guru Internal) *</label><select id="pw_name" required>' + teacherOpts + '</select></div>',
       '      <div class="form-field"><label>Gedung / Area *</label><select id="pw_bld" required>' + areaOpts + '</select></div>',
       '      <div class="form-field full"><label>Ruangan / Titik Lokasi *</label><select id="pw_room_sel" class="hidden"></select><input type="text" id="pw_room_man" placeholder="Ketik nama ruangan / lokasi..."></div>',
-      '      <div class="form-field full hidden" id="pw_tgs_cat_wrap"><label>Jenis Layanan Operasional *</label><select id="pw_tgs_cat">' + taskTypeOpts + '</select></div>',
-      '      <div class="form-field hidden" id="pw_tgs_date_wrap"><label>Tanggal Pelaksanaan</label><input type="date" id="pw_tgs_date"></div>',
+      '      <div class="form-field full' + (isTgsMode ? '' : ' hidden') + '" id="pw_tgs_cat_wrap"><label>Jenis Layanan Operasional *</label><select id="pw_tgs_cat">' + taskTypeOpts + '</select></div>',
+      '      <div class="form-field' + (isTgsMode ? '' : ' hidden') + '" id="pw_tgs_date_wrap"><label>Tanggal Pelaksanaan</label><input type="date" id="pw_tgs_date"></div>',
       '      <div class="form-field full"><label>Uraian / Keterangan Detail *</label><textarea id="pw_desc" required placeholder="Contoh: AC Kelas X-1 tidak dingin / Kran wudhu bocor — jelaskan rincian kondisi atau bantuan yang dibutuhkan..."></textarea></div>',
       '      <div class="form-field full" id="pw_photo_wrap"><label>Foto Bukti (Opsional, Maks. 3 foto, @ maks 5 MB)</label><input type="file" id="pw_photos" accept="image/jpeg,image/png,image/webp" multiple></div>',
       '    </div>',
-      '    <div class="form-actions"><button type="submit" id="btnSubmitPublicWo">📤 Kirim Pengajuan</button></div>',
+      '    <div class="form-actions" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button type="submit" id="btnSubmitPublicWo">' + (isTgsMode ? 'Kirim Tugas Operasional' : 'Kirim Laporan Kerusakan') + '</button><button type="button" class="taskly-btn-cancel" onclick="navigatePublicTo(\'dashboard\')">Batal</button></div>',
       '  </form>',
       '  <div id="publicWoMsg" class="report-message"></div>',
       '</section>'
@@ -9879,8 +10181,9 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
     let selectedK3Cat = 'Kebersihan';
 
     vp.innerHTML = [
+      buildPublicBackBarHtml('<button type="button" class="taskly-btn-switch" onclick="navigatePublicTo(\'tugas_pub\')">← Pindah ke Form Tugas Operasional (TGS)</button>'),
       '<section class="public-panel">',
-      '  <div class="public-panel-header"><h2>✨ Layanan Kebersihan, Keindahan &amp; Kerapihan (K3)</h2><span class="badge badge-green">Tim CS 4 Zona · Notifikasi Grup CS</span></div>',
+      '  <div class="public-panel-header"><h2>Layanan Kebersihan, Keindahan &amp; Kerapihan (K3)</h2><span class="badge badge-green">Tim CS 4 Zona · Notifikasi Grup CS</span></div>',
       '  <div class="clue-banner">Laporkan area kotor, kebutuhan pembersihan mendadak, perapihan ruangan/gudang, atau penataan keindahan taman. Masjid Putra &amp; Putri otomatis ditangani oleh Tim CS Sekolah masing-masing.</div>',
       '  <div class="form-grid-3" id="k3CatBoxes" style="margin-bottom:14px;">',
       '    <button type="button" class="wo-kind-box active" data-k3cat="Kebersihan"><strong>🧹 Kebersihan</strong><small>Area kotor, tumpahan, toilet/tempat wudu, sampah, sapu &amp; pel.</small></button>',
@@ -9896,7 +10199,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       '      <div class="form-field full"><label>Uraian / Rincian Kebutuhan K3 *</label><textarea id="pk3_desc" required placeholder="Contoh: Lantai selasar depan kelas basah & kotor / Mohon rapihkan taman depan masjid..."></textarea></div>',
       '      <div class="form-field full"><label>Foto Kondisi Awal (Opsional, Maks. 3 foto, @ maks 5 MB)</label><input type="file" id="pk3_photos" accept="image/jpeg,image/png,image/webp" multiple></div>',
       '    </div>',
-      '    <div class="form-actions"><button type="submit" id="btnSubmitPublicK3">📤 Kirim Laporan / Tugas K3</button></div>',
+      '    <div class="form-actions" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button type="submit" id="btnSubmitPublicK3">Kirim Laporan / Tugas K3</button><button type="button" class="taskly-btn-cancel" onclick="navigatePublicTo(\'dashboard\')">Batal</button></div>',
       '  </form>',
       '  <div id="publicK3Msg" class="report-message"></div>',
       '</section>'
