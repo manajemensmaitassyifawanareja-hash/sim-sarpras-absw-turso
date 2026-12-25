@@ -24,9 +24,9 @@ export const SIX_OFFICIAL_AREAS = [
 ];
 
 export const DEFAULT_LOGO_IDS = {
-  yayasan: '1MhkOTAW0UThx6XQrg5jZaUr9rg4EGkn4',
-  sekolah: '1SoO0jemSqQP8jLNLETHu3LsXI4X6VLfB',
-  garuda: '1FcaA7RbC-heK_CsqitTbVIVGNabmtEpf'
+  yayasan: '/logo-yayasan.png',
+  sekolah: '/logo-sekolah.png',
+  garuda: '/logo-garuda.png'
 };
 
 export const DEFAULT_UI_CONFIG = {
