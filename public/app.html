@@ -8127,15 +8127,7 @@ function openAssetQrLabelPopup_LEGACY_UNUSED(itemsList, titleLabel) {
       '</header>',
 
       '<div class="public-body-shell">',
-      '  <aside class="public-side-nav" id="pubSidebar">',
-      '    <div class="sidebar-section-lbl">LAYANAN SARPRAS</div>',
-      navItems.map(function(n) {
-        return '<button type="button" class="sidebar-item ' + (activePublicPage === n.key ? 'active' : '') + '" data-pubpage="' + n.key + '">' +
-          '<span class="sidebar-item-left"><span>' + n.icon + '</span><span>' + escapeHTML(n.label) + '</span></span>' +
-          (n.badge ? '<span class="sidebar-count-pill">' + n.badge + '</span>' : '') +
-          '</button>';
-      }).join(''),
-      '  </aside>',
+
       '  <main class="public-side-content" id="publicPageViewport"></main>',
       '</div>',
 
@@ -12657,5 +12649,36 @@ window.SIM_KAMAR_10_12_V76 = ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "1
 })();
 </script>
 
+<style id="taskly-no-sidebar-lock">
+  body #pubSidebar,
+  body.ms-dark #pubSidebar,
+  body .public-side-nav,
+  #pubSidebar::before,
+  #btnTogglePubMenu {
+    display: none !important;
+    content: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    overflow: hidden !important;
+  }
+  @media (min-width: 901px) {
+    body .public-body-shell {
+      display: block !important;
+      grid-template-columns: 1fr !important;
+      max-width: 1240px !important;
+      margin: 0 auto !important;
+      padding: 20px 20px 36px !important;
+    }
+    body .public-body-shell > *:not(#pubSidebar) {
+      grid-column: 1 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+  }
+</style>
 </body>
 </html>
